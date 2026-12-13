@@ -69,6 +69,28 @@ def truncate(text: str, max_chars: int = MAX_OUTPUT_CHARS) -> str:
     # text[-tail:] = 取最后 tail 个字符。切片永远不会越界报错，放心用。
 
 
+# ---- 输出解码：子进程字节 → 文本 ------------------------------------------
+
+def decode_output(raw: bytes) -> str:
+    """
+    把子进程输出的字节解码成文本。
+
+    为什么不用 text=True：它让 Python 按系统 locale 编码解码（中文 Windows 是
+    GBK），一旦命令输出是另一种编码，reader 线程就在 fh.read() 抛
+    UnicodeDecodeError；而 subprocess.run 主线程照常返回，stdout 变成 None，
+    模型只看到 "[exit code: 0]" 却没有输出——最难查的静默失败。
+    这里拿原始字节自己解：先 utf-8，再 gbk，都不行才替换脏字节。
+    """
+    if not raw:
+        return ""
+    for encoding in ("utf-8", "gbk"):
+        try:
+            return raw.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+    return raw.decode("utf-8", errors="replace")
+
+
 # ---- 工具基类 ------------------------------------------------------------
 
 class Tool:
@@ -124,14 +146,13 @@ class BashTool(Tool):
             #                     ⚠ 这也是「危险命令能跑」的原因，所以才有 policy.py
             #   cwd=ctx.cwd       在哪个目录下执行
             #   capture_output=True  捕获 stdout/stderr 到变量，而不是打到屏幕
-            #   text=True           输出按字符串处理（默认是 bytes 字节串）
+            #                     拿到的是 bytes，交给 decode_output 解码
             #   timeout=ctx.timeout 超时秒数，到点抛 TimeoutExpired 并杀掉进程
             result = subprocess.run(
                 command,
                 shell=True,
                 cwd=str(ctx.cwd),
                 capture_output=True,
-                text=True,
                 timeout=ctx.timeout,
             )
         except subprocess.TimeoutExpired:
@@ -145,10 +166,12 @@ class BashTool(Tool):
         # 拼输出：stdout 为主，stderr 有内容就附上，最后加退出码。
         # 退出码 0 = 成功；非 0 = 失败。模型靠它判断命令成没成。
         parts = []
-        if result.stdout:
-            parts.append(result.stdout)
-        if result.stderr:
-            parts.append(f"[stderr]\n{result.stderr}")
+        stdout = decode_output(result.stdout)
+        stderr = decode_output(result.stderr)
+        if stdout:
+            parts.append(stdout)
+        if stderr:
+            parts.append(f"[stderr]\n{stderr}")
         parts.append(f"[exit code: {result.returncode}]")
         return truncate("\n".join(parts))
 

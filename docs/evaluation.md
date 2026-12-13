@@ -124,3 +124,31 @@ python -m evals.review eval-runs/on --id chain-3 --trial 1
 - 单一标准答案会误伤同样正确的其他表述。判分器越严格，模型分数越低，但低分未必是模型的问题。
 - 放宽判据要收窄到具体题目并用测试锁定范围。全局改成「包含匹配」会让 `36` 命中 `136`，把错误答案判成通过，比误判更糟。
 - 判分规则和题库都有指纹（`grader_sha`、`suite_sha`），改任何一边都要记录，否则跨版本对比失去意义。
+
+## 8 · 工具静默失败记录
+
+模型看到的观察值可能根本没生成。工具不抛异常、退出码也是 0，报告里一切正常，分数却建立在空输出上。本节记录这类失败。
+
+### 2026-12-13 · bash 工具按 locale 解码子进程输出，中文输出整段丢失
+
+**现象**：`agent/tools.py` 的 `BashTool.run` 用 `subprocess.run(..., shell=True, capture_output=True, text=True)`，没有指定 `encoding`。命令输出含中文时，reader 线程在 `subprocess.py` 的 `_readerthread` → `fh.read()` 抛 `UnicodeDecodeError`，而 `subprocess.run` 主线程照常返回：`returncode=0`、`stdout=None`、`stderr=''`。工具随后只拼出 `[exit code: 0]`，模型看不到任何输出，也不会重试。
+
+**两个方向都成立**，取决于运行环境：
+
+| 环境 | Python 解码用 | 子进程输出 | 结果 |
+|---|---|---|---|
+| `PYTHONUTF8=1`（本仓库当前设置） | utf-8 | `shell=True` 走 cmd，按 OEM 代码页 cp936 输出 | `'utf-8' codec can't decode byte 0xd6` |
+| 关闭 UTF-8 模式（locale 为 cp936） | gbk | 子进程输出 UTF-8 | `'gbk' codec can't decode byte 0xad` |
+
+**修复**：去掉 `text=True`，让 `subprocess.run` 返回字节，新增 `decode_output(raw)`：先按 utf-8 严格解码，失败再按 gbk 严格解码，两者都失败才用 `errors="replace"` 兜底。stdout 与 stderr 都经它解码。
+
+**为什么不只加 `encoding="utf-8", errors="replace"`**：实测它能消除线程崩溃和 `stdout=None`，但只对输出 UTF-8 的子进程正确。cmd 的 GBK 输出会被解成乱码（`中文测试` → `���Ĳ���`）——不崩了，模型看到的仍是错的。回退解码两种方向都正确。
+
+**验证**：两种环境下 `echo 中文测试` 分别得到 `中文测试\r\n\n[exit code: 0]` 与 `中文\r\n\n[exit code: 0]`，修复前两者都只剩 `[exit code: 0]`；stderr 与非零退出码正常。`pytest -q` 83 项通过（需加 `--basetemp=.pytest-tmp/verify`，默认临时目录在当前沙箱下报 `PermissionError: [WinError 5]`，与本改动无关）。
+
+**影响面**：40 题评测不使用 bash 工具，`eval-runs` 中未出现该异常，历史分数不受影响。本改动不触碰判分器与题库，`grader_sha`、`suite_sha` 不变，旧报告仍可 `--regrade`。同类写法 `evals/run.py` 的 `subprocess.check_output([...]).decode()` 未改：它默认 utf-8 严格解码且 `except` 不捕获 `UnicodeDecodeError`，但 git 默认 `core.quotePath=true` 会把非 ASCII 路径转义成 ASCII，风险很低。
+
+**教训**：
+- 子进程输出的编码由子进程决定，不由 Python 的 locale 决定。跨进程边界应当传字节，在自己这一侧显式解码。
+- 线程里抛出的异常不会让调用方失败。`subprocess.run` 返回 `stdout=None` 时，调用方若只判断真假，就会把「没拿到输出」当成「没有输出」。
+- 静默失败比报错更难查：退出码 0、报告完整、分数照常，只有逐条看观察值才能发现。
