@@ -1,0 +1,59 @@
+# 与 base 比较，或按下方注明的组内对照比较
+[variants.control]
+
+[variants.brief]
+description = "brief"
+
+[variants.scoped]
+namespace = "scoped"
+
+[variants.lazy]
+loading = "defer"
+
+# 对照 lazy
+[variants.lazy_vector]
+loading = "defer"
+discovery = "vector"
+
+[variants.before_model]
+hook = "before_model"
+
+[variants.before_tool]
+hook = "before_tool"
+
+[variants.after_tool]
+hook = "after_tool"
+
+# 对照 before_model
+[variants.parallel_hooks]
+hook = "before_model"
+dispatch = "parallel"
+
+[variants.suffix]
+hook = "before_model"
+layout = "suffix"
+
+[variants.plan_prompt]
+plan = "prompt"
+
+# 对照 plan_prompt
+[variants.plan_board]
+plan = "external"
+
+[variants.reader]
+worker = "reader"
+
+[variants.declared]
+permission = "declared"
+
+[variants.interrupt]
+interrupt = "stop"
+
+[variants.short]
+turns = 3
+
+[variants.no_warning]
+repeat = "off"
+
+[variants.no_http_retry]
+attempts = 1

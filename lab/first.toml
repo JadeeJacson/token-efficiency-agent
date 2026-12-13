@@ -1,0 +1,55 @@
+# 所有配置与 control 只差一个变量。单独选择题组能节省预算。
+[variants.control]
+budget = 1800
+
+[variants.patch]
+budget = 1800
+edit = "patch"
+
+[variants.head]
+budget = 1800
+truncate = "head"
+
+[variants.tail]
+budget = 1800
+truncate = "tail"
+
+[variants.offload]
+budget = 1800
+result = "file"
+
+[variants.drop]
+budget = 1800
+compression = "drop"
+
+[variants.extract]
+budget = 1800
+compression = "extract"
+
+[variants.session]
+budget = 1800
+memory = "session"
+
+[variants.persistent]
+budget = 1800
+memory = "persistent"
+
+[variants.relevant]
+budget = 1800
+memory = "relevant"
+
+[variants.retry]
+budget = 1800
+recovery = "retry"
+
+[variants.stop_repeat]
+budget = 1800
+repeat = "stop"
+
+[variants.grep]
+budget = 1800
+retrieval = "grep"
+
+[variants.vector]
+budget = 1800
+retrieval = "vector"

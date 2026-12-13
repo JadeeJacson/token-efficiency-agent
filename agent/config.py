@@ -110,7 +110,7 @@ def get_profile(cfg: dict, name: str) -> Profile:
 
     p = profiles[name]
     base_url = (os.getenv(p.get("base_url_env", "")) or p["base_url"]).rstrip("/")  # 去掉末尾斜杠，避免拼出 //chat
-    model = p["model"]
+    model = os.getenv(p.get("model_env", "")) or p["model"]
 
     # ---- api_key 解析：环境变量优先，配置文件兜底 ------------------------
     # 推荐方式：配置里写 api_key_env = "DEEPSEEK_API_KEY"，

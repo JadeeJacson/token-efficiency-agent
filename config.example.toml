@@ -44,3 +44,11 @@ api_key_env = "DASHSCOPE_API_KEY"
 enable_thinking = false
 # stream = true
 # include_usage = true  # 其他服务若不接受 stream_options 可关闭
+
+# 千问 Token Plan 的交互式客户端预设。和按量计费 Key 分开。
+[profiles.qwen-plan]
+base_url = "https://token-plan.maas.qianwenaiapi.com/compatible-mode/v1"
+base_url_env = "QWEN_TOKEN_PLAN_BASE_URL"
+model = "qwen3.8-flash"
+model_env = "QWEN_TOKEN_PLAN_MODEL"
+api_key_env = "QWEN_TOKEN_PLAN_API_KEY"
