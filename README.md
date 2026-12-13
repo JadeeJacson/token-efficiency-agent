@@ -1,85 +1,124 @@
-# mini-agent
+# Token Efficiency Agent
 
-一个用于学习的最小 AI agent：模型 + 循环 + 工具 + 上下文管理，原生 Python + httpx，零 Agent 框架。
+**减少上下文后，Agent 还能把任务做对吗？** 这个项目用 Python 实现工具调用循环，并通过可重复的对照实验追踪每次决策的代价。
 
-**[打开 Agent 实验室](docs/lab.md)** · [离线自检报告](docs/offline-check.md) · [第一组消融](lab/first.toml) · [第二组消融](lab/second.toml)
+[Max 与 Flash 难题对照](docs/models.md) · [第二轮配对实验](docs/paired.md) · [运行实验](docs/lab.md) · [离线检查报告](docs/offline-check.md) · [架构决策 ADR](docs/adr/README.md) · [源码讲解与演示](docs/interview.md) · [路线图](docs/roadmap.md)
 
-快速验证：`python -m lab.run --offline --matrix lab/first.toml --only control drop extract --group recall`
+## 从一次失败看项目
 
-**v0.2** · [Windows + Qwen 评测实操](docs/evaluation.md) · [40 道任务](evals/tasks.v1.jsonl) · [阶段路线与面试自测](docs/roadmap.md)
+任务要求先读两个文件，再拼出项目编号和第二个文件的末行。下表来自同一条 `recall-000` 离线探针。三组都读完两个文件，执行也都正常结束。
 
-不需要 API Key 的自检命令是 `python -m evals.run --offline`。模型实测需显式指定 `--profile`。
+| 如何处理较早的工具结果 | 最后一轮可见的工具正文字符数 | 固定脚本回答 | 终态判分 |
+|---|---:|---|---|
+| 保留全文 | 3,003 | `ID30884/X0` | 通过 |
+| 替换成占位符 | 1,503 | `UNKNOWN/X0` | 未通过 |
+| 按问题抽取相关行 | 1,540 | `ID30884/X0` | 通过 |
 
-## 快速开始
+与占位符相比，摘录多用了 37 个字符，保住了关键编号。**这个例子验证的是信息可见性。** 字符数只包括工具正文，固定脚本不会主动补读。真实模型的成功率、Token 用量和账单仍需单独测量。
 
-```bash
-# 1. 需要 Python 3.11+（用了标准库 tomllib）
-python3 --version
+### 无需 API Key 即可复现
 
-# 2. 安装唯一依赖
-pip install -r requirements.txt
+在仓库根目录使用 Python 3.11+。运行时第三方依赖只有 httpx。
 
-# 3. 准备配置
-cp config.example.toml config.toml   # 按需编辑 profile
-
-# 4. 把 API 密钥放进环境变量（不要写进文件）
-export DEEPSEEK_API_KEY=sk-你的密钥     # Linux / Mac
-# Windows PowerShell: $env:DEEPSEEK_API_KEY="sk-你的密钥"
-
-# 5. 跑起来
-python3 main.py
+```powershell
+python -m pip install -r requirements.txt
+python -m lab.run --offline --matrix lab/first.toml --only control drop extract --group recall --out eval-runs/recall-demo
+python -m lab.results eval-runs/recall-demo
+python -m evals.run --compare eval-runs/recall-demo/control eval-runs/recall-demo/drop
 ```
 
-## 常用命令
+这会对同一模板的 8 个输入运行 3 种策略。预期通过数依次为 **8、0、8**。打开 `eval-runs/recall-demo/trials.csv` 查看分项，再按[逐条演示](docs/interview.md)核对日志与终态。重复实验请使用新的输出目录。
 
-```bash
-python3 main.py --profile local    # 用 Ollama 本地模型
-python3 main.py --resume           # 恢复最近一次会话
-python3 main.py --trust            # 普通命令免确认（危险命令仍会问）
+## 跑过基础题后，试一次跨模块对照
+
+合约版本选对了，退款金额仍然可能算错。下面用两对结算题分别改变记忆选版和检索范围，检查关键条款移到下一行后，哪个改动能让任务恢复。
+
+```powershell
+python -m lab.run --offline --study pipeline --group settlement --seeds 2 --out eval-runs/settle-demo
+python -m lab.results eval-runs/settle-demo
 ```
 
-交互中：`/stats` `/thinking on|off|default` `/reasoning` `/stream` `/help` `/model` `/profile` `/trust` `/v` `/new` `/save` `/exit`；
-Ctrl+C 在工具执行中 = 取消该次执行，在提示符下 = 退出。
+这会在同一批题上跑四种配置，共 16 次离线尝试。打开 `effects.csv` 查看分层差异，`trials.csv` 定位每个错误字段。[第二轮指南](docs/paired.md)列出 7 个实验主题、19 个模板、默认 152 对任务，以及用真实模型复跑的方法。[离线结果](docs/paired-offline.csv)保留了全部 1,216 次固定脚本尝试的分层统计。
 
-## 结构
+## 第三轮 · Max 和 Flash 在同题上各能做对多少？
 
-```
-mini-agent/
-├── agent/
-│   ├── config.py   # profile 加载（密钥只走环境变量）
-│   ├── metrics.py  # 缓存、推理与用量统计
-│   ├── model.py    # OpenAI 兼容 API 的裸 HTTP 客户端
-│   ├── tools.py    # Tool 基类 + bash / read / write
-│   ├── policy.py   # 安全策略：allow / ask / deny 三档闸门
-│   ├── session.py  # JSONL 持久化 + 断点恢复
-│   └── loop.py     # Agent 主循环（心脏）
-├── evals/          # 题库、隔离运行、判分、比较、轨迹复核
-├── main.py         # CLI REPL（组装 + 交互）
-└── sessions/       # 会话记录（运行时生成）
+[模型实验手册](docs/models.md)覆盖 300 行台账上的组合优化、冲突排程和退款结算。可分别测试思考强度、Flash 辅助分类与压缩、纯规则筛选、前缀缓存和原生 Batch 文件回收。直接决策和真实工具循环分开统计。
+
+```powershell
+# 默认仅预览，无需密钥
+python -m lab.models --study compare --seeds 2
+python -m lab.models --study agent --only flash max max-compress --group portfolio --seeds 1
 ```
 
-## 设计决策（轻量 ADR）
+## 系统结构
 
-| # | 决策 | 备选方案 | 为什么 |
-|---|------|----------|--------|
-| 1 | 工具错误作为观察值返回，不抛异常 | fail-fast 崩溃 | agent 的价值就在自纠错；模型看到报错会自己改 |
-| 2 | 裸 httpx 调 API，不用 openai SDK | 用 SDK | 学习目的：亲手处理 tool_calls 协议、重试、错误码 |
-| 3 | 默认流式，允许关闭 | 整包等待 | 尽早显示内容，工具在确认整轮完整后才执行 |
-| 4 | 工具输出截断（砍中间留头尾），历史不总结 | 上下文总结压缩 | 总结引入第二次模型调用和新失败模式；截断免费且够用 |
-| 5 | JSONL 保存对话与事件 | 记录每个网络包 | 便于恢复和排查，动态提示和裁剪在请求时生成 |
-| 6 | 确认是循环层统一闸门，不是工具各自实现 | 每个工具自查 | 安全逻辑集中一处，加工具不会漏 |
-| 7 | 三档策略 + /trust 开关 | 纯黑名单 / 全部询问 | 黑名单会被绕过（太松），全问吵得没法用（太紧） |
-| 8 | 崩溃恢复：孤儿 tool_call 补合成结果 | 丢弃损坏会话 | 10 行代码处理 90% 的崩溃场景 |
-| 9 | 重复检测：连续相同调用注入点醒消息 | 直接终止 | 比终止温和，给模型一次自救机会 |
-| 10 | ui/confirm 用依赖注入（鸭子类型） | 循环里直接 print | 循环对传输方式无知，以后换 Web UI 零改动 |
+```mermaid
+flowchart TD
+    CLI["main.py 交互终端"] --> Loop["Agent.run 主循环"]
+    Eval["evals.run 文件任务"] --> Loop
+    Lab["lab.run 实验矩阵"] --> Exp["Experiment 实验策略"]
+    Exp --> Loop
+    Loop --> Model["模型客户端或离线脚本"]
+    Model --> Loop
+    Loop --> Tools["权限检查与工具执行"]
+    Tools --> Loop
+    Loop --> Events["会话与事件日志"]
+    Tools --> State["文件终态与操作记录"]
+    Events --> Grade["评测任务判分与汇总"]
+    State --> Grade
+```
 
-**诚实的安全边界**：policy.py 的静态模式匹配定位是「防模型手滑」，不是「防恶意」——`python -c`、编码命令都能绕过黑名单。真正的隔离靠沙箱（docker / 只读挂载 / seccomp），见 roadmap。
+图中展示多轮文件任务。BFCL 改编题只收集一次工具预测，不执行外部函数。不同入口使用不同的工作区、系统提示和判分条件，比较时应固定入口。
 
-## 后续计划
+| 想做什么 | 入口 | 适用范围 |
+|---|---|---|
+| 交互式读写和调试 | [main.py](main.py) | 本机目录，支持流式输出、用量、确认和会话恢复 |
+| 跑固定文件任务 | [evals.run](evals/run.py) | 每次在独立临时目录中执行受限读写，保留原件 |
+| 做组件消融 | [lab.run](lab/run.py) | 内存文件工具、受控故障、可组合策略、并发和续跑 |
+| 核对判分规则 | [lab.meta](lab/meta.py) | 用正确样本和定向错误检查误判、漏判 |
+| 收取外部客户端的单题产物 | [evals.desk](evals/desk.py) | 人工交互，只检查终态，与自建 Agent 分开统计 |
 
-见[版本路线](docs/roadmap.md)。交互会话和实验输出均可能包含文本与文件内容，请勿公开上传。
+### 连接模型
 
-## 依赖
+按 [Windows 与 Qwen 配置说明](docs/evaluation.md)设置对应的环境变量。下例使用已配置的本地 OpenAI 兼容服务，需提前启动服务并准备支持工具调用的模型。如需自定义模型，复制示例为 `config.toml` 并将下方的 `--config` 参数改为该文件。
 
-- Python 3.11+（低版本需 `pip install tomli`）
-- httpx（唯一第三方库）
+```powershell
+python main.py --config config.example.toml --profile local
+```
+
+- `/stats` 查看用量，`/stream` 切换传输，`/v` 切换工具输出详略。
+- `/thinking on|off|default` 调整兼容模型的请求选项，`/reasoning` 只改变思考片段的显示。
+- `/new` 开新会话，`/save` 显示日志路径，启动时加 `--resume` 恢复最近会话，`/help` 查看全部命令。
+
+**运行边界**　交互版可以读写真实文件并执行命令，静态确认策略不提供操作系统隔离。建议在专用工作目录运行，保留默认确认。自动评测只使用允许批量调用的服务，显式指定 `--profile` 可能产生费用。密钥放在本地环境变量中，会话和报告可能含明文资料，分享前先复核。
+
+## 如何组织实验
+
+[六个预设](lab/options.py)用于观察整体行为。要归因到单个模块，使用矩阵中只改变一个条件的对照组。
+
+| 想回答的问题 | 对照 | 先查什么 |
+|---|---|---|
+| 局部编辑能否减少整文件重写 | [control / patch](lab/first.toml) | edit 是否实际执行、最终文件是否一致 |
+| 截断会丢哪一段信息 | [head / tail / control](lab/first.toml) | 目标位置、截断次数、是否补读 |
+| 会话外的事实能否取回 | [session / persistent / relevant](lab/first.toml) | 是否注入了旧记录、是否选对事实 |
+| 按需加载时如何找工具 | [lazy / lazy_vector](lab/second.toml) | 注册的工具、发现次数、调用轮数 |
+| 提示回调并行是否值得 | [before_model / parallel_hooks](lab/second.toml) | 触发次数、合并顺序、端到端耗时 |
+
+[实验室手册](docs/lab.md)包含开关、题组选择、公开数据导入及续跑命令。[27 篇 ADR](docs/adr/README.md)解释这些选择的适用条件及代价。
+
+## 测试和证据
+
+```powershell
+python -m pip install pytest
+python -m pytest -q
+python -m evals.run --offline
+python -m lab.meta
+```
+
+- [核心题集](evals/tasks.v1.jsonl)有 40 道任务。[机制探针](lab/cases.py)默认从 13 个模板生成 104 个输入。
+- [离线检查](docs/offline-check.md)记录了 3,952 次固定脚本尝试及[分组结果](docs/offline-by-group.csv)。其中包含对照组和预期失败，不能据此给模型排名。
+- 默认元评测有 991 个构造样本。按[导入说明](docs/lab.md)加入 32 道 BFCL 与 64 道 GSM8K 改编题后，共有 1,599 个判分自检样本。两个公开集都改变了评测协议，成绩不与官方榜单对比。
+
+## 继续阅读
+
+[设计与选型](docs/adr/README.md) · [两段现场演示和面试追问](docs/interview.md) · [项目经历与证据清单](docs/resume.md) · [概念笔记](docs/agent-concepts/) · [后续阶段](docs/roadmap.md)

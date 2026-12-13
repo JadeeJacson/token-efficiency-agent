@@ -68,8 +68,14 @@ def same_file(name, expected, actual):
         return False
     if name.endswith(".json"):
         # 对象键顺序和排版不重要，布尔值和整数不能混同。
+        def unique(pairs):
+            obj = dict(pairs)
+            if len(obj) != len(pairs):
+                raise ValueError("JSON 对象含重复字段")
+            return obj
+
         def canonical(text):
-            return json.dumps(json.loads(text), sort_keys=True, allow_nan=False)
+            return json.dumps(json.loads(text, object_pairs_hook=unique), sort_keys=True, allow_nan=False)
         try:
             return canonical(expected) == canonical(actual)
         except (ValueError, RecursionError):

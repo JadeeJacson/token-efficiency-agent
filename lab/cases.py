@@ -62,6 +62,12 @@ def probes(n=8):
 def cases(source, n):
     if source == "core":
         rows = load_cases()
+    elif source == "hard":
+        from .hard import hard
+        rows = list(hard(n))
+    elif source == "paired":
+        from .paired import paired
+        rows = list(paired(n))
     elif source == "probes":
         rows = list(probes(n))
     else:
@@ -107,10 +113,29 @@ def assess(task, result):
     if "answer" in task:
         checks["answer"] = result["answer"].strip() == task["answer"]
     for path, expected in outputs.items():
-        checks["file:"+path] = same_file(path, expected, changes.get(path))
+        actual = changes.get(path)
+        checks["file:"+path] = (actual == expected if path in task.get("exact", [])
+                                else same_file(path, expected, actual))
+        if task.get("pair") and path.endswith(".json"):
+            # 文件级规则仍拒绝重复键、多余字段。逐字段检查用于定位错误。
+            try:
+                obj = json.loads(actual or "{}")
+            except (ValueError, RecursionError):
+                obj = {}
+            for key, value in json.loads(expected).items():
+                got = obj.get(key) if isinstance(obj, dict) else None
+                checks[f"field:{path}.{key}"] = type(value) is type(got) and value == got
     seen = [p for t,p,ok in actions if ok and t == "read"]
     for path in task.get("reads", []):
         checks["read:"+path] = path in seen
+    for path in task.get("must_read", []):
+        checks["read_ok:"+path] = path in result.get("read_ok", [])
+    for path in task.get("must_fail", []):
+        checks["read_failed:"+path] = path in result.get("read_failed", [])
     if task.get("read_order"):
-        checks["order"] = list(dict.fromkeys(seen))[:len(task["reads"])] == task["reads"]
+        required = task["reads"]
+        checks["order"] = list(dict.fromkeys(seen))[:len(required)] == required
+        if "must_read" in task:
+            sequence = result.get("read_sequence", [])
+            checks["evidence_order"] = list(dict.fromkeys(sequence))[:len(required)] == required
     return checks

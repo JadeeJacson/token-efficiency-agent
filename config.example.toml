@@ -52,3 +52,20 @@ base_url_env = "QWEN_TOKEN_PLAN_BASE_URL"
 model = "qwen3.8-flash"
 model_env = "QWEN_TOKEN_PLAN_MODEL"
 api_key_env = "QWEN_TOKEN_PLAN_API_KEY"
+
+# 标准百炼服务的难题对照组。独立于交互套餐，仅在显式指定时运行。
+[profiles.flash38]
+base_url = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+base_url_env = "DASHSCOPE_BASE_URL"
+model = "qwen3.8-flash"
+api_key_env = "DASHSCOPE_API_KEY"
+enable_thinking = true
+reasoning_effort = "low"
+
+[profiles.max38]
+base_url = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+base_url_env = "DASHSCOPE_BASE_URL"
+model = "qwen3.8-max"
+api_key_env = "DASHSCOPE_API_KEY"
+enable_thinking = true
+reasoning_effort = "low"
