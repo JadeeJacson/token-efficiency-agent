@@ -114,3 +114,39 @@ def test_profile_and_validation(monkeypatch):
         resolve("base", {"memory":"typo"})
     with pytest.raises(ValueError):
         resolve("base", {"turns":0})
+
+
+def test_local_api_batch_regrade(tmp_path, monkeypatch):
+    from lab.results import export
+    from http.server import HTTPServer, BaseHTTPRequestHandler
+    from threading import Thread
+    requests = []
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            requests.append(request)
+            msg = {"role":"assistant", "content":"READY"}
+            data = {"choices":[{"message":msg,"finish_reason":"stop"}],
+                    "usage":{"prompt_tokens":11,"completion_tokens":3}}
+            self.send_response(200)
+            self.send_header("Content-Type","application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(data).encode())
+    with HTTPServer(("127.0.0.1",0), Handler) as server:
+        monkeypatch.setenv("NO_PROXY","localhost,127.0.0.1")
+        config = tmp_path/"config.toml"
+        config.write_text(f'[profiles.fake]\nbase_url="http://127.0.0.1:{server.server_port}/v1"\nmodel="local"\napi_key="stub"\nstream=false\n')
+        root = tmp_path/"data"
+        monkeypatch.setattr(sys, "argv", ["run","--config",str(config),"--profile","fake","--suite","core",
+            "--matrix",str(Path(__file__).parents[1]/"lab/first.toml"),"--only","control","patch",
+            "--limit","1","--out",str(root)])
+        Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            main()
+        finally:
+            server.shutdown()
+    assert len(requests)==2
+    assert sorted(len(r["tools"]) for r in requests)==[2,3]
+    rows = export(root)
+    assert len(rows)==2 and all(r["regraded"] and r["tokens_total"]==14 for r in rows)
+    assert "stub" not in (root/"patch"/"report.json").read_text(encoding="utf-8")

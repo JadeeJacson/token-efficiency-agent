@@ -2,6 +2,10 @@
 
 一个用于学习的最小 AI agent：模型 + 循环 + 工具 + 上下文管理，原生 Python + httpx，零 Agent 框架。
 
+**[打开 Agent 实验室](docs/lab.md)** · [离线自检报告](docs/offline-check.md) · [第一组消融](lab/first.toml) · [第二组消融](lab/second.toml)
+
+快速验证：`python -m lab.run --offline --matrix lab/first.toml --only control drop extract --group recall`
+
 **v0.2** · [Windows + Qwen 评测实操](docs/evaluation.md) · [40 道任务](evals/tasks.v1.jsonl) · [阶段路线与面试自测](docs/roadmap.md)
 
 不需要 API Key 的自检命令是 `python -m evals.run --offline`。模型实测需显式指定 `--profile`。

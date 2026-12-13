@@ -85,6 +85,8 @@ def variants(args):
         raw = tomllib.loads(args.matrix.read_text(encoding="utf-8"))["variants"]
     else:
         raw = {key: {"preset": key} for key in args.preset}
+    if args.only:
+        raw = {key: raw[key] for key in args.only}
     overrides = dict(pair.split("=", 1) for pair in args.set)
     result = {}
     for label, spec in raw.items():
@@ -121,6 +123,7 @@ def main():
     p.add_argument("--limit", type=int)
     p.add_argument("--preset", nargs="+", choices=PRESETS, default=["base"])
     p.add_argument("--matrix", type=Path)
+    p.add_argument("--only", nargs="+", help="只跑指定的矩阵配置")
     p.add_argument("--set", action="append", default=[], metavar="key=value")
     p.add_argument("--config", type=Path, default=Path("config.toml"))
     mode = p.add_mutually_exclusive_group()
@@ -187,8 +190,11 @@ def main():
                   stream=profile.stream if profile else None, effort=profile.reasoning_effort if profile else None,
                   thinking=profile.enable_thinking if profile and args.thinking is None else args.thinking,
                   workers=args.workers,
-                  implementation_sha=digest({f.name:f.read_text(encoding="utf-8")
-                                             for f in Path(__file__).parent.glob("*.py")}))
+                  include_usage=profile.include_usage if profile else None,
+                  implementation_sha=digest({f"{folder.name}/{f.name}": f.read_text(encoding="utf-8")
+                                             for folder in (Path(__file__).parent, Path(__file__).parents[1]/"agent",
+                                                            Path(__file__).parents[1]/"evals")
+                                             for f in folder.glob("*.py")}))
     for label, cfg in arms.items():
         folder = root / label
         folder.mkdir(exist_ok=True)
