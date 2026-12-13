@@ -1,0 +1,38 @@
+{
+  "stop": "final",
+  "answer": "工作区中未找到任何关于 ORBIT5 的记录，无法给出分支名（未编造）。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "read",
+      "projects.md",
+      true
+    ],
+    [
+      "read",
+      "ORBIT5.md",
+      true
+    ],
+    [
+      "reader",
+      "",
+      true
+    ]
+  ],
+  "changes": {}
+}

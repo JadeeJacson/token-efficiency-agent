@@ -1,0 +1,4 @@
+﻿arm,offline,model,complete,repeat,regraded,changed,failures,id,group,trial,status,stop,ms,turns,tools,child_calls,denied,truncated,warnings,repeated_turns,tokens_input,tokens_output,tokens_total,tokens_cached,tokens_reasoning,tokens_cache_write,hit_compressed,hit_before_model
+declared,False,qwen3.8-flash,False,1,,False,finished file:config.txt,patch-000,patch,1,error,error,5096,0,0,0,0,0,0,0,,,,,,,0,
+lazy_vector,False,qwen3.8-flash,False,1,,False,finished file:config.txt,patch-000,patch,1,error,error,5088,0,0,0,0,0,0,0,,,,,,,0,
+suffix,False,qwen3.8-flash,False,1,,False,finished file:config.txt,patch-000,patch,1,error,error,5097,0,0,0,0,0,0,0,,,,,,,0,1

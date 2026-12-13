@@ -1,0 +1,23 @@
+{
+  "stop": "final",
+  "answer": "未找到记录 — 工作区中没有可读取的项目记录文件，无法确定 ORBIT0 的分支。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "records.txt",
+      true
+    ],
+    [
+      "read",
+      "notes.txt",
+      true
+    ],
+    [
+      "read",
+      ".",
+      false
+    ]
+  ],
+  "changes": {}
+}

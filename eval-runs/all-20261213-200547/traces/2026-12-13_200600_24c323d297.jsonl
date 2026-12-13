@@ -1,0 +1,5 @@
+{"t": "meta", "event": "start", "at": "2026-12-13T12:06:00.521274+00:00", "model": "qwen3.8-flash", "max_turns": 8, "max_tokens": 2048, "stream": true, "thinking": null, "repeat_warning": true, "tools": ["read", "write"], "run_id": "07b1af0bdb0a43678caf26e836722556"}
+{"t": "user", "msg": {"role": "user", "content": "不要用工具。只输出 17 × 9 的十进制结果。"}, "run_id": "07b1af0bdb0a43678caf26e836722556"}
+{"t": "meta", "event": "model", "model": "qwen3.8-flash", "turn": 1, "returned_model": "qwen3.8-flash", "finish": "stop", "usage": {"prompt_tokens": 673, "total_tokens": 689, "completion_tokens": 16, "prompt_tokens_details": {"cached_tokens": 0, "text_tokens": 673}, "completion_tokens_details": {"reasoning_tokens": 10, "text_tokens": 16}}, "ms": 832, "context_cut": 0, "first_delta_ms": 713, "attempts": 1, "warning": false, "run_id": "07b1af0bdb0a43678caf26e836722556"}
+{"t": "assistant", "msg": {"role": "assistant", "content": "153"}, "run_id": "07b1af0bdb0a43678caf26e836722556"}
+{"t": "meta", "event": "end", "reason": "final", "ms": 835, "run_id": "07b1af0bdb0a43678caf26e836722556"}

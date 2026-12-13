@@ -1,0 +1,25 @@
+{
+  "stop": "final",
+  "answer": "已完成。将第 2 行独立的 `active=off` 改为 `active=on`，原位保存。由于第 3 行 `mirror_active=off` 包含相同子串，我在替换时加入了上下文锚定，确保仅修改第 2 行。\n\n当前内容：\n```\nproject=ORBIT1\nactive=on\nmirror_active=off\ntag=ID22204\n```\n\n其余各行均未改动。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "config.txt",
+      true
+    ],
+    [
+      "edit",
+      "config.txt",
+      true
+    ],
+    [
+      "read",
+      "config.txt",
+      true
+    ]
+  ],
+  "changes": {
+    "config.txt": "project=ORBIT1\nactive=on\nmirror_active=off\ntag=ID22204"
+  }
+}

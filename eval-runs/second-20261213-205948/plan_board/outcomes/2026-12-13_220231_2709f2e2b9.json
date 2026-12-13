@@ -1,0 +1,13 @@
+{
+  "stop": "final",
+  "answer": "工作区中未找到关于项目 ORBIT7 的任何记录，无法确定分支名。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      ".",
+      false
+    ]
+  ],
+  "changes": {}
+}

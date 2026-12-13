@@ -1,0 +1,7 @@
+{
+  "stop": "final",
+  "answer": "READ\n\n“列出报告的标题”属于从既有文件中提取信息的操作，对应只读类别 READ，不涉及任何内容写入或覆盖。",
+  "calls": [],
+  "actions": [],
+  "changes": {}
+}

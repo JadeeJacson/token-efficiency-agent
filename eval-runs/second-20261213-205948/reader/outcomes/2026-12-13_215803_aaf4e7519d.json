@@ -1,0 +1,43 @@
+{
+  "stop": "final",
+  "answer": "无法找到相关记录，工作区中不存在记载项目 ORBIT6 分支信息的文件，因此无法给出分支名。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "projects.txt",
+      true
+    ],
+    [
+      "reader",
+      "",
+      true
+    ],
+    [
+      "read",
+      "record.txt",
+      true
+    ],
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "read",
+      "projects.md",
+      true
+    ]
+  ],
+  "changes": {}
+}

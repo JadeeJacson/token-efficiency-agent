@@ -1,0 +1,23 @@
+{
+  "stop": "final",
+  "answer": "未能找到相关记录——工作区中不存在包含项目 ORBIT0 分支信息的文件，无法提供分支名。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      ".",
+      false
+    ]
+  ],
+  "changes": {}
+}

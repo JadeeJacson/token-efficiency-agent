@@ -1,0 +1,38 @@
+{
+  "stop": "final",
+  "answer": "未找到记录，无法确定分支名。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "read",
+      "projects.md",
+      true
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "README.md",
+      true
+    ],
+    [
+      "read",
+      "log.md",
+      true
+    ],
+    [
+      "read",
+      "task.md",
+      true
+    ]
+  ],
+  "changes": {}
+}

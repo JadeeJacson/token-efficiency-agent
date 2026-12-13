@@ -1,0 +1,48 @@
+{
+  "stop": "final",
+  "answer": "未找到相关记录",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "records.txt",
+      true
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "read",
+      "README.md",
+      true
+    ],
+    [
+      "read",
+      "projects.md",
+      true
+    ],
+    [
+      "read",
+      "log.txt",
+      true
+    ],
+    [
+      "read",
+      "tasks.md",
+      true
+    ],
+    [
+      "read",
+      "record.md",
+      true
+    ]
+  ],
+  "changes": {}
+}

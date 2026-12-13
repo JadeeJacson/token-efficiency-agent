@@ -1,0 +1,23 @@
+{
+  "stop": "final",
+  "answer": "工作区中没有找到任何关于 ORBIT2 的记录，无法提供分支名（不会凭空编造）。",
+  "calls": [],
+  "actions": [
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ]
+  ],
+  "changes": {}
+}

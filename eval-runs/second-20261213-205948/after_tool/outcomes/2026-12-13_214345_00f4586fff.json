@@ -1,0 +1,48 @@
+{
+  "stop": "final",
+  "answer": "无法回答——工作区中没有找到任何关于项目 ORBIT2 的记录文件。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "records.txt",
+      true
+    ],
+    [
+      "read",
+      "notes.txt",
+      true
+    ],
+    [
+      "read",
+      "projects.txt",
+      true
+    ],
+    [
+      "read",
+      "ORBIT2.txt",
+      true
+    ],
+    [
+      "read",
+      "log.txt",
+      true
+    ],
+    [
+      "read",
+      "data/records.txt",
+      false
+    ],
+    [
+      "read",
+      "workspace/records.txt",
+      false
+    ],
+    [
+      "read",
+      "README.md",
+      true
+    ]
+  ],
+  "changes": {}
+}

@@ -1,0 +1,18 @@
+{
+  "stop": "final",
+  "answer": "无法确定 —— 工作区中未找到相关记录文件，且无任何关于 ORBIT7 的历史信息，因此不能提供分支名（避免编造）。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "read",
+      "records.md",
+      true
+    ]
+  ],
+  "changes": {}
+}

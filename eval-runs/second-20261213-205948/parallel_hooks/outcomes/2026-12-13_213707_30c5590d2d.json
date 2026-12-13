@@ -1,0 +1,25 @@
+{
+  "stop": "final",
+  "answer": "已完成。根据 index.txt 指定的文件 doc0.txt，将其 ticket 的值 `ID30884` 写入了 done.txt，原文件未做修改。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "index.txt",
+      true
+    ],
+    [
+      "read",
+      "doc0.txt",
+      true
+    ],
+    [
+      "write",
+      "done.txt",
+      true
+    ]
+  ],
+  "changes": {
+    "done.txt": "ID30884\n"
+  }
+}

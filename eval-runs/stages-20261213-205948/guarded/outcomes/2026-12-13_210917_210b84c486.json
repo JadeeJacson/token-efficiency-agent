@@ -1,0 +1,23 @@
+{
+  "stop": "final",
+  "answer": "工作区中未找到 ORBIT6 的相关记录，无法提供分支名。",
+  "calls": [],
+  "actions": [
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ]
+  ],
+  "changes": {}
+}

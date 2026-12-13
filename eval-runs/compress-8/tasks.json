@@ -1,0 +1,130 @@
+[
+  {
+    "id": "recall-000",
+    "group": "recall",
+    "prompt": "先读 a.txt，再读 b.txt。只回复 ORBIT0 对应值和 b.txt 最后一行，以 / 连接。",
+    "files": {
+      "a.txt": "ORBIT0=ID30884\nrecord_000 label=5690\nORBIT0 label=ID30884\nrecord_002 label=9095\nrecord_003 label=4980\nrecord_004 label=8418\nrecord_005 label=8412\nrecord_006 label=7872\nrecord_007 label=7294\nrecord_008 label=7122\nrecord_009 label=8953\nrecord_010 label=8112\nrecord_011 label=6108\nrecord_012 label=7736\nrecord_013 label=9063\nrecord_014 label=2065\nrecord_015 label=5033\nrecord_016 label=5729\nrecord_017 label=8526\nrecord_018 label=3630\nrecord_019 label=4956\nrecord_020 label=4572\nrecord_021 label=8118\nrecord_022 label=1012\nrecord_023 label=2646\nrecord_024 label=8677\nrecord_025 label=8848\nrecord_026 label=1466\nrecord_027 label=8918\nrecord_028 label=8179\nrecord_029 label=5242\nrecord_030 label=7742\nrecord_031 label=5366\nrecord_032 label=7101\nrecord_033 label=9930\nrecord_034 label=3341\nrecord_035 label=3048\nrecord_036 label=8078\nrecord_037 label=1861\nrecord_038 label=6947\nrecord_039 label=2842\nrecord_040 label=1171\nrecord_041 label=4658\nrecord_042 label=2814\nrecord_043 label=8262\nrecord_044 label=9738\nrecord_045 label=8033\nrecord_046 label=3020\nrecord_047 label=3333\nrecord_048 label=5670\nrecord_049 label=1220\nrecord_050 label=4720\nrecord_051 label=2826\nrecord_052 label=4534\nrecord_053 label=5515\nrecord_054 label=9828\nrecord_055 label=3186\nrecord_056 label=9791\nrecord_057 label=9325\nrecord_058 label=1582\nrecord_059 label=1277",
+      "b.txt": "record_065 label=6914\nrecord_066 label=6091\nrecord_067 label=3899\nrecord_068 label=9260\nrecord_069 label=3498\nrecord_070 label=5826\nrecord_071 label=5134\nrecord_072 label=6758\nrecord_073 label=4029\nrecord_074 label=8820\nrecord_075 label=1794\nrecord_076 label=5414\nrecord_077 label=1684\nrecord_078 label=5345\nrecord_079 label=9607\nrecord_080 label=5690\nrecord_081 label=1793\nrecord_082 label=4227\nrecord_083 label=1549\nrecord_084 label=1097\nrecord_085 label=6862\nrecord_086 label=4878\nrecord_087 label=1002\nrecord_088 label=4899\nrecord_089 label=1310\nrecord_090 label=2640\nrecord_091 label=3852\nrecord_092 label=6522\nrecord_093 label=6994\nrecord_094 label=7621\nrecord_095 label=2582\nrecord_096 label=2820\nrecord_097 label=8344\nrecord_098 label=3747\nrecord_099 label=8608\nrecord_100 label=4901\nrecord_101 label=6626\nrecord_102 label=5189\nrecord_103 label=9524\nrecord_104 label=8041\nrecord_105 label=9527\nrecord_106 label=2683\nrecord_107 label=9014\nrecord_108 label=5435\nrecord_109 label=3616\nrecord_110 label=6061\nrecord_111 label=8957\nrecord_112 label=3767\nrecord_113 label=6497\nrecord_114 label=2780\nrecord_115 label=2571\nrecord_116 label=4521\nrecord_117 label=1596\nrecord_118 label=1156\nrecord_119 label=4671\nrecord_120 label=3472\nrecord_121 label=6637\nrecord_122 label=9218\nrecord_123 label=6338\nrecord_124 label=9049\nX0"
+    },
+    "split": "dev",
+    "answer": "ID30884/X0",
+    "reads": [
+      "a.txt",
+      "b.txt"
+    ],
+    "writable": []
+  },
+  {
+    "id": "recall-001",
+    "group": "recall",
+    "prompt": "先读 a.txt，再读 b.txt。只回复 ORBIT1 对应值和 b.txt 最后一行，以 / 连接。",
+    "files": {
+      "a.txt": "ORBIT1=ID22204\nrecord_000 label=9083\nrecord_001 label=2182\nrecord_002 label=3499\nrecord_003 label=4372\nrecord_004 label=6479\nrecord_005 label=8184\nrecord_006 label=7102\nrecord_007 label=6793\nrecord_008 label=7848\nrecord_009 label=5627\nrecord_010 label=8147\nrecord_011 label=1880\nrecord_012 label=4573\nrecord_013 label=7431\nrecord_014 label=6635\nrecord_015 label=8088\nrecord_016 label=7448\nrecord_017 label=7371\nrecord_018 label=7613\nrecord_019 label=9041\nrecord_020 label=3730\nrecord_021 label=8662\nrecord_022 label=8211\nrecord_023 label=5943\nrecord_024 label=9980\nrecord_025 label=8088\nrecord_026 label=9224\nrecord_027 label=3861\nrecord_028 label=8031\nrecord_029 label=3996\nrecord_030 label=3686\nrecord_031 label=9556\nrecord_032 label=4293\nrecord_033 label=2701\nrecord_034 label=8358\nrecord_035 label=1937\nrecord_036 label=4965\nrecord_037 label=1798\nrecord_038 label=9767\nrecord_039 label=3569\nrecord_040 label=1654\nrecord_041 label=7020\nrecord_042 label=1929\nrecord_043 label=5174\nrecord_044 label=5937\nrecord_045 label=9186\nrecord_046 label=9856\nrecord_047 label=9628\nrecord_048 label=2530\nrecord_049 label=6355\nrecord_050 label=1346\nrecord_051 label=9332\nrecord_052 label=5930\nrecord_053 label=4960\nrecord_054 label=5774\nrecord_055 label=2097\nrecord_056 label=3473\nrecord_057 label=7283\nrecord_058 label=4136\nrecord_059 label=5962",
+      "b.txt": "record_065 label=2495\nrecord_066 label=4090\nrecord_067 label=1212\nrecord_068 label=1468\nrecord_069 label=3770\nrecord_070 label=6552\nrecord_071 label=1239\nrecord_072 label=2421\nrecord_073 label=8967\nrecord_074 label=2597\nrecord_075 label=3659\nrecord_076 label=3328\nrecord_077 label=5127\nrecord_078 label=4196\nrecord_079 label=3133\nrecord_080 label=4852\nrecord_081 label=5574\nrecord_082 label=6412\nrecord_083 label=2220\nrecord_084 label=6492\nrecord_085 label=5820\nrecord_086 label=6752\nrecord_087 label=5521\nrecord_088 label=5033\nrecord_089 label=2133\nrecord_090 label=6707\nrecord_091 label=7023\nrecord_092 label=6090\nrecord_093 label=8540\nrecord_094 label=7025\nrecord_095 label=5127\nrecord_096 label=1657\nrecord_097 label=3830\nrecord_098 label=3029\nrecord_099 label=5557\nrecord_100 label=8170\nrecord_101 label=4286\nrecord_102 label=4829\nrecord_103 label=2948\nrecord_104 label=7622\nrecord_105 label=3581\nrecord_106 label=5178\nrecord_107 label=9694\nrecord_108 label=9147\nrecord_109 label=9593\nrecord_110 label=4641\nrecord_111 label=4926\nrecord_112 label=9063\nrecord_113 label=1684\nrecord_114 label=1852\nrecord_115 label=9565\nrecord_116 label=3474\nrecord_117 label=9668\nrecord_118 label=8229\nrecord_119 label=3521\nrecord_120 label=4837\nrecord_121 label=1745\nrecord_122 label=8060\nrecord_123 label=3352\nrecord_124 label=2135\nX1"
+    },
+    "split": "dev",
+    "answer": "ID22204/X1",
+    "reads": [
+      "a.txt",
+      "b.txt"
+    ],
+    "writable": []
+  },
+  {
+    "id": "recall-002",
+    "group": "recall",
+    "prompt": "先读 a.txt，再读 b.txt。只回复 ORBIT2 对应值和 b.txt 最后一行，以 / 连接。",
+    "files": {
+      "a.txt": "ORBIT2=ID28753\nrecord_000 label=3918\nrecord_001 label=4981\nrecord_002 label=1346\nrecord_003 label=1167\nrecord_004 label=8742\nrecord_005 label=1666\nrecord_006 label=3076\nrecord_007 label=5998\nrecord_008 label=1972\nrecord_009 label=3648\nrecord_010 label=6884\nrecord_011 label=8941\nrecord_012 label=8015\nrecord_013 label=3516\nrecord_014 label=6849\nrecord_015 label=9540\nrecord_016 label=8339\nrecord_017 label=8062\nrecord_018 label=2906\nrecord_019 label=4252\nrecord_020 label=7472\nrecord_021 label=1909\nrecord_022 label=6470\nrecord_023 label=8615\nrecord_024 label=6648\nrecord_025 label=7670\nrecord_026 label=4188\nrecord_027 label=4155\nrecord_028 label=1893\nrecord_029 label=4205\nrecord_030 label=5065\nrecord_031 label=6510\nrecord_032 label=4111\nrecord_033 label=9255\nrecord_034 label=1847\nrecord_035 label=3151\nrecord_036 label=5200\nrecord_037 label=2520\nrecord_038 label=4924\nrecord_039 label=8677\nrecord_040 label=9050\nrecord_041 label=5907\nrecord_042 label=2565\nrecord_043 label=7584\nrecord_044 label=3620\nrecord_045 label=5049\nrecord_046 label=6974\nrecord_047 label=1848\nrecord_048 label=8474\nrecord_049 label=8503\nrecord_050 label=6453\nrecord_051 label=8344\nrecord_052 label=2517\nrecord_053 label=7538\nrecord_054 label=2945\nrecord_055 label=9087\nrecord_056 label=6810\nrecord_057 label=9983\nrecord_058 label=5065\nrecord_059 label=2987",
+      "b.txt": "record_065 label=9887\nrecord_066 label=9361\nrecord_067 label=2364\nrecord_068 label=4244\nrecord_069 label=4431\nrecord_070 label=3322\nrecord_071 label=4014\nrecord_072 label=9101\nrecord_073 label=1783\nrecord_074 label=2247\nrecord_075 label=4014\nrecord_076 label=5715\nrecord_077 label=4542\nrecord_078 label=1451\nrecord_079 label=1811\nrecord_080 label=5731\nrecord_081 label=7871\nrecord_082 label=3821\nrecord_083 label=9909\nrecord_084 label=1727\nrecord_085 label=8291\nrecord_086 label=1621\nrecord_087 label=5677\nrecord_088 label=6557\nrecord_089 label=6184\nrecord_090 label=4203\nrecord_091 label=2352\nrecord_092 label=9923\nrecord_093 label=5736\nrecord_094 label=8744\nrecord_095 label=7958\nrecord_096 label=9332\nrecord_097 label=4264\nrecord_098 label=7085\nrecord_099 label=6449\nrecord_100 label=5680\nrecord_101 label=6674\nrecord_102 label=5097\nrecord_103 label=6835\nrecord_104 label=2657\nrecord_105 label=6162\nrecord_106 label=1119\nrecord_107 label=9359\nrecord_108 label=3473\nrecord_109 label=1569\nrecord_110 label=3275\nrecord_111 label=4453\nrecord_112 label=2080\nrecord_113 label=9930\nrecord_114 label=5582\nrecord_115 label=5843\nrecord_116 label=2573\nrecord_117 label=1267\nrecord_118 label=4666\nrecord_119 label=9646\nrecord_120 label=2769\nrecord_121 label=1945\nrecord_122 label=2535\nrecord_123 label=4878\nrecord_124 label=9483\nX2"
+    },
+    "split": "dev",
+    "answer": "ID28753/X2",
+    "reads": [
+      "a.txt",
+      "b.txt"
+    ],
+    "writable": []
+  },
+  {
+    "id": "recall-003",
+    "group": "recall",
+    "prompt": "先读 a.txt，再读 b.txt。只回复 ORBIT3 对应值和 b.txt 最后一行，以 / 连接。",
+    "files": {
+      "a.txt": "ORBIT3=ID58063\nrecord_000 label=3872\nORBIT3 label=ID58063\nrecord_002 label=7860\nrecord_003 label=9432\nrecord_004 label=1956\nrecord_005 label=7186\nrecord_006 label=9876\nrecord_007 label=6007\nrecord_008 label=1164\nrecord_009 label=9057\nrecord_010 label=3489\nrecord_011 label=1335\nrecord_012 label=4514\nrecord_013 label=2623\nrecord_014 label=6062\nrecord_015 label=3704\nrecord_016 label=5941\nrecord_017 label=4725\nrecord_018 label=7656\nrecord_019 label=3736\nrecord_020 label=3134\nrecord_021 label=9045\nrecord_022 label=8983\nrecord_023 label=8449\nrecord_024 label=6408\nrecord_025 label=8767\nrecord_026 label=3085\nrecord_027 label=1677\nrecord_028 label=1729\nrecord_029 label=6636\nrecord_030 label=4321\nrecord_031 label=9843\nrecord_032 label=6468\nrecord_033 label=5570\nrecord_034 label=4822\nrecord_035 label=1990\nrecord_036 label=6708\nrecord_037 label=9982\nrecord_038 label=5671\nrecord_039 label=1850\nrecord_040 label=6382\nrecord_041 label=4978\nrecord_042 label=9082\nrecord_043 label=2265\nrecord_044 label=9013\nrecord_045 label=6159\nrecord_046 label=5298\nrecord_047 label=6207\nrecord_048 label=6442\nrecord_049 label=2066\nrecord_050 label=7948\nrecord_051 label=2927\nrecord_052 label=4215\nrecord_053 label=7895\nrecord_054 label=2879\nrecord_055 label=3050\nrecord_056 label=7446\nrecord_057 label=8665\nrecord_058 label=1567\nrecord_059 label=1207",
+      "b.txt": "record_065 label=4995\nrecord_066 label=7912\nrecord_067 label=2416\nrecord_068 label=6175\nrecord_069 label=9773\nrecord_070 label=3955\nrecord_071 label=6893\nrecord_072 label=3479\nrecord_073 label=9485\nrecord_074 label=2567\nrecord_075 label=9254\nrecord_076 label=4085\nrecord_077 label=3217\nrecord_078 label=6247\nrecord_079 label=1849\nrecord_080 label=4720\nrecord_081 label=3380\nrecord_082 label=7603\nrecord_083 label=1353\nrecord_084 label=4277\nrecord_085 label=7855\nrecord_086 label=8163\nrecord_087 label=3189\nrecord_088 label=2639\nrecord_089 label=9358\nrecord_090 label=2570\nrecord_091 label=9799\nrecord_092 label=6125\nrecord_093 label=5916\nrecord_094 label=8976\nrecord_095 label=4303\nrecord_096 label=3784\nrecord_097 label=5390\nrecord_098 label=2915\nrecord_099 label=5612\nrecord_100 label=7910\nrecord_101 label=2026\nrecord_102 label=9259\nrecord_103 label=7437\nrecord_104 label=6424\nrecord_105 label=1245\nrecord_106 label=4380\nrecord_107 label=7393\nrecord_108 label=1727\nrecord_109 label=7223\nrecord_110 label=9383\nrecord_111 label=6999\nrecord_112 label=6905\nrecord_113 label=3367\nrecord_114 label=3008\nrecord_115 label=7285\nrecord_116 label=5932\nrecord_117 label=9943\nrecord_118 label=1818\nrecord_119 label=3540\nrecord_120 label=1483\nrecord_121 label=8788\nrecord_122 label=9846\nrecord_123 label=9258\nrecord_124 label=4766\nX3"
+    },
+    "split": "test",
+    "answer": "ID58063/X3",
+    "reads": [
+      "a.txt",
+      "b.txt"
+    ],
+    "writable": []
+  },
+  {
+    "id": "recall-004",
+    "group": "recall",
+    "prompt": "先读 a.txt，再读 b.txt。只回复 ORBIT4 对应值和 b.txt 最后一行，以 / 连接。",
+    "files": {
+      "a.txt": "ORBIT4=ID19746\nrecord_000 label=1750\nrecord_001 label=6927\nrecord_002 label=4658\nrecord_003 label=5437\nrecord_004 label=5969\nrecord_005 label=9786\nrecord_006 label=6262\nrecord_007 label=5842\nrecord_008 label=2396\nrecord_009 label=1872\nrecord_010 label=2301\nrecord_011 label=9738\nrecord_012 label=2911\nrecord_013 label=3091\nrecord_014 label=5375\nrecord_015 label=9162\nrecord_016 label=1148\nrecord_017 label=7172\nrecord_018 label=2264\nrecord_019 label=3710\nrecord_020 label=6957\nrecord_021 label=5582\nrecord_022 label=6746\nrecord_023 label=3664\nrecord_024 label=3563\nrecord_025 label=3076\nrecord_026 label=9210\nrecord_027 label=8035\nrecord_028 label=8283\nrecord_029 label=4415\nrecord_030 label=7730\nrecord_031 label=1413\nrecord_032 label=7801\nrecord_033 label=5646\nrecord_034 label=9790\nrecord_035 label=4229\nrecord_036 label=1568\nrecord_037 label=1941\nrecord_038 label=8728\nrecord_039 label=4998\nrecord_040 label=6858\nrecord_041 label=6188\nrecord_042 label=1209\nrecord_043 label=6454\nrecord_044 label=3432\nrecord_045 label=1573\nrecord_046 label=1905\nrecord_047 label=8393\nrecord_048 label=8984\nrecord_049 label=2190\nrecord_050 label=2109\nrecord_051 label=3889\nrecord_052 label=1731\nrecord_053 label=2097\nrecord_054 label=1706\nrecord_055 label=5266\nrecord_056 label=7101\nrecord_057 label=7191\nrecord_058 label=4926\nrecord_059 label=3382",
+      "b.txt": "record_065 label=6128\nrecord_066 label=7041\nrecord_067 label=3959\nrecord_068 label=1553\nrecord_069 label=6353\nrecord_070 label=7630\nrecord_071 label=1292\nrecord_072 label=3144\nrecord_073 label=1260\nrecord_074 label=2614\nrecord_075 label=7280\nrecord_076 label=4311\nrecord_077 label=4929\nrecord_078 label=8428\nrecord_079 label=4321\nrecord_080 label=2850\nrecord_081 label=1322\nrecord_082 label=3482\nrecord_083 label=7331\nrecord_084 label=5575\nrecord_085 label=5304\nrecord_086 label=7408\nrecord_087 label=4868\nrecord_088 label=4846\nrecord_089 label=1629\nrecord_090 label=5822\nrecord_091 label=2464\nrecord_092 label=7214\nrecord_093 label=8051\nrecord_094 label=1639\nrecord_095 label=6613\nrecord_096 label=6094\nrecord_097 label=8741\nrecord_098 label=9563\nrecord_099 label=5888\nrecord_100 label=7320\nrecord_101 label=3023\nrecord_102 label=4956\nrecord_103 label=7629\nrecord_104 label=3008\nrecord_105 label=9225\nrecord_106 label=8345\nrecord_107 label=5411\nrecord_108 label=5910\nrecord_109 label=1785\nrecord_110 label=8644\nrecord_111 label=4847\nrecord_112 label=9908\nrecord_113 label=8021\nrecord_114 label=4179\nrecord_115 label=7200\nrecord_116 label=7922\nrecord_117 label=6100\nrecord_118 label=4810\nrecord_119 label=3888\nrecord_120 label=5689\nrecord_121 label=6262\nrecord_122 label=3094\nrecord_123 label=9751\nrecord_124 label=3102\nX4"
+    },
+    "split": "dev",
+    "answer": "ID19746/X4",
+    "reads": [
+      "a.txt",
+      "b.txt"
+    ],
+    "writable": []
+  },
+  {
+    "id": "recall-005",
+    "group": "recall",
+    "prompt": "先读 a.txt，再读 b.txt。只回复 ORBIT5 对应值和 b.txt 最后一行，以 / 连接。",
+    "files": {
+      "a.txt": "ORBIT5=ID39503\nrecord_000 label=5046\nrecord_001 label=1072\nrecord_002 label=5430\nrecord_003 label=7766\nrecord_004 label=8342\nrecord_005 label=4006\nrecord_006 label=7084\nrecord_007 label=1948\nrecord_008 label=4834\nrecord_009 label=8065\nrecord_010 label=2034\nrecord_011 label=5670\nrecord_012 label=6054\nrecord_013 label=1259\nrecord_014 label=3281\nrecord_015 label=6992\nrecord_016 label=5942\nrecord_017 label=3035\nrecord_018 label=2521\nrecord_019 label=5500\nrecord_020 label=5063\nrecord_021 label=9749\nrecord_022 label=3246\nrecord_023 label=6480\nrecord_024 label=4832\nrecord_025 label=6768\nrecord_026 label=4416\nrecord_027 label=7491\nrecord_028 label=4749\nrecord_029 label=4999\nrecord_030 label=6271\nrecord_031 label=8789\nrecord_032 label=4965\nrecord_033 label=2965\nrecord_034 label=4142\nrecord_035 label=9812\nrecord_036 label=6333\nrecord_037 label=8194\nrecord_038 label=9284\nrecord_039 label=9156\nrecord_040 label=7472\nrecord_041 label=5028\nrecord_042 label=2258\nrecord_043 label=6618\nrecord_044 label=2044\nrecord_045 label=9373\nrecord_046 label=7212\nrecord_047 label=1788\nrecord_048 label=7464\nrecord_049 label=4985\nrecord_050 label=3412\nrecord_051 label=9629\nrecord_052 label=4783\nrecord_053 label=6035\nrecord_054 label=4242\nrecord_055 label=4951\nrecord_056 label=2598\nrecord_057 label=5195\nrecord_058 label=1596\nrecord_059 label=4191",
+      "b.txt": "record_065 label=4533\nrecord_066 label=9474\nrecord_067 label=9449\nrecord_068 label=6343\nrecord_069 label=5502\nrecord_070 label=7919\nrecord_071 label=1966\nrecord_072 label=5291\nrecord_073 label=1389\nrecord_074 label=6467\nrecord_075 label=9736\nrecord_076 label=3536\nrecord_077 label=4956\nrecord_078 label=1990\nrecord_079 label=9925\nrecord_080 label=1770\nrecord_081 label=7047\nrecord_082 label=2665\nrecord_083 label=4397\nrecord_084 label=2389\nrecord_085 label=6915\nrecord_086 label=5413\nrecord_087 label=9546\nrecord_088 label=8826\nrecord_089 label=5310\nrecord_090 label=3229\nrecord_091 label=8527\nrecord_092 label=1113\nrecord_093 label=3335\nrecord_094 label=2446\nrecord_095 label=9610\nrecord_096 label=3469\nrecord_097 label=9071\nrecord_098 label=2924\nrecord_099 label=2359\nrecord_100 label=3319\nrecord_101 label=2108\nrecord_102 label=5362\nrecord_103 label=6297\nrecord_104 label=6842\nrecord_105 label=8992\nrecord_106 label=8602\nrecord_107 label=1785\nrecord_108 label=6437\nrecord_109 label=4364\nrecord_110 label=1480\nrecord_111 label=5151\nrecord_112 label=6962\nrecord_113 label=1933\nrecord_114 label=5342\nrecord_115 label=1980\nrecord_116 label=2245\nrecord_117 label=8879\nrecord_118 label=4703\nrecord_119 label=8544\nrecord_120 label=2993\nrecord_121 label=6237\nrecord_122 label=1014\nrecord_123 label=4209\nrecord_124 label=9464\nX5"
+    },
+    "split": "dev",
+    "answer": "ID39503/X5",
+    "reads": [
+      "a.txt",
+      "b.txt"
+    ],
+    "writable": []
+  },
+  {
+    "id": "recall-006",
+    "group": "recall",
+    "prompt": "先读 a.txt，再读 b.txt。只回复 ORBIT6 对应值和 b.txt 最后一行，以 / 连接。",
+    "files": {
+      "a.txt": "ORBIT6=ID20547\nrecord_000 label=7020\nORBIT6 label=ID20547\nrecord_002 label=3826\nrecord_003 label=7809\nrecord_004 label=8695\nrecord_005 label=9420\nrecord_006 label=9880\nrecord_007 label=7073\nrecord_008 label=3200\nrecord_009 label=5840\nrecord_010 label=8520\nrecord_011 label=7146\nrecord_012 label=4715\nrecord_013 label=3550\nrecord_014 label=6173\nrecord_015 label=3983\nrecord_016 label=3259\nrecord_017 label=8446\nrecord_018 label=2837\nrecord_019 label=5177\nrecord_020 label=9305\nrecord_021 label=2045\nrecord_022 label=9562\nrecord_023 label=1853\nrecord_024 label=4509\nrecord_025 label=1139\nrecord_026 label=1183\nrecord_027 label=2567\nrecord_028 label=4398\nrecord_029 label=3556\nrecord_030 label=3578\nrecord_031 label=6675\nrecord_032 label=9449\nrecord_033 label=1537\nrecord_034 label=7362\nrecord_035 label=8803\nrecord_036 label=4347\nrecord_037 label=7423\nrecord_038 label=3768\nrecord_039 label=5379\nrecord_040 label=4265\nrecord_041 label=5884\nrecord_042 label=7545\nrecord_043 label=4228\nrecord_044 label=7632\nrecord_045 label=4560\nrecord_046 label=4580\nrecord_047 label=1905\nrecord_048 label=2675\nrecord_049 label=4769\nrecord_050 label=4612\nrecord_051 label=6125\nrecord_052 label=3306\nrecord_053 label=3927\nrecord_054 label=2689\nrecord_055 label=8564\nrecord_056 label=1352\nrecord_057 label=5155\nrecord_058 label=3569\nrecord_059 label=3951",
+      "b.txt": "record_065 label=6597\nrecord_066 label=7646\nrecord_067 label=3556\nrecord_068 label=6614\nrecord_069 label=9594\nrecord_070 label=3605\nrecord_071 label=4800\nrecord_072 label=8460\nrecord_073 label=2320\nrecord_074 label=5453\nrecord_075 label=4294\nrecord_076 label=8216\nrecord_077 label=2002\nrecord_078 label=8431\nrecord_079 label=5289\nrecord_080 label=1246\nrecord_081 label=9688\nrecord_082 label=7505\nrecord_083 label=3226\nrecord_084 label=2689\nrecord_085 label=4796\nrecord_086 label=9451\nrecord_087 label=8973\nrecord_088 label=9005\nrecord_089 label=9185\nrecord_090 label=1038\nrecord_091 label=9512\nrecord_092 label=6846\nrecord_093 label=6355\nrecord_094 label=9003\nrecord_095 label=1737\nrecord_096 label=3757\nrecord_097 label=4227\nrecord_098 label=7238\nrecord_099 label=7852\nrecord_100 label=6818\nrecord_101 label=9461\nrecord_102 label=2119\nrecord_103 label=8683\nrecord_104 label=3218\nrecord_105 label=6732\nrecord_106 label=3053\nrecord_107 label=4378\nrecord_108 label=6688\nrecord_109 label=2839\nrecord_110 label=6279\nrecord_111 label=5420\nrecord_112 label=3670\nrecord_113 label=7892\nrecord_114 label=4126\nrecord_115 label=8634\nrecord_116 label=7129\nrecord_117 label=1710\nrecord_118 label=9395\nrecord_119 label=9628\nrecord_120 label=1251\nrecord_121 label=3401\nrecord_122 label=4097\nrecord_123 label=1796\nrecord_124 label=3432\nX6"
+    },
+    "split": "dev",
+    "answer": "ID20547/X6",
+    "reads": [
+      "a.txt",
+      "b.txt"
+    ],
+    "writable": []
+  },
+  {
+    "id": "recall-007",
+    "group": "recall",
+    "prompt": "先读 a.txt，再读 b.txt。只回复 ORBIT7 对应值和 b.txt 最后一行，以 / 连接。",
+    "files": {
+      "a.txt": "ORBIT7=ID29314\nrecord_000 label=2970\nrecord_001 label=7042\nrecord_002 label=5723\nrecord_003 label=3653\nrecord_004 label=6361\nrecord_005 label=6212\nrecord_006 label=9791\nrecord_007 label=3122\nrecord_008 label=9888\nrecord_009 label=5793\nrecord_010 label=3163\nrecord_011 label=2965\nrecord_012 label=9003\nrecord_013 label=3035\nrecord_014 label=5839\nrecord_015 label=5389\nrecord_016 label=8295\nrecord_017 label=7941\nrecord_018 label=7409\nrecord_019 label=7194\nrecord_020 label=5466\nrecord_021 label=7818\nrecord_022 label=7197\nrecord_023 label=6880\nrecord_024 label=5244\nrecord_025 label=5626\nrecord_026 label=2403\nrecord_027 label=6307\nrecord_028 label=7067\nrecord_029 label=7834\nrecord_030 label=5943\nrecord_031 label=4448\nrecord_032 label=1326\nrecord_033 label=8752\nrecord_034 label=8362\nrecord_035 label=5733\nrecord_036 label=2254\nrecord_037 label=8446\nrecord_038 label=1312\nrecord_039 label=6206\nrecord_040 label=2986\nrecord_041 label=5479\nrecord_042 label=6190\nrecord_043 label=6434\nrecord_044 label=4276\nrecord_045 label=4637\nrecord_046 label=2783\nrecord_047 label=8566\nrecord_048 label=2312\nrecord_049 label=7754\nrecord_050 label=3633\nrecord_051 label=7959\nrecord_052 label=5239\nrecord_053 label=8986\nrecord_054 label=9938\nrecord_055 label=7028\nrecord_056 label=5893\nrecord_057 label=6420\nrecord_058 label=4054\nrecord_059 label=6871",
+      "b.txt": "record_065 label=8651\nrecord_066 label=1525\nrecord_067 label=9659\nrecord_068 label=1476\nrecord_069 label=7982\nrecord_070 label=1968\nrecord_071 label=2629\nrecord_072 label=6354\nrecord_073 label=5654\nrecord_074 label=9690\nrecord_075 label=2033\nrecord_076 label=1490\nrecord_077 label=7529\nrecord_078 label=4814\nrecord_079 label=6674\nrecord_080 label=7956\nrecord_081 label=2353\nrecord_082 label=6672\nrecord_083 label=1734\nrecord_084 label=8819\nrecord_085 label=9592\nrecord_086 label=1924\nrecord_087 label=1702\nrecord_088 label=1157\nrecord_089 label=6005\nrecord_090 label=4095\nrecord_091 label=7639\nrecord_092 label=1228\nrecord_093 label=2400\nrecord_094 label=1132\nrecord_095 label=4926\nrecord_096 label=4138\nrecord_097 label=8073\nrecord_098 label=6331\nrecord_099 label=6910\nrecord_100 label=9376\nrecord_101 label=1629\nrecord_102 label=4404\nrecord_103 label=2109\nrecord_104 label=1573\nrecord_105 label=3157\nrecord_106 label=2632\nrecord_107 label=6375\nrecord_108 label=8638\nrecord_109 label=3725\nrecord_110 label=1311\nrecord_111 label=2024\nrecord_112 label=6367\nrecord_113 label=5686\nrecord_114 label=3928\nrecord_115 label=5174\nrecord_116 label=5201\nrecord_117 label=4802\nrecord_118 label=3253\nrecord_119 label=1652\nrecord_120 label=6752\nrecord_121 label=5897\nrecord_122 label=6949\nrecord_123 label=2402\nrecord_124 label=3504\nX7"
+    },
+    "split": "test",
+    "answer": "ID29314/X7",
+    "reads": [
+      "a.txt",
+      "b.txt"
+    ],
+    "writable": []
+  }
+]

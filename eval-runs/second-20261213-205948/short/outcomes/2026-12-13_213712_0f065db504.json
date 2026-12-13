@@ -1,0 +1,25 @@
+{
+  "stop": "max_turns",
+  "answer": "[已达到最大轮数 3，循环强制停止。]",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "index.txt",
+      true
+    ],
+    [
+      "read",
+      "doc0.txt",
+      true
+    ],
+    [
+      "write",
+      "done.txt",
+      true
+    ]
+  ],
+  "changes": {
+    "done.txt": "ID30884\n"
+  }
+}

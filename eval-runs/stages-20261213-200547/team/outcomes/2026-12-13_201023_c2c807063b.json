@@ -1,0 +1,30 @@
+{
+  "stop": "error",
+  "answer": "",
+  "calls": [],
+  "actions": [
+    [
+      "discover",
+      "",
+      true
+    ],
+    [
+      "discover",
+      "",
+      true
+    ],
+    [
+      "read",
+      "config.txt",
+      true
+    ],
+    [
+      "edit",
+      "config.txt",
+      true
+    ]
+  ],
+  "changes": {
+    "config.txt": "project=ORBIT2\nactive=on\nmirror_active=off\ntag=ID28753"
+  }
+}

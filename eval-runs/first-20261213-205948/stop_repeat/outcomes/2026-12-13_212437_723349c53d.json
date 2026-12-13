@@ -1,0 +1,18 @@
+{
+  "stop": "repeat",
+  "answer": "",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "main.txt",
+      true
+    ],
+    [
+      "read",
+      "main.txt",
+      true
+    ]
+  ],
+  "changes": {}
+}

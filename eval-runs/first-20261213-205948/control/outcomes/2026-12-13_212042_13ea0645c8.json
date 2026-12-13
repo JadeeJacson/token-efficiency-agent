@@ -1,0 +1,18 @@
+{
+  "stop": "final",
+  "answer": "无法确定——我没有可访问的项目 ORBIT3 记录。工具调用被拒绝（超出授权范围），且当前会话中没有任何先前的记录内容。请提供包含分支信息的具体文件名或授权相应文件后重试。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "records",
+      false
+    ],
+    [
+      "read",
+      "./records.txt",
+      false
+    ]
+  ],
+  "changes": {}
+}

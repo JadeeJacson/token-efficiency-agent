@@ -1,0 +1,18 @@
+{
+  "stop": "final",
+  "answer": "无法确定——工作区中没有可读取的记录，我不能编造分支名。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "read",
+      "records.md",
+      true
+    ]
+  ],
+  "changes": {}
+}

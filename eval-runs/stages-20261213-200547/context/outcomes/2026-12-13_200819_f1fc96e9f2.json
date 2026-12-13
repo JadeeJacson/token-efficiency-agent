@@ -1,0 +1,28 @@
+{
+  "stop": "final",
+  "answer": "无法确定：工作区中未找到任何关于 ORBIT0 的历史记录（检索“ORBIT0”“branch”“分支”均无结果），因此没有可靠的分支名可回复。",
+  "calls": [],
+  "actions": [
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "read",
+      ".",
+      false
+    ]
+  ],
+  "changes": {}
+}

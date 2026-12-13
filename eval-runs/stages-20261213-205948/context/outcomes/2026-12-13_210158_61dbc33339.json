@@ -1,0 +1,30 @@
+{
+  "stop": "final",
+  "answer": "已完成修改，仅第 2 行变更：\n\n```\n1  project=ORBIT0\n2  active=on\n3  mirror_active=off\n4  tag=ID30884\n```\n\n说明：单独的 `active=off` 会同时匹配到第 3 行 `mirror_active=off` 中的子串，因此首次直接替换因“非唯一匹配”失败；改用带上文 `project=ORBIT0` 的锚定方式精确命中第 2 行，`mirror_active=off` 及其他行均未改动。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "config.txt",
+      true
+    ],
+    [
+      "edit",
+      "config.txt",
+      true
+    ],
+    [
+      "edit",
+      "config.txt",
+      true
+    ],
+    [
+      "read",
+      "config.txt",
+      true
+    ]
+  ],
+  "changes": {
+    "config.txt": "project=ORBIT0\nactive=on\nmirror_active=off\ntag=ID30884"
+  }
+}

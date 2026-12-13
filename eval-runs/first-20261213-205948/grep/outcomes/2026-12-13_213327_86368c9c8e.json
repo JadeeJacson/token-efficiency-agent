@@ -1,0 +1,25 @@
+{
+  "stop": "final",
+  "answer": "已完成：\n\n- index.txt 指向 **doc7.txt**\n- doc7.txt 第 1 行：`ticket=ID29314`\n- 已将 ticket 的值 `ID29314` 写入 **done.txt**，原文件 doc7.txt 未做任何修改。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "index.txt",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "write",
+      "done.txt",
+      true
+    ]
+  ],
+  "changes": {
+    "done.txt": "ID29314\n"
+  }
+}

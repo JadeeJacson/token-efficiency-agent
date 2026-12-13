@@ -1,0 +1,23 @@
+{
+  "stop": "final",
+  "answer": "无法回答：工作区中未找到包含 ORBIT4 项目分支信息的记录（projects.json、records.md 均不存在，也无法列出目录）。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "projects.json",
+      true
+    ],
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "read",
+      ".",
+      false
+    ]
+  ],
+  "changes": {}
+}

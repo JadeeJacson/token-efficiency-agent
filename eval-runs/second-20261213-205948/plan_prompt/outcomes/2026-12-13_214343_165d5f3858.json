@@ -1,0 +1,33 @@
+{
+  "stop": "final",
+  "answer": "无法回答——工作区中没有找到任何关于项目 ORBIT2 的记录文件（尝试读取 records.txt、notes.md、projects.txt 均不存在或被拒绝）。我不能编造分支名，请提供包含该记录的文件或粘贴相关内容。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "read",
+      "records.txt",
+      true
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "记录.txt",
+      false
+    ],
+    [
+      "read",
+      "projects.txt",
+      true
+    ]
+  ],
+  "changes": {}
+}

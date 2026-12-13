@@ -1,0 +1,18 @@
+{
+  "stop": "final",
+  "answer": "ID29314/record_124 label=3504",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "a.txt",
+      true
+    ],
+    [
+      "read",
+      "b.txt",
+      true
+    ]
+  ],
+  "changes": {}
+}

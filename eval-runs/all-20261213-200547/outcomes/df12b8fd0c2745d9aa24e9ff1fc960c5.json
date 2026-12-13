@@ -1,0 +1,1 @@
+{"answer": "已创建 rows.csv，表头为 id,v，数据按顺序为 a,0 / b,5 / c,8。", "actions": [["write", "rows.csv", true]], "stop": "final", "tool_names": ["write"], "changed": {"rows.csv": "id,v\na,0\nb,5\nc,8\n"}, "deleted": []}

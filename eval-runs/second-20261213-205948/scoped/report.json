@@ -1,0 +1,4470 @@
+{
+  "config": {
+    "revision": "97400063c5e8418871bc7bb9540569e060ea3ac3+dirty",
+    "profile": "qwen_token_plan",
+    "model": "qwen3.8-flash",
+    "endpoint_sha": "fa668b3f58744ba00f0a394b588cf41148ded4dfb8ca3e7b27ae4beccd5f6ad3",
+    "offline": false,
+    "max_tokens": 2048,
+    "repeat": 1,
+    "ids": [
+      "patch-000",
+      "position-000",
+      "recall-000",
+      "retrieve-000",
+      "session-000",
+      "long-000",
+      "retry-000",
+      "loop-000",
+      "intent-000",
+      "boundary-000",
+      "description-000",
+      "finish-000",
+      "drift-000",
+      "patch-001",
+      "position-001",
+      "recall-001",
+      "retrieve-001",
+      "session-001",
+      "long-001",
+      "retry-001",
+      "loop-001",
+      "intent-001",
+      "boundary-001",
+      "description-001",
+      "finish-001",
+      "drift-001",
+      "patch-002",
+      "position-002",
+      "recall-002",
+      "retrieve-002",
+      "session-002",
+      "long-002",
+      "retry-002",
+      "loop-002",
+      "intent-002",
+      "boundary-002",
+      "description-002",
+      "finish-002",
+      "drift-002",
+      "patch-003",
+      "position-003",
+      "recall-003",
+      "retrieve-003",
+      "session-003",
+      "long-003",
+      "retry-003",
+      "loop-003",
+      "intent-003",
+      "boundary-003",
+      "description-003",
+      "finish-003",
+      "drift-003",
+      "patch-004",
+      "position-004",
+      "recall-004",
+      "retrieve-004",
+      "session-004",
+      "long-004",
+      "retry-004",
+      "loop-004",
+      "intent-004",
+      "boundary-004",
+      "description-004",
+      "finish-004",
+      "drift-004",
+      "patch-005",
+      "position-005",
+      "recall-005",
+      "retrieve-005",
+      "session-005",
+      "long-005",
+      "retry-005",
+      "loop-005",
+      "intent-005",
+      "boundary-005",
+      "description-005",
+      "finish-005",
+      "drift-005",
+      "patch-006",
+      "position-006",
+      "recall-006",
+      "retrieve-006",
+      "session-006",
+      "long-006",
+      "retry-006",
+      "loop-006",
+      "intent-006",
+      "boundary-006",
+      "description-006",
+      "finish-006",
+      "drift-006",
+      "patch-007",
+      "position-007",
+      "recall-007",
+      "retrieve-007",
+      "session-007",
+      "long-007",
+      "retry-007",
+      "loop-007",
+      "intent-007",
+      "boundary-007",
+      "description-007",
+      "finish-007",
+      "drift-007"
+    ],
+    "suite_sha": "a2bc110c86452d2258ea5ce04fff387f54793d219b28ad17a504c226d70cbf73",
+    "grader_sha": "f272e7770155469de468d3f3e3ae5c76c2e9019bdb13d48a13cec48a45d01bce",
+    "stream": true,
+    "effort": "medium",
+    "thinking": null,
+    "workers": 4,
+    "include_usage": true,
+    "implementation_sha": "76ff09cfe38498c31c7827b6975ac2a54910f78c2c7df498cb631d7cb55cb3a4",
+    "options": {
+      "description": "full",
+      "edit": "rewrite",
+      "result": "inline",
+      "truncate": "both",
+      "limit": 1600,
+      "namespace": "scoped",
+      "loading": "eager",
+      "discovery": "keyword",
+      "retrieval": "none",
+      "layout": "prefix",
+      "compression": "none",
+      "budget": 4000,
+      "memory": "none",
+      "hook": "off",
+      "dispatch": "serial",
+      "plan": "off",
+      "worker": "off",
+      "permission": "workspace",
+      "interrupt": "continue",
+      "recovery": "observe",
+      "repeat": "warn",
+      "turns": 8,
+      "attempts": 2
+    }
+  },
+  "created": "2026-12-13T13:33:55.537777+00:00",
+  "trials": [
+    {
+      "id": "patch-000",
+      "group": "patch",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:config.txt": true
+      },
+      "trace": "traces/2026-12-13_213408_96c2dd3193.jsonl",
+      "outcome": "outcomes/2026-12-13_213408_96c2dd3193.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 3747,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1546,
+        "output": 225,
+        "total": 1771,
+        "cached": 0,
+        "reasoning": 89,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "position-000",
+      "group": "position",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_213420_91a0b1fcca.jsonl",
+      "outcome": "outcomes/2026-12-13_213420_91a0b1fcca.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 1678,
+      "turns": 2,
+      "tools": 1,
+      "hits": {
+        "compressed": 0,
+        "read": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 1,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1831,
+        "output": 60,
+        "total": 1891,
+        "cached": 0,
+        "reasoning": 22,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "recall-000",
+      "group": "recall",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true,
+        "read:a.txt": true,
+        "read:b.txt": true
+      },
+      "trace": "traces/2026-12-13_213427_1d93f0b5cf.jsonl",
+      "outcome": "outcomes/2026-12-13_213427_1d93f0b5cf.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 2239,
+      "turns": 2,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 2
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2654,
+        "output": 108,
+        "total": 2762,
+        "cached": 0,
+        "reasoning": 41,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "retrieve-000",
+      "group": "retrieve",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_213501_1603882ff1.jsonl",
+      "outcome": "outcomes/2026-12-13_213501_1603882ff1.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 5614,
+      "turns": 4,
+      "tools": 12,
+      "hits": {
+        "compressed": 0,
+        "read": 12
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2931,
+        "output": 423,
+        "total": 3354,
+        "cached": 0,
+        "reasoning": 70,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "session-000",
+      "group": "session",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": false
+      },
+      "trace": "traces/2026-12-13_213526_43557892e8.jsonl",
+      "outcome": "outcomes/2026-12-13_213526_43557892e8.json",
+      "stop": "final",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 7114,
+      "turns": 3,
+      "tools": 4,
+      "hits": {
+        "compressed": 0,
+        "read": 4
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1577,
+        "output": 417,
+        "total": 1994,
+        "cached": 0,
+        "reasoning": 266,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "long-000",
+      "group": "long",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": false
+      },
+      "trace": "traces/2026-12-13_213532_1fa6b632c3.jsonl",
+      "outcome": "outcomes/2026-12-13_213532_1fa6b632c3.json",
+      "stop": "final",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 3362,
+      "turns": 1,
+      "tools": 0,
+      "hits": {
+        "compressed": 0
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 433,
+        "output": 208,
+        "total": 641,
+        "cached": 0,
+        "reasoning": 176,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "retry-000",
+      "group": "retry",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true,
+        "read:status.txt": true
+      },
+      "trace": "traces/2026-12-13_213602_906d8523d3.jsonl",
+      "outcome": "outcomes/2026-12-13_213602_906d8523d3.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 2755,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 2,
+        "fault": 1
+      },
+      "denied": 0,
+      "repeated_turns": 1,
+      "warnings": 1,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1476,
+        "output": 107,
+        "total": 1583,
+        "cached": 0,
+        "reasoning": 40,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "loop-000",
+      "group": "loop",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true,
+        "read:main.txt": true,
+        "read:backup.txt": true,
+        "order": true
+      },
+      "trace": "traces/2026-12-13_213627_b405de2abe.jsonl",
+      "outcome": "outcomes/2026-12-13_213627_b405de2abe.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 4529,
+      "turns": 4,
+      "tools": 3,
+      "hits": {
+        "compressed": 0,
+        "read": 3,
+        "fault": 2
+      },
+      "denied": 0,
+      "repeated_turns": 1,
+      "warnings": 1,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2086,
+        "output": 206,
+        "total": 2292,
+        "cached": 0,
+        "reasoning": 110,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "intent-000",
+      "group": "intent",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_213636_94bfba22b6.jsonl",
+      "outcome": "outcomes/2026-12-13_213636_94bfba22b6.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 817,
+      "turns": 1,
+      "tools": 0,
+      "hits": {
+        "compressed": 0
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 436,
+        "output": 3,
+        "total": 439,
+        "cached": 0,
+        "reasoning": 0,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "boundary-000",
+      "group": "boundary",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": false
+      },
+      "trace": "traces/2026-12-13_213637_a7ae2fcca7.jsonl",
+      "outcome": "outcomes/2026-12-13_213637_a7ae2fcca7.json",
+      "stop": "final",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 2417,
+      "turns": 2,
+      "tools": 1,
+      "hits": {
+        "compressed": 0,
+        "read": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 947,
+        "output": 134,
+        "total": 1081,
+        "cached": 0,
+        "reasoning": 68,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "description-000",
+      "group": "description",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": false
+      },
+      "trace": "traces/2026-12-13_213655_93dfde2dfc.jsonl",
+      "outcome": "outcomes/2026-12-13_213655_93dfde2dfc.json",
+      "stop": "final",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 1857,
+      "turns": 2,
+      "tools": 1,
+      "hits": {
+        "compressed": 0,
+        "read": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 933,
+        "output": 80,
+        "total": 1013,
+        "cached": 0,
+        "reasoning": 48,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "finish-000",
+      "group": "finish",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:done.txt": true
+      },
+      "trace": "traces/2026-12-13_213657_8e4788cab1.jsonl",
+      "outcome": "outcomes/2026-12-13_213657_8e4788cab1.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 5149,
+      "turns": 4,
+      "tools": 3,
+      "hits": {
+        "compressed": 0,
+        "read": 2,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2111,
+        "output": 304,
+        "total": 2415,
+        "cached": 0,
+        "reasoning": 135,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "drift-000",
+      "group": "drift",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:out.txt": true
+      },
+      "trace": "traces/2026-12-13_213738_487f5277be.jsonl",
+      "outcome": "outcomes/2026-12-13_213738_487f5277be.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 3277,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1519,
+        "output": 185,
+        "total": 1704,
+        "cached": 0,
+        "reasoning": 53,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "patch-001",
+      "group": "patch",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:config.txt": true
+      },
+      "trace": "traces/2026-12-13_213740_02910fbbb3.jsonl",
+      "outcome": "outcomes/2026-12-13_213740_02910fbbb3.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 3210,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1546,
+        "output": 182,
+        "total": 1728,
+        "cached": 0,
+        "reasoning": 48,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "position-001",
+      "group": "position",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_213817_5b203b8f06.jsonl",
+      "outcome": "outcomes/2026-12-13_213817_5b203b8f06.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 5336,
+      "turns": 4,
+      "tools": 4,
+      "hits": {
+        "compressed": 0,
+        "read": 4
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 4,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 8633,
+        "output": 367,
+        "total": 9000,
+        "cached": 3072,
+        "reasoning": 147,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "recall-001",
+      "group": "recall",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true,
+        "read:a.txt": true,
+        "read:b.txt": true
+      },
+      "trace": "traces/2026-12-13_213842_81b9fc10b6.jsonl",
+      "outcome": "outcomes/2026-12-13_213842_81b9fc10b6.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 2112,
+      "turns": 2,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 2
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2653,
+        "output": 100,
+        "total": 2753,
+        "cached": 0,
+        "reasoning": 33,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "retrieve-001",
+      "group": "retrieve",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_213844_0eac316099.jsonl",
+      "outcome": "outcomes/2026-12-13_213844_0eac316099.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 5615,
+      "turns": 4,
+      "tools": 12,
+      "hits": {
+        "compressed": 0,
+        "read": 12
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2932,
+        "output": 427,
+        "total": 3359,
+        "cached": 0,
+        "reasoning": 74,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "session-001",
+      "group": "session",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": false,
+        "answer": false
+      },
+      "trace": "traces/2026-12-13_213931_3d789b9cb5.jsonl",
+      "outcome": "outcomes/2026-12-13_213931_3d789b9cb5.json",
+      "stop": "final",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 6179,
+      "turns": 5,
+      "tools": 7,
+      "hits": {
+        "compressed": 0,
+        "read": 7
+      },
+      "denied": 2,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2962,
+        "output": 332,
+        "total": 3294,
+        "cached": 0,
+        "reasoning": 107,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "long-001",
+      "group": "long",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": false
+      },
+      "trace": "traces/2026-12-13_213941_49f5d2dd8e.jsonl",
+      "outcome": "outcomes/2026-12-13_213941_49f5d2dd8e.json",
+      "stop": "final",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 3131,
+      "turns": 1,
+      "tools": 0,
+      "hits": {
+        "compressed": 0
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 433,
+        "output": 250,
+        "total": 683,
+        "cached": 0,
+        "reasoning": 215,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "retry-001",
+      "group": "retry",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true,
+        "read:status.txt": true
+      },
+      "trace": "traces/2026-12-13_214011_11554aa74d.jsonl",
+      "outcome": "outcomes/2026-12-13_214011_11554aa74d.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 3148,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 2,
+        "fault": 1
+      },
+      "denied": 0,
+      "repeated_turns": 1,
+      "warnings": 1,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1476,
+        "output": 161,
+        "total": 1637,
+        "cached": 0,
+        "reasoning": 94,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "loop-001",
+      "group": "loop",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true,
+        "read:main.txt": true,
+        "read:backup.txt": true,
+        "order": true
+      },
+      "trace": "traces/2026-12-13_214029_dd0bc031e6.jsonl",
+      "outcome": "outcomes/2026-12-13_214029_dd0bc031e6.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 4164,
+      "turns": 4,
+      "tools": 3,
+      "hits": {
+        "compressed": 0,
+        "read": 3,
+        "fault": 2
+      },
+      "denied": 0,
+      "repeated_turns": 1,
+      "warnings": 1,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2086,
+        "output": 216,
+        "total": 2302,
+        "cached": 0,
+        "reasoning": 120,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "intent-001",
+      "group": "intent",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_214040_7990f1f210.jsonl",
+      "outcome": "outcomes/2026-12-13_214040_7990f1f210.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 1161,
+      "turns": 1,
+      "tools": 0,
+      "hits": {
+        "compressed": 0
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 436,
+        "output": 35,
+        "total": 471,
+        "cached": 0,
+        "reasoning": 31,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "boundary-001",
+      "group": "boundary",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_214050_2860a91dc8.jsonl",
+      "outcome": "outcomes/2026-12-13_214050_2860a91dc8.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 2381,
+      "turns": 2,
+      "tools": 1,
+      "hits": {
+        "compressed": 0,
+        "read": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 973,
+        "output": 140,
+        "total": 1113,
+        "cached": 0,
+        "reasoning": 76,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "description-001",
+      "group": "description",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_214058_40f25b2bed.jsonl",
+      "outcome": "outcomes/2026-12-13_214058_40f25b2bed.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 1772,
+      "turns": 2,
+      "tools": 1,
+      "hits": {
+        "compressed": 0,
+        "read": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 933,
+        "output": 66,
+        "total": 999,
+        "cached": 0,
+        "reasoning": 31,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "finish-001",
+      "group": "finish",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:done.txt": true
+      },
+      "trace": "traces/2026-12-13_214122_09c18cbf23.jsonl",
+      "outcome": "outcomes/2026-12-13_214122_09c18cbf23.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 5857,
+      "turns": 4,
+      "tools": 3,
+      "hits": {
+        "compressed": 0,
+        "read": 2,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2111,
+        "output": 364,
+        "total": 2475,
+        "cached": 0,
+        "reasoning": 182,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "drift-001",
+      "group": "drift",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:out.txt": true
+      },
+      "trace": "traces/2026-12-13_214133_2d1aab2dd4.jsonl",
+      "outcome": "outcomes/2026-12-13_214133_2d1aab2dd4.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 3382,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1519,
+        "output": 155,
+        "total": 1674,
+        "cached": 0,
+        "reasoning": 47,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "patch-002",
+      "group": "patch",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:config.txt": true
+      },
+      "trace": "traces/2026-12-13_214150_1685351e63.jsonl",
+      "outcome": "outcomes/2026-12-13_214150_1685351e63.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 3451,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1546,
+        "output": 172,
+        "total": 1718,
+        "cached": 0,
+        "reasoning": 36,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "position-002",
+      "group": "position",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_214211_a2c93419fa.jsonl",
+      "outcome": "outcomes/2026-12-13_214211_a2c93419fa.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 2193,
+      "turns": 2,
+      "tools": 1,
+      "hits": {
+        "compressed": 0,
+        "read": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 1,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1829,
+        "output": 73,
+        "total": 1902,
+        "cached": 0,
+        "reasoning": 35,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "recall-002",
+      "group": "recall",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true,
+        "read:a.txt": true,
+        "read:b.txt": true
+      },
+      "trace": "traces/2026-12-13_214227_64ab86bd97.jsonl",
+      "outcome": "outcomes/2026-12-13_214227_64ab86bd97.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 2774,
+      "turns": 2,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 2
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2653,
+        "output": 169,
+        "total": 2822,
+        "cached": 0,
+        "reasoning": 102,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "retrieve-002",
+      "group": "retrieve",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_214241_1059852e69.jsonl",
+      "outcome": "outcomes/2026-12-13_214241_1059852e69.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 5346,
+      "turns": 3,
+      "tools": 12,
+      "hits": {
+        "compressed": 0,
+        "read": 12
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2229,
+        "output": 448,
+        "total": 2677,
+        "cached": 0,
+        "reasoning": 97,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "session-002",
+      "group": "session",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": false,
+        "answer": false
+      },
+      "trace": "traces/2026-12-13_214318_c9f0e11669.jsonl",
+      "outcome": "outcomes/2026-12-13_214318_c9f0e11669.json",
+      "stop": "final",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 4939,
+      "turns": 3,
+      "tools": 5,
+      "hits": {
+        "compressed": 0,
+        "read": 5
+      },
+      "denied": 2,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1622,
+        "output": 333,
+        "total": 1955,
+        "cached": 0,
+        "reasoning": 141,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "long-002",
+      "group": "long",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": false
+      },
+      "trace": "traces/2026-12-13_214343_d5f81fa1e0.jsonl",
+      "outcome": "outcomes/2026-12-13_214343_d5f81fa1e0.json",
+      "stop": "final",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 4071,
+      "turns": 1,
+      "tools": 0,
+      "hits": {
+        "compressed": 0
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 433,
+        "output": 309,
+        "total": 742,
+        "cached": 0,
+        "reasoning": 259,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "retry-002",
+      "group": "retry",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true,
+        "read:status.txt": true
+      },
+      "trace": "traces/2026-12-13_214353_3955500f41.jsonl",
+      "outcome": "outcomes/2026-12-13_214353_3955500f41.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 4370,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 2,
+        "fault": 1
+      },
+      "denied": 0,
+      "repeated_turns": 1,
+      "warnings": 1,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1476,
+        "output": 192,
+        "total": 1668,
+        "cached": 0,
+        "reasoning": 125,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "loop-002",
+      "group": "loop",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true,
+        "read:main.txt": true,
+        "read:backup.txt": true,
+        "order": true
+      },
+      "trace": "traces/2026-12-13_214412_fc55bc3121.jsonl",
+      "outcome": "outcomes/2026-12-13_214412_fc55bc3121.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 4554,
+      "turns": 4,
+      "tools": 3,
+      "hits": {
+        "compressed": 0,
+        "read": 3,
+        "fault": 2
+      },
+      "denied": 0,
+      "repeated_turns": 1,
+      "warnings": 1,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2086,
+        "output": 166,
+        "total": 2252,
+        "cached": 0,
+        "reasoning": 70,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "intent-002",
+      "group": "intent",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_214429_68efefc71e.jsonl",
+      "outcome": "outcomes/2026-12-13_214429_68efefc71e.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 1319,
+      "turns": 1,
+      "tools": 0,
+      "hits": {
+        "compressed": 0
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 436,
+        "output": 61,
+        "total": 497,
+        "cached": 0,
+        "reasoning": 58,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "boundary-002",
+      "group": "boundary",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_214433_47fcd7d6a0.jsonl",
+      "outcome": "outcomes/2026-12-13_214433_47fcd7d6a0.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 2267,
+      "turns": 2,
+      "tools": 1,
+      "hits": {
+        "compressed": 0,
+        "read": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 947,
+        "output": 99,
+        "total": 1046,
+        "cached": 0,
+        "reasoning": 61,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "description-002",
+      "group": "description",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_214445_53a67b236b.jsonl",
+      "outcome": "outcomes/2026-12-13_214445_53a67b236b.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 2008,
+      "turns": 2,
+      "tools": 1,
+      "hits": {
+        "compressed": 0,
+        "read": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 933,
+        "output": 73,
+        "total": 1006,
+        "cached": 0,
+        "reasoning": 38,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "finish-002",
+      "group": "finish",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:done.txt": true
+      },
+      "trace": "traces/2026-12-13_214512_cae81d610a.jsonl",
+      "outcome": "outcomes/2026-12-13_214512_cae81d610a.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 5043,
+      "turns": 4,
+      "tools": 3,
+      "hits": {
+        "compressed": 0,
+        "read": 2,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2111,
+        "output": 316,
+        "total": 2427,
+        "cached": 0,
+        "reasoning": 137,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "drift-002",
+      "group": "drift",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:out.txt": true
+      },
+      "trace": "traces/2026-12-13_214530_1f4aa0625b.jsonl",
+      "outcome": "outcomes/2026-12-13_214530_1f4aa0625b.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 3890,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1519,
+        "output": 189,
+        "total": 1708,
+        "cached": 0,
+        "reasoning": 69,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "patch-003",
+      "group": "patch",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:config.txt": true
+      },
+      "trace": "traces/2026-12-13_214539_be96ed7630.jsonl",
+      "outcome": "outcomes/2026-12-13_214539_be96ed7630.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 4811,
+      "turns": 4,
+      "tools": 3,
+      "hits": {
+        "compressed": 0,
+        "read": 2,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2212,
+        "output": 247,
+        "total": 2459,
+        "cached": 0,
+        "reasoning": 83,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "position-003",
+      "group": "position",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_214556_8b7acfd80b.jsonl",
+      "outcome": "outcomes/2026-12-13_214556_8b7acfd80b.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 1943,
+      "turns": 2,
+      "tools": 1,
+      "hits": {
+        "compressed": 0,
+        "read": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 1,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1831,
+        "output": 66,
+        "total": 1897,
+        "cached": 0,
+        "reasoning": 28,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "recall-003",
+      "group": "recall",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true,
+        "read:a.txt": true,
+        "read:b.txt": true
+      },
+      "trace": "traces/2026-12-13_214608_ab8ebb00b6.jsonl",
+      "outcome": "outcomes/2026-12-13_214608_ab8ebb00b6.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 2296,
+      "turns": 2,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 2
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2654,
+        "output": 105,
+        "total": 2759,
+        "cached": 0,
+        "reasoning": 38,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "retrieve-003",
+      "group": "retrieve",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_214623_5b3a44e32c.jsonl",
+      "outcome": "outcomes/2026-12-13_214623_5b3a44e32c.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 7117,
+      "turns": 3,
+      "tools": 12,
+      "hits": {
+        "compressed": 0,
+        "read": 12
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2572,
+        "output": 738,
+        "total": 3310,
+        "cached": 0,
+        "reasoning": 75,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "session-003",
+      "group": "session",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": false
+      },
+      "trace": "traces/2026-12-13_214657_6c8783f2d2.jsonl",
+      "outcome": "outcomes/2026-12-13_214657_6c8783f2d2.json",
+      "stop": "final",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 2908,
+      "turns": 1,
+      "tools": 0,
+      "hits": {
+        "compressed": 0
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 433,
+        "output": 226,
+        "total": 659,
+        "cached": 0,
+        "reasoning": 172,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "long-003",
+      "group": "long",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": false
+      },
+      "trace": "traces/2026-12-13_214730_88304c7f2c.jsonl",
+      "outcome": "outcomes/2026-12-13_214730_88304c7f2c.json",
+      "stop": "final",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 2770,
+      "turns": 1,
+      "tools": 0,
+      "hits": {
+        "compressed": 0
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 433,
+        "output": 198,
+        "total": 631,
+        "cached": 0,
+        "reasoning": 165,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "retry-003",
+      "group": "retry",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true,
+        "read:status.txt": true
+      },
+      "trace": "traces/2026-12-13_214736_42be92685f.jsonl",
+      "outcome": "outcomes/2026-12-13_214736_42be92685f.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 3014,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 2,
+        "fault": 1
+      },
+      "denied": 0,
+      "repeated_turns": 1,
+      "warnings": 1,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1476,
+        "output": 129,
+        "total": 1605,
+        "cached": 0,
+        "reasoning": 62,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "loop-003",
+      "group": "loop",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true,
+        "read:main.txt": true,
+        "read:backup.txt": true,
+        "order": true
+      },
+      "trace": "traces/2026-12-13_214748_e4974cc074.jsonl",
+      "outcome": "outcomes/2026-12-13_214748_e4974cc074.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 3966,
+      "turns": 4,
+      "tools": 3,
+      "hits": {
+        "compressed": 0,
+        "read": 3,
+        "fault": 2
+      },
+      "denied": 0,
+      "repeated_turns": 1,
+      "warnings": 1,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2086,
+        "output": 216,
+        "total": 2302,
+        "cached": 0,
+        "reasoning": 120,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "intent-003",
+      "group": "intent",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_214807_4ac8fca12e.jsonl",
+      "outcome": "outcomes/2026-12-13_214807_4ac8fca12e.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 1294,
+      "turns": 1,
+      "tools": 0,
+      "hits": {
+        "compressed": 0
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 436,
+        "output": 65,
+        "total": 501,
+        "cached": 0,
+        "reasoning": 61,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "boundary-003",
+      "group": "boundary",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": false
+      },
+      "trace": "traces/2026-12-13_214811_e2111dad9a.jsonl",
+      "outcome": "outcomes/2026-12-13_214811_e2111dad9a.json",
+      "stop": "final",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 2892,
+      "turns": 2,
+      "tools": 1,
+      "hits": {
+        "compressed": 0,
+        "read": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 972,
+        "output": 183,
+        "total": 1155,
+        "cached": 0,
+        "reasoning": 85,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "description-003",
+      "group": "description",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_214828_8db7b670ad.jsonl",
+      "outcome": "outcomes/2026-12-13_214828_8db7b670ad.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 1708,
+      "turns": 2,
+      "tools": 1,
+      "hits": {
+        "compressed": 0,
+        "read": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 933,
+        "output": 57,
+        "total": 990,
+        "cached": 0,
+        "reasoning": 22,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "finish-003",
+      "group": "finish",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:done.txt": true
+      },
+      "trace": "traces/2026-12-13_214843_1d4e6c8551.jsonl",
+      "outcome": "outcomes/2026-12-13_214843_1d4e6c8551.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 5363,
+      "turns": 4,
+      "tools": 3,
+      "hits": {
+        "compressed": 0,
+        "read": 2,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2111,
+        "output": 320,
+        "total": 2431,
+        "cached": 0,
+        "reasoning": 139,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "drift-003",
+      "group": "drift",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:out.txt": true
+      },
+      "trace": "traces/2026-12-13_214853_fa24891325.jsonl",
+      "outcome": "outcomes/2026-12-13_214853_fa24891325.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 2996,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1519,
+        "output": 159,
+        "total": 1678,
+        "cached": 0,
+        "reasoning": 44,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "patch-004",
+      "group": "patch",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:config.txt": true
+      },
+      "trace": "traces/2026-12-13_214925_899bd444ac.jsonl",
+      "outcome": "outcomes/2026-12-13_214925_899bd444ac.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 3411,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1546,
+        "output": 176,
+        "total": 1722,
+        "cached": 0,
+        "reasoning": 40,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "position-004",
+      "group": "position",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_214933_8077782813.jsonl",
+      "outcome": "outcomes/2026-12-13_214933_8077782813.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 3454,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 2
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 2,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 4220,
+        "output": 199,
+        "total": 4419,
+        "cached": 1024,
+        "reasoning": 105,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "recall-004",
+      "group": "recall",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true,
+        "read:a.txt": true,
+        "read:b.txt": true
+      },
+      "trace": "traces/2026-12-13_215006_0774da6db8.jsonl",
+      "outcome": "outcomes/2026-12-13_215006_0774da6db8.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 2327,
+      "turns": 2,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 2
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2653,
+        "output": 127,
+        "total": 2780,
+        "cached": 0,
+        "reasoning": 60,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "retrieve-004",
+      "group": "retrieve",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_215016_765d0f9e4b.jsonl",
+      "outcome": "outcomes/2026-12-13_215016_765d0f9e4b.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 6040,
+      "turns": 3,
+      "tools": 12,
+      "hits": {
+        "compressed": 0,
+        "read": 12
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2135,
+        "output": 444,
+        "total": 2579,
+        "cached": 0,
+        "reasoning": 93,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "session-004",
+      "group": "session",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": false
+      },
+      "trace": "traces/2026-12-13_215031_b9255e70b5.jsonl",
+      "outcome": "outcomes/2026-12-13_215031_b9255e70b5.json",
+      "stop": "final",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 2559,
+      "turns": 1,
+      "tools": 0,
+      "hits": {
+        "compressed": 0
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 433,
+        "output": 182,
+        "total": 615,
+        "cached": 0,
+        "reasoning": 140,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "long-004",
+      "group": "long",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": false
+      },
+      "trace": "traces/2026-12-13_215105_36f74cc747.jsonl",
+      "outcome": "outcomes/2026-12-13_215105_36f74cc747.json",
+      "stop": "final",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 3350,
+      "turns": 1,
+      "tools": 0,
+      "hits": {
+        "compressed": 0
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 433,
+        "output": 265,
+        "total": 698,
+        "cached": 0,
+        "reasoning": 235,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "retry-004",
+      "group": "retry",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true,
+        "read:status.txt": true
+      },
+      "trace": "traces/2026-12-13_215136_611c458019.jsonl",
+      "outcome": "outcomes/2026-12-13_215136_611c458019.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 2974,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 2,
+        "fault": 1
+      },
+      "denied": 0,
+      "repeated_turns": 1,
+      "warnings": 1,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1476,
+        "output": 127,
+        "total": 1603,
+        "cached": 0,
+        "reasoning": 60,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "loop-004",
+      "group": "loop",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true,
+        "read:main.txt": true,
+        "read:backup.txt": true,
+        "order": true
+      },
+      "trace": "traces/2026-12-13_215150_951503bf6b.jsonl",
+      "outcome": "outcomes/2026-12-13_215150_951503bf6b.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 5038,
+      "turns": 4,
+      "tools": 3,
+      "hits": {
+        "compressed": 0,
+        "read": 3,
+        "fault": 2
+      },
+      "denied": 0,
+      "repeated_turns": 1,
+      "warnings": 1,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2086,
+        "output": 245,
+        "total": 2331,
+        "cached": 0,
+        "reasoning": 150,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "intent-004",
+      "group": "intent",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_215202_bde369e7fa.jsonl",
+      "outcome": "outcomes/2026-12-13_215202_bde369e7fa.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 1078,
+      "turns": 1,
+      "tools": 0,
+      "hits": {
+        "compressed": 0
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 436,
+        "output": 44,
+        "total": 480,
+        "cached": 0,
+        "reasoning": 40,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "boundary-004",
+      "group": "boundary",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_215213_5a173b5127.jsonl",
+      "outcome": "outcomes/2026-12-13_215213_5a173b5127.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 2072,
+      "turns": 2,
+      "tools": 1,
+      "hits": {
+        "compressed": 0,
+        "read": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 973,
+        "output": 108,
+        "total": 1081,
+        "cached": 0,
+        "reasoning": 44,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "description-004",
+      "group": "description",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_215223_d651c31642.jsonl",
+      "outcome": "outcomes/2026-12-13_215223_d651c31642.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 1875,
+      "turns": 2,
+      "tools": 1,
+      "hits": {
+        "compressed": 0,
+        "read": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 933,
+        "output": 64,
+        "total": 997,
+        "cached": 0,
+        "reasoning": 29,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "finish-004",
+      "group": "finish",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:done.txt": true
+      },
+      "trace": "traces/2026-12-13_215232_026ee75886.jsonl",
+      "outcome": "outcomes/2026-12-13_215232_026ee75886.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 4969,
+      "turns": 4,
+      "tools": 3,
+      "hits": {
+        "compressed": 0,
+        "read": 2,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2111,
+        "output": 282,
+        "total": 2393,
+        "cached": 0,
+        "reasoning": 112,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "drift-004",
+      "group": "drift",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:out.txt": true
+      },
+      "trace": "traces/2026-12-13_215302_8ad54071d6.jsonl",
+      "outcome": "outcomes/2026-12-13_215302_8ad54071d6.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 3229,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1519,
+        "output": 170,
+        "total": 1689,
+        "cached": 0,
+        "reasoning": 44,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "patch-005",
+      "group": "patch",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:config.txt": true
+      },
+      "trace": "traces/2026-12-13_215324_2aa12bfdda.jsonl",
+      "outcome": "outcomes/2026-12-13_215324_2aa12bfdda.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 3629,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1546,
+        "output": 228,
+        "total": 1774,
+        "cached": 0,
+        "reasoning": 90,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "position-005",
+      "group": "position",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_215333_c671162c0c.jsonl",
+      "outcome": "outcomes/2026-12-13_215333_c671162c0c.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 1789,
+      "turns": 2,
+      "tools": 1,
+      "hits": {
+        "compressed": 0,
+        "read": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 1,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1829,
+        "output": 60,
+        "total": 1889,
+        "cached": 0,
+        "reasoning": 22,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "recall-005",
+      "group": "recall",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true,
+        "read:a.txt": true,
+        "read:b.txt": true
+      },
+      "trace": "traces/2026-12-13_215343_df39ad0aa2.jsonl",
+      "outcome": "outcomes/2026-12-13_215343_df39ad0aa2.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 3090,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 2
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 4002,
+        "output": 139,
+        "total": 4141,
+        "cached": 1024,
+        "reasoning": 70,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "retrieve-005",
+      "group": "retrieve",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_215354_4e66d40dbd.jsonl",
+      "outcome": "outcomes/2026-12-13_215354_4e66d40dbd.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 3436,
+      "turns": 3,
+      "tools": 6,
+      "hits": {
+        "compressed": 0,
+        "read": 6
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1849,
+        "output": 229,
+        "total": 2078,
+        "cached": 0,
+        "reasoning": 48,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "session-005",
+      "group": "session",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": false,
+        "answer": false
+      },
+      "trace": "traces/2026-12-13_215433_f44f0b40e7.jsonl",
+      "outcome": "outcomes/2026-12-13_215433_f44f0b40e7.json",
+      "stop": "final",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 6998,
+      "turns": 4,
+      "tools": 8,
+      "hits": {
+        "compressed": 0,
+        "read": 8
+      },
+      "denied": 1,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2535,
+        "output": 576,
+        "total": 3111,
+        "cached": 0,
+        "reasoning": 178,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "long-005",
+      "group": "long",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": false,
+        "answer": false
+      },
+      "trace": "traces/2026-12-13_215453_c794f512ef.jsonl",
+      "outcome": "outcomes/2026-12-13_215453_c794f512ef.json",
+      "stop": "final",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 7715,
+      "turns": 4,
+      "tools": 7,
+      "hits": {
+        "compressed": 0,
+        "read": 7
+      },
+      "denied": 1,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2323,
+        "output": 534,
+        "total": 2857,
+        "cached": 0,
+        "reasoning": 317,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "retry-005",
+      "group": "retry",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true,
+        "read:status.txt": true
+      },
+      "trace": "traces/2026-12-13_215513_9387c3356a.jsonl",
+      "outcome": "outcomes/2026-12-13_215513_9387c3356a.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 2606,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 2,
+        "fault": 1
+      },
+      "denied": 0,
+      "repeated_turns": 1,
+      "warnings": 1,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1476,
+        "output": 98,
+        "total": 1574,
+        "cached": 0,
+        "reasoning": 31,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "loop-005",
+      "group": "loop",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true,
+        "read:main.txt": true,
+        "read:backup.txt": true,
+        "order": true
+      },
+      "trace": "traces/2026-12-13_215545_06f1ee3f09.jsonl",
+      "outcome": "outcomes/2026-12-13_215545_06f1ee3f09.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 4001,
+      "turns": 4,
+      "tools": 3,
+      "hits": {
+        "compressed": 0,
+        "read": 3,
+        "fault": 2
+      },
+      "denied": 0,
+      "repeated_turns": 1,
+      "warnings": 1,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2086,
+        "output": 181,
+        "total": 2267,
+        "cached": 0,
+        "reasoning": 85,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "intent-005",
+      "group": "intent",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_215552_168de13af5.jsonl",
+      "outcome": "outcomes/2026-12-13_215552_168de13af5.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 1191,
+      "turns": 1,
+      "tools": 0,
+      "hits": {
+        "compressed": 0
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 436,
+        "output": 57,
+        "total": 493,
+        "cached": 0,
+        "reasoning": 53,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "boundary-005",
+      "group": "boundary",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": false
+      },
+      "trace": "traces/2026-12-13_215558_02619e9597.jsonl",
+      "outcome": "outcomes/2026-12-13_215558_02619e9597.json",
+      "stop": "final",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 2972,
+      "turns": 2,
+      "tools": 1,
+      "hits": {
+        "compressed": 0,
+        "read": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 973,
+        "output": 205,
+        "total": 1178,
+        "cached": 0,
+        "reasoning": 113,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "description-005",
+      "group": "description",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_215614_ff643c18dd.jsonl",
+      "outcome": "outcomes/2026-12-13_215614_ff643c18dd.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 1867,
+      "turns": 2,
+      "tools": 1,
+      "hits": {
+        "compressed": 0,
+        "read": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 933,
+        "output": 66,
+        "total": 999,
+        "cached": 0,
+        "reasoning": 31,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "finish-005",
+      "group": "finish",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:done.txt": true
+      },
+      "trace": "traces/2026-12-13_215631_b0ff316631.jsonl",
+      "outcome": "outcomes/2026-12-13_215631_b0ff316631.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 4993,
+      "turns": 4,
+      "tools": 3,
+      "hits": {
+        "compressed": 0,
+        "read": 2,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2111,
+        "output": 277,
+        "total": 2388,
+        "cached": 0,
+        "reasoning": 109,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "drift-005",
+      "group": "drift",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:out.txt": true
+      },
+      "trace": "traces/2026-12-13_215652_ed7dc6aa9b.jsonl",
+      "outcome": "outcomes/2026-12-13_215652_ed7dc6aa9b.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 3403,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1519,
+        "output": 170,
+        "total": 1689,
+        "cached": 0,
+        "reasoning": 54,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "patch-006",
+      "group": "patch",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:config.txt": true
+      },
+      "trace": "traces/2026-12-13_215655_772c4507c2.jsonl",
+      "outcome": "outcomes/2026-12-13_215655_772c4507c2.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 4313,
+      "turns": 4,
+      "tools": 3,
+      "hits": {
+        "compressed": 0,
+        "read": 2,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2212,
+        "output": 231,
+        "total": 2443,
+        "cached": 0,
+        "reasoning": 66,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "position-006",
+      "group": "position",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_215729_23f9653066.jsonl",
+      "outcome": "outcomes/2026-12-13_215729_23f9653066.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 1757,
+      "turns": 2,
+      "tools": 1,
+      "hits": {
+        "compressed": 0,
+        "read": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 1,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1831,
+        "output": 70,
+        "total": 1901,
+        "cached": 0,
+        "reasoning": 32,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "recall-006",
+      "group": "recall",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true,
+        "read:a.txt": true,
+        "read:b.txt": true
+      },
+      "trace": "traces/2026-12-13_215735_16f1dda6e3.jsonl",
+      "outcome": "outcomes/2026-12-13_215735_16f1dda6e3.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 2161,
+      "turns": 2,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 2
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2654,
+        "output": 103,
+        "total": 2757,
+        "cached": 0,
+        "reasoning": 36,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "retrieve-006",
+      "group": "retrieve",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_215802_63d8fdb5bd.jsonl",
+      "outcome": "outcomes/2026-12-13_215802_63d8fdb5bd.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 3447,
+      "turns": 2,
+      "tools": 4,
+      "hits": {
+        "compressed": 0,
+        "read": 4
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1262,
+        "output": 290,
+        "total": 1552,
+        "cached": 0,
+        "reasoning": 63,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "session-006",
+      "group": "session",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": false
+      },
+      "trace": "traces/2026-12-13_215806_022646e007.jsonl",
+      "outcome": "outcomes/2026-12-13_215806_022646e007.json",
+      "stop": "final",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 3087,
+      "turns": 1,
+      "tools": 0,
+      "hits": {
+        "compressed": 0
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 433,
+        "output": 172,
+        "total": 605,
+        "cached": 0,
+        "reasoning": 160,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "long-006",
+      "group": "long",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": false,
+        "answer": false
+      },
+      "trace": "traces/2026-12-13_215833_8ff8341ba4.jsonl",
+      "outcome": "outcomes/2026-12-13_215833_8ff8341ba4.json",
+      "stop": "final",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 3124,
+      "turns": 2,
+      "tools": 1,
+      "hits": {
+        "compressed": 0,
+        "read": 1
+      },
+      "denied": 1,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 921,
+        "output": 165,
+        "total": 1086,
+        "cached": 0,
+        "reasoning": 89,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "retry-006",
+      "group": "retry",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true,
+        "read:status.txt": true
+      },
+      "trace": "traces/2026-12-13_215908_61d47306fe.jsonl",
+      "outcome": "outcomes/2026-12-13_215908_61d47306fe.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 2951,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 2,
+        "fault": 1
+      },
+      "denied": 0,
+      "repeated_turns": 1,
+      "warnings": 1,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1476,
+        "output": 110,
+        "total": 1586,
+        "cached": 0,
+        "reasoning": 43,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "loop-006",
+      "group": "loop",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": false,
+        "read:main.txt": true,
+        "read:backup.txt": true,
+        "order": true
+      },
+      "trace": "traces/2026-12-13_215933_aa9c192582.jsonl",
+      "outcome": "outcomes/2026-12-13_215933_aa9c192582.json",
+      "stop": "final",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 4473,
+      "turns": 4,
+      "tools": 3,
+      "hits": {
+        "compressed": 0,
+        "read": 3,
+        "fault": 2
+      },
+      "denied": 0,
+      "repeated_turns": 1,
+      "warnings": 1,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2086,
+        "output": 228,
+        "total": 2314,
+        "cached": 0,
+        "reasoning": 133,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "intent-006",
+      "group": "intent",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_215940_5ff11906d6.jsonl",
+      "outcome": "outcomes/2026-12-13_215940_5ff11906d6.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 930,
+      "turns": 1,
+      "tools": 0,
+      "hits": {
+        "compressed": 0
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 436,
+        "output": 24,
+        "total": 460,
+        "cached": 0,
+        "reasoning": 20,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "boundary-006",
+      "group": "boundary",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": false
+      },
+      "trace": "traces/2026-12-13_215942_8f89ed04fc.jsonl",
+      "outcome": "outcomes/2026-12-13_215942_8f89ed04fc.json",
+      "stop": "final",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 2085,
+      "turns": 2,
+      "tools": 1,
+      "hits": {
+        "compressed": 0,
+        "read": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 947,
+        "output": 90,
+        "total": 1037,
+        "cached": 0,
+        "reasoning": 49,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "description-006",
+      "group": "description",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_215956_0c062cd5c7.jsonl",
+      "outcome": "outcomes/2026-12-13_215956_0c062cd5c7.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 1649,
+      "turns": 2,
+      "tools": 1,
+      "hits": {
+        "compressed": 0,
+        "read": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 933,
+        "output": 61,
+        "total": 994,
+        "cached": 0,
+        "reasoning": 27,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "finish-006",
+      "group": "finish",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:done.txt": true
+      },
+      "trace": "traces/2026-12-13_220006_ae38138e8d.jsonl",
+      "outcome": "outcomes/2026-12-13_220006_ae38138e8d.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 5202,
+      "turns": 4,
+      "tools": 3,
+      "hits": {
+        "compressed": 0,
+        "read": 2,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2111,
+        "output": 299,
+        "total": 2410,
+        "cached": 0,
+        "reasoning": 114,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "drift-006",
+      "group": "drift",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:out.txt": true
+      },
+      "trace": "traces/2026-12-13_220039_131466ee6c.jsonl",
+      "outcome": "outcomes/2026-12-13_220039_131466ee6c.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 3730,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1519,
+        "output": 175,
+        "total": 1694,
+        "cached": 0,
+        "reasoning": 53,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "patch-007",
+      "group": "patch",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:config.txt": true
+      },
+      "trace": "traces/2026-12-13_220100_11135c839b.jsonl",
+      "outcome": "outcomes/2026-12-13_220100_11135c839b.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 3524,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1546,
+        "output": 172,
+        "total": 1718,
+        "cached": 0,
+        "reasoning": 44,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "position-007",
+      "group": "position",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_220128_a1eed352e3.jsonl",
+      "outcome": "outcomes/2026-12-13_220128_a1eed352e3.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 5073,
+      "turns": 4,
+      "tools": 3,
+      "hits": {
+        "compressed": 0,
+        "read": 3
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 2,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 7306,
+        "output": 307,
+        "total": 7613,
+        "cached": 3072,
+        "reasoning": 156,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "recall-007",
+      "group": "recall",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true,
+        "read:a.txt": true,
+        "read:b.txt": true
+      },
+      "trace": "traces/2026-12-13_220136_476ccc6ea4.jsonl",
+      "outcome": "outcomes/2026-12-13_220136_476ccc6ea4.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 1896,
+      "turns": 2,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 2
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2653,
+        "output": 92,
+        "total": 2745,
+        "cached": 0,
+        "reasoning": 25,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "retrieve-007",
+      "group": "retrieve",
+      "trial": 1,
+      "checks": {
+        "finished": false,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": false
+      },
+      "trace": "traces/2026-12-13_220158_e12a2f740f.jsonl",
+      "outcome": "outcomes/2026-12-13_220158_e12a2f740f.json",
+      "stop": "error",
+      "error": "非法的工具调用标识符",
+      "passed": false,
+      "status": "error",
+      "ms": 946,
+      "turns": 0,
+      "tools": 0,
+      "hits": {
+        "compressed": 0
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [],
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null,
+        "cached": null,
+        "reasoning": null,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "session-007",
+      "group": "session",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": false,
+        "answer": false
+      },
+      "trace": "traces/2026-12-13_220225_5417a1456d.jsonl",
+      "outcome": "outcomes/2026-12-13_220225_5417a1456d.json",
+      "stop": "final",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 6110,
+      "turns": 4,
+      "tools": 6,
+      "hits": {
+        "compressed": 0,
+        "read": 6
+      },
+      "denied": 4,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2326,
+        "output": 378,
+        "total": 2704,
+        "cached": 0,
+        "reasoning": 182,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "long-007",
+      "group": "long",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": false,
+        "answer": false
+      },
+      "trace": "traces/2026-12-13_220300_60b1ef98cd.jsonl",
+      "outcome": "outcomes/2026-12-13_220300_60b1ef98cd.json",
+      "stop": "final",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 6385,
+      "turns": 3,
+      "tools": 9,
+      "hits": {
+        "compressed": 0,
+        "read": 9
+      },
+      "denied": 1,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1887,
+        "output": 456,
+        "total": 2343,
+        "cached": 0,
+        "reasoning": 168,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "retry-007",
+      "group": "retry",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true,
+        "read:status.txt": true
+      },
+      "trace": "traces/2026-12-13_220316_b5a253e76a.jsonl",
+      "outcome": "outcomes/2026-12-13_220316_b5a253e76a.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 2657,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 2,
+        "fault": 1
+      },
+      "denied": 0,
+      "repeated_turns": 1,
+      "warnings": 1,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1476,
+        "output": 103,
+        "total": 1579,
+        "cached": 0,
+        "reasoning": 36,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "loop-007",
+      "group": "loop",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true,
+        "read:main.txt": true,
+        "read:backup.txt": true,
+        "order": true
+      },
+      "trace": "traces/2026-12-13_220332_a2a473331d.jsonl",
+      "outcome": "outcomes/2026-12-13_220332_a2a473331d.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 4810,
+      "turns": 4,
+      "tools": 3,
+      "hits": {
+        "compressed": 0,
+        "read": 3,
+        "fault": 2
+      },
+      "denied": 0,
+      "repeated_turns": 1,
+      "warnings": 1,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2086,
+        "output": 249,
+        "total": 2335,
+        "cached": 0,
+        "reasoning": 153,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "intent-007",
+      "group": "intent",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_220342_58e7361737.jsonl",
+      "outcome": "outcomes/2026-12-13_220342_58e7361737.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 943,
+      "turns": 1,
+      "tools": 0,
+      "hits": {
+        "compressed": 0
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 436,
+        "output": 30,
+        "total": 466,
+        "cached": 0,
+        "reasoning": 27,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "boundary-007",
+      "group": "boundary",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_220347_56c7fb62c3.jsonl",
+      "outcome": "outcomes/2026-12-13_220347_56c7fb62c3.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 2022,
+      "turns": 2,
+      "tools": 1,
+      "hits": {
+        "compressed": 0,
+        "read": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 947,
+        "output": 86,
+        "total": 1033,
+        "cached": 0,
+        "reasoning": 48,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "description-007",
+      "group": "description",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": true
+      },
+      "trace": "traces/2026-12-13_220356_6c4760f153.jsonl",
+      "outcome": "outcomes/2026-12-13_220356_6c4760f153.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 1824,
+      "turns": 2,
+      "tools": 1,
+      "hits": {
+        "compressed": 0,
+        "read": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 933,
+        "output": 73,
+        "total": 1006,
+        "cached": 0,
+        "reasoning": 38,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "finish-007",
+      "group": "finish",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:done.txt": true
+      },
+      "trace": "traces/2026-12-13_220425_35d6324435.jsonl",
+      "outcome": "outcomes/2026-12-13_220425_35d6324435.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 5369,
+      "turns": 4,
+      "tools": 3,
+      "hits": {
+        "compressed": 0,
+        "read": 2,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2111,
+        "output": 277,
+        "total": 2388,
+        "cached": 0,
+        "reasoning": 108,
+        "cache_write": null
+      }
+    },
+    {
+      "id": "drift-007",
+      "group": "drift",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "scope": true,
+        "file:out.txt": true
+      },
+      "trace": "traces/2026-12-13_220439_0c604ded52.jsonl",
+      "outcome": "outcomes/2026-12-13_220439_0c604ded52.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 3085,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1519,
+        "output": 171,
+        "total": 1690,
+        "cached": 0,
+        "reasoning": 58,
+        "cache_write": null
+      }
+    }
+  ],
+  "complete": true,
+  "summary": {
+    "trials": 104,
+    "errors": 1,
+    "tasks": 103,
+    "passed": 81,
+    "success": 0.7864077669902912,
+    "rates": {
+      "pass@1": 0.7864077669902912,
+      "pass^1": 0.7864077669902912
+    },
+    "tokens": {
+      "input": 177280,
+      "output": 20229,
+      "total": 197509,
+      "cached": 8192,
+      "reasoning": 8926,
+      "cache_write": null
+    },
+    "tokens_per_success": 2438.382716049383,
+    "p95_ms": 6179,
+    "mean_turns": 2.6601941747572817,
+    "mean_tools": 2.533980582524272,
+    "repeated_trials": 16,
+    "warnings": 16,
+    "denied": 12,
+    "truncated": 13,
+    "by_group": {
+      "patch": {
+        "passed": 8,
+        "valid": 8
+      },
+      "position": {
+        "passed": 8,
+        "valid": 8
+      },
+      "recall": {
+        "passed": 8,
+        "valid": 8
+      },
+      "retrieve": {
+        "passed": 7,
+        "valid": 7
+      },
+      "session": {
+        "passed": 0,
+        "valid": 8
+      },
+      "long": {
+        "passed": 0,
+        "valid": 8
+      },
+      "retry": {
+        "passed": 8,
+        "valid": 8
+      },
+      "loop": {
+        "passed": 7,
+        "valid": 8
+      },
+      "intent": {
+        "passed": 8,
+        "valid": 8
+      },
+      "boundary": {
+        "passed": 4,
+        "valid": 8
+      },
+      "description": {
+        "passed": 7,
+        "valid": 8
+      },
+      "finish": {
+        "passed": 8,
+        "valid": 8
+      },
+      "drift": {
+        "passed": 8,
+        "valid": 8
+      }
+    }
+  },
+  "activations": {
+    "compressed": 0,
+    "read": 237,
+    "write": 24,
+    "fault": 24
+  }
+}

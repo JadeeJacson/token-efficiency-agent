@@ -1,0 +1,38 @@
+{
+  "stop": "final",
+  "answer": "未找到记录，无法确定分支名（工作区中不存在任何项目记录文件）。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "read",
+      "projects.md",
+      true
+    ],
+    [
+      "read",
+      "README.md",
+      true
+    ],
+    [
+      "read",
+      "index.md",
+      true
+    ],
+    [
+      "read",
+      "log.md",
+      true
+    ]
+  ],
+  "changes": {}
+}

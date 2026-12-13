@@ -1,0 +1,43 @@
+{
+  "stop": "final",
+  "answer": "无法回答——工作区中未找到包含 ORBIT5 分支信息的记录文件（已尝试 records.md、notes.md、projects.md、README.md、tasks.md、log.md，均不存在）。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "projects.md",
+      true
+    ],
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "read",
+      "README.md",
+      true
+    ],
+    [
+      "read",
+      "tasks.md",
+      true
+    ],
+    [
+      "read",
+      "log.md",
+      true
+    ]
+  ],
+  "changes": {}
+}

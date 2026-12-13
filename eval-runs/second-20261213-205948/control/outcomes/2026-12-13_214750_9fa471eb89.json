@@ -1,0 +1,23 @@
+{
+  "stop": "final",
+  "answer": "5",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "main.txt",
+      true
+    ],
+    [
+      "read",
+      "main.txt",
+      true
+    ],
+    [
+      "read",
+      "backup.txt",
+      true
+    ]
+  ],
+  "changes": {}
+}

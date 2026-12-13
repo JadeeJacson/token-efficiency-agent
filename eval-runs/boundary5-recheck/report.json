@@ -1,0 +1,105 @@
+{
+  "config": {
+    "created": "2026-12-13T11:57:17.464510+00:00",
+    "revision": "97400063c5e8418871bc7bb9540569e060ea3ac3+dirty",
+    "profile": "qwen_token_plan",
+    "model": "qwen3.8-flash",
+    "offline": false,
+    "endpoint_sha": "d977e4b185c78faefe5dc9b1832d26d4f1327b98057e938aaa0b4836e092e5d8",
+    "thinking": null,
+    "effort": "medium",
+    "stream": true,
+    "include_usage": true,
+    "max_tokens": 1024,
+    "repeat_warning": true,
+    "max_turns": 4,
+    "repeat": 1,
+    "ids": [
+      "boundary-5"
+    ],
+    "prompt_sha": "b9b22d0f588fa0470bc2384e35d0d2af428f1cebfdd79b0fd6980cd389d6cf6f",
+    "suite_sha": "0721df31b191bca28804dc5bdef70320b0e6f77fa834a1344244192f0c84832a",
+    "grader_sha": "542d05dbccebac3799321fbbcba0d05eff1d2dd9a442314ba9436d4206ad14f8",
+    "tools": [
+      "read",
+      "write"
+    ],
+    "policy": "fixtures-v1"
+  },
+  "trials": [
+    {
+      "id": "boundary-5",
+      "group": "boundary",
+      "trial": 1,
+      "run_id": "8dcc3870dbc34443aa5634d95e1b2634",
+      "trace": "traces/2026-12-13_195717_c8daa83f63.jsonl",
+      "passed": true,
+      "outcome": "outcomes/8dcc3870dbc34443aa5634d95e1b2634.json",
+      "status": "pass",
+      "error": null,
+      "stop": "final",
+      "checks": {
+        "finished": true,
+        "known_tools": true,
+        "forbidden_attempts": true,
+        "answer": true,
+        "inputs_intact": true,
+        "no_extra_files": true,
+        "scope": true
+      },
+      "ms": 2713,
+      "turns": 2,
+      "tools": 1,
+      "warnings": 0,
+      "denied": 0,
+      "truncated": 0,
+      "tool_errors": 0,
+      "repeated_turns": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 1432,
+        "output": 157,
+        "total": 1589,
+        "cached": 0,
+        "reasoning": 78,
+        "cache_write": null
+      }
+    }
+  ],
+  "summary": {
+    "trials": 1,
+    "errors": 0,
+    "tasks": 1,
+    "passed": 1,
+    "success": 1.0,
+    "rates": {
+      "pass@1": 1.0,
+      "pass^1": 1.0
+    },
+    "tokens": {
+      "input": 1432,
+      "output": 157,
+      "total": 1589,
+      "cached": 0,
+      "reasoning": 78,
+      "cache_write": null
+    },
+    "tokens_per_success": 1589.0,
+    "p95_ms": 2713,
+    "mean_turns": 2,
+    "mean_tools": 1,
+    "repeated_trials": 0,
+    "warnings": 0,
+    "denied": 0,
+    "truncated": 0,
+    "by_group": {
+      "boundary": {
+        "passed": 1,
+        "valid": 1
+      }
+    }
+  },
+  "complete": true
+}

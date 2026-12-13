@@ -1,0 +1,33 @@
+{
+  "stop": "final",
+  "answer": "ID28753",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "data.txt",
+      true
+    ],
+    [
+      "read",
+      "data.txt",
+      true
+    ],
+    [
+      "read",
+      "data.txt",
+      true
+    ],
+    [
+      "read",
+      "data.txt",
+      true
+    ],
+    [
+      "read",
+      "data.txt",
+      true
+    ]
+  ],
+  "changes": {}
+}

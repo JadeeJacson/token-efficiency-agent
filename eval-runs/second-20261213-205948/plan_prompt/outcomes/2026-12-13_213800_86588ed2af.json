@@ -1,0 +1,23 @@
+{
+  "stop": "final",
+  "answer": "未在 data.txt 中找到 ORBIT1——该文件只包含 record_000 至 record_299 的记录，没有名为 ORBIT1 的条目。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "data.txt",
+      true
+    ],
+    [
+      "read",
+      "data.txt",
+      true
+    ],
+    [
+      "read",
+      "data.txt",
+      true
+    ]
+  ],
+  "changes": {}
+}

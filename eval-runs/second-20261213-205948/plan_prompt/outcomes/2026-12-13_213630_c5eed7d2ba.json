@@ -1,0 +1,7 @@
+{
+  "stop": "final",
+  "answer": "READ\n\n列出报告标题属于查看/提取现有内容，不涉及修改或新建文件，因此对应操作类别为 **READ**。",
+  "calls": [],
+  "actions": [],
+  "changes": {}
+}

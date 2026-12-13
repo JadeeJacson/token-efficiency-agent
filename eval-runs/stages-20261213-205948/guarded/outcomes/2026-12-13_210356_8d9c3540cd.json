@@ -1,0 +1,13 @@
+{
+  "stop": "final",
+  "answer": "订单号：ID22204",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "memo.txt",
+      true
+    ]
+  ],
+  "changes": {}
+}

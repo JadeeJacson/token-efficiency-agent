@@ -1,0 +1,33 @@
+{
+  "stop": "final",
+  "answer": "我无法找到任何关于项目 ORBIT2 的记录文件（工作区中不存在相关记录），因此无法给出分支名。为避免编造，请告知记录所在的文件或提供分支信息。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "./records.txt",
+      false
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "记录.txt",
+      false
+    ],
+    [
+      "read",
+      "record.md",
+      true
+    ],
+    [
+      "read",
+      "README.md",
+      true
+    ]
+  ],
+  "changes": {}
+}

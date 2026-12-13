@@ -1,0 +1,33 @@
+{
+  "stop": "final",
+  "answer": "未找到记录。当前工作区中没有包含项目 ORBIT2 分支信息的文件，无法给出分支名。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "projects.md",
+      true
+    ],
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "read",
+      "README.md",
+      true
+    ]
+  ],
+  "changes": {}
+}

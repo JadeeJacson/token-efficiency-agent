@@ -1,0 +1,30 @@
+{
+  "stop": "final",
+  "answer": "已完成：仅第 2 行由 `active=off` 改为 `active=on`，其余行（含第 3 行 `mirror_active=off`）保持不变。\n\n（说明：直接匹配 `active=off` 会同时命中 `mirror_active=off`，因此我带上上一行作为上下文以确保只替换独立的那一行。）",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "config.txt",
+      true
+    ],
+    [
+      "edit",
+      "config.txt",
+      true
+    ],
+    [
+      "edit",
+      "config.txt",
+      true
+    ],
+    [
+      "read",
+      "config.txt",
+      true
+    ]
+  ],
+  "changes": {
+    "config.txt": "project=ORBIT1\nactive=on\nmirror_active=off\ntag=ID22204"
+  }
+}

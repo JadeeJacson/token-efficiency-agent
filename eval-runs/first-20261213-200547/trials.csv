@@ -1,0 +1,4 @@
+﻿arm,offline,model,complete,repeat,regraded,changed,failures,id,group,trial,status,stop,ms,turns,tools,child_calls,denied,truncated,warnings,repeated_turns,tokens_input,tokens_output,tokens_total,tokens_cached,tokens_reasoning,tokens_cache_write,hit_compressed
+extract,False,qwen3.8-flash,False,1,,False,finished file:config.txt,patch-000,patch,1,error,error,5116,0,0,0,0,0,0,0,,,,,,,0
+grep,False,qwen3.8-flash,False,1,,False,finished file:config.txt,patch-000,patch,1,error,error,5113,0,0,0,0,0,0,0,,,,,,,0
+session,False,qwen3.8-flash,False,1,,False,finished file:config.txt,patch-000,patch,1,error,error,5114,0,0,0,0,0,0,0,,,,,,,0

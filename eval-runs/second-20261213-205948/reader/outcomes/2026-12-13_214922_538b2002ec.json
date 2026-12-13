@@ -1,0 +1,25 @@
+{
+  "stop": "final",
+  "answer": "已完成。\n\n- 第 2 行 `active=off` → `active=on`（原位、仅该行）\n- `mirror_active=off` 等其他行未改动\n\n说明：原文件读取时末尾是否含换行符无法确定，我按原内容等价方式写回，未增删任何行。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "config.txt",
+      true
+    ],
+    [
+      "write",
+      "config.txt",
+      true
+    ],
+    [
+      "read",
+      "config.txt",
+      true
+    ]
+  ],
+  "changes": {
+    "config.txt": "project=ORBIT4\nactive=on\nmirror_active=off\ntag=ID19746"
+  }
+}

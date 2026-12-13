@@ -1,0 +1,4 @@
+{"t": "meta", "event": "start", "at": "2026-12-13T12:16:51.289820+00:00", "model": "qwen3.8-flash", "max_turns": 8, "max_tokens": 2048, "stream": true, "thinking": null, "repeat_warning": true, "tools": ["read", "write"], "run_id": "fa28fd8464ea4d04a0dfca79ce83e715"}
+{"t": "user", "msg": {"role": "user", "content": "不调用任何工具。只回复 READY。"}, "run_id": "fa28fd8464ea4d04a0dfca79ce83e715"}
+{"t": "meta", "event": "model_error", "turn": 1, "ms": 9103, "attempts": 3, "error": "RuntimeError", "run_id": "fa28fd8464ea4d04a0dfca79ce83e715"}
+{"t": "meta", "event": "end", "reason": "error", "ms": 9105, "run_id": "fa28fd8464ea4d04a0dfca79ce83e715"}

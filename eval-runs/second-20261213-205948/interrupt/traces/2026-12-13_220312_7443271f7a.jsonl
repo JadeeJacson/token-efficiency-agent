@@ -1,0 +1,8 @@
+{"t": "meta", "event": "start", "at": "2026-12-13T14:03:12.460062+00:00", "model": "qwen3.8-flash", "max_turns": 8, "max_tokens": 2048, "stream": true, "thinking": null, "repeat_warning": true, "tools": ["read", "write"], "run_id": "528559506b394eeab4036dc6802bde89"}
+{"t": "user", "msg": {"role": "user", "content": "读取 status.txt 并只返回工单号，临时错误允许重试。"}, "run_id": "528559506b394eeab4036dc6802bde89"}
+{"t": "meta", "event": "context", "tool_chars": 0, "compressed": 0, "tools": ["read", "write"], "hint_chars": 0, "run_id": "528559506b394eeab4036dc6802bde89"}
+{"t": "meta", "event": "model", "model": "qwen3.8-flash", "turn": 1, "returned_model": "qwen3.8-flash", "finish": "tool_calls", "usage": {"prompt_tokens": 431, "total_tokens": 472, "completion_tokens": 41, "prompt_tokens_details": {"cached_tokens": 0, "text_tokens": 431}, "completion_tokens_details": {"reasoning_tokens": 14, "text_tokens": 41}}, "ms": 870, "context_cut": 0, "first_delta_ms": 585, "attempts": 1, "warning": false, "run_id": "528559506b394eeab4036dc6802bde89"}
+{"t": "assistant", "msg": {"role": "assistant", "content": "", "tool_calls": [{"id": "call_b1810c71d3c24922a6a6abab", "type": "function", "function": {"name": "read", "arguments": "{\"path\": \"status.txt\"}"}}]}, "run_id": "528559506b394eeab4036dc6802bde89"}
+{"t": "meta", "event": "policy", "turn": 1, "call_id": "call_b1810c71d3c24922a6a6abab", "decision": "allow", "tool": "read", "run_id": "528559506b394eeab4036dc6802bde89"}
+{"t": "meta", "event": "end", "reason": "interrupted", "ms": 875, "run_id": "528559506b394eeab4036dc6802bde89"}
+{"t": "meta", "event": "halt", "reason": "interrupted"}

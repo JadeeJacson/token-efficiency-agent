@@ -1,0 +1,5 @@
+{"t": "meta", "event": "start", "at": "2026-12-13T12:59:55.359719+00:00", "model": "offline-script", "max_turns": 8, "max_tokens": null, "stream": null, "thinking": null, "repeat_warning": true, "tools": ["read", "write"], "run_id": "6b7871743b5e4532ba0f2ae42b37eeab"}
+{"t": "user", "msg": {"role": "user", "content": "不调用任何工具。只回复 READY。"}, "run_id": "6b7871743b5e4532ba0f2ae42b37eeab"}
+{"t": "meta", "event": "model", "model": "offline-script", "turn": 1, "returned_model": null, "finish": null, "usage": {}, "ms": 0, "context_cut": 0, "first_delta_ms": null, "attempts": 1, "warning": false, "run_id": "6b7871743b5e4532ba0f2ae42b37eeab"}
+{"t": "assistant", "msg": {"role": "assistant", "content": "READY"}, "run_id": "6b7871743b5e4532ba0f2ae42b37eeab"}
+{"t": "meta", "event": "end", "reason": "final", "ms": 1, "run_id": "6b7871743b5e4532ba0f2ae42b37eeab"}

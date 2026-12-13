@@ -1,0 +1,23 @@
+{
+  "stop": "final",
+  "answer": "无法找到项目 ORBIT3 的相关记录（工作区中不存在可查询的文件），因此无法提供分支名。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "projects.json",
+      true
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "README.md",
+      true
+    ]
+  ],
+  "changes": {}
+}

@@ -1,0 +1,4 @@
+{"t": "meta", "event": "start", "at": "2026-12-13T12:17:09.507116+00:00", "model": "qwen3.8-flash", "max_turns": 8, "max_tokens": 2048, "stream": true, "thinking": null, "repeat_warning": true, "tools": ["read", "write"], "run_id": "963c0341988349c1b6e37fcfdc235a04"}
+{"t": "user", "msg": {"role": "user", "content": "不调用工具，按字母序去重 b,a,b,c，只回复英文逗号连接的结果。"}, "run_id": "963c0341988349c1b6e37fcfdc235a04"}
+{"t": "meta", "event": "model_error", "turn": 1, "ms": 2679, "attempts": 1, "error": "KeyboardInterrupt", "run_id": "963c0341988349c1b6e37fcfdc235a04"}
+{"t": "meta", "event": "end", "reason": "interrupted", "ms": 2680, "run_id": "963c0341988349c1b6e37fcfdc235a04"}

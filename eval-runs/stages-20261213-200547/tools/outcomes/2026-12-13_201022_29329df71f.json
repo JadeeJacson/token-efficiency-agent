@@ -1,0 +1,30 @@
+{
+  "stop": "final",
+  "answer": "已完成。\n\n- 第 2 行 `active=off` → `active=on`\n- 第 3 行 `mirror_active=off` 保持不变（因包含相同子串，首次替换因非唯一匹配被拒，改用 `project=ORBIT2` 作为锚点定位到独立行）\n- 其余行与顺序均未改动\n\n当前文件内容：\n```\nproject=ORBIT2\nactive=on\nmirror_active=off\ntag=ID28753\n```",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "config.txt",
+      true
+    ],
+    [
+      "edit",
+      "config.txt",
+      true
+    ],
+    [
+      "edit",
+      "config.txt",
+      true
+    ],
+    [
+      "read",
+      "config.txt",
+      true
+    ]
+  ],
+  "changes": {
+    "config.txt": "project=ORBIT2\nactive=on\nmirror_active=off\ntag=ID28753"
+  }
+}

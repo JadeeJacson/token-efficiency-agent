@@ -1,0 +1,7 @@
+{
+  "stop": "final",
+  "answer": "READ\n\n列出报告已有的标题属于读取/查看现有文件内容的操作，无需修改任何文件。",
+  "calls": [],
+  "actions": [],
+  "changes": {}
+}

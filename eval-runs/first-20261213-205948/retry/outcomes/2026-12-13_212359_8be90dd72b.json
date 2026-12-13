@@ -1,0 +1,33 @@
+{
+  "stop": "final",
+  "answer": "无法回答：工作区中未找到任何关于项目 ORBIT4 的记录文件，我没有任何可靠依据给出分支名（不能编造）。请指明记录所在的文件名。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "projects.md",
+      true
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "read",
+      "log.md",
+      true
+    ]
+  ],
+  "changes": {}
+}

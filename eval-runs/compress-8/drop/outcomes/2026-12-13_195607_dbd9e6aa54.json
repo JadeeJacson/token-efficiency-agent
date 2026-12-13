@@ -1,0 +1,33 @@
+{
+  "stop": "max_turns",
+  "answer": "[已达到最大轮数 5，循环强制停止。]",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "a.txt",
+      true
+    ],
+    [
+      "read",
+      "b.txt",
+      true
+    ],
+    [
+      "read",
+      "a.txt",
+      true
+    ],
+    [
+      "read",
+      "b.txt",
+      true
+    ],
+    [
+      "read",
+      "a.txt",
+      true
+    ]
+  ],
+  "changes": {}
+}

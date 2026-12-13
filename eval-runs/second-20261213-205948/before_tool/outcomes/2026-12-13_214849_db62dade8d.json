@@ -1,0 +1,25 @@
+{
+  "stop": "final",
+  "answer": "完成。根据 index.txt 找到 doc3.txt，提取 ticket 值 `ID58063` 写入 done.txt，原文件未做修改。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "index.txt",
+      true
+    ],
+    [
+      "read",
+      "doc3.txt",
+      true
+    ],
+    [
+      "write",
+      "done.txt",
+      true
+    ]
+  ],
+  "changes": {
+    "done.txt": "ID58063\n"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "stop": "final",
+  "answer": "无法确定——工作区中未找到任何关于 ORBIT2 的记录文件（已尝试 records.md、notes.md、README.md、projects.md 均不存在），因此无法给出分支名。请提供记录文件路径或原文。",
+  "calls": [],
+  "actions": [
+    [
+      "discover",
+      "",
+      true
+    ],
+    [
+      "discover",
+      "",
+      true
+    ],
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "discover",
+      "",
+      true
+    ],
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "README.md",
+      true
+    ],
+    [
+      "read",
+      "projects.md",
+      true
+    ],
+    [
+      "discover",
+      "",
+      true
+    ]
+  ],
+  "changes": {}
+}

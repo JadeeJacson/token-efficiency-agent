@@ -1,0 +1,28 @@
+{
+  "stop": "final",
+  "answer": "无法确定——工作区中未找到 ORBIT1 的相关记录。",
+  "calls": [],
+  "actions": [
+    [
+      "discover",
+      "",
+      true
+    ],
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "discover",
+      "",
+      true
+    ],
+    [
+      "discover",
+      "",
+      true
+    ]
+  ],
+  "changes": {}
+}

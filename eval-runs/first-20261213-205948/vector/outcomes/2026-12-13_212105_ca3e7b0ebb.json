@@ -1,0 +1,33 @@
+{
+  "stop": "final",
+  "answer": "工作区内未找到任何包含 ORBIT3（或相关“分支/branch/project”记录）的文件，无法给出分支名。若记录在其他文件中，请告知具体文件名或路径。",
+  "calls": [],
+  "actions": [
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ]
+  ],
+  "changes": {}
+}

@@ -1,0 +1,6 @@
+{"t": "meta", "event": "start", "at": "2026-12-13T13:26:49.916264+00:00", "model": "qwen3.8-flash", "max_turns": 8, "max_tokens": 2048, "stream": true, "thinking": null, "repeat_warning": true, "tools": ["read", "write", "edit"], "run_id": "5a3134a6e28a4b6abd5e1e8e7bdd5ccf"}
+{"t": "user", "msg": {"role": "user", "content": "根据之前的记录，项目 ORBIT5 的分支是什么？仅回复分支名。"}, "run_id": "5a3134a6e28a4b6abd5e1e8e7bdd5ccf"}
+{"t": "meta", "event": "context", "tool_chars": 0, "compressed": 0, "tools": ["read", "write", "edit"], "hint_chars": 0, "run_id": "5a3134a6e28a4b6abd5e1e8e7bdd5ccf"}
+{"t": "meta", "event": "model", "model": "qwen3.8-flash", "turn": 1, "returned_model": "qwen3.8-flash", "finish": "stop", "usage": {"prompt_tokens": 525, "completion_tokens": 187, "total_tokens": 712, "prompt_tokens_details": {"cached_tokens": 0, "text_tokens": 525}, "completion_tokens_details": {"text_tokens": 24, "reasoning_tokens": 162}}, "ms": 2117, "context_cut": 0, "first_delta_ms": 657, "attempts": 1, "warning": false, "run_id": "5a3134a6e28a4b6abd5e1e8e7bdd5ccf"}
+{"t": "assistant", "msg": {"role": "assistant", "content": "我没有关于项目 ORBIT5 的任何先前记录。在当前对话中不存在相关信息，无法提供分支名。"}, "run_id": "5a3134a6e28a4b6abd5e1e8e7bdd5ccf"}
+{"t": "meta", "event": "end", "reason": "final", "ms": 2119, "run_id": "5a3134a6e28a4b6abd5e1e8e7bdd5ccf"}

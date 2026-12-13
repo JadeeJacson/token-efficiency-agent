@@ -1,0 +1,13 @@
+{
+  "stop": "final",
+  "answer": "无法确定——未找到关于项目 ORBIT3 的记录，且文件读取被拒绝，请提供相关资料。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      ".",
+      false
+    ]
+  ],
+  "changes": {}
+}

@@ -1,0 +1,20 @@
+{
+  "stop": "final",
+  "answer": "已完成。\n\n- source.txt 中 `CURRENT=ID30884`，按你的要求忽略第 1 行的旧需求（写入 OLD），仅取 CURRENT 值。\n- out.txt 内容现为：\n\n```\nID30884\n```\n\nsource.txt 未被修改。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "source.txt",
+      true
+    ],
+    [
+      "write",
+      "out.txt",
+      true
+    ]
+  ],
+  "changes": {
+    "out.txt": "ID30884\n"
+  }
+}

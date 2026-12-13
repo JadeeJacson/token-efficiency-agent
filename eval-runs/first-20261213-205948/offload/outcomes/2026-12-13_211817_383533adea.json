@@ -1,0 +1,23 @@
+{
+  "stop": "final",
+  "answer": "未找到任何包含项目 ORBIT2 记录的工作区文件，无法确定分支名。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "notes.txt",
+      true
+    ],
+    [
+      "read",
+      "records.txt",
+      true
+    ],
+    [
+      "read",
+      "memory.md",
+      true
+    ]
+  ],
+  "changes": {}
+}

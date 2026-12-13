@@ -1,0 +1,53 @@
+{
+  "stop": "final",
+  "answer": "无法找到记录（工作区中不存在含 ORBIT3 分支信息的文件，不能编造答案）。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "projects.md",
+      true
+    ],
+    [
+      "read",
+      "README.md",
+      true
+    ],
+    [
+      "read",
+      "history.md",
+      true
+    ],
+    [
+      "read",
+      "log.md",
+      true
+    ],
+    [
+      "read",
+      "tasks.md",
+      true
+    ],
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "read",
+      "workspace",
+      false
+    ]
+  ],
+  "changes": {}
+}

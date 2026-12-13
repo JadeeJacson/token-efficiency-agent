@@ -1,0 +1,18 @@
+{
+  "stop": "error",
+  "answer": "",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "status.txt",
+      true
+    ],
+    [
+      "read",
+      "status.txt",
+      true
+    ]
+  ],
+  "changes": {}
+}

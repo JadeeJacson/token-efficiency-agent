@@ -1,0 +1,28 @@
+{
+  "stop": "final",
+  "answer": "无法确定——当前工作区中没有可读取的记录文件（notes.md、records.md、tasks.md 均不存在，且无法列出目录内容）。请提供包含 ORBIT3 项目信息的文件。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "read",
+      "tasks.md",
+      true
+    ],
+    [
+      "read",
+      ".",
+      false
+    ]
+  ],
+  "changes": {}
+}

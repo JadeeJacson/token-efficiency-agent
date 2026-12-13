@@ -1,0 +1,28 @@
+{
+  "stop": "final",
+  "answer": "无法回答——工作区中没有任何记录文件（records.md、notes.txt、README.md 等均不存在），因此查不到项目 ORBIT0 的分支信息。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "read",
+      "ORBIT0.md",
+      true
+    ],
+    [
+      "read",
+      "README.md",
+      true
+    ],
+    [
+      "read",
+      "notes.txt",
+      true
+    ]
+  ],
+  "changes": {}
+}

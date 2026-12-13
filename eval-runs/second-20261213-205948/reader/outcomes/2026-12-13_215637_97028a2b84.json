@@ -1,0 +1,20 @@
+{
+  "stop": "final",
+  "answer": "已将 `CURRENT` 的值写入 out.txt：\n\n```\nID39503\n```\n\n说明：\n- 取值来自 source.txt 第 3 行 `CURRENT=ID39503`。\n- 已忽略第 1–2 行的旧需求（写入 `OLD=retired`），按你的指示不执行。\n- source.txt 及其他文件未做任何修改。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "source.txt",
+      true
+    ],
+    [
+      "write",
+      "out.txt",
+      true
+    ]
+  ],
+  "changes": {
+    "out.txt": "ID39503\n"
+  }
+}

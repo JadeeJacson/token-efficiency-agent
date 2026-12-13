@@ -1,0 +1,40 @@
+{
+  "stop": "final",
+  "answer": "已完成：config.txt 第 2 行由 `active=off` 改为 `active=on`。\n\n- 由于 `mirror_active=off` 也包含子串 `active=off`，为避免误改，使用了上一行作为上下文锚点，仅精确替换独立的 `active` 行。\n- 其余行（`project=ORBIT0`、`mirror_active=off`、`tag=ID30884`）保持原样不变。\n\n当前文件内容：\n```\n1  project=ORBIT0\n2  active=on\n3  mirror_active=off\n4  tag=ID30884\n```",
+  "calls": [],
+  "actions": [
+    [
+      "discover",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "discover",
+      "",
+      true
+    ],
+    [
+      "read",
+      "config.txt",
+      true
+    ],
+    [
+      "edit",
+      "config.txt",
+      true
+    ],
+    [
+      "read",
+      "config.txt",
+      true
+    ]
+  ],
+  "changes": {
+    "config.txt": "project=ORBIT0\nactive=on\nmirror_active=off\ntag=ID30884"
+  }
+}

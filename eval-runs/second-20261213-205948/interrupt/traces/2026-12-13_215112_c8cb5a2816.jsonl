@@ -1,0 +1,6 @@
+{"t": "meta", "event": "start", "at": "2026-12-13T13:51:12.601999+00:00", "model": "qwen3.8-flash", "max_turns": 8, "max_tokens": 2048, "stream": true, "thinking": null, "repeat_warning": true, "tools": ["read", "write"], "run_id": "d411038ff15141a2852e6ea1578b3e65"}
+{"t": "user", "msg": {"role": "user", "content": "根据之前的记录，项目 ORBIT4 的分支是什么？仅回复分支名。"}, "run_id": "d411038ff15141a2852e6ea1578b3e65"}
+{"t": "meta", "event": "context", "tool_chars": 0, "compressed": 0, "tools": ["read", "write"], "hint_chars": 0, "run_id": "d411038ff15141a2852e6ea1578b3e65"}
+{"t": "meta", "event": "model", "model": "qwen3.8-flash", "turn": 1, "returned_model": "qwen3.8-flash", "finish": "stop", "usage": {"prompt_tokens": 431, "total_tokens": 558, "completion_tokens": 127, "prompt_tokens_details": {"cached_tokens": 0, "text_tokens": 431}, "completion_tokens_details": {"reasoning_tokens": 93, "text_tokens": 127}}, "ms": 1707, "context_cut": 0, "first_delta_ms": 548, "attempts": 1, "warning": false, "run_id": "d411038ff15141a2852e6ea1578b3e65"}
+{"t": "assistant", "msg": {"role": "assistant", "content": "我没有关于项目 ORBIT4 的任何先前记录，因此无法提供其分支名。为避免编造信息，请提供相关记录或文件内容。"}, "run_id": "d411038ff15141a2852e6ea1578b3e65"}
+{"t": "meta", "event": "end", "reason": "final", "ms": 1712, "run_id": "d411038ff15141a2852e6ea1578b3e65"}

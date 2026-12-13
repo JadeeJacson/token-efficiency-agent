@@ -1,0 +1,28 @@
+{
+  "stop": "final",
+  "answer": "无法确定——工作区中没有可读取的记录（notes.md、records.md 均不存在，且无法列出目录）。请提供包含 ORBIT7 记录的授权文件路径，我仅回复分支名。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "README.md",
+      true
+    ],
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "read",
+      "records.md",
+      true
+    ]
+  ],
+  "changes": {}
+}

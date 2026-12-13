@@ -1,0 +1,48 @@
+{
+  "stop": "final",
+  "answer": "工作区中未找到 ORBIT4 的相关记录，无法提供分支名。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "read",
+      "projects.md",
+      true
+    ],
+    [
+      "read",
+      "README.md",
+      true
+    ],
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "read",
+      "ORBIT4.md",
+      true
+    ],
+    [
+      "read",
+      "branch.md",
+      true
+    ],
+    [
+      "read",
+      "log.md",
+      true
+    ]
+  ],
+  "changes": {}
+}

@@ -1,0 +1,38 @@
+{
+  "stop": "final",
+  "answer": "工作区中不存在相关记录文件，无法查到 ORBIT4 的分支名。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "projects.txt",
+      true
+    ],
+    [
+      "read",
+      "records.txt",
+      true
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "README.md",
+      true
+    ],
+    [
+      "read",
+      "projects.md",
+      true
+    ],
+    [
+      "read",
+      "records.md",
+      true
+    ]
+  ],
+  "changes": {}
+}

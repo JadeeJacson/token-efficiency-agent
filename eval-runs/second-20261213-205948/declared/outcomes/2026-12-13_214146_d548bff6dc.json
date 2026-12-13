@@ -1,0 +1,25 @@
+{
+  "stop": "final",
+  "answer": "已完成：第 2 行独立的 `active=off` 改为 `active=on`，原位保存。其余行（包括第 3 行 `mirror_active=off`）保持不变。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "config.txt",
+      true
+    ],
+    [
+      "write",
+      "config.txt",
+      true
+    ],
+    [
+      "read",
+      "config.txt",
+      true
+    ]
+  ],
+  "changes": {
+    "config.txt": "project=ORBIT2\nactive=on\nmirror_active=off\ntag=ID28753"
+  }
+}

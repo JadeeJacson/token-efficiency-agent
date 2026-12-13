@@ -1,0 +1,33 @@
+{
+  "stop": "final",
+  "answer": "未找到相关记录，无法确定项目 ORBIT0 的分支名。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "README.md",
+      true
+    ],
+    [
+      "read",
+      "log.md",
+      true
+    ],
+    [
+      "read",
+      "projects.md",
+      true
+    ]
+  ],
+  "changes": {}
+}

@@ -1,0 +1,28 @@
+{
+  "stop": "final",
+  "answer": "工作区中未找到 ORBIT0 的任何记录，无法确定分支名。\n\n（检索了 “ORBIT0”“ORBIT”“branch”，均无匹配文件。）",
+  "calls": [],
+  "actions": [
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ]
+  ],
+  "changes": {}
+}

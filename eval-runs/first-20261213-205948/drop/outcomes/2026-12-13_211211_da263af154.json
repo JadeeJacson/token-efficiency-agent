@@ -1,0 +1,13 @@
+{
+  "stop": "final",
+  "answer": "无法回答：当前会话与可访问的文件中均没有关于项目 ORBIT0 的任何记录，因此不存在可回复的分支名。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "/",
+      false
+    ]
+  ],
+  "changes": {}
+}

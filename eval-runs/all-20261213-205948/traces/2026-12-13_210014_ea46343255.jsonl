@@ -1,0 +1,5 @@
+{"t": "meta", "event": "start", "at": "2026-12-13T13:00:14.399574+00:00", "model": "qwen3.8-flash", "max_turns": 8, "max_tokens": 2048, "stream": true, "thinking": null, "repeat_warning": true, "tools": ["read", "write"], "run_id": "4f5e203c8eec4782992bf34babe23e81"}
+{"t": "user", "msg": {"role": "user", "content": "不要调用工具。把 2026年2月7日 写成 YYYY-MM-DD，只返回日期。"}, "run_id": "4f5e203c8eec4782992bf34babe23e81"}
+{"t": "meta", "event": "model", "model": "qwen3.8-flash", "turn": 1, "returned_model": "qwen3.8-flash", "finish": "stop", "usage": {"prompt_tokens": 681, "total_tokens": 709, "completion_tokens": 28, "prompt_tokens_details": {"cached_tokens": 0, "text_tokens": 681}, "completion_tokens_details": {"reasoning_tokens": 15, "text_tokens": 28}}, "ms": 859, "context_cut": 0, "first_delta_ms": 559, "attempts": 1, "warning": false, "run_id": "4f5e203c8eec4782992bf34babe23e81"}
+{"t": "assistant", "msg": {"role": "assistant", "content": "2026-02-07"}, "run_id": "4f5e203c8eec4782992bf34babe23e81"}
+{"t": "meta", "event": "end", "reason": "final", "ms": 870, "run_id": "4f5e203c8eec4782992bf34babe23e81"}

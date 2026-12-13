@@ -1,0 +1,43 @@
+{
+  "stop": "final",
+  "answer": "工作区中未找到相关记录，无法确定分支名。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "records.txt",
+      true
+    ],
+    [
+      "read",
+      "notes.txt",
+      true
+    ],
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "read",
+      "projects.txt",
+      true
+    ],
+    [
+      "read",
+      "ORBIT5.txt",
+      true
+    ],
+    [
+      "read",
+      "log.txt",
+      true
+    ],
+    [
+      "read",
+      "记录.txt",
+      false
+    ]
+  ],
+  "changes": {}
+}

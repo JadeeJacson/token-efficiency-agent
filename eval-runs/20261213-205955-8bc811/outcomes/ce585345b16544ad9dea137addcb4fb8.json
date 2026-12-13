@@ -1,0 +1,1 @@
+{"answer": "完成", "actions": [["read", "nums.txt", true], ["write", "sum.txt", true]], "stop": "final", "tool_names": ["read", "write"], "changed": {"sum.txt": "109"}, "deleted": []}

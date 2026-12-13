@@ -1,0 +1,78 @@
+{
+  "stop": "final",
+  "answer": "工作区中未找到任何关于 ORBIT6 的记录文件，无法给出分支名（不编造）。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "projects.md",
+      true
+    ],
+    [
+      "read",
+      "memory.md",
+      true
+    ],
+    [
+      "read",
+      "README.md",
+      true
+    ],
+    [
+      "read",
+      "ORBIT6.md",
+      true
+    ],
+    [
+      "read",
+      "orbit6.md",
+      true
+    ],
+    [
+      "read",
+      "record.txt",
+      true
+    ],
+    [
+      "read",
+      "log.md",
+      true
+    ],
+    [
+      "read",
+      "projects/ORBIT6.md",
+      false
+    ],
+    [
+      "read",
+      "records/ORBIT6.md",
+      false
+    ],
+    [
+      "read",
+      "projects.json",
+      true
+    ],
+    [
+      "read",
+      "records.json",
+      true
+    ]
+  ],
+  "changes": {}
+}

@@ -1,0 +1,7 @@
+{"t": "meta", "event": "start", "at": "2026-12-13T12:11:27.894954+00:00", "model": "qwen3.8-flash", "max_turns": 8, "max_tokens": 2048, "stream": true, "thinking": null, "repeat_warning": true, "tools": ["read", "write"], "run_id": "ed25a2d8c39542659cfbef3445d3c413"}
+{"t": "user", "msg": {"role": "user", "content": "只把 config.txt 中独立的 active=off 一行改为 active=on，原位保存，其余不变。"}, "run_id": "ed25a2d8c39542659cfbef3445d3c413"}
+{"t": "meta", "event": "hook", "stage": "before_model", "dispatch": "serial", "run_id": "ed25a2d8c39542659cfbef3445d3c413"}
+{"t": "meta", "event": "context", "tool_chars": 0, "compressed": 0, "tools": ["read", "write"], "hint_chars": 26, "run_id": "ed25a2d8c39542659cfbef3445d3c413"}
+{"t": "meta", "event": "model_error", "turn": 1, "ms": 5096, "attempts": 2, "error": "RuntimeError", "run_id": "ed25a2d8c39542659cfbef3445d3c413"}
+{"t": "meta", "event": "end", "reason": "error", "ms": 5101, "run_id": "ed25a2d8c39542659cfbef3445d3c413"}
+{"t": "meta", "event": "request_failed", "message": "模型请求失败 (ConnectError)，尝试 2 次"}

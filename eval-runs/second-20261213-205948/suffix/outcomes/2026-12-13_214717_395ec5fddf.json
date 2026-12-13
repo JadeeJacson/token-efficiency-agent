@@ -1,0 +1,83 @@
+{
+  "stop": "final",
+  "answer": "无法作答：我的上下文中没有任何关于项目 ORBIT3 的记录，且工作区中未找到包含该信息的文件。为避免编造分支名，请提供相关记录或指明文件位置。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "/",
+      false
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "README.md",
+      true
+    ],
+    [
+      "read",
+      "记录.md",
+      false
+    ],
+    [
+      "read",
+      "projects.md",
+      true
+    ],
+    [
+      "read",
+      "ORBIT3.md",
+      true
+    ],
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "read",
+      "log.md",
+      true
+    ],
+    [
+      "read",
+      "记录.txt",
+      false
+    ],
+    [
+      "read",
+      "workspace.md",
+      true
+    ],
+    [
+      "read",
+      "task.md",
+      true
+    ],
+    [
+      "read",
+      "memory.md",
+      true
+    ],
+    [
+      "read",
+      "notes.txt",
+      true
+    ],
+    [
+      "read",
+      "data.md",
+      true
+    ],
+    [
+      "read",
+      "record.md",
+      true
+    ]
+  ],
+  "changes": {}
+}

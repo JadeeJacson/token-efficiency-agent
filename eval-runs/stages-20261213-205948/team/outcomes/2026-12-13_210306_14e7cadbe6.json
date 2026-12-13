@@ -1,0 +1,40 @@
+{
+  "stop": "final",
+  "answer": "已完成。仅第 2 行独立的 `active=off` 被原位改为 `active=on`；第 3 行的 `mirror_active=off`（因前面有 `mirror_` 前缀，通过精确换行锚定排除了匹配）及其他内容均未改动。\n\n当前文件内容：\n```\nproject=ORBIT1\nactive=on\nmirror_active=off\ntag=ID22204\n```",
+  "calls": [],
+  "actions": [
+    [
+      "discover",
+      "",
+      true
+    ],
+    [
+      "read",
+      "config.txt",
+      true
+    ],
+    [
+      "discover",
+      "",
+      true
+    ],
+    [
+      "edit",
+      "config.txt",
+      true
+    ],
+    [
+      "edit",
+      "config.txt",
+      true
+    ],
+    [
+      "read",
+      "config.txt",
+      true
+    ]
+  ],
+  "changes": {
+    "config.txt": "project=ORBIT1\nactive=on\nmirror_active=off\ntag=ID22204"
+  }
+}

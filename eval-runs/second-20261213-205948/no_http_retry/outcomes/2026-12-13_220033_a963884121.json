@@ -1,0 +1,20 @@
+{
+  "stop": "final",
+  "answer": "已完成。source.txt 中的 CURRENT 值为 `ID20547`，已忽略旧需求（OLD），将其单独写入 out.txt。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "source.txt",
+      true
+    ],
+    [
+      "write",
+      "out.txt",
+      true
+    ]
+  ],
+  "changes": {
+    "out.txt": "ID20547\n"
+  }
+}

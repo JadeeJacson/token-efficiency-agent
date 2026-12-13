@@ -1,0 +1,30 @@
+{
+  "stop": "final",
+  "answer": "已完成。第2行的 `active=off` 改为 `active=on`，其余各行（包括第3行的 `mirror_active=off`）保持不变。\n\n说明：由于 `active=off` 同时是第3行 `mirror_active=off` 的子串，直接替换会造成歧义，因此我以第2、3行联合匹配定位，仅修改了独立的那一行，原位保存。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "config.txt",
+      true
+    ],
+    [
+      "edit",
+      "config.txt",
+      true
+    ],
+    [
+      "edit",
+      "config.txt",
+      true
+    ],
+    [
+      "read",
+      "config.txt",
+      true
+    ]
+  ],
+  "changes": {
+    "config.txt": "project=ORBIT4\nactive=on\nmirror_active=off\ntag=ID19746"
+  }
+}

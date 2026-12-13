@@ -1,0 +1,1 @@
+{"answer": "芒果", "actions": [["read", "jobs.json", true]], "stop": "final", "tool_names": ["read"], "changed": {}, "deleted": []}

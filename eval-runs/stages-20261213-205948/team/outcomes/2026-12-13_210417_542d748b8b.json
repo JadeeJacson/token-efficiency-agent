@@ -1,0 +1,35 @@
+{
+  "stop": "final",
+  "answer": "已完成。\n\n第 2 行的独立 `active=off` 已改为 `active=on`，其余行（含第 3 行 `mirror_active=off`）保持不变。\n\n结果：\n```\nproject=ORBIT2\nactive=on\nmirror_active=off\ntag=ID28753\n```\n\n说明：由于 `mirror_active=off` 中包含子串 `active=off`，我在替换时以 `project=ORBIT2` 作为上一行锚点，确保只命中独立的那一行。",
+  "calls": [],
+  "actions": [
+    [
+      "discover",
+      "",
+      true
+    ],
+    [
+      "discover",
+      "",
+      true
+    ],
+    [
+      "read",
+      "config.txt",
+      true
+    ],
+    [
+      "edit",
+      "config.txt",
+      true
+    ],
+    [
+      "read",
+      "config.txt",
+      true
+    ]
+  ],
+  "changes": {
+    "config.txt": "project=ORBIT2\nactive=on\nmirror_active=off\ntag=ID28753"
+  }
+}

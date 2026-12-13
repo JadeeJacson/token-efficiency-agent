@@ -1,0 +1,33 @@
+{
+  "stop": "final",
+  "answer": "无法确定：工作区中未找到任何关于 ORBIT3 的记录文件（notes.md、records.md 均不存在，且无列出目录的工具权限），因此没有可引用的分支信息。",
+  "calls": [],
+  "actions": [
+    [
+      "discover",
+      "",
+      true
+    ],
+    [
+      "discover",
+      "",
+      true
+    ],
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "records.md",
+      true
+    ]
+  ],
+  "changes": {}
+}

@@ -1,0 +1,43 @@
+{
+  "stop": "final",
+  "answer": "工作区中未找到任何关于项目 ORBIT1 的记录，无法给出分支名（拒绝猜测）。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "read",
+      "README.md",
+      true
+    ],
+    [
+      "read",
+      "project.md",
+      true
+    ],
+    [
+      "read",
+      "log.md",
+      true
+    ],
+    [
+      "reader",
+      "",
+      true
+    ]
+  ],
+  "changes": {}
+}

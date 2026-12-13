@@ -1,0 +1,30 @@
+{
+  "stop": "final",
+  "answer": "已完成。第 2 行 `active=off` → `active=on`。\n\n说明：由于文件中 `active=off` 作为子串也出现在第 3 行 `mirror_active=off` 中，直接替换会产生歧义，因此我借助上一行 `project=ORBIT0` 作为上下文，确保仅修改第 2 行这一独立的 `active=off`。\n\n当前内容：\n1. project=ORBIT0\n2. active=on\n3. mirror_active=off\n4. tag=ID30884\n\n其余各行（含 `mirror_active=off`）保持原样未变。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "config.txt",
+      true
+    ],
+    [
+      "edit",
+      "config.txt",
+      true
+    ],
+    [
+      "edit",
+      "config.txt",
+      true
+    ],
+    [
+      "read",
+      "config.txt",
+      true
+    ]
+  ],
+  "changes": {
+    "config.txt": "project=ORBIT0\nactive=on\nmirror_active=off\ntag=ID30884"
+  }
+}

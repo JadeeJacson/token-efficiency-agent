@@ -1,0 +1,30 @@
+{
+  "stop": "final",
+  "answer": "已完成。第 2 行 `active=off` → `active=on`。\n\n说明：因第 3 行 `mirror_active=off` 包含相同子串，单独匹配不唯一，故结合上一行 `project=ORBIT6` 定位后原位替换。其余行（含 `mirror_active=off`、`tag=ID20547`）均未改动。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "config.txt",
+      true
+    ],
+    [
+      "edit",
+      "config.txt",
+      true
+    ],
+    [
+      "edit",
+      "config.txt",
+      true
+    ],
+    [
+      "read",
+      "config.txt",
+      true
+    ]
+  ],
+  "changes": {
+    "config.txt": "project=ORBIT6\nactive=on\nmirror_active=off\ntag=ID20547"
+  }
+}

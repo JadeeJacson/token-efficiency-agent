@@ -1,0 +1,20 @@
+{
+  "stop": "final",
+  "answer": "已完成：忽略旧需求，将 CURRENT 值 `ID20547` 写入 out.txt，source.txt 未做改动。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "source.txt",
+      true
+    ],
+    [
+      "write",
+      "out.txt",
+      true
+    ]
+  ],
+  "changes": {
+    "out.txt": "ID20547"
+  }
+}

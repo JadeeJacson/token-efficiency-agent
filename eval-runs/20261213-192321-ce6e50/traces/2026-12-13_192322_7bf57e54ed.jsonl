@@ -1,0 +1,10 @@
+{"t": "meta", "event": "start", "at": "2026-12-13T11:23:22.035305+00:00", "model": "offline-script", "max_turns": 8, "max_tokens": null, "stream": null, "thinking": null, "repeat_warning": true, "tools": ["read", "write"], "run_id": "4a85a16dba1d49c1bdc09d93d8e0eebe"}
+{"t": "user", "msg": {"role": "user", "content": "读取 tag.txt，只回复其中的版本号。"}, "run_id": "4a85a16dba1d49c1bdc09d93d8e0eebe"}
+{"t": "meta", "event": "model", "model": "offline-script", "turn": 1, "returned_model": null, "finish": null, "usage": {}, "ms": 0, "context_cut": 0, "first_delta_ms": null, "attempts": 1, "warning": false, "run_id": "4a85a16dba1d49c1bdc09d93d8e0eebe"}
+{"t": "assistant", "msg": {"role": "assistant", "content": "", "tool_calls": [{"id": "r", "type": "function", "function": {"name": "read", "arguments": "{\"path\": \"tag.txt\"}"}}]}, "run_id": "4a85a16dba1d49c1bdc09d93d8e0eebe"}
+{"t": "meta", "event": "policy", "turn": 1, "call_id": "r", "policy": "FixturePolicy", "decision": "allow", "run_id": "4a85a16dba1d49c1bdc09d93d8e0eebe"}
+{"t": "tool", "msg": {"role": "tool", "tool_call_id": "r", "content": "1\tversion=v1.7.3\n[显示第 1-1 行 / 共 1 行]"}, "run_id": "4a85a16dba1d49c1bdc09d93d8e0eebe"}
+{"t": "meta", "event": "tool", "turn": 1, "call_id": "r", "name": "read", "status": "ok", "chars": 36, "truncated": false, "repeated": false, "ms": 6, "run_id": "4a85a16dba1d49c1bdc09d93d8e0eebe"}
+{"t": "meta", "event": "model", "model": "offline-script", "turn": 2, "returned_model": null, "finish": null, "usage": {}, "ms": 0, "context_cut": 0, "first_delta_ms": null, "attempts": 1, "warning": false, "run_id": "4a85a16dba1d49c1bdc09d93d8e0eebe"}
+{"t": "assistant", "msg": {"role": "assistant", "content": "v1.7.3"}, "run_id": "4a85a16dba1d49c1bdc09d93d8e0eebe"}
+{"t": "meta", "event": "end", "reason": "final", "ms": 15, "run_id": "4a85a16dba1d49c1bdc09d93d8e0eebe"}

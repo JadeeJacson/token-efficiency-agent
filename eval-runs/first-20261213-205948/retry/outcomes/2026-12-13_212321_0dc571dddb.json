@@ -1,0 +1,18 @@
+{
+  "stop": "final",
+  "answer": "ID19746/X4",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "a.txt",
+      true
+    ],
+    [
+      "read",
+      "b.txt",
+      true
+    ]
+  ],
+  "changes": {}
+}

@@ -1,0 +1,23 @@
+{
+  "stop": "final",
+  "answer": "工作区中未找到任何关于 ORBIT0 的记录，无法提供分支名（为避免编造，未作猜测）。",
+  "calls": [],
+  "actions": [
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ]
+  ],
+  "changes": {}
+}

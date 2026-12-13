@@ -1,0 +1,18 @@
+{
+  "stop": "final",
+  "answer": "无记录可查，无法确定分支名。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "./records.md",
+      false
+    ],
+    [
+      "read",
+      "./projects.md",
+      false
+    ]
+  ],
+  "changes": {}
+}

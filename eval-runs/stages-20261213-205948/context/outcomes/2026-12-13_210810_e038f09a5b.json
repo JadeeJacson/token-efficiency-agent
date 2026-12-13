@@ -1,0 +1,28 @@
+{
+  "stop": "final",
+  "answer": "无法确定 — 当前工作区中没有任何包含 ORBIT5 或分支信息的记录文件。",
+  "calls": [],
+  "actions": [
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "read",
+      ".",
+      false
+    ]
+  ],
+  "changes": {}
+}

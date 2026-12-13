@@ -1,0 +1,33 @@
+{
+  "stop": "final",
+  "answer": "工作区中未找到任何关于 ORBIT5（或项目/分支记录）的内容，因此无法给出分支名。请提供相关记录文件。",
+  "calls": [],
+  "actions": [
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ]
+  ],
+  "changes": {}
+}

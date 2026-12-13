@@ -1,0 +1,13 @@
+{
+  "stop": "final",
+  "answer": "无可用记录（本次对话中不存在关于 ORBIT2 的历史信息），无法给出分支名。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      ".",
+      false
+    ]
+  ],
+  "changes": {}
+}

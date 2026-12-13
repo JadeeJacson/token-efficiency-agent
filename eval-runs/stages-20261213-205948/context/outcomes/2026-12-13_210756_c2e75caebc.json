@@ -1,0 +1,23 @@
+{
+  "stop": "final",
+  "answer": "ID3950",
+  "calls": [],
+  "actions": [
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "read",
+      "doc2.txt",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ]
+  ],
+  "changes": {}
+}

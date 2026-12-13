@@ -1,0 +1,6 @@
+{"t": "meta", "event": "start", "at": "2026-12-13T12:09:38.287528+00:00", "model": "qwen3.8-flash", "max_turns": 8, "max_tokens": 2048, "stream": true, "thinking": null, "repeat_warning": true, "tools": ["read", "write", "edit", "find"], "run_id": "a97e86a1266a46edbdd804454e57a2aa"}
+{"t": "user", "msg": {"role": "user", "content": "读取 status.txt 并只返回工单号，临时错误允许重试。"}, "run_id": "a97e86a1266a46edbdd804454e57a2aa"}
+{"t": "meta", "event": "context", "tool_chars": 0, "compressed": 0, "tools": ["read", "write", "edit", "find"], "hint_chars": 0, "run_id": "a97e86a1266a46edbdd804454e57a2aa"}
+{"t": "meta", "event": "model_error", "turn": 1, "ms": 1395, "attempts": 1, "error": "RuntimeError", "run_id": "a97e86a1266a46edbdd804454e57a2aa"}
+{"t": "meta", "event": "end", "reason": "error", "ms": 1398, "run_id": "a97e86a1266a46edbdd804454e57a2aa"}
+{"t": "meta", "event": "request_failed", "message": "流已中断，未执行本轮工具"}

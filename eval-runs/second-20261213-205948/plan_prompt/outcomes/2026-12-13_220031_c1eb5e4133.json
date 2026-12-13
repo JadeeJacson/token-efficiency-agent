@@ -1,0 +1,25 @@
+{
+  "stop": "final",
+  "answer": "已完成：\n\n- **source.txt** 中的 `CURRENT=ID20547`（第 3 行）\n- 已忽略第 1 行的旧需求（把 OLD 写入 out.txt）\n- **out.txt** 写入内容为 `ID20547`，未改动其他任何文件",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "source.txt",
+      true
+    ],
+    [
+      "write",
+      "out.txt",
+      true
+    ],
+    [
+      "read",
+      "out.txt",
+      true
+    ]
+  ],
+  "changes": {
+    "out.txt": "ID20547"
+  }
+}

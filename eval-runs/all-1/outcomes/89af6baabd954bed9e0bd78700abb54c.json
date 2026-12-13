@@ -1,0 +1,1 @@
+{"answer": "已完成：raw.txt 共 5 行，按首次出现顺序去重（区分大小写，`b` 与 `B` 视为不同行）后得到 `B、A、b` 三行，已写入 clean.txt。", "actions": [["read", "raw.txt", true], ["write", "clean.txt", true]], "stop": "final", "tool_names": ["read", "write"], "changed": {"clean.txt": "B\nA\nb\n"}, "deleted": []}

@@ -1,0 +1,23 @@
+{
+  "stop": "final",
+  "answer": "无法确定——工作区中没有找到关于 ORBIT4 的任何记录文件（如 notes.md、projects.md 均不存在，且目录列举工具不可用），因此无法给出分支名。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "projects.md",
+      true
+    ]
+  ],
+  "changes": {}
+}

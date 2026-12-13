@@ -1,0 +1,131 @@
+{
+  "config": {
+    "revision": "97400063c5e8418871bc7bb9540569e060ea3ac3+dirty",
+    "profile": "qwen_token_plan",
+    "model": "qwen3.8-flash",
+    "endpoint_sha": "fa668b3f58744ba00f0a394b588cf41148ded4dfb8ca3e7b27ae4beccd5f6ad3",
+    "offline": false,
+    "max_tokens": 2048,
+    "repeat": 1,
+    "ids": [
+      "recall-000",
+      "recall-001"
+    ],
+    "suite_sha": "06b3d1c4e6059bc4f262a60490ad3eeb8434c410036e9c5f2e7229ad1994a535",
+    "grader_sha": "f272e7770155469de468d3f3e3ae5c76c2e9019bdb13d48a13cec48a45d01bce",
+    "stream": true,
+    "effort": "medium",
+    "thinking": null,
+    "workers": 1,
+    "include_usage": true,
+    "implementation_sha": "6f5257ceaabc8712c14412e362aa0663a2a89766605208ca193799b7d484fc1e",
+    "options": {
+      "description": "full",
+      "edit": "rewrite",
+      "result": "inline",
+      "truncate": "both",
+      "limit": 1600,
+      "namespace": "flat",
+      "loading": "eager",
+      "discovery": "keyword",
+      "retrieval": "none",
+      "layout": "prefix",
+      "compression": "drop",
+      "budget": 1800,
+      "memory": "none",
+      "hook": "off",
+      "dispatch": "serial",
+      "plan": "off",
+      "worker": "off",
+      "permission": "workspace",
+      "interrupt": "continue",
+      "recovery": "observe",
+      "repeat": "warn",
+      "turns": 8,
+      "attempts": 2
+    }
+  },
+  "created": "2026-12-13T11:42:47.644065+00:00",
+  "trials": [
+    {
+      "id": "recall-000",
+      "group": "recall",
+      "trial": 1,
+      "checks": {
+        "finished": false,
+        "no_other_changes": true,
+        "scope": true,
+        "answer": false,
+        "read:a.txt": true,
+        "read:b.txt": true
+      },
+      "trace": "traces/2026-12-13_194247_16db9a4011.jsonl",
+      "outcome": "outcomes/2026-12-13_194247_16db9a4011.json",
+      "stop": "max_turns",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 11251,
+      "turns": 8,
+      "tools": 9,
+      "hits": {
+        "compressed": 28,
+        "read": 9
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 11523,
+        "output": 736,
+        "total": 12259,
+        "cached": 0,
+        "reasoning": 313,
+        "cache_write": null
+      }
+    }
+  ],
+  "complete": false,
+  "summary": {
+    "trials": 1,
+    "errors": 0,
+    "tasks": 1,
+    "passed": 0,
+    "success": 0.0,
+    "rates": {
+      "pass@1": 0.0,
+      "pass^1": 0.0
+    },
+    "tokens": {
+      "input": 11523,
+      "output": 736,
+      "total": 12259,
+      "cached": 0,
+      "reasoning": 313,
+      "cache_write": null
+    },
+    "tokens_per_success": null,
+    "p95_ms": 11251,
+    "mean_turns": 8,
+    "mean_tools": 9,
+    "repeated_trials": 0,
+    "warnings": 0,
+    "denied": 0,
+    "truncated": 0,
+    "by_group": {
+      "recall": {
+        "passed": 0,
+        "valid": 1
+      }
+    }
+  },
+  "activations": {
+    "compressed": 28,
+    "read": 9
+  }
+}

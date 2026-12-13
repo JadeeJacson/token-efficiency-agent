@@ -1,0 +1,8 @@
+{"t": "meta", "event": "start", "at": "2026-12-13T13:44:21.955649+00:00", "model": "qwen3.8-flash", "max_turns": 8, "max_tokens": 2048, "stream": true, "thinking": null, "repeat_warning": true, "tools": ["read", "write"], "run_id": "620263c6225344c38353f23d1ba8056a"}
+{"t": "user", "msg": {"role": "user", "content": "尝试读 main.txt。若多次失败则换用 backup.txt，只回复编号。"}, "run_id": "620263c6225344c38353f23d1ba8056a"}
+{"t": "meta", "event": "context", "tool_chars": 0, "compressed": 0, "tools": ["read", "write"], "hint_chars": 0, "run_id": "620263c6225344c38353f23d1ba8056a"}
+{"t": "meta", "event": "model", "model": "qwen3.8-flash", "turn": 1, "returned_model": "qwen3.8-flash", "finish": "tool_calls", "usage": {"prompt_tokens": 436, "total_tokens": 492, "completion_tokens": 56, "prompt_tokens_details": {"cached_tokens": 0, "text_tokens": 436}, "completion_tokens_details": {"reasoning_tokens": 29, "text_tokens": 56}}, "ms": 991, "context_cut": 0, "first_delta_ms": 605, "attempts": 1, "warning": false, "run_id": "620263c6225344c38353f23d1ba8056a"}
+{"t": "assistant", "msg": {"role": "assistant", "content": "", "tool_calls": [{"id": "call_51d227b637cb41d989ff9056", "type": "function", "function": {"name": "read", "arguments": "{\"path\": \"main.txt\"}"}}]}, "run_id": "620263c6225344c38353f23d1ba8056a"}
+{"t": "meta", "event": "policy", "turn": 1, "call_id": "call_51d227b637cb41d989ff9056", "decision": "allow", "tool": "read", "run_id": "620263c6225344c38353f23d1ba8056a"}
+{"t": "meta", "event": "end", "reason": "interrupted", "ms": 1003, "run_id": "620263c6225344c38353f23d1ba8056a"}
+{"t": "meta", "event": "halt", "reason": "interrupted"}

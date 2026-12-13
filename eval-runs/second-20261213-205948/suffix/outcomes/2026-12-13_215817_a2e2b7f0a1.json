@@ -1,0 +1,23 @@
+{
+  "stop": "final",
+  "answer": "我无法找到关于项目 ORBIT6 的任何记录（工作区中没有可读取的相关文件），因此无法给出分支名。请提供记录所在的文件名或内容。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "read",
+      ".",
+      false
+    ]
+  ],
+  "changes": {}
+}

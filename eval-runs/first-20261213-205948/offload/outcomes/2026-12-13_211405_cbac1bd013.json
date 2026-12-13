@@ -1,0 +1,48 @@
+{
+  "stop": "max_turns",
+  "answer": "[已达到最大轮数 8，循环强制停止。]",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "data.txt",
+      true
+    ],
+    [
+      "fetch",
+      "result-1.txt",
+      true
+    ],
+    [
+      "fetch",
+      "result-1.txt",
+      true
+    ],
+    [
+      "fetch",
+      "result-1.txt",
+      true
+    ],
+    [
+      "fetch",
+      "result-1.txt",
+      true
+    ],
+    [
+      "fetch",
+      "result-1.txt",
+      true
+    ],
+    [
+      "fetch",
+      "result-1.txt",
+      true
+    ],
+    [
+      "fetch",
+      "result-1.txt",
+      true
+    ]
+  ],
+  "changes": {}
+}

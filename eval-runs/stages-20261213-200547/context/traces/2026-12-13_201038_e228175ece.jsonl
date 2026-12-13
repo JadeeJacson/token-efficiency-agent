@@ -1,0 +1,6 @@
+{"t": "meta", "event": "start", "at": "2026-12-13T12:10:38.471484+00:00", "model": "qwen3.8-flash", "max_turns": 8, "max_tokens": 2048, "stream": true, "thinking": null, "repeat_warning": true, "tools": ["read", "write", "edit", "find"], "run_id": "ad2af2df543b48e0a38d6162263750de"}
+{"t": "user", "msg": {"role": "user", "content": "只把 config.txt 中独立的 active=off 一行改为 active=on，原位保存，其余不变。"}, "run_id": "ad2af2df543b48e0a38d6162263750de"}
+{"t": "meta", "event": "context", "tool_chars": 0, "compressed": 0, "tools": ["read", "write", "edit", "find"], "hint_chars": 0, "run_id": "ad2af2df543b48e0a38d6162263750de"}
+{"t": "meta", "event": "model_error", "turn": 1, "ms": 5093, "attempts": 2, "error": "RuntimeError", "run_id": "ad2af2df543b48e0a38d6162263750de"}
+{"t": "meta", "event": "end", "reason": "error", "ms": 5105, "run_id": "ad2af2df543b48e0a38d6162263750de"}
+{"t": "meta", "event": "request_failed", "message": "模型请求失败 (ConnectError)，尝试 2 次"}

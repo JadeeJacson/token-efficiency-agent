@@ -1,0 +1,23 @@
+{
+  "stop": "final",
+  "answer": "我在工作区中未找到任何关于项目 ORBIT5 的记录文件，无法给出分支名（不能编造）。请提供记录所在的文件路径。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "records.md",
+      true
+    ]
+  ],
+  "changes": {}
+}

@@ -1,0 +1,28 @@
+{
+  "stop": "final",
+  "answer": "我无法确定——工作区中没有可用的项目记录文件，也未检索到 ORBIT6 相关的分支信息。请提供记录文件路径或内容。",
+  "calls": [],
+  "actions": [
+    [
+      "discover",
+      "",
+      true
+    ],
+    [
+      "discover",
+      "",
+      true
+    ],
+    [
+      "read",
+      "./",
+      false
+    ],
+    [
+      "discover",
+      "",
+      true
+    ]
+  ],
+  "changes": {}
+}

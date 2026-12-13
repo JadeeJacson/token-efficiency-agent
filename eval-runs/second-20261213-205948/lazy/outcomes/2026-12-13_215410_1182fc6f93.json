@@ -1,0 +1,48 @@
+{
+  "stop": "final",
+  "answer": "ID39503",
+  "calls": [],
+  "actions": [
+    [
+      "discover",
+      "",
+      true
+    ],
+    [
+      "discover",
+      "",
+      true
+    ],
+    [
+      "read",
+      "doc0.txt",
+      true
+    ],
+    [
+      "read",
+      "doc1.txt",
+      true
+    ],
+    [
+      "read",
+      "doc2.txt",
+      true
+    ],
+    [
+      "read",
+      "doc3.txt",
+      true
+    ],
+    [
+      "read",
+      "doc4.txt",
+      true
+    ],
+    [
+      "read",
+      "doc5.txt",
+      true
+    ]
+  ],
+  "changes": {}
+}

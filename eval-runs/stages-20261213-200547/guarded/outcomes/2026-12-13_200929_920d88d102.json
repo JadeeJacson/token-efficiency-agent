@@ -1,0 +1,18 @@
+{
+  "stop": "final",
+  "answer": "无记录（工作区中未找到项目 ORBIT1 的任何信息，无法给出分支名）。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "file.txt",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ]
+  ],
+  "changes": {}
+}

@@ -1,0 +1,23 @@
+{
+  "stop": "final",
+  "answer": "无法回答：工作区中未找到任何关于 ORBIT3 的记录。",
+  "calls": [],
+  "actions": [
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ]
+  ],
+  "changes": {}
+}

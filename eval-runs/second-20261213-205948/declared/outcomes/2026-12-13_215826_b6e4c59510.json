@@ -1,0 +1,33 @@
+{
+  "stop": "final",
+  "answer": "无法确定——工作区中没有找到关于 ORBIT6 的任何记录（notes.md、records.md、projects.md 均不存在），因此无法给出分支名。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "read",
+      "ORBIT6",
+      false
+    ],
+    [
+      "read",
+      "projects.md",
+      true
+    ]
+  ],
+  "changes": {}
+}

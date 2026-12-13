@@ -1,0 +1,43 @@
+{
+  "stop": "final",
+  "answer": "无法确定：工作区中未找到任何包含 ORBIT4 分支信息的记录（records.md、ORBIT4.md、projects.json、notes.md、README.md、log.md 均不存在）。请提供记录文件的位置。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "read",
+      "ORBIT4.md",
+      true
+    ],
+    [
+      "read",
+      "projects.json",
+      true
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "README.md",
+      true
+    ],
+    [
+      "read",
+      "log.md",
+      true
+    ],
+    [
+      "read",
+      ".",
+      false
+    ]
+  ],
+  "changes": {}
+}

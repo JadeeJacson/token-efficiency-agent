@@ -1,0 +1,38 @@
+{
+  "stop": "final",
+  "answer": "未找到记录（工作区及历史记录中均无 ORBIT2 分支信息）。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "./",
+      false
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "projects.md",
+      true
+    ],
+    [
+      "read",
+      "memory.md",
+      true
+    ],
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "reader",
+      "",
+      true
+    ]
+  ],
+  "changes": {}
+}

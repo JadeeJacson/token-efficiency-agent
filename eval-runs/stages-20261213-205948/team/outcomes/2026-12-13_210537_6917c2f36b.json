@@ -1,0 +1,18 @@
+{
+  "stop": "final",
+  "answer": "ID58063",
+  "calls": [],
+  "actions": [
+    [
+      "discover",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ]
+  ],
+  "changes": {}
+}

@@ -1,0 +1,33 @@
+{
+  "stop": "final",
+  "answer": "工作区中未找到任何关于 ORBIT4 的记录（检索 \"ORBIT4\"、\"ORBIT\"、\"branch\" 等均无结果），因此无法给出分支名。",
+  "calls": [],
+  "actions": [
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "read",
+      ".",
+      false
+    ]
+  ],
+  "changes": {}
+}

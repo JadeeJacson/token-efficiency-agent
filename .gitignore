@@ -20,4 +20,4 @@ sessions/
 !.env.example
 
 # 运行报告和本地轨迹
-eval-runs/
+# 2026-12-13 起 eval-runs/ 随仓库一起提交，供远程分析，不再忽略。

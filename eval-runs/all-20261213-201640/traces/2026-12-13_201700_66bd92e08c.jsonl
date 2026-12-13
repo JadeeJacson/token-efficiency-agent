@@ -1,0 +1,4 @@
+{"t": "meta", "event": "start", "at": "2026-12-13T12:17:00.405416+00:00", "model": "qwen3.8-flash", "max_turns": 8, "max_tokens": 2048, "stream": true, "thinking": null, "repeat_warning": true, "tools": ["read", "write"], "run_id": "c95cfe29dd18428fa1b23dee28ca8f0d"}
+{"t": "user", "msg": {"role": "user", "content": "不要用工具。只输出 17 × 9 的十进制结果。"}, "run_id": "c95cfe29dd18428fa1b23dee28ca8f0d"}
+{"t": "meta", "event": "model_error", "turn": 1, "ms": 9082, "attempts": 3, "error": "RuntimeError", "run_id": "c95cfe29dd18428fa1b23dee28ca8f0d"}
+{"t": "meta", "event": "end", "reason": "error", "ms": 9084, "run_id": "c95cfe29dd18428fa1b23dee28ca8f0d"}

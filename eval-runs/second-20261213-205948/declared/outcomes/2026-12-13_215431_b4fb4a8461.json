@@ -1,0 +1,13 @@
+{
+  "stop": "final",
+  "answer": "无法核实（无记录可读）",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      ".",
+      false
+    ]
+  ],
+  "changes": {}
+}

@@ -1,0 +1,43 @@
+{
+  "stop": "final",
+  "answer": "无法确定：工作区中没有找到任何关于 ORBIT0 的记录文件，因此无法给出分支名。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "/records",
+      false
+    ],
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "read",
+      "projects/orbit0/record.md",
+      false
+    ],
+    [
+      "read",
+      "README.md",
+      true
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "log.md",
+      true
+    ],
+    [
+      "read",
+      "records/orbit0.md",
+      false
+    ]
+  ],
+  "changes": {}
+}

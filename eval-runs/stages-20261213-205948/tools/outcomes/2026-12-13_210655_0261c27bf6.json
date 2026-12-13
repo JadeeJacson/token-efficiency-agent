@@ -1,0 +1,28 @@
+{
+  "stop": "final",
+  "answer": "未找到记录（工作区中没有关于 ORBIT4 的任何文件，无法给出分支名）。",
+  "calls": [],
+  "actions": [
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ],
+    [
+      "find",
+      "",
+      true
+    ]
+  ],
+  "changes": {}
+}

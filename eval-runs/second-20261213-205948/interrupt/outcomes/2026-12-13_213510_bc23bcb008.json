@@ -1,0 +1,33 @@
+{
+  "stop": "final",
+  "answer": "无法回答——我在工作区中未找到任何关于项目 ORBIT0 的记录文件（已尝试 projects.txt、notes.md、records.txt、ORBIT0.md，均不存在），因此没有可依据的分支信息。请提供包含该记录的文件名或内容。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "projects.txt",
+      true
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "read",
+      "records.txt",
+      true
+    ],
+    [
+      "read",
+      "ORBIT0.md",
+      true
+    ]
+  ],
+  "changes": {}
+}

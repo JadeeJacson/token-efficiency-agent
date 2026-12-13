@@ -1,0 +1,13 @@
+{
+  "stop": "final",
+  "answer": "blue-2",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      "card.txt",
+      true
+    ]
+  ],
+  "changes": {}
+}

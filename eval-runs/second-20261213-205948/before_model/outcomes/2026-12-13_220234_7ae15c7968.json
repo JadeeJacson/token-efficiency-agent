@@ -1,0 +1,38 @@
+{
+  "stop": "final",
+  "answer": "无法回答：工作区中未找到任何关于项目 ORBIT7 的记录文件（已尝试 records.md、notes.md、log.md、ORBIT7.md 等，均不存在或被拒绝访问）。请指明记录文件的位置，否则我不能凭空编造分支名。",
+  "calls": [],
+  "actions": [
+    [
+      "read",
+      ".",
+      false
+    ],
+    [
+      "read",
+      "records.md",
+      true
+    ],
+    [
+      "read",
+      "记录.md",
+      false
+    ],
+    [
+      "read",
+      "notes.md",
+      true
+    ],
+    [
+      "read",
+      "ORBIT7.md",
+      true
+    ],
+    [
+      "read",
+      "log.md",
+      true
+    ]
+  ],
+  "changes": {}
+}
