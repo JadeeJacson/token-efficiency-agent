@@ -122,7 +122,7 @@ def schedule(jobs, worker, workers, deadline):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--suite", help="probes / core / paired / 本地 JSONL 路径")
+    p.add_argument("--suite", help="probes / core / paired / hard / 本地 JSONL 路径")
     design = p.add_mutually_exclusive_group()
     design.add_argument("--study", choices=STUDIES, help="运行指定主题的配对四组对照")
     p.add_argument("--group", nargs="+")

@@ -62,6 +62,9 @@ def probes(n=8):
 def cases(source, n):
     if source == "core":
         rows = load_cases()
+    elif source == "hard":
+        from .hard import hard
+        rows = list(hard(n))
     elif source == "paired":
         from .paired import paired
         rows = list(paired(n))
