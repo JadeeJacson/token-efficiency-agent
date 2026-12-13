@@ -14,6 +14,9 @@ main.py —— CLI 入口：把五个模块组装成一个能对话的 agent
 
 import argparse  # 标准库：解析命令行参数（--profile xxx 这种）
 import sys
+import os
+import re
+from agent.metrics import tokens, sums
 from pathlib import Path
 
 from agent.config import get_profile, load_config
@@ -34,6 +37,15 @@ CYAN = "\033[36m"     # 青色：系统提示
 RESET = "\033[0m"     # 恢复默认颜色
 
 
+if not sys.stdout.isatty() or "NO_COLOR" in os.environ:
+    GRAY = YELLOW = GREEN = CYAN = RESET = ""
+
+
+def clean(text):
+    """屏蔽外部文本里的终端控制字符，保留缩进与换行。"""
+    return re.sub(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]", "", text)
+
+
 # ---- 终端渲染器：注入给 Agent 的「UI 回调」对象 --------------------------
 
 class TerminalUI:
@@ -43,12 +55,55 @@ class TerminalUI:
     「工具/循环对传输方式无知」的落地：以后写 Web UI 就换个同方法的类。
     """
 
-    def __init__(self, verbose: bool = False):
-        self.verbose = verbose   # /v 命令切换：True 时显示工具输出全文
+    def __init__(self, verbose=False, show_reasoning=True):
+        self.verbose = verbose
+        self.show_reasoning = show_reasoning
+        self.rows = []
+        self.channel = None
+
+    def turn_start(self, turn):
+        self.channel = None
+        print(f"\n{CYAN}── 第 {turn} 轮 · 请求模型{RESET}", flush=True)
+
+    def delta(self, kind, text):
+        if kind == "reasoning" and not self.show_reasoning:
+            return
+        if self.channel != kind:
+            if self.channel:
+                print(RESET)
+            self.channel = kind
+            label = f"{GRAY}思考 › " if kind == "reasoning" else f"{GREEN}回答 › {RESET}"
+            print(label, end="")
+        print(clean(text), end="", flush=True)
+
+    def turn_end(self, usage, ms):
+        if self.channel:
+            print(RESET)
+        row = tokens(usage)
+        self.rows.append(row)
+        print(f"{GRAY}  {self.format_usage(row)}  ·  {ms / 1000:.2f}s{RESET}")
+
+    @staticmethod
+    def format_usage(row):
+        def value(k):
+            return f"{row[k]:,}" if row[k] is not None else "?"
+        line = f"Token  输入 {value('input')}  输出 {value('output')}  合计 {value('total')}"
+        for k, name in (("cached", "缓存命中"), ("reasoning", "推理")):
+            if row[k] is not None:
+                line += f"  ·  {name} {value(k)}"
+        return line
+
+    def stats(self, start=0):
+        rows = self.rows[start:]
+        if rows:
+            print(f"{CYAN}  {len(rows)} 轮累计  {self.format_usage(sums(rows))}{RESET}")
+        else:
+            print("还没有收到模型用量。")
+
 
     def tool_start(self, name: str, summary: str):
         """工具开始执行：一行灰色摘要。"""
-        print(f"{GRAY}⚙ {name}: {summary}{RESET}")
+        print(f"{GRAY}工具 · {clean(name)}  {clean(summary)}{RESET}")
 
     def tool_result(self, name: str, result: str):
         """工具执行完毕：默认只显示前 5 行，verbose 显示全文。"""
@@ -61,12 +116,12 @@ class TerminalUI:
                 shown += f"\n{GRAY}  ...（共 {len(lines)} 行，/v 看全文）{RESET}"
         # 每行前面加缩进前缀，视觉上从属于上面的 ⚙ 行
         for line in shown.splitlines():
-            print(f"{GRAY}  ↳ {line}{RESET}")
+            print(f"{GRAY}  ↳ {clean(line)}{RESET}")
 
     def ask_start(self, name: str, question: str):
         """需要用户确认：黄色醒目显示完整内容。"""
         print(f"\n{YELLOW}── 请求确认（{name}）──{RESET}")
-        print(f"{YELLOW}{question}{RESET}")
+        print(f"{YELLOW}{clean(question)}{RESET}")
 
 
 def make_confirm():
@@ -103,14 +158,13 @@ def build_agent(profile, args, session: Session) -> Agent:
     base_url = args.base_url or profile.base_url
     model_name = args.model or profile.model
 
-    model = ModelClient(
-        base_url=base_url,
-        model=model_name,
-        api_key=profile.api_key,
+    model = ModelClient.from_profile(
+        profile, model=model_name, base_url=base_url, stream=args.stream, thinking=args.thinking,
         reasoning_effort=args.reasoning_effort if args.reasoning_effort is not None else profile.reasoning_effort,
     )
     policy = Policy(trust_mode=args.trust)
-    ui = TerminalUI(verbose=args.verbose)
+    ui = TerminalUI(verbose=args.verbose, show_reasoning=args.show_reasoning)
+    model.on_delta = ui.delta
     ctx = ToolContext(cwd=Path(args.cwd).resolve(), confirm=make_confirm(),
                       timeout=args.timeout)
 
@@ -139,6 +193,10 @@ def parse_args():
         default=None,
         help="临时覆盖 profile 的思考档位；空字符串表示不发送该参数",
     )
+    parser.add_argument("--stream", action=argparse.BooleanOptionalAction, help="流式显示")
+    parser.add_argument("--thinking", action=argparse.BooleanOptionalAction, help="请求模型开启/关闭思考，仅兼容服务")
+    parser.add_argument("--show-reasoning", action=argparse.BooleanOptionalAction, default=True,
+                        help="显示服务返回的思考片段，不改变请求")
     parser.add_argument("--base-url", default=None, help="临时覆盖 API 地址")
     parser.add_argument("--resume", nargs="?", const="latest", default=None,
                         help="恢复会话：不带值=最近一次，带值=指定 jsonl 文件")
@@ -167,6 +225,10 @@ HELP_TEXT = f"""{CYAN}可用命令：{RESET}
   /profile [名字]  查看/切换 profile（重新读配置文件）
   /trust           切换信任模式（普通命令免确认）
   /v               切换工具输出详细模式
+  /stats           本次打开会话以来的用量（? 表示缺失）
+  /stream          切换流式请求
+  /reasoning       显示或隐藏服务返回的思考内容（不影响用量）
+  /thinking on|off|default  设置下一次请求的 enable_thinking
 Ctrl+C：工具执行中=取消该次执行；输入提示符下=退出程序"""
 
 
@@ -198,8 +260,9 @@ def main():
 
     # ---- 4. 打印开场白 ----------------------------------------------------
     resumed_note = f"，已恢复 {len(session.messages)} 条历史消息" if resume_path else ""
-    print(f"{CYAN}mini-agent v0.1 | profile={profile.name} "
+    print(f"{CYAN}mini-agent v0.2 | profile={profile.name} "
           f"model={agent.model.model}{resumed_note}{RESET}")
+    print(f"{CYAN}流式 {agent.model.stream} | 思考 {agent.model.enable_thinking} | 显示思考 {agent.ui.show_reasoning}{RESET}")
     print(f"{CYAN}工作目录: {args.cwd} | 输入 /help 看命令{RESET}\n")
 
     # ---- 5. REPL 主循环 ---------------------------------------------------
@@ -211,11 +274,13 @@ def main():
             user_text = input(f"{GREEN}you> {RESET}").strip()
         except KeyboardInterrupt:
             # 提示符下按 Ctrl+C = 优雅退出（会话是逐行追加保存的，不会丢）
-            print(f"\n{CYAN}再见。会话已保存: {session.path}{RESET}")
+            agent.model.http.close()
+            print(f"\n{CYAN}再见。会话已保存: {agent.session.path}{RESET}")
             return
         except EOFError:
             # Ctrl+D（Linux/Mac）或输入流关闭，同样优雅退出
-            print(f"\n{CYAN}再见。会话已保存: {session.path}{RESET}")
+            agent.model.http.close()
+            print(f"\n{CYAN}再见。会话已保存: {agent.session.path}{RESET}")
             return
 
         if not user_text:
@@ -223,16 +288,25 @@ def main():
 
         # ---- 斜杠命令：本地处理，不发给模型 --------------------------------
         if user_text.startswith("/"):
-            keep_running = handle_command(user_text, agent, session, args, cfg)
+            try:
+                keep_running = handle_command(user_text, agent, agent.session, args, cfg)
+            except (SystemExit, ValueError, OSError) as exc:
+                print(f"切换失败，保留当前配置。{exc}")
+                continue
             if not keep_running:
-                print(f"{CYAN}会话已保存: {session.path}{RESET}")
+                agent.model.http.close()
+                print(f"{CYAN}会话已保存: {agent.session.path}{RESET}")
                 return
             continue
 
         # ---- Eval：交给 agent 跑循环；Print：显示最终回答 ------------------
         try:
+            start = len(agent.ui.rows)
             answer = agent.run(user_text)
-            print(f"\n{GREEN}agent>{RESET} {answer}\n")
+            if agent.stop_reason != "final":
+                print(answer)
+            if len(agent.ui.rows) - start > 1:
+                agent.ui.stats(start)
         except KeyboardInterrupt:
             # 模型请求进行中按 Ctrl+C：放弃本轮，但会话不退出。
             # （工具执行中的 Ctrl+C 在 loop.py 内部已处理成观察值，到不了这里）
@@ -266,13 +340,13 @@ def handle_command(text: str, agent: Agent, session: Session, args, cfg) -> bool
         return False
 
     elif cmd == "/save":
-        print(f"{CYAN}会话文件: {session.path}{RESET}")
+        print(f"{CYAN}会话文件: {agent.session.path}{RESET}")
 
     elif cmd == "/new":
         # 开新会话 = 换一个新的 Session 对象 + 清空重复检测状态。
         # 旧文件保留在 sessions/ 里，以后可以 --resume 回去。
         agent.session = Session(session.dir)
-        agent._last_signature = ""
+        agent.ui.rows.clear()
         print(f"{CYAN}已开启新会话: {agent.session.path}{RESET}")
 
     elif cmd == "/model":
@@ -288,16 +362,32 @@ def handle_command(text: str, agent: Agent, session: Session, args, cfg) -> bool
             # agent 的其他部件（工具、策略、会话）全部原样保留。
             fresh_cfg = load_config(Path(args.config))  # 重新读，配置文件改过也能生效
             new_profile = get_profile(fresh_cfg, arg)
-            agent.model = ModelClient(
-                base_url=new_profile.base_url,
-                model=new_profile.model,
-                api_key=new_profile.api_key,
-                reasoning_effort=new_profile.reasoning_effort,
-            )
+            new_model = ModelClient.from_profile(new_profile, on_delta=agent.ui.delta)
+            agent.model.http.close()
+            agent.model = new_model
+            args.profile = arg
+            cfg.update(fresh_cfg)
             print(f"{CYAN}已切换 profile: {arg}（model={new_profile.model}）{RESET}")
         else:
             names = ", ".join(cfg.get("profiles", {}).keys())
             print(f"{CYAN}当前: {args.profile or cfg.get('default_profile')} | 可选: {names}{RESET}")
+
+    elif cmd == "/stats":
+        agent.ui.stats()
+
+    elif cmd == "/stream":
+        agent.model.stream = not agent.model.stream
+        print(f"流式输出 {agent.model.stream}")
+
+    elif cmd == "/reasoning":
+        agent.ui.show_reasoning = not agent.ui.show_reasoning
+        print(f"显示思考 {agent.ui.show_reasoning}（仅改变显示）")
+
+    elif cmd == "/thinking":
+        options = {"on": True, "off": False, "default": None}
+        if arg in options:
+            agent.model.enable_thinking = options[arg]
+        print(f"enable_thinking = {agent.model.enable_thinking}  /thinking on|off|default")
 
     elif cmd == "/trust":
         agent.policy.trust_mode = not agent.policy.trust_mode

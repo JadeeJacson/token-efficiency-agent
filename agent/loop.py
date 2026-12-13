@@ -20,7 +20,11 @@ loop.py —— Agent 主循环：整个项目的心脏
 """
 
 import json
-from pathlib import Path
+from datetime import datetime, timezone
+from time import perf_counter
+from uuid import uuid4
+
+from .metrics import elapsed
 
 from .model import ModelClient, Reply, ToolCall, tools_to_api_format
 from .policy import Policy
@@ -62,7 +66,15 @@ class Agent:
         policy: Policy,
         ctx: ToolContext,
         ui=None,
+        *,
+        max_turns=MAX_TURNS,
+        repeat_warning=True,
+        system_prompt=SYSTEM_PROMPT,
     ):
+        self.max_turns = max_turns
+        self.repeat_warning = repeat_warning
+        self._repeat = False
+        self.stop_reason = None
         self.model = model
         self.session = session
         self.policy = policy
@@ -77,7 +89,7 @@ class Agent:
         self.ui = ui
 
         # 上下文裁剪用的基准：系统提示永远第一条、永不裁剪
-        self._system_msg = {"role": "system", "content": SYSTEM_PROMPT}
+        self._system_msg = {"role": "system", "content": system_prompt}
 
     def register(self, tool: Tool):
         """注册一个工具。"""
@@ -86,48 +98,91 @@ class Agent:
     # ---- 主入口：处理用户的一句话 -----------------------------------------
 
     def run(self, user_text: str) -> str:
-        """
-        处理一条用户消息：跑完整的「模型思考→工具执行」循环，
-        直到模型给出不带工具调用的最终回答，返回该回答文本。
-        """
+        """一次用户输入对应一个 run。meta 只用于观测，不加入模型上下文。"""
+        self.session.run_id = uuid4().hex
+        self._last_signature = None
+        self._repeat = False
+        self.stop_reason = "error"
+        start = perf_counter()
+        self.session.log_meta(event="start", at=datetime.now(timezone.utc).isoformat(),
+                              model=self.model.model, max_turns=self.max_turns,
+                              max_tokens=getattr(self.model, "max_tokens", None),
+                              stream=getattr(self.model, "stream", None),
+                              thinking=getattr(self.model, "enable_thinking", None),
+                              repeat_warning=self.repeat_warning, tools=list(self.tools))
+        try:
+            return self._run(user_text)
+        except KeyboardInterrupt:
+            self.stop_reason = "interrupted"
+            raise
+        finally:
+            self.session.log_meta(event="end", reason=self.stop_reason, ms=elapsed(start))
+            self.session.run_id = None
+
+    def _run(self, user_text):
         self.session.log_user(user_text)
-
-        for turn in range(1, MAX_TURNS + 1):
-            # ---- 第 1 步：构造请求并发给模型 ------------------------------
+        for turn in range(1, self.max_turns + 1):
             messages = self._build_messages()
-            tools_schema = tools_to_api_format(list(self.tools.values()))
-            reply = self.model.chat(messages, tools_schema)
-            # 注意：chat() 内部已有网络重试；如果它最终还是抛异常，
-            # 让异常传到 main.py 统一兜底（网络全断时循环继续也没意义）。
+            schema = tools_to_api_format(list(self.tools.values()))
+            if self.ui:
+                self.ui.turn_start(turn)
+            start = perf_counter()
+            try:
+                reply = self.model.chat(messages, schema)
+            except (Exception, KeyboardInterrupt) as exc:
+                self.session.log_meta(event="model_error", turn=turn, ms=elapsed(start),
+                                      attempts=getattr(self.model, "attempts", 1),
+                                      error=type(exc).__name__)
+                raise
+            duration = elapsed(start)
+            self.session.log_meta(event="model", model=self.model.model, turn=turn,
+                                  returned_model=reply.returned_model, finish=reply.finish_reason,
+                                  usage=reply.usage, ms=duration, context_cut=self.cut_count,
+                                  first_delta_ms=getattr(self.model, "first_delta_ms", None),
+                                  attempts=getattr(self.model, "attempts", 1),
+                                  warning=self._repeat and self.repeat_warning)
+            if self.ui:
+                self.ui.turn_end(reply.usage, duration)
 
-            self.session.log_meta(model=self.model.model, turn=turn,
-                                  usage=reply.usage)
-
-            # ---- 第 2 步：没有工具调用 = 模型给出了最终回答，结束 ----------
+            if reply.finish_reason in ("length", "content_filter"):
+                self.stop_reason = reply.finish_reason
+                notice = f"[模型提前结束 ({self.stop_reason})，本轮工具未执行]"
+                self.session.log_assistant(notice)
+                return notice
             if not reply.wants_tool:
                 self.session.log_assistant(reply.text)
+                self.stop_reason = "final"
                 return reply.text
 
-            # ---- 第 3 步：有工具调用，先记录 assistant 消息 ----------------
-            # 关键：必须把带 tool_calls 的 assistant 消息【原样】存入历史，
-            # 且每条 tool_call 后面必须跟一条 role=tool 的回应——
-            # 这是 OpenAI 协议的硬性要求，缺一就 400。
+            # 只比较同一用户任务内相邻两轮的工具名和参数。调用 ID 每次都可能变化。
+            sig = self._signature(reply.tool_calls)
+            self._repeat = sig == self._last_signature
+            self._last_signature = sig
             self.session.log_assistant(reply.text, self._raw_tool_calls(reply))
-
-            # ---- 第 4 步：逐个执行工具调用 --------------------------------
             for tc in reply.tool_calls:
+                start = perf_counter()
                 result = self._execute(tc, turn)
                 self.session.log_tool(tc.id, result)
+                if result.startswith("[用户拒绝") or result.startswith("[策略拒绝"):
+                    status = "denied"
+                elif result.startswith("[用户按"):
+                    status = "interrupted"
+                elif result.startswith("Error:") or (tc.name == "bash" and not result.endswith("[exit code: 0]")):
+                    status = "error"
+                else:
+                    status = "ok"
+                self.session.log_meta(event="tool", turn=turn, call_id=tc.id,
+                                      name=tc.name, status=status, chars=len(result),
+                                      truncated="...[中间省略 " in result,
+                                      repeated=self._repeat, ms=elapsed(start))
+                if self.ui:
+                    self.ui.tool_result(tc.name, result)
 
-            # 回到 for 循环开头 → 模型看到工具结果，决定下一步
-
-        # for 循环自然跑完 = 到达 MAX_TURNS 还没结束
-        giveup = (
-            f"[已达到最大轮数 {MAX_TURNS}，循环强制停止。"
-            f"任务可能太复杂或陷入了重复，请换个方式描述或拆分任务。]"
-        )
+        self.stop_reason = "max_turns"
+        giveup = f"[已达到最大轮数 {self.max_turns}，循环强制停止。]"
         self.session.log_assistant(giveup)
         return giveup
+
 
     # ---- 内部：执行单个工具调用（含安全闸门）-------------------------------
 
@@ -156,11 +211,17 @@ class Agent:
 
         # ---- 情况 C：安全闸门 --------------------------------------------
         verdict = self.policy.check(tc.name, tc.arguments, self.ctx.cwd)
+        self.session.log_meta(event="policy", turn=turn, call_id=tc.id,
+                              policy=type(self.policy).__name__, decision=verdict)
+        if verdict == "deny":
+            return "[策略拒绝了此操作，请遵守任务范围。]"
         if verdict == "ask":
             question = self._format_confirm(tc)
             if self.ui:
                 self.ui.ask_start(tc.name, question)
             approved = self.ctx.confirm(question)
+            self.session.log_meta(event="confirmation", turn=turn, call_id=tc.id,
+                                  approved=approved)
             if not approved:
                 # 拒绝【不中断循环】：作为观察值还给模型，它会换方案或停下解释
                 return "[用户拒绝了此操作。请换一种方式，或停下来向用户解释为什么需要它。]"
@@ -185,16 +246,9 @@ class Agent:
             traceback.print_exc()
             result = f"Error: 工具内部异常: {type(e).__name__}: {e}"
 
-        if self.ui:
-            self.ui.tool_result(tc.name, result)
         return result
 
     # ---- 内部：重复检测 ---------------------------------------------------
-    # 实现方式：把「上一次的工具调用签名」存在这里，_build_messages 时检查。
-    # 为什么放在构造消息时而不是执行时：注入的「点醒消息」需要出现在
-    # 发给模型的下一轮请求里，放在消息构造处最自然。
-    _last_signature: str = ""
-
     def _signature(self, calls: list[ToolCall]) -> str:
         """把一组工具调用压缩成一个可比较的字符串签名。"""
         # sort_keys=True 保证 {"a":1,"b":2} 和 {"b":2,"a":1} 序列化结果一致
@@ -208,31 +262,12 @@ class Agent:
     def _build_messages(self) -> list[dict]:
         msgs = [self._system_msg] + self.session.messages
 
-        # ---- 重复检测：当前最后一条 assistant 的调用和上次完全一样？--------
-        # 连续两轮一模一样的调用 = 模型卡住了（最常见：没读错误信息就重试）。
-        # 注入一条 system 消息点醒它——比直接终止温和，给它一次自救机会。
-        last_assistant = next(
-            (m for m in reversed(msgs)
-             if m.get("role") == "assistant" and m.get("tool_calls")),
-            None,
-        )
-        # ---- 高级特性讲解：next(..., 默认值) + 生成器 ---------------------
-        # next(生成器, None) = 取生成器的第一个元素，没有就返回 None。
-        # reversed(msgs) 倒序遍历，找到最近一条带 tool_calls 的 assistant 消息。
-        if last_assistant is not None:
-            sig = json.dumps(last_assistant["tool_calls"],
-                             ensure_ascii=False, sort_keys=True)
-            if sig == self._last_signature:
-                msgs = msgs + [{
-                    "role": "system",
-                    "content": (
-                        "[系统提示] 你正在重复完全相同的工具调用。"
-                        "如果上次失败了，请分析错误原因换一种方法；"
-                        "如果任务已完成，请直接给出文字回答；"
-                        "如果确实需要再执行一次，请说明理由。"
-                    ),
-                }]
-            self._last_signature = sig
+        self.cut_count = 0
+        if self._repeat and self.repeat_warning:
+            msgs.append({
+                "role": "system",
+                "content": "[系统提示] 你正在重复完全相同的工具调用。请检查结果，换一种方法或完成任务。",
+            })
 
         # ---- 上下文裁剪：总量超预算时，从最老的消息开始「挖空」工具输出 ----
         # 策略：保留 system（第 0 条）和最近 6 条消息不动，
@@ -251,7 +286,8 @@ class Agent:
                     # 注意：dict(m) 先复制再改——直接改会污染 session.messages，
                     # 导致持久化文件里存的和当时发给模型的对不上
                     msgs[i] = {**m, "content": "[较早的工具输出已省略以节省上下文]"}
-                    total -= saved
+                    self.cut_count += 1
+                    total -= saved - len(msgs[i]["content"])
             # ---- 诚实的局限（注释即文档）：如果挖空所有旧工具输出还是超预算
             # （比如单轮对话就巨长），v1 就直接发出去让 API 报错。
             # 完整方案是「历史总结压缩」（需要第二次模型调用），属 roadmap。

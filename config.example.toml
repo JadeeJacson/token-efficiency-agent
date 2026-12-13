@@ -34,3 +34,13 @@ model = "qwen2.5:7b"
 
 # 危险命令询问策略目前写在 agent/policy.py 的 ASK_PATTERNS 里（v1 从简）。
 # 想自定义黑名单是 roadmap 项：把它挪到这里变成可配置的。
+
+# 百炼北京共享地址。其他地域或业务空间请按控制台设置 DASHSCOPE_BASE_URL。
+[profiles.qwen]
+base_url = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+base_url_env = "DASHSCOPE_BASE_URL"
+model = "qwen-plus"
+api_key_env = "DASHSCOPE_API_KEY"
+enable_thinking = false
+# stream = true
+# include_usage = true  # 其他服务若不接受 stream_options 可关闭

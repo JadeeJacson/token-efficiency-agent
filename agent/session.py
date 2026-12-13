@@ -14,6 +14,7 @@ bash 输出 100KB 时存截断后的 8KB——因为 JSONL 的使命是【可复
 """
 
 import json
+from uuid import uuid4
 from datetime import datetime
 from pathlib import Path
 
@@ -37,13 +38,14 @@ class Session:
         else:
             # 文件名 = 时间戳，比如 sessions/2026-12-05_0301.jsonl
             # strftime 格式符：%Y年 %m月 %d日 %H时 %M分（24小时制）
-            stamp = datetime.now().strftime("%Y-%m-%d_%H%M")
-            self.path = self.dir / f"{stamp}.jsonl"
+            stamp = datetime.now().strftime("%Y-%m-%d_%H%M%S")
+            self.path = self.dir / f"{stamp}_{uuid4().hex[:10]}.jsonl"
 
         # messages 是「发给模型 API 的完整消息列表」的内存副本。
         # 它是 agent 的全部状态——循环每一轮都基于它构造请求。
         self.messages: list[dict] = []
 
+        self.run_id = None
         if resume_path:
             self._load()
 
@@ -54,6 +56,8 @@ class Session:
         # ---- 高级特性讲解：文件打开模式 "a" -------------------------------
         # "w" = 覆盖写（清空原内容），"a" = 追加写（在文件末尾加）。
         # JSONL 日志必须用 "a"——每次只写新增的一行，历史永不重写。
+        if self.run_id:
+            event = {**event, "run_id": self.run_id}
         with open(self.path, "a", encoding="utf-8") as f:
             # ensure_ascii=False 让中文按原样写入而不是 \\uXXXX 转义，
             # 文件人能直接读；indent 不写 = 压缩成一行（JSONL 要求一行一条）

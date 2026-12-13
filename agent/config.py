@@ -27,7 +27,7 @@ except ModuleNotFoundError:  # 低版本 Python 的退路
         )
 
 import os  # 标准库：读环境变量用
-from dataclasses import dataclass  # 见下方讲解
+from dataclasses import dataclass, field  # 见下方讲解
 from pathlib import Path  # 见下方讲解
 
 
@@ -46,8 +46,12 @@ class Profile:
     name: str       # profile 的名字，比如 "deepseek"
     base_url: str   # API 地址，比如 "https://api.deepseek.com"
     model: str      # 模型名，比如 "deepseek-chat"
-    api_key: str    # 密钥（已经从环境变量里取出来的真实值）
+    api_key: str = field(repr=False)    # 密钥（已经从环境变量里取出来的真实值）
     reasoning_effort: str = ""  # none / low / medium / high；空值不发送参数
+
+    enable_thinking: bool | None = None
+    stream: bool = True
+    include_usage: bool = True
 
     # ---- 高级特性讲解：类型注解（type hints）----------------------------
     # 上面每行末尾的 ": str" 是类型注解。它【不会】在运行时强制检查类型，
@@ -105,7 +109,7 @@ def get_profile(cfg: dict, name: str) -> Profile:
         )
 
     p = profiles[name]
-    base_url = p["base_url"].rstrip("/")  # 去掉末尾斜杠，避免拼出 //chat
+    base_url = (os.getenv(p.get("base_url_env", "")) or p["base_url"]).rstrip("/")  # 去掉末尾斜杠，避免拼出 //chat
     model = p["model"]
 
     # ---- api_key 解析：环境变量优先，配置文件兜底 ------------------------
@@ -138,10 +142,17 @@ def get_profile(cfg: dict, name: str) -> Profile:
             "可选值：none、low、medium、high，或留空。"
         )
 
+    for flag in ("enable_thinking", "stream", "include_usage"):
+        if flag in p and not isinstance(p[flag], bool):
+            raise SystemExit(f"{flag} 请使用 TOML 布尔值 true / false")
+
     return Profile(
         name=name,
         base_url=base_url,
         model=model,
         api_key=api_key,
         reasoning_effort=reasoning_effort,
+        enable_thinking=p.get("enable_thinking"),
+        stream=p.get("stream", True),
+        include_usage=p.get("include_usage", True),
     )
