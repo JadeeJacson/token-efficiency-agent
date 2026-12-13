@@ -1,0 +1,6 @@
+# mini-agent 的全部第三方依赖 —— 只有这一个。
+# 安装：pip install -r requirements.txt
+#
+# 为什么不用 openai SDK：见 agent/model.py 文件头的设计决策 1。
+# httpx 是现代化 HTTP 客户端，我们用它裸调 OpenAI 兼容 API。
+httpx>=0.27

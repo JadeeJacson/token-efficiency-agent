@@ -1,0 +1,36 @@
+# mini-agent 配置文件
+# 用法：复制本文件为 config.toml，然后填好你自己的 profile。
+#   cp config.example.toml config.toml
+#
+# 安全提醒：config.toml 里【不要】写真实 api_key（虽然代码支持兜底），
+# 密钥放环境变量里，配置里只写「去哪个环境变量取」。
+# config.toml 应该加进 .gitignore，example 文件才可以提交到 git。
+
+# 不指定 --profile 时默认用哪个
+default_profile = "deepseek"
+
+[profiles.deepseek]
+base_url = "https://api.deepseek.com"
+model = "deepseek-chat"          # 也可换 deepseek-reasoner
+api_key_env = "DEEPSEEK_API_KEY" # 密钥从这个环境变量读取
+# reasoning_effort = "medium"    # none / low / medium / high；留空不发送
+
+[profiles.deepseek-reasoner]
+base_url = "https://api.deepseek.com"
+model = "deepseek-reasoner"
+api_key_env = "DEEPSEEK_API_KEY"
+
+# 本地模型示例（Ollama）：不需要 api_key，代码检测到 localhost 会跳过校验。
+# 前提是电脑上装了 Ollama 并 `ollama serve` 起了服务。
+[profiles.local]
+base_url = "http://localhost:11434/v1"
+model = "qwen2.5:7b"
+
+# 其他 OpenAI 兼容服务商照葫芦画瓢即可，比如：
+# [profiles.moonshot]
+# base_url = "https://api.moonshot.cn/v1"
+# model = "moonshot-v1-8k"
+# api_key_env = "MOONSHOT_API_KEY"
+
+# 危险命令询问策略目前写在 agent/policy.py 的 ASK_PATTERNS 里（v1 从简）。
+# 想自定义黑名单是 roadmap 项：把它挪到这里变成可配置的。
