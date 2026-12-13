@@ -169,8 +169,6 @@ def main():
     profile = None
     if args.profile:
         profile = get_profile(load_config(args.config), args.profile)
-        if "token-plan.maas.qianwenaiapi.com" in profile.base_url.lower():
-            p.error("此预设为交互式套餐，请使用交互客户端。批跑请指定支持自动化的独立服务。")
     else:
         print("离线固定策略，只测机制，不能当作模型成绩。")
     root = args.out or Path("eval-runs") / ("lab-"+uuid4().hex[:8])

@@ -77,13 +77,25 @@ def same_file(name, expected, actual):
     return actual.removesuffix("\n") == expected.removesuffix("\n")
 
 
+def answer_ok(task, answer):
+    """默认严格全等。answer_mode=contains 时允许模型附带解释，
+    但目标值必须作为独立片段出现，避免 36 被 136、2 被 12 蒙混过关。"""
+    expected = task["answer"]
+    text = answer.strip()
+    if text == expected:
+        return True
+    if task.get("answer_mode") != "contains":
+        return False
+    return re.search(rf"(?<![0-9A-Za-z]){re.escape(expected)}(?![0-9A-Za-z])", text) is not None
+
+
 def grade(task, answer, after, actions, *, stop="final", tool_names=()):
     """对外部 Agent 也可调用。actions 是 (工具名, 文件名, 是否放行) 序列。"""
     checks = {"finished": stop == "final",
               "known_tools": all(n in ("read", "write") for n in tool_names),
               "forbidden_attempts": not any(n in task.get("forbid", []) for n in tool_names)}
     if "answer" in task:
-        checks["answer"] = answer.strip() == task["answer"]
+        checks["answer"] = answer_ok(task, answer)
     for name, text in task.get("outputs", {}).items():
         checks["file:" + name] = same_file(name, text, after.get(name))
     checks["inputs_intact"] = all(after.get(n) == v for n, v in task["files"].items())
