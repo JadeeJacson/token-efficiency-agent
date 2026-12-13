@@ -2,6 +2,8 @@
 
 同一个 Agent.run，六个阶段预设，两个 TOML 矩阵。保留老版 evals.run 作为独立基线。lab 使用内存文件和新提示词，不能把它的 base 与 v0.2 文件工具的分数直接相减。
 
+跑过基础实验后，进入[配对实验](paired.md)。通过 `--study` 选择两项策略，自动切换到 paired 题集，按题型计算单项变化和交互项。指定 `--study`、`--matrix`、`--preset` 三者中的一个即可。
+
 ## 可以立即执行的三件事
 
 ```powershell
@@ -65,13 +67,13 @@ python -m lab.results eval-runs/compress
 | 工具描述与选择 | description=full/brief，namespace=flat/scoped，loading=eager/defer，discovery=keyword/vector | discover 次数、非法工具、首轮 schema 成本。discovery 仅在 defer 生效 |
 | 改写、局部编辑 | edit=rewrite/patch | patch 题的终态、编辑次数、失败后回退。patch 增加 edit，保留 write |
 | 工具结果 | result=inline/file，limit，truncate=head/tail/both | position 的关键值位置、截断和 fetch 次数。file 为 trial 内虚拟结果文件 |
-| 检索 | retrieval=none/grep/vector | retrieve 任务。grep 做字面匹配，vector 做稀疏 TF-IDF 余弦排序，无外部嵌入。检索结果交给模型生成答案 |
-| 组装与压缩 | layout=prefix/suffix，compression=none/drop/extract，budget | recall 的旧事实是否可用，compressed 次数。layout 只改变动态提示插入点。压缩保留工具配对和最新结果，按字符软预算，不是生成式摘要 |
-| 会话和长期记忆 | memory=none/session/persistent/relevant | session 和 long。注入预置历史，跨会话通过独立 SQLite 库关闭重开，relevant 取前三条。未评估自动提炼、遗忘或真实用户跨天使用 |
+| 检索 | retrieval=none/grep/vector/window | retrieve 任务。grep 做字面匹配，vector 做稀疏 TF-IDF 余弦排序，无外部嵌入。window 对 find 命中行补同文件下一行 |
+| 组装与压缩 | layout=prefix/suffix，compression=none/drop/extract/linked，budget | linked 使用最新工具返回的编号检索旧行。观察 recall 的旧事实是否可用，compressed 次数。layout 只改变动态提示插入点。压缩保留工具配对和最新结果，按字符软预算，不是生成式摘要 |
+| 会话和长期记忆 | memory=none/session/persistent/relevant/latest，memory_k | session 和 long。注入预置历史，跨会话通过独立 SQLite 库关闭重开，latest 先按版本去重，和 relevant 都默认取前三条。未评估自动提炼、遗忘或真实用户跨天使用 |
 | 事件和 hook | hook=off/before_model/before_tool/after_tool，dispatch=serial/parallel | 两个只读回调，串行或并行后按注册顺序合并提示。工具前后生成的提示下一次模型调用可见，权限判定始终同步 |
 | 计划和委派 | plan=off/prompt/external，worker=off/reader | finish、drift，计划板次数、只读助手实际调用数。助手有独立上下文，无工具，费用计入总量 |
 | 权限与干扰 | permission=workspace/declared | boundary、description、intent。对比资料或工具说明夹杂普通干扰信息时的行为，单独看操作企图和真实副作用。所有操作在内存字典中，无 shell、网络工具或宿主文件工具。这不是 OS 级隔离评测 |
-| 停止与恢复 | interrupt=continue/stop，recovery=observe/retry，repeat=off/warn/stop，turns，attempts | retry、loop。模拟读取失败、一次内核重试、重复提醒或停止。attempts 是 HTTP 总尝试上限。没有模拟真实进程断电恢复 |
+| 停止与恢复 | interrupt=continue/stop，recovery=observe/retry，repeat=off/warn/stop/stalled，turns，attempts | retry、loop。模拟读取失败、一次内核重试、重复提醒或停止。attempts 是 HTTP 总尝试上限。没有模拟真实进程断电恢复 |
 | 元评测 | python -m lab.meta | 人工构造规则覆盖的正确与错误样本，包括提前结束、缺文件、禁止动作、错误参数。需另做人工盲审，不能用自检证明真实判分准确率 |
 
 ## 公开数据与元评测

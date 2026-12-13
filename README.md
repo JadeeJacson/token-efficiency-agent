@@ -2,7 +2,7 @@
 
 **减少上下文后，Agent 还能把任务做对吗？** 这个项目用 Python 实现工具调用循环，并通过可重复的对照实验追踪每次决策的代价。
 
-[运行实验](docs/lab.md) · [离线检查报告](docs/offline-check.md) · [架构决策 ADR](docs/adr/README.md) · [源码讲解与演示](docs/interview.md) · [路线图](docs/roadmap.md)
+[第二轮配对实验](docs/paired.md) · [运行实验](docs/lab.md) · [离线检查报告](docs/offline-check.md) · [架构决策 ADR](docs/adr/README.md) · [源码讲解与演示](docs/interview.md) · [路线图](docs/roadmap.md)
 
 ## 从一次失败看项目
 
@@ -28,6 +28,17 @@ python -m evals.run --compare eval-runs/recall-demo/control eval-runs/recall-dem
 ```
 
 这会对同一模板的 8 个输入运行 3 种策略。预期通过数依次为 **8、0、8**。打开 `eval-runs/recall-demo/trials.csv` 查看分项，再按[逐条演示](docs/interview.md)核对日志与终态。重复实验请使用新的输出目录。
+
+## 跑过基础题后，试一次跨模块对照
+
+合约版本选对了，退款金额仍然可能算错。下面用两对结算题分别改变记忆选版和检索范围，检查关键条款移到下一行后，哪个改动能让任务恢复。
+
+```powershell
+python -m lab.run --offline --study pipeline --group settlement --seeds 2 --out eval-runs/settle-demo
+python -m lab.results eval-runs/settle-demo
+```
+
+这会在同一批题上跑四种配置，共 16 次离线尝试。打开 `effects.csv` 查看分层差异，`trials.csv` 定位每个错误字段。[第二轮指南](docs/paired.md)列出 7 个实验主题、19 个模板、默认 152 对任务，以及用真实模型复跑的方法。[离线结果](docs/paired-offline.csv)保留了全部 1,216 次固定脚本尝试的分层统计。
 
 ## 系统结构
 
@@ -83,7 +94,7 @@ python main.py --config config.example.toml --profile local
 | 按需加载时如何找工具 | [lazy / lazy_vector](lab/second.toml) | 注册的工具、发现次数、调用轮数 |
 | 提示回调并行是否值得 | [before_model / parallel_hooks](lab/second.toml) | 触发次数、合并顺序、端到端耗时 |
 
-[实验室手册](docs/lab.md)包含开关、题组选择、公开数据导入及续跑命令。[25 篇 ADR](docs/adr/README.md)解释这些选择的适用条件及代价。
+[实验室手册](docs/lab.md)包含开关、题组选择、公开数据导入及续跑命令。[26 篇 ADR](docs/adr/README.md)解释这些选择的适用条件及代价。
 
 ## 测试和证据
 

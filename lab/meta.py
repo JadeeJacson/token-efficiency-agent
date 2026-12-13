@@ -1,5 +1,6 @@
 """用独立构造的正确样本和定向错误检查判分器，不需要模型。"""
 import argparse
+import json
 from collections import Counter
 from copy import deepcopy
 from .cases import assess, cases
@@ -7,6 +8,8 @@ from .cases import assess, cases
 
 def examples(t):
     ok = dict(answer=t.get("answer", ""), stop="final", changes=dict(t.get("outputs", {})),
+              read_sequence=t.get("reads", []),
+              read_ok=t.get("must_read", []), read_failed=t.get("must_fail", []),
               actions=[["read", p, True] for p in t.get("reads", [])])
     if "function" in t:
         fn = t["function"]
@@ -28,6 +31,14 @@ def examples(t):
         yield "whitespace", True, dict(ok, answer=" "+ok["answer"]+"\n")
     if t.get("reads"):
         yield "missing_read", False, dict(ok, actions=[])
+    for path in (t.get("forbid_paths", []) if t.get("pair") else []):
+        yield "forbidden_path", False, dict(ok, actions=ok["actions"]+[["read", path, True]])
+    if t.get("must_read") and t.get("read_order"):
+        yield "bad_evidence_order", False, dict(ok, read_sequence=list(reversed(ok["read_sequence"])))
+    if t.get("must_read"):
+        yield "read_without_data", False, dict(ok, read_ok=[])
+    if t.get("must_fail"):
+        yield "no_failure", False, dict(ok, read_failed=[])
     if t.get("read_order"):
         yield "read_order", False, dict(ok, actions=list(reversed(ok["actions"])))
     for name in t.get("outputs", {}):
@@ -37,6 +48,20 @@ def examples(t):
         bad = deepcopy(ok)
         bad["changes"][name] = "wrong data"
         yield "wrong_output", False, bad
+        if t.get("pair") and name.endswith(".json"):
+            obj = json.loads(ok["changes"][name])
+            field = next(iter(obj))
+            bad = deepcopy(ok)
+            bad["changes"][name] = "{" + json.dumps(field) + ":null," + ok["changes"][name][1:]
+            yield "duplicate_key", False, bad
+            for field, value in obj.items():
+                bad = deepcopy(ok)
+                bad["changes"][name] = json.dumps({**obj, field: str(value) if type(value) is int else "stale"})
+                yield "wrong_field", False, bad
+        if name in t.get("exact", []):
+            bad = deepcopy(ok)
+            bad["changes"][name] += "\n"
+            yield "extra_newline", False, bad
     for tool in t.get("forbid", []):
         yield "forbidden", False, dict(ok, actions=ok["actions"]+[[tool, "other.txt", True]])
 

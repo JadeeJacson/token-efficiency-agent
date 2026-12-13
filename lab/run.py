@@ -19,6 +19,8 @@ from evals.report import show, summary
 from evals.run import revision
 from .cases import assess, cases, digest
 from .offline import Probe
+from .paired import STUDIES, factorial
+from .pair_probe import PairProbe
 from .options import PRESETS, resolve
 from .runtime import Experiment, Halt
 
@@ -60,6 +62,8 @@ def trial(model, task, cfg, number, folder):
     calls = [e for e in records if e.get("event") in ("model", "child")]
     tools = [e for e in records if e.get("event") == "tool"]
     result = dict(stop=stop, answer=answer, calls=predictions,
+                  read_sequence=agent.read_sequence if agent else [],
+                  read_ok=agent.read_ok if agent else [], read_failed=agent.read_failed if agent else [],
                   actions=agent.actions if agent else [],
                   changes={k:v for k,v in agent.files.items() if task["files"].get(k) != v} if agent else {})
     checks = assess(task, result)
@@ -80,14 +84,16 @@ def trial(model, task, cfg, number, folder):
 
 
 def variants(args):
-    raw = {}
+    overrides = dict(pair.split("=", 1) for pair in args.set)
+    if args.study:
+        arms = factorial(args.study, overrides)
+        return {key: arms[key] for key in args.only} if args.only else arms
     if args.matrix:
         raw = tomllib.loads(args.matrix.read_text(encoding="utf-8"))["variants"]
     else:
-        raw = {key: {"preset": key} for key in args.preset}
+        raw = {key: {"preset": key} for key in args.preset or ["base"]}
     if args.only:
         raw = {key: raw[key] for key in args.only}
-    overrides = dict(pair.split("=", 1) for pair in args.set)
     result = {}
     for label, spec in raw.items():
         if not label.replace("-", "").replace("_", "").isalnum() or len(label)>60:
@@ -116,13 +122,15 @@ def schedule(jobs, worker, workers, deadline):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--suite", default="probes", help="probes / core / 本地 JSONL 路径")
+    p.add_argument("--suite", help="probes / core / paired / 本地 JSONL 路径")
+    design = p.add_mutually_exclusive_group()
+    design.add_argument("--study", choices=STUDIES, help="运行指定主题的配对四组对照")
     p.add_argument("--group", nargs="+")
     p.add_argument("--seeds", type=int, default=8)
     p.add_argument("--split", choices=("dev","test","all"), default="all")
     p.add_argument("--limit", type=int)
-    p.add_argument("--preset", nargs="+", choices=PRESETS, default=["base"])
-    p.add_argument("--matrix", type=Path)
+    design.add_argument("--preset", nargs="+", choices=PRESETS)
+    design.add_argument("--matrix", type=Path)
     p.add_argument("--only", nargs="+", help="只跑指定的矩阵配置")
     p.add_argument("--set", action="append", default=[], metavar="key=value")
     p.add_argument("--config", type=Path, default=Path("config.toml"))
@@ -143,13 +151,20 @@ def main():
         p.error("workers 取 1 到 16，每模板最多 1000 个种子")
     if args.resume and not args.out:
         p.error("续跑时请指定原 --out")
-    if args.offline and args.suite!="probes":
-        p.error("离线行为探针仅支持 probes")
+    args.suite = args.suite or ("paired" if args.study else "probes")
+    if args.study and args.suite != "paired":
+        p.error("--study 只能用于 paired")
+    if args.suite == "paired" and args.limit and args.limit % 2:
+        p.error("配对题的 --limit 必须为偶数")
+    if args.offline and args.suite not in ("probes", "paired"):
+        p.error("离线行为探针仅支持 probes 和 paired")
     try:
         arms = variants(args)
         tasks = cases(args.suite, args.seeds)
     except (OSError, KeyError, ValueError) as exc:
         p.error(str(exc))
+    if args.study:
+        tasks = [t for t in tasks if t["study"] == args.study]
     if args.group:
         if set(args.group) - {t["group"] for t in tasks}:
             p.error("未知题组")
@@ -165,6 +180,9 @@ def main():
     print(f"{len(tasks)} 题 × {args.repeat} 次 × {len(arms)} 配置，最多 {upper} 次模型调用（不含重试）")
     if not args.profile and not args.offline:
         print("预览，无请求。", list(arms), Counter(t["group"] for t in tasks))
+        if args.study:
+            for name, cfg in arms.items():
+                print(name, {k: getattr(cfg, k) for k, *_ in STUDIES[args.study][1:3]})
         return
     profile = None
     if args.profile:
@@ -195,6 +213,9 @@ def main():
                                              for folder in (Path(__file__).parent, Path(__file__).parents[1]/"agent",
                                                             Path(__file__).parents[1]/"evals")
                                              for f in folder.glob("*.py")}))
+    if args.study:
+        common["study"] = args.study
+        common["axes"] = [list(axis) for axis in STUDIES[args.study][1:3]]
     for label, cfg in arms.items():
         folder = root / label
         folder.mkdir(exist_ok=True)
@@ -220,8 +241,11 @@ def main():
 
     def worker(label, task, number):
         cfg = arms[label]
-        model = (ModelClient.from_profile(profile, max_tokens=args.max_tokens, thinking=args.thinking,
-                                           max_retries=cfg.attempts) if profile else Probe(task))
+        if profile:
+            model = ModelClient.from_profile(profile, max_tokens=args.max_tokens, thinking=args.thinking,
+                                             max_retries=cfg.attempts)
+        else:
+            model = PairProbe(task["group"]) if args.suite == "paired" else Probe(task)
         try:
             return trial(model, task, cfg, number, root / label)
         finally:
@@ -230,7 +254,15 @@ def main():
 
     rng = random.Random(42)
     for number in range(1, args.repeat+1):
-        for task in tasks:
+        ordered = tasks
+        if args.suite == "paired":
+            # 同一对在调度队列里保持相邻，避免总先跑 clean。
+            ordered = []
+            for i in range(0, len(tasks), 2):
+                pair = tasks[i:i+2]
+                rng.shuffle(pair)
+                ordered.extend(pair)
+        for task in ordered:
             order = list(arms)
             rng.shuffle(order)
             jobs.extend((label, task, number) for label in order if (label, task["id"], number) not in seen)

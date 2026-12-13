@@ -17,6 +17,7 @@ class Options:
     compression: str = "none"
     budget: int = 4000
     memory: str = "none"
+    memory_k: int = 3
     hook: str = "off"
     dispatch: str = "serial"
     plan: str = "off"
@@ -31,12 +32,12 @@ class Options:
 
 CHOICES = dict(description="full brief", edit="rewrite patch", result="inline file",
                truncate="head tail both", namespace="flat scoped", loading="eager defer",
-               discovery="keyword vector", retrieval="none grep vector", layout="prefix suffix",
-               compression="none drop extract", memory="none session persistent relevant",
+               discovery="keyword vector", retrieval="none grep vector window", layout="prefix suffix",
+               compression="none drop extract linked", memory="none session persistent relevant latest",
                hook="off before_model before_tool after_tool", dispatch="serial parallel",
                plan="off prompt external", worker="off reader", permission="workspace declared",
-               interrupt="continue stop", recovery="observe retry", repeat="off warn stop")
-LIMITS = {"turns": (1, 64), "attempts": (1, 5), "budget": (64, 500000), "limit": (64, 50000)}
+               interrupt="continue stop", recovery="observe retry", repeat="off warn stop stalled")
+LIMITS = {"memory_k": (1, 100), "turns": (1, 64), "attempts": (1, 5), "budget": (64, 500000), "limit": (64, 50000)}
 
 BASE = Options()
 TOOLS = replace(BASE, edit="patch", retrieval="grep")

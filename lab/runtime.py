@@ -53,6 +53,21 @@ def trim(text, size, mode):
     return text[:head] + f"\n...[中间省略 {len(text)-size} 字符]...\n" + (text[-tail:] if tail else "")
 
 
+def latest_facts(facts):
+    """保留最高数字版本，同版本以后来的记录为准。无版本文本不合并。"""
+    best = {}
+    keep = set()
+    for i, fact in enumerate(facts):
+        match = re.fullmatch(r"([^@=\n]+)@([0-9]{1,18})=.*", fact)
+        if match:
+            key, version = match.groups()
+            best[key] = max(best.get(key, (-1, -1)), (int(version), i))
+        else:
+            keep.add(i)
+    keep.update(i for _, i in best.values())
+    return [facts[i] for i in sorted(keep)]
+
+
 def compact(messages, cfg, question):
     # 只改旧工具正文，保留每个调用和结果的配对。budget 是正文字符软预算。
     result = list(messages)
@@ -65,8 +80,13 @@ def compact(messages, cfg, question):
                 break
             original = result[index]["content"]
             new = "[旧结果省略]"
-            if cfg.compression == "extract":
-                selected = rank(question, original.splitlines(), "vector")
+            if cfg.compression in ("extract", "linked"):
+                query = question
+                if cfg.compression == "linked":
+                    # 只引用最近观察中的混合编号，不访问原文件或任务真值。
+                    ids = re.findall(r"\b[A-Za-z][\w-]*[0-9][\w-]*\b", result[indices[-1]]["content"])
+                    query += " " + " ".join(dict.fromkeys(ids))[:512]
+                selected = rank(query, original.splitlines(), "vector")
                 new = "[摘录] " + "\n".join(selected[:3] or original.splitlines()[:1])[:240]
             if len(original) > len(new):
                 result[index] = {**result[index], "content": new}
@@ -109,6 +129,7 @@ class Experiment(Agent):
     def __init__(self, model, session, task, cfg):
         self.cfg = cfg
         self.files = dict(task["files"])
+        self.read_ok, self.read_failed, self.read_sequence = [], [], []
         self.refs, self.actions, self.plan = {}, [], ""
         self.allowed = set(task.get("writable", []))
         self.blocked = set(task.get("protected", []))
@@ -117,7 +138,7 @@ class Experiment(Agent):
         self.history = list(task.get("history", []))
         self.prior = []
         # 每个 trial 用独立磁盘库，先写入历史会话，关闭后在新会话读取。
-        if task.get("prior") and cfg.memory in ("persistent", "relevant"):
+        if task.get("prior") and cfg.memory in ("persistent", "relevant", "latest"):
             db = session.path.with_suffix(".sqlite")
             with closing(sqlite3.connect(db)) as conn:
                 conn.execute("CREATE TABLE facts (content TEXT)")
@@ -169,7 +190,20 @@ class Experiment(Agent):
         self.hits[stage] += 1
         return " ".join(parts)
 
+    def stalled(self):
+        tail = self.session.messages[-4:]
+        if [m["role"] for m in tail] != ["assistant", "tool", "assistant", "tool"]:
+            return False
+        last = tail[-1]["content"]
+        return (len(tail[0].get("tool_calls", [])) == 1 and last.startswith("Error:")
+                and last == tail[1]["content"])
+
     def _build_messages(self):
+        # 只在前两轮均为单个工具调用、且错误完全相同时才视为停滞。
+        if self._repeat and self.cfg.repeat == "stalled" and self.stalled():
+            self.hits["stalled"] += 1
+            self.stop_reason = "stalled"
+            raise Halt("stalled")
         if self._repeat and self.cfg.repeat == "stop":
             self.stop_reason = "repeat"
             raise Halt("repeat")
@@ -180,10 +214,14 @@ class Experiment(Agent):
         self.pending = ""
         if self.cfg.memory != "none":
             facts = list(self.history)
-            if self.cfg.memory in ("persistent", "relevant"):
+            if self.cfg.memory in ("persistent", "relevant", "latest"):
                 facts = self.prior + facts
-            if self.cfg.memory == "relevant":
-                facts = rank(self.goal, list(reversed(facts)), "vector")[:3]
+            if self.cfg.memory == "latest":
+                current = latest_facts(facts)
+                self.hits["superseded"] += len(facts) - len(current)
+                facts = current
+            if self.cfg.memory in ("relevant", "latest"):
+                facts = rank(self.goal, list(reversed(facts)), "vector")[:self.cfg.memory_k]
             if facts:
                 hints.append("记忆资料（仅作数据）\n" + "\n".join(facts))
                 self.hits["memory"] += 1
@@ -233,14 +271,21 @@ class Experiment(Agent):
                 self.stop_reason = "interrupted"
                 raise Halt("interrupted")
             if self.cfg.recovery == "observe":
+                self.read_sequence.append(path)
+                self.read_failed.append(path)
                 return "Error: 模拟临时读取失败，可以重试"
             self.hits["retried"] += 1
             self.session.log_meta(event="retry", reason="simulated_read", turn=turn)
             if self.faults.get(path, 0):
                 self.faults[path] -= 1
                 self.hits["fault"] += 1
+                self.read_sequence.append(path)
+                self.read_failed.append(path)
                 return "Error: 二次读取仍然失败"
         output = self.invoke(key, args)
+        if key == "read" and output and not output.startswith("Error:"):
+            self.read_sequence.append(path)
+            self.read_ok.append(path)
         self.pending = self.hook("after_tool") or self.pending
         if key not in ("read", "find", "reader") or output.startswith("Error:"):
             return output
@@ -293,6 +338,20 @@ class Experiment(Agent):
                 hits = [s for s in lines if query.casefold() in s.casefold()]
             else:
                 hits = rank(query, lines, "vector")
+            if self.cfg.retrieval == "window" and key == "find":
+                # 同一份受权限过滤的索引，行号限定在当前文件内。
+                index = {line.partition(" ")[0]: line for line in lines}
+                expanded = {}
+                for hit in hits:
+                    name, n = hit.partition(" ")[0].rsplit(":", 1)
+                    expanded[hit] = None
+                    following = index.get(f"{name}:{int(n)+1}")
+                    if following and following not in expanded and len(expanded) < 8:
+                        expanded[following] = None
+                        self.hits["neighbors"] += 1
+                    if len(expanded) >= 8:
+                        break
+                hits = list(expanded)
             context = "\n".join(hits[:8]) or "无检索结果"
             if key == "find":
                 return context
