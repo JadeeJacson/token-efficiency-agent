@@ -193,3 +193,15 @@ def test_grading_dimensions_split_content_format_boundary():
     assert dimensions({"answer": False, "no_other_changes": True,
                        "read_ok:a.txt": True, "order": True}) == {
         "content": False, "boundary": True}
+
+
+def test_summary_cost_uses_cache_weight():
+    row = dict(status="pass", id="t", group="g", passed=True, ms=1, turns=1, tools=0,
+               tokens=dict(input=10000, output=1000, total=11000, cached=9000, reasoning=0, cache_write=None))
+    stats = summary([row], {"input": 0.8, "cached": 0.1, "output": 2.7})
+    assert stats["cached_fraction"] == 0.9
+    # (1000*0.8 + 9000*0.1 + 1000*2.7) / 1e6
+    assert abs(stats["cost"] - 0.0044) < 1e-12
+    assert stats["cost_per_success"] == stats["cost"]
+    # 未声明价格不折算
+    assert summary([row])["cost"] is None

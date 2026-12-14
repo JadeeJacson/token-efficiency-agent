@@ -52,6 +52,9 @@ class Profile:
     enable_thinking: bool | None = None
     stream: bool = True
     include_usage: bool = True
+    # 每百万 token 单价（元）：input / cached / output。未声明则不折算成本，
+    # 避免拿猜的价格算出看似精确的数字。缓存权重 = cached / input。
+    prices: dict | None = None
 
     # ---- 高级特性讲解：类型注解（type hints）----------------------------
     # 上面每行末尾的 ": str" 是类型注解。它【不会】在运行时强制检查类型，
@@ -143,6 +146,11 @@ def get_profile(cfg: dict, name: str) -> Profile:
             "可选值：none、minimal、low、medium、high、xhigh、max，或留空。"
         )
 
+    prices = p.get("prices")
+    if prices is not None:
+        if not isinstance(prices, dict) or set(prices) != {"input", "cached", "output"} \
+                or not all(isinstance(v, (int, float)) and v >= 0 for v in prices.values()):
+            raise SystemExit(f"profile '{name}' 的 prices 需含 input/cached/output 三个非负数（元/百万 token）")
     for flag in ("enable_thinking", "stream", "include_usage"):
         if flag in p and not isinstance(p[flag], bool):
             raise SystemExit(f"{flag} 请使用 TOML 布尔值 true / false")
@@ -156,4 +164,5 @@ def get_profile(cfg: dict, name: str) -> Profile:
         enable_thinking=p.get("enable_thinking"),
         stream=p.get("stream", True),
         include_usage=p.get("include_usage", True),
+        prices=prices,
     )

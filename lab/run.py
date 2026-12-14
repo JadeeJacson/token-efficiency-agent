@@ -211,7 +211,7 @@ def main():
     reports, seen, jobs = {}, set(), []
     common = dict(**pv.versions(args, "lab.run", "experiment"), order_seed=args.order_seed,
                   seeds=args.seeds, split=args.split, suite=Path(args.suite).name,
-                  revision=revision(), python=sys.version.split()[0], environment=environment(), profile=args.profile, model=profile.model if profile else Probe.model,
+                  revision=revision(), python=sys.version.split()[0], environment=environment(), profile=args.profile, model=profile.model if profile else Probe.model, prices=profile.prices if profile else None,
                   endpoint_sha=digest(profile.base_url if profile else ""), offline=args.offline,
                   max_tokens=args.max_tokens, repeat=args.repeat, ids=[t["id"] for t in tasks],
                   suite_sha=digest(tasks), grader_sha=digest(Path(__file__).with_name("cases.py").read_text(encoding="utf-8")),
@@ -250,7 +250,7 @@ def main():
     def save(label):
         report = reports[label]
         report["complete"] = len(report["trials"])==count
-        report["summary"] = summary(report["trials"])
+        report["summary"] = summary(report["trials"], profile.prices if profile else None)
         hits = Counter()
         for row in report["trials"]:
             hits.update(row["hits"])

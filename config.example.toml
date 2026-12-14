@@ -46,6 +46,12 @@ api_key_env = "QWEN_API_KEY"
 # QWEN_REASONING_EFFORT 可覆盖；自然思考只应作为显式实验臂出现。
 reasoning_effort = "medium"
 reasoning_effort_env = "QWEN_REASONING_EFFORT"
+# qwen3.8-flash 华北2（北京）按量价，元/百万 token（2026-12 查证）。
+# 缓存权重 = 0.1/0.8 = 0.125；报告据此折算有效成本，改价时同步更新。
+[profiles.qwen.prices]
+input = 0.8
+cached = 0.1
+output = 2.7
 # stream = true
 # include_usage = true  # 其他服务若不接受 stream_options 可关闭
 
@@ -57,6 +63,10 @@ model = "qwen3.8-flash"
 api_key_env = "DASHSCOPE_API_KEY"
 enable_thinking = true
 reasoning_effort = "low"
+[profiles.flash38.prices]
+input = 0.8
+cached = 0.1
+output = 2.7
 
 [profiles.max38]
 base_url = "https://maas.qianwenaiapi.com/compatible-mode/v1"

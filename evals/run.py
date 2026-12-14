@@ -184,7 +184,8 @@ def main():
             raise SystemExit("离线脚本仅支持内置 smoke。调用真实 API 请指定 --profile")
         model = ScriptedModel()
         print("OFFLINE · 固定脚本自检，不代表模型成绩")
-    else:
+    profile = None
+    if args.profile:
         profile = get_profile(load_config(args.config), args.profile)
         model = ModelClient.from_profile(profile, thinking=args.thinking, stream=args.stream,
                                          max_tokens=args.max_tokens, reasoning_effort=(profile.reasoning_effort
@@ -196,7 +197,7 @@ def main():
     print(f"{model.model} → {out}")
     config = dict(**pv.versions(args, "evals.run", "fixture"), suite="ids" if args.id else args.suite,
                   created=datetime.now(timezone.utc).isoformat(), revision=revision(), environment=environment(),
-                  profile=args.profile, model=model.model, offline=not args.profile,
+                  profile=args.profile, model=model.model, prices=profile.prices if profile else None, offline=not args.profile,
                   endpoint_sha=digest(getattr(model, "base_url", "")),
                   thinking=getattr(model, "enable_thinking", None),
                   effort=getattr(model, "reasoning_effort", None),
@@ -210,7 +211,7 @@ def main():
         (out / (name + ".json")).write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
     rows = []
     def save():
-        report = dict(config=config, trials=rows, summary=summary(rows), complete=len(rows) == count)
+        report = dict(config=config, trials=rows, summary=summary(rows, profile.prices if profile else None), complete=len(rows) == count)
         tmp = out / "report.tmp"
         tmp.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
         tmp.replace(out / "report.json")
@@ -231,7 +232,7 @@ def main():
     finally:
         if args.profile:
             model.http.close()
-        show(summary(rows))
+        show(summary(rows, profile.prices if profile else None))
     if any(r["error"] for r in rows):
         raise SystemExit(2)
     if not all(r["passed"] for r in rows):

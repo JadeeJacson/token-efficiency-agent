@@ -15,7 +15,7 @@ def group_by(rows, field):
     return groups
 
 
-def summary(rows):
+def summary(rows, prices=None):
     valid = [r for r in rows if r["status"] != "error"]
     tasks = group_by(valid, "id")
     wins = sum(r["passed"] for r in valid)
@@ -42,11 +42,22 @@ def summary(rows):
             dims[name][0] += ok
             dims[name][1] += 1
     usage = sums([r["tokens"] for r in valid])
+    cached_fraction = (usage["cached"] / usage["input"]
+                       if usage["cached"] is not None and usage["input"] else None)
+    # 有效成本：缓存命中按 cached 单价折算，输出按 output 单价。
+    # prices 未声明或 usage 不完整时为 None，不拿猜测填充。
+    cost = None
+    if prices and None not in (usage["input"], usage["cached"], usage["output"]):
+        cost = ((usage["input"] - usage["cached"]) * prices["input"]
+                + usage["cached"] * prices["cached"]
+                + usage["output"] * prices["output"]) / 1_000_000
     latencies = sorted(r["ms"] for r in valid)
     return dict(trials=len(rows), errors=len(rows)-len(valid), tasks=len(tasks),
                 passed=wins, success=wins/len(valid) if valid else None,
                 rates=rates, tokens=usage,
                 tokens_per_success=usage["total"]/wins if wins and usage["total"] is not None else None,
+                cached_fraction=cached_fraction, cost=cost,
+                cost_per_success=cost/wins if wins and cost is not None else None,
                 p95_ms=latencies[math.ceil(.95*len(valid))-1] if valid else None,
                 mean_turns=mean(r["turns"] for r in valid) if valid else None,
                 mean_tools=mean(r["tools"] for r in valid) if valid else None,
@@ -68,6 +79,13 @@ def show(stats):
     print(f"重复调用的任务尝试 {stats['repeated_trials']} · 触发提醒 {stats['warnings']} · "
           f"拒绝 {stats['denied']} · 工具截断 {stats['truncated']}")
     print("  ".join(f"{key} {value:.1%}" for key, value in stats["rates"].items()))
+    if stats.get("cached_fraction") is not None:
+        line = f"缓存命中 {stats['cached_fraction']:.1%}"
+        if stats.get("cost") is not None:
+            line += f" · 成本 ¥{stats['cost']:.4f}"
+            if stats.get("cost_per_success") is not None:
+                line += f" · 每次成功 ¥{stats['cost_per_success']:.4f}"
+        print(line)
     if stats.get("dimensions"):
         print("维度 " + "  ".join(f"{d} {v['passed']}/{v['valid']}"
                                   for d, v in stats["dimensions"].items()))
