@@ -18,6 +18,7 @@ from agent.metrics import elapsed, sums, tokens
 from agent.model import ModelClient, Reply, ToolCall
 from agent.session import Session
 from agent.tools import ReadTool, ToolContext, WriteTool
+from . import provenance as pv
 from .report import compare, show, summary
 from .tasks import FixturePolicy, PROMPT, SUITE, grade, load_cases
 
@@ -89,7 +90,7 @@ def trial(model, task, number, out, max_turns=8, repeat_warning=True):
     snapshot.parent.mkdir(exist_ok=True)
     snapshot.write_text(json.dumps(outcome, ensure_ascii=False), encoding="utf-8")
     passed = all(checks.values()) and not error
-    return dict(id=task["id"], group=task["group"], trial=number, run_id=events[0]["run_id"],
+    return dict(**pv.details(events, task, agent), id=task["id"], group=task["group"], trial=number, run_id=events[0]["run_id"],
                 trace=session.path.relative_to(out).as_posix(), passed=passed,
                 outcome=snapshot.relative_to(out).as_posix(),
                 status="error" if error else "pass" if passed else "fail", error=error,
@@ -109,7 +110,7 @@ def revision():
         root = Path(__file__).resolve().parents[1]
         def git(*args):
             return subprocess.check_output(["git", *args], cwd=root, stderr=subprocess.DEVNULL).decode().strip()
-        return git("rev-parse", "HEAD") + ("+dirty" if git("status", "--porcelain") else "")
+        return git("rev-parse", "HEAD") + ("+dirty" if git("status", "--porcelain", "--", "agent", "lab", "evals", "requirements.txt") else "")
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
 
@@ -128,6 +129,8 @@ def digest(value):
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
+    pv.arguments(parser)
+    parser.add_argument("--reasoning-effort", help="覆盖服务配置中的思考档位")
     parser.add_argument("--compare", type=Path, nargs=2, metavar=("A", "B"))
     parser.add_argument("--suite", choices=["smoke", "dev", "test", "all"], default="smoke")
     parser.add_argument("--tasks", type=Path, default=SUITE)
@@ -181,13 +184,15 @@ def main():
     else:
         profile = get_profile(load_config(args.config), args.profile)
         model = ModelClient.from_profile(profile, thinking=args.thinking, stream=args.stream,
-                                         max_tokens=args.max_tokens)
-    out = args.out or Path("eval-runs") / (datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid4().hex[:6])
+                                         max_tokens=args.max_tokens, reasoning_effort=(profile.reasoning_effort
+                                         if args.reasoning_effort is None else args.reasoning_effort))
+    out = args.out or Path("eval-runs/local") / (datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid4().hex[:6])
     if out.exists():
         raise SystemExit(f"目录已存在，换个名称保留原始结果 {out}")
     out.mkdir(parents=True)
     print(f"{model.model} → {out}")
-    config = dict(created=datetime.now(timezone.utc).isoformat(), revision=revision(), environment=environment(),
+    config = dict(**pv.versions(args, "evals.run", "fixture"), suite="ids" if args.id else args.suite,
+                  created=datetime.now(timezone.utc).isoformat(), revision=revision(), environment=environment(),
                   profile=args.profile, model=model.model, offline=not args.profile,
                   endpoint_sha=digest(getattr(model, "base_url", "")),
                   thinking=getattr(model, "enable_thinking", None),
@@ -198,6 +203,8 @@ def main():
                   suite_sha=digest(json.dumps(tasks, sort_keys=True)),
                   grader_sha=digest(Path(__file__).with_name("tasks.py").read_text(encoding="utf-8")),
                   tools=["read", "write"], policy="fixtures-v1")
+    for name, value in (("tasks", tasks), ("manifest", config)):
+        (out / (name + ".json")).write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
     rows = []
     def save():
         report = dict(config=config, trials=rows, summary=summary(rows), complete=len(rows) == count)

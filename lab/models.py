@@ -8,6 +8,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from agent.config import Profile, get_profile, load_config
+from evals import provenance as pv
 from evals.run import environment, revision
 from .cases import digest
 from .decision import EFFORTS, designs, run_one
@@ -49,7 +50,7 @@ def build(args):
     if not tasks:
         raise ValueError("所选划分为空，请增加种子数")
     jobs, seen = {}, set()
-    rng = random.Random(20261213)
+    rng = random.Random(args.order_seed)
     for n in range(1, args.repeat+1):
         for key, t in tasks.items():
             order = list(arms)
@@ -63,7 +64,9 @@ def build(args):
     base = Path(__file__).resolve().parents[1]
     code = digest({f.relative_to(base).as_posix(): f.read_text(encoding="utf-8")
                    for pkg in ("agent", "lab", "evals") for f in (base/pkg).glob("*.py")})
-    manifest = dict(mode="batch" if args.batch else "live", study=args.study, revision=revision(),
+    manifest = dict(**pv.versions(args, "lab.models", "experiment" if args.study == "agent" else "direct"),
+                    order_seed=args.order_seed, seeds=args.seeds, split=args.split, repeat=args.repeat,
+                    mode="batch" if args.batch else "live", study=args.study, revision=revision(),
                     python=sys.version.split()[0], environment=environment(),
                     implementation=code, suite=digest(tasks), jobs=jobs, workers=args.workers,
                     blocks={k:digest(t["files"]) for k,t in tasks.items()}, maximum=args.max_tokens,
@@ -121,6 +124,8 @@ def execute(args, profiles, tasks, arms, manifest):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
+    pv.arguments(p)
+    p.add_argument("--order-seed", type=int, default=20261213)
     p.add_argument("--study", choices=designs("low"), default="compare")
     p.add_argument("--effort", choices=EFFORTS)
     p.add_argument("--budget", type=int, help="思考预算上限；与 --effort 互斥，端点不接受两者同现")

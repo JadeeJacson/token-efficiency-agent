@@ -44,14 +44,17 @@ def main():
     parser.add_argument("--id")
     parser.add_argument("--trial", type=int)
     parser.add_argument("--regrade", action="store_true")
-    parser.add_argument("--tasks", type=Path, default=SUITE)
+    parser.add_argument("--tasks", type=Path)
     args = parser.parse_args()
     report = json.loads(read_artifact(args.folder, "report.json"))
     config = report["config"]
     print(config["model"], "完整" if report["complete"] else "部分结果")
     show(report["summary"])
     if args.regrade:
-        cases = {t["id"]: t for t in load_cases(args.tasks)}
+        snapshot = args.folder / "tasks.json"
+        original = (json.loads(read_artifact(args.folder, "tasks.json"))
+                    if args.tasks is None and snapshot.exists() else load_cases(args.tasks or SUITE))
+        cases = {t["id"]: t for t in original}
         selected = [cases[k] for k in config["ids"]]
         if digest(json.dumps(selected, sort_keys=True)) != config["suite_sha"]:
             raise SystemExit("题目内容变更，请用 --tasks 指定原题库")

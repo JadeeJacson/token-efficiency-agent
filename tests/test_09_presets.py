@@ -25,7 +25,7 @@ def test_control_shares_loop_but_isolates_capabilities(tmp_path):
     assert file.read_bytes() == b"a\r\nb\r\n"
     ctrl.tools["edit"].run(data, ctx)
     assert file.read_bytes() == b"a\r\nc\r\n"
-    assert "a.txt:2:c" in ctrl.tools["grep"].run({"query": "c"}, ctx)
+    assert "a.txt:2: c" in ctrl.tools["grep"].run({"query": "c"}, ctx)
     assert ctrl.tools["edit"].run(dict(data, old="\n"), ctx).startswith("Error")
     assert ctrl.tools["edit"].run(dict(data, path="../missing"), ctx).startswith("Error")
     ctrl.memory.command("set lang 中文")

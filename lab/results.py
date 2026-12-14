@@ -2,6 +2,7 @@
 import argparse
 import csv
 import json
+from evals import provenance as pv
 from pathlib import Path
 
 from evals.review import read_artifact
@@ -33,6 +34,9 @@ def export(root):
                        complete=report["complete"], repeat=cfg["repeat"],
                        regraded=all(new.values()) if new else None, changed=changed,
                        failures=" ".join(k for k,v in item["checks"].items() if not v))
+            row.update(pv.flat_versions(cfg))
+            row.update(pv.trial_columns(item, path.parent.name + "/"))
+            row.update({"option_" + k: v for k, v in cfg["options"].items()})
             row.update({k:item[k] for k in ("id","group","trial","status","stop","ms","turns",
                                              "tools","child_calls","denied","truncated","warnings","repeated_turns")})
             if "pair" in task:

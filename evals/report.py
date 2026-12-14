@@ -64,13 +64,23 @@ def show(stats):
 def compare(left, right):
     def read(path):
         return json.loads((path / "report.json").read_text(encoding="utf-8"))
+    from .provenance import check_versions
     a, b = read(left), read(right)
+    check_versions(a["config"], b["config"])
     for key in ("suite_sha", "grader_sha", "ids", "repeat", "offline"):
         if a["config"][key] != b["config"][key]:
             raise ValueError(f"{key} 不一致，不能直接比较")
     for report in (a, b):
         if report["summary"]["errors"] or not report["complete"]:
             raise ValueError("存在运行错误或缺失的 trial，请先查看报告并复测")
+        cfg = report["config"]
+        expected = {(key, i) for key in cfg["ids"] for i in range(1, cfg["repeat"]+1)}
+        actual = [(r["id"], r["trial"]) for r in report["trials"]]
+        if set(actual) != expected or len(actual) != len(expected) or any(r.get("error") for r in report["trials"]):
+            raise ValueError("有重复、缺失或无效的 trial")
+    if any(a["config"].get(k) != b["config"].get(k) for k in
+           ("core_sha", "toolset_sha", "runner_sha", "policy_sha", "environment", "agent_version")):
+        print("实现或环境不同，仅作描述性对照，请核对实验变量")
     print("配置差异")
     for k, v in a["config"].items():
         if v != b["config"].get(k):

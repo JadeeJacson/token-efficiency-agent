@@ -16,6 +16,7 @@ from agent.config import get_profile, load_config
 from agent.metrics import elapsed, sums, tokens
 from agent.model import ModelClient
 from agent.session import Session
+from evals import provenance as pv
 from evals.report import show, summary
 from evals.run import environment, revision
 from .cases import assess, cases, digest
@@ -47,7 +48,8 @@ def trial(model, task, cfg, number, folder):
             reply = model.chat(session.messages, [{"type": "function", "function": fn}])
             predictions = [asdict(c) for c in reply.tool_calls]
             session.log_meta(event="model", usage=reply.usage, ms=elapsed(start), turn=1,
-                             returned_model=reply.returned_model, predictions=predictions)
+                             returned_model=reply.returned_model, predictions=predictions,
+                             first_delta_ms=getattr(model, "first_delta_ms", None), attempts=getattr(model, "attempts", 1))
             stop = reply.finish_reason if reply.finish_reason in ("length","content_filter") else "final"
         else:
             agent = Experiment(model, session, task, cfg)
@@ -72,7 +74,7 @@ def trial(model, task, cfg, number, folder):
     snapshot = folder / "outcomes" / session.path.name.replace(".jsonl", ".json")
     snapshot.parent.mkdir(exist_ok=True)
     atomic(snapshot, result)
-    return dict(id=task["id"], group=task["group"], trial=number, checks=checks,
+    return dict(**pv.details(records, task, agent), id=task["id"], group=task["group"], trial=number, checks=checks,
                 trace=session.path.relative_to(folder).as_posix(), outcome=snapshot.relative_to(folder).as_posix(),
                 stop=stop, error=error, passed=passed, status="error" if error else "pass" if passed else "fail",
                 ms=elapsed(start), turns=len(calls), tools=len(tools), hits=dict(agent.hits) if agent else {},
@@ -123,6 +125,10 @@ def schedule(jobs, worker, workers, deadline):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
+    pv.arguments(p)
+    p.add_argument("--order-seed", type=int, default=42)
+    p.add_argument("--stream", action=argparse.BooleanOptionalAction)
+    p.add_argument("--reasoning-effort")
     p.add_argument("--suite", help="probes / core / paired / hard / 本地 JSONL 路径")
     design = p.add_mutually_exclusive_group()
     design.add_argument("--study", choices=STUDIES, help="运行指定主题的配对四组对照")
@@ -188,9 +194,13 @@ def main():
     profile = None
     if args.profile:
         profile = get_profile(load_config(args.config), args.profile)
+        if args.stream is not None:
+            profile.stream = args.stream
+        if args.reasoning_effort is not None:
+            profile.reasoning_effort = args.reasoning_effort
     else:
         print("离线固定策略，只测机制，不能当作模型成绩。")
-    root = args.out or Path("eval-runs") / ("lab-"+uuid4().hex[:8])
+    root = args.out or Path("eval-runs/local") / ("lab-"+uuid4().hex[:8])
     if root.exists() and not args.resume:
         p.error("目标已存在。续跑请加 --resume")
     root.mkdir(parents=True, exist_ok=True)
@@ -198,9 +208,10 @@ def main():
     task_path = root / "tasks.json"
     if task_path.exists() and digest(json.loads(task_path.read_text(encoding="utf-8"))) != digest(tasks):
         p.error("任务快照变化，请使用新目录")
-    atomic(task_path, tasks)
     reports, seen, jobs = {}, set(), []
-    common = dict(revision=revision(), python=sys.version.split()[0], environment=environment(), profile=args.profile, model=profile.model if profile else Probe.model,
+    common = dict(**pv.versions(args, "lab.run", "experiment"), order_seed=args.order_seed,
+                  seeds=args.seeds, split=args.split, suite=Path(args.suite).name,
+                  revision=revision(), python=sys.version.split()[0], environment=environment(), profile=args.profile, model=profile.model if profile else Probe.model,
                   endpoint_sha=digest(profile.base_url if profile else ""), offline=args.offline,
                   max_tokens=args.max_tokens, repeat=args.repeat, ids=[t["id"] for t in tasks],
                   suite_sha=digest(tasks), grader_sha=digest(Path(__file__).with_name("cases.py").read_text(encoding="utf-8")),
@@ -215,6 +226,14 @@ def main():
     if args.study:
         common["study"] = args.study
         common["axes"] = [list(axis) for axis in STUDIES[args.study][1:3]]
+    plan = root / "manifest.json"
+    manifest = dict(config=common, arms={key: asdict(value) for key, value in arms.items()})
+    if args.resume:
+        if not task_path.is_file() or not plan.is_file() or json.loads(plan.read_text(encoding="utf-8")) != manifest:
+            p.error("缺少原始快照，或续跑版本、配置、实验组发生变化，请使用新目录")
+    else:
+        atomic(task_path, tasks)
+        atomic(plan, manifest)
     for label, cfg in arms.items():
         folder = root / label
         folder.mkdir(exist_ok=True)
@@ -251,7 +270,7 @@ def main():
             if profile:
                 model.http.close()
 
-    rng = random.Random(42)
+    rng = random.Random(args.order_seed)
     for number in range(1, args.repeat+1):
         ordered = tasks
         if args.suite == "paired":
