@@ -1,0 +1,50 @@
+{
+  "mode": "live",
+  "study": "thinking",
+  "revision": "19ce619304495f4f3b49cc20e2cf12141c571fac+dirty",
+  "implementation": "6a7ef2f9899d0d301a433e5114577dbd02e41993be0e75509e58b3651168a632",
+  "suite": "b9ff0ab7b34f4c168e0410bac0a2213b1c0cd73c05e4c2f7825040fbd80690e1",
+  "jobs": {
+    "flash-low-hard-portfolio-0000-1": {
+      "uid": "flash-low-hard-portfolio-0000-1",
+      "arm": "flash-low",
+      "id": "hard-portfolio-0000",
+      "group": "portfolio",
+      "trial": 1,
+      "first_in_block": true
+    },
+    "flash-xhigh-hard-portfolio-0000-1": {
+      "uid": "flash-xhigh-hard-portfolio-0000-1",
+      "arm": "flash-xhigh",
+      "id": "hard-portfolio-0000",
+      "group": "portfolio",
+      "trial": 1,
+      "first_in_block": true
+    }
+  },
+  "workers": 1,
+  "blocks": {
+    "hard-portfolio-0000": "7338e5d2f095cbb0ba78a0df6b33809fc8d22b85cd8668428d20193228390869"
+  },
+  "maximum": 32768,
+  "arms": {
+    "flash-low": {
+      "model": "flash",
+      "effort": "low",
+      "helper": "",
+      "layout": "stable"
+    },
+    "flash-xhigh": {
+      "model": "flash",
+      "effort": "xhigh",
+      "helper": "",
+      "layout": "stable"
+    }
+  },
+  "profiles": {
+    "flash": {
+      "model": "qwen3.8-flash",
+      "endpoint": "fa668b3f58744ba00f0a394b588cf41148ded4dfb8ca3e7b27ae4beccd5f6ad3"
+    }
+  }
+}

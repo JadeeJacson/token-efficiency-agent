@@ -1,0 +1,33 @@
+{
+  "uid": "max-hard-clearing-0001-1",
+  "arm": "max",
+  "id": "hard-clearing-0001",
+  "group": "clearing",
+  "trial": 1,
+  "first_in_block": false,
+  "calls": [
+    {
+      "role": "decide",
+      "profile": "max",
+      "requested": "qwen3.8-max",
+      "returned": "qwen3.8-max",
+      "request_sha": "50d0f3c6ac7aa40b58ff4642fceeed8fb499c020368a7dea2c6ca5568ff7c0f5",
+      "finish": "stop",
+      "ms": 54017,
+      "text": "{\"amounts\":{\"R0\":446,\"R1\":605,\"R2\":688,\"R3\":809,\"R4\":698,\"R5\":0,\"R6\":208,\"R7\":340,\"R9\":419},\"total\":4213}",
+      "tokens": {
+        "input": 9267,
+        "output": 3553,
+        "total": 12820,
+        "cached": 8448,
+        "reasoning": 3478,
+        "cache_write": null
+      }
+    }
+  ],
+  "diagnostics": {},
+  "passed": true,
+  "reason": "",
+  "error": null,
+  "ms": 54017
+}

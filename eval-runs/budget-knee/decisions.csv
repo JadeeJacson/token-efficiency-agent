@@ -1,0 +1,7 @@
+﻿arm,id,trial,passed,reason,ms,first_in_block,decide_cost,decide_ms,decide_calls,decide_input,decide_output,decide_total,decide_cached,decide_reasoning,decide_cache_write
+flash-b4096,hard-calendar-0000,1,False,"wrong:cost,ids,value",31418,True,,31418,1,9288,4125,13413,6656,4096,
+flash-b4096,hard-clearing-0000,1,True,,11177,True,,11177,1,9266,1681,10947,6656,1610,
+flash-b4096,hard-portfolio-0000,1,False,"wrong:cost,ids,value",25797,True,,25797,1,9268,4125,13393,6656,4096,
+flash-b8192,hard-calendar-0000,1,True,,63398,True,,63398,1,9262,8221,17483,0,8192,
+flash-b8192,hard-clearing-0000,1,True,,23870,True,,23870,1,9240,3308,12548,0,3236,
+flash-b8192,hard-portfolio-0000,1,True,,35059,True,,35058,1,9242,5612,14854,0,5584,

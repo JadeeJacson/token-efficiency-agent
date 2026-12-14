@@ -1,0 +1,33 @@
+{
+  "uid": "max-hard-portfolio-0000-1",
+  "arm": "max",
+  "id": "hard-portfolio-0000",
+  "group": "portfolio",
+  "trial": 1,
+  "first_in_block": true,
+  "calls": [
+    {
+      "role": "decide",
+      "profile": "max",
+      "requested": "qwen3.8-max",
+      "returned": "qwen3.8-max",
+      "request_sha": "048730500e4f3cbf6576275703d1aaa43c814bed92734b465432f2aa9f96f3b7",
+      "finish": "stop",
+      "ms": 77454,
+      "text": "{\"ids\":[\"R0\",\"R4\",\"R6\",\"R8\"],\"cost\":45,\"value\":225}",
+      "tokens": {
+        "input": 9268,
+        "output": 4125,
+        "total": 13393,
+        "cached": 0,
+        "reasoning": 4096,
+        "cache_write": null
+      }
+    }
+  ],
+  "diagnostics": {},
+  "passed": false,
+  "reason": "wrong:cost,ids,value",
+  "error": null,
+  "ms": 77455
+}

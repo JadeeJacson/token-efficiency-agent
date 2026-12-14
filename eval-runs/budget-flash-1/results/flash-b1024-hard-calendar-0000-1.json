@@ -1,0 +1,33 @@
+{
+  "uid": "flash-b1024-hard-calendar-0000-1",
+  "arm": "flash-b1024",
+  "id": "hard-calendar-0000",
+  "group": "calendar",
+  "trial": 1,
+  "first_in_block": true,
+  "calls": [
+    {
+      "role": "decide",
+      "profile": "flash",
+      "requested": "qwen3.8-flash",
+      "returned": "qwen3.8-flash",
+      "request_sha": "e741f21baef0a9a6f6240cb269dd5fd5d81a6d0eaef8ec282151961803d3c283",
+      "finish": "stop",
+      "ms": 12629,
+      "text": "Looking at project P30730, I first select the highest rev for each id:\n\n| id | highest rev | state | cost | value | start | end |\n|----|------------|-------|------|-------|-------|-----|\n| R0 | 17 | ok | 17 | 78 | 9 | 13 |\n| R2 | 15 | ok | 13 | 89 | 16 | 18 |\n| R3 | 25 | ok | 20 | 87 | 16 | 21 |\n| R4 | 15 | ok | 6 | 61 | 1 | 7 |\n| R5 | 15 | ok | 17 | 18 | 12 | 15 |\n| R6 | 24 | ok | 8 | 55 | 0 | 2 |\n| R7 | 20 | ok | 8 | 77 | 9 | 12 |\n| R8 | 9 | ok | 6 | 26 | 3 | 6 |\n| R9 | 12 | ok | 8 | 69 | 6 | 12 |\n\nNo voids to remove. Now I search for subsets (1–5 items) with non-overlapping intervals [start,end), total cost ≤ 52, maximizing total value.\n\nBest combination: R0+R2+R4+R6 (cost=44, value=303)\n\nOther 4-item options yield lower value (295 or less). Adding R8 to R0+R2+R4 would cost 50 but value 274 < 303.\n\n{\"ids\":[\"R0\",\"R2\",\"R4\",\"R6\"],\"cost\":44,\"value\":303}",
+      "tokens": {
+        "input": 9288,
+        "output": 1445,
+        "total": 10733,
+        "cached": 9216,
+        "reasoning": 1024,
+        "cache_write": null
+      }
+    }
+  ],
+  "diagnostics": {},
+  "passed": false,
+  "reason": "invalid_json",
+  "error": null,
+  "ms": 12629
+}

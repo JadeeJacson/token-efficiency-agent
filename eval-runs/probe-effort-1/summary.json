@@ -1,0 +1,179 @@
+{
+  "mode": "live",
+  "prices": {},
+  "arms": {
+    "flash-low": {
+      "n": 1,
+      "prior_errors": 0,
+      "passed": 0,
+      "success": 0.0,
+      "all_repeats": 0,
+      "any_repeat": 0,
+      "cost": null,
+      "cost_per_success": null,
+      "mean_ms": 29185,
+      "tokens": {
+        "input": 9268,
+        "output": 4125,
+        "total": 13393,
+        "cached": 6656,
+        "reasoning": 4096,
+        "cache_write": null
+      },
+      "cached_fraction": 0.7181700474751834,
+      "diagnostics": {},
+      "failures": {
+        "wrong:cost,ids,value": 1
+      },
+      "roles": {
+        "decide": {
+          "calls": 1,
+          "tokens": {
+            "input": 9268,
+            "output": 4125,
+            "total": 13393,
+            "cached": 6656,
+            "reasoning": 4096,
+            "cache_write": null
+          },
+          "cost": null,
+          "returned": {
+            "qwen3.8-flash": 1
+          }
+        }
+      },
+      "templates": {
+        "portfolio": {
+          "n": 1,
+          "prior_errors": 0,
+          "passed": 0,
+          "success": 0.0,
+          "all_repeats": 0,
+          "any_repeat": 0,
+          "cost": null,
+          "cost_per_success": null,
+          "mean_ms": 29185,
+          "tokens": {
+            "input": 9268,
+            "output": 4125,
+            "total": 13393,
+            "cached": 6656,
+            "reasoning": 4096,
+            "cache_write": null
+          },
+          "cached_fraction": 0.7181700474751834,
+          "diagnostics": {},
+          "failures": {
+            "wrong:cost,ids,value": 1
+          },
+          "roles": {
+            "decide": {
+              "calls": 1,
+              "tokens": {
+                "input": 9268,
+                "output": 4125,
+                "total": 13393,
+                "cached": 6656,
+                "reasoning": 4096,
+                "cache_write": null
+              },
+              "cost": null,
+              "returned": {
+                "qwen3.8-flash": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "flash-xhigh": {
+      "n": 1,
+      "prior_errors": 0,
+      "passed": 1,
+      "success": 1.0,
+      "all_repeats": 1,
+      "any_repeat": 1,
+      "cost": null,
+      "cost_per_success": null,
+      "mean_ms": 80990,
+      "tokens": {
+        "input": 9280,
+        "output": 8820,
+        "total": 18100,
+        "cached": 0,
+        "reasoning": 8791,
+        "cache_write": null
+      },
+      "cached_fraction": 0.0,
+      "diagnostics": {},
+      "failures": {},
+      "roles": {
+        "decide": {
+          "calls": 1,
+          "tokens": {
+            "input": 9280,
+            "output": 8820,
+            "total": 18100,
+            "cached": 0,
+            "reasoning": 8791,
+            "cache_write": null
+          },
+          "cost": null,
+          "returned": {
+            "qwen3.8-flash": 1
+          }
+        }
+      },
+      "templates": {
+        "portfolio": {
+          "n": 1,
+          "prior_errors": 0,
+          "passed": 1,
+          "success": 1.0,
+          "all_repeats": 1,
+          "any_repeat": 1,
+          "cost": null,
+          "cost_per_success": null,
+          "mean_ms": 80990,
+          "tokens": {
+            "input": 9280,
+            "output": 8820,
+            "total": 18100,
+            "cached": 0,
+            "reasoning": 8791,
+            "cache_write": null
+          },
+          "cached_fraction": 0.0,
+          "diagnostics": {},
+          "failures": {},
+          "roles": {
+            "decide": {
+              "calls": 1,
+              "tokens": {
+                "input": 9280,
+                "output": 8820,
+                "total": 18100,
+                "cached": 0,
+                "reasoning": 8791,
+                "cache_write": null
+              },
+              "cost": null,
+              "returned": {
+                "qwen3.8-flash": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "contrasts": {
+    "flash-xhigh minus flash-low": {
+      "delta_pp": 100,
+      "improved": 1,
+      "regressed": 0,
+      "blocks": 1,
+      "bootstrap95_pp": null
+    }
+  }
+}

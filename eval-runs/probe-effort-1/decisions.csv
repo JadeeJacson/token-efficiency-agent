@@ -1,0 +1,3 @@
+﻿arm,id,trial,passed,reason,ms,first_in_block,decide_cost,decide_ms,decide_calls,decide_input,decide_output,decide_total,decide_cached,decide_reasoning,decide_cache_write
+flash-low,hard-portfolio-0000,1,False,"wrong:cost,ids,value",29185,True,,29184,1,9268,4125,13393,6656,4096,
+flash-xhigh,hard-portfolio-0000,1,True,,80990,True,,80990,1,9280,8820,18100,0,8791,

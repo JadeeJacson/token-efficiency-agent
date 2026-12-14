@@ -1,0 +1,33 @@
+{
+  "uid": "max-hard-calendar-0001-1",
+  "arm": "max",
+  "id": "hard-calendar-0001",
+  "group": "calendar",
+  "trial": 1,
+  "first_in_block": false,
+  "calls": [
+    {
+      "role": "decide",
+      "profile": "max",
+      "requested": "qwen3.8-max",
+      "returned": "qwen3.8-max",
+      "request_sha": "bde9d840fff906ae81361b2782225d64a305683059e9830a04ec933aada79aca",
+      "finish": "stop",
+      "ms": 71175,
+      "text": "Looking at project P44443, I need to find the highest-rev row per id, exclude void states, then optimize.\n\n**Step 1: Highest rev per id (excluding void)**\n\n| id | rev | cost | value | start | end |\n|----|-----|------|-------|-------|-----|\n| R0 | 10 | 11 | 21 | 7 | 11 |\n| R1 | 15 | 19 | 16 | 9 | 11 |\n| R2 | 19 | 8 | 54 | 2 | 5 |\n| R3 | 21 | 8 | 19 | 4 | 7 |\n| R4 | 23 | 15 | 59 | 0 | 2 |\n| R5 | 11 | 16 | 20 | 5 | 6 |\n| R6 | 14 | 21 | 40 | 16 | 20 |\n| R7 | 5 | 7 | 87 | 9 | 11 |\n| R8 | 24 | 15 | 35 | 12 | 16 |\n| R9 | 10 | 7 | 49 | 1 | 6 |\n\n(R7 rev 24 is void, so next highest rev 5 is used.)\n\n**Step 2: Find optimal subset (≤5 items, non-overlapping intervals, cost ≤ 53, max value)**\n\nBest candidate: R4[0,2) + R2[2,5) + R7[9,11) + R6[16,20)\n- Non-overlapping ✓\n- Cost: 15+8+7+21 = 51 ≤ 53 ✓\n- Value: 59+54+87+40 = 240\n\nNo 5-item combination fits within cost 53 with higher value. Other 4-item combinations yield less.\n\n{\"ids\":[\"R2\",\"R4\",\"R6\",\"R7\"],\"cost\":51,\"value\":240}",
+      "tokens": {
+        "input": 9288,
+        "output": 4588,
+        "total": 13876,
+        "cached": 8448,
+        "reasoning": 4096,
+        "cache_write": null
+      }
+    }
+  ],
+  "diagnostics": {},
+  "passed": false,
+  "reason": "invalid_json",
+  "error": null,
+  "ms": 71176
+}

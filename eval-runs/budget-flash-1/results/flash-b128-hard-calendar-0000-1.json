@@ -1,0 +1,33 @@
+{
+  "uid": "flash-b128-hard-calendar-0000-1",
+  "arm": "flash-b128",
+  "id": "hard-calendar-0000",
+  "group": "calendar",
+  "trial": 1,
+  "first_in_block": true,
+  "calls": [
+    {
+      "role": "decide",
+      "profile": "flash",
+      "requested": "qwen3.8-flash",
+      "returned": "qwen3.8-flash",
+      "request_sha": "a22c7493d59787cfd9403a0ee9dfe79faaec34cdae86e9b1d93bf8c850b0510c",
+      "finish": "stop",
+      "ms": 12647,
+      "text": "Looking at project P30730, I first identify each id's highest rev row, then exclude void states.\n\n**P30730 entries (highest rev per id, all ok):**\n| id | start | end | cost | value |\n|----|-------|-----|------|-------|\n| R0 | 9 | 13 | 17 | 78 |\n| R2 | 16 | 18 | 13 | 89 |\n| R3 | 16 | 21 | 20 | 87 |\n| R4 | 14 | 20 | 6 | 61 |\n| R5 | 12 | 15 | 17 | 18 |\n| R6 | 0 | 2 | 8 | 55 |\n| R7 | 9 | 12 | 8 | 77 |\n| R8 | 9 | 14 | 14 | 81 |\n| R9 | 1 | 4 | 22 | 40 |\n\nI need to select 1–5 non-overlapping intervals with total cost ≤ 52 maximizing total value.\n\nChecking combinations, the best feasible set is {R0, R2, R3, R6, R7} with total cost 66 > 52. Trying other combos:\n\n**{R0, R3, R6, R7}** → [9,13),[16,21),[0,2),[9,12) — R0 and R7 overlap → invalid.\n\n**{R0, R2, R3, R6}** → [9,13),[16,18),[16,21),[0,2) — R2⊂R3 overlap → invalid.\n\n**{R0, R3, R6}** → [9,13),[16,21),[0,2) — all non-overlapping. cost=44, value=220.\n\n**{R2, R3, R5, R6, R7}** → cost=81 > 52.\n\n**{R0, R3, R5, R6}** → [9,13),[16,21),[12,15),[0,2) — R0 overlaps R5 (end 13 > start 12) → invalid.\n\n**{R2, R4, R6, R9}** → [16,18),[14,20),[0,2),[1,4) — R2⊂R4 → invalid.\n\n**{R0, R2, R6, R9}** → [9,13),[16,18),[0,2),[1,4) — non-overlapping. cost=17+13+8+22=60 > 52.\n\n**{R0, R2, R6}** → [9,13),[16,18),[0,2). cost=38, value=224.\n\n**{R3, R5, R6, R7}** → [16,21),[12,15),[0,2),[9,12). All non-overlapping. cost=20+17+8+8=53 > 52.\n\n**{R0, R2, R5, R6}** → [9,13),[16,18),[12,15),[0,2). Non-overlapping. cost=17+13+17+8=55 > 52.\n\n**{R2, R4, R5, R6}** → [16,18),[14,20) overlap → invalid.\n\n**{R3, R6, R7}** → [16,21),[0,2),[9,12). Non-overlapping. cost=36, value=220.\n\n**{R0, R2, R4, R6}** → [9,13),[16,18),[14,20),[0,2). Non-overlapping. cost=17+13+6+8=44, value=78+89+61+55=283.\n\n**{R0, R2, R4, R6, R7}** → [9,13),[16,18),[14,20),[0,2),[9,12) — R0 overlaps R7 → invalid.\n\n**{R0, R3, R4, R6}** → [9,13),[16,21),[14,20) — R4 overlaps R3 → invalid.\n\n**{R2, R3, R4, R6}** → overlaps between R3,R4 → invalid.\n\n**{R0, R2, R4, R5, R6}** → [9,13),[16,18),[14,20),[12,15),[0,2). R2⊂R4 overlap → invalid.\n\n**{R0, R2, R4, R6, R9}** → cost=66 > 52.\n\nBest found: **{R0, R2, R4, R6}** with cost=44, value=283.\n\n```json\n{\"ids\":[\"R0\",\"R2\",\"R4\",\"R6\"],\"cost\":44,\"value\":283}\n```",
+      "tokens": {
+        "input": 9288,
+        "output": 1426,
+        "total": 10714,
+        "cached": 9216,
+        "reasoning": 128,
+        "cache_write": null
+      }
+    }
+  ],
+  "diagnostics": {},
+  "passed": false,
+  "reason": "invalid_json",
+  "error": null,
+  "ms": 12647
+}

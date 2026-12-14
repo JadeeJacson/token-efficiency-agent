@@ -1,0 +1,33 @@
+{
+  "uid": "flash-b8192-hard-clearing-0000-1",
+  "arm": "flash-b8192",
+  "id": "hard-clearing-0000",
+  "group": "clearing",
+  "trial": 1,
+  "first_in_block": true,
+  "calls": [
+    {
+      "role": "decide",
+      "profile": "flash",
+      "requested": "qwen3.8-flash",
+      "returned": "qwen3.8-flash",
+      "request_sha": "d8fb3659b524175995d206c326ef2c0d3c24a1cace9eb34bc6d0ea390155fa94",
+      "finish": "stop",
+      "ms": 23870,
+      "text": "{\"amounts\":{\"R0\":117,\"R1\":29,\"R3\":251,\"R4\":586,\"R5\":167,\"R6\":134,\"R7\":0,\"R8\":0,\"R9\":391},\"total\":1675}",
+      "tokens": {
+        "input": 9240,
+        "output": 3308,
+        "total": 12548,
+        "cached": 0,
+        "reasoning": 3236,
+        "cache_write": null
+      }
+    }
+  ],
+  "diagnostics": {},
+  "passed": true,
+  "reason": "",
+  "error": null,
+  "ms": 23870
+}

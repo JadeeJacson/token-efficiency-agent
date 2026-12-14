@@ -1,0 +1,33 @@
+{
+  "uid": "flash-b2048-hard-clearing-0000-1",
+  "arm": "flash-b2048",
+  "id": "hard-clearing-0000",
+  "group": "clearing",
+  "trial": 1,
+  "first_in_block": true,
+  "calls": [
+    {
+      "role": "decide",
+      "profile": "flash",
+      "requested": "qwen3.8-flash",
+      "returned": "qwen3.8-flash",
+      "request_sha": "b3bb98c6935cc6b51e29b0924f1ac8a396710695447167745b7c6cc494a48826",
+      "finish": "stop",
+      "ms": 17360,
+      "text": "```json\n{\"amounts\":{\"R0\":117,\"R1\":29,\"R3\":306,\"R4\":800,\"R5\":279,\"R6\":177,\"R7\":0,\"R8\":0,\"R9\":388},\"total\":2296}\n```",
+      "tokens": {
+        "input": 9266,
+        "output": 2125,
+        "total": 11391,
+        "cached": 0,
+        "reasoning": 2048,
+        "cache_write": null
+      }
+    }
+  ],
+  "diagnostics": {},
+  "passed": false,
+  "reason": "invalid_json",
+  "error": null,
+  "ms": 17360
+}

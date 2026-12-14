@@ -1,0 +1,9 @@
+﻿arm,id,trial,passed,reason,ms,first_in_block,decide_cost,decide_ms,decide_calls,decide_input,decide_output,decide_total,decide_cached,decide_reasoning,decide_cache_write
+flash-low,hard-portfolio-0000,1,False,"wrong:cost,ids,value",30738,True,,30737,1,9268,4141,13409,6656,4096,
+flash-medium,hard-portfolio-0000,1,True,,48281,True,,48280,1,9242,6476,15718,6656,6447,
+flash-off,hard-portfolio-0000,1,False,"wrong:cost,ids,value",1722,True,,1721,1,9244,54,9298,0,,
+flash-xhigh,hard-portfolio-0000,1,True,,84958,True,,84957,1,9280,8931,18211,6656,8902,
+max-low,hard-portfolio-0000,1,True,,73151,True,,73150,1,9268,3962,13230,0,3933,
+max-medium,hard-portfolio-0000,1,True,,102225,True,,102224,1,9242,6042,15284,0,6013,
+max-off,hard-portfolio-0000,1,False,"wrong:cost,ids,value",1933,True,,1928,1,9244,26,9270,9216,,
+max-xhigh,hard-portfolio-0000,1,True,,166985,True,,166985,1,9280,7707,16987,9216,7678,

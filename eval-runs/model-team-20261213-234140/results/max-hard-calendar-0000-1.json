@@ -1,0 +1,14 @@
+{
+  "uid": "max-hard-calendar-0000-1",
+  "arm": "max",
+  "id": "hard-calendar-0000",
+  "group": "calendar",
+  "trial": 1,
+  "first_in_block": true,
+  "calls": [],
+  "diagnostics": {},
+  "passed": false,
+  "reason": "request_error",
+  "error": "HTTP 403，请检查地域、模型、参数和授权",
+  "ms": 534
+}

@@ -1,0 +1,3 @@
+planned 54 trials (budget study, seeds 3, flash arms 64-2048); aborted at 16 by the operator on 2026-12-14.
+only *-0000 tasks completed; no summary.json was written. numbers in docs/models.md were computed from results/*.json.
+run.log preserves the original console output. do not resume: remaining arms are all ceiling-bound and add no information.

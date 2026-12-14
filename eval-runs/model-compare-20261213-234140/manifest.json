@@ -1,0 +1,139 @@
+{
+  "mode": "live",
+  "study": "compare",
+  "revision": "19ce619304495f4f3b49cc20e2cf12141c571fac+dirty",
+  "implementation": "6a7ef2f9899d0d301a433e5114577dbd02e41993be0e75509e58b3651168a632",
+  "suite": "877e71455e79f11c4c9be33c4fbe4586e5ceea342ce9782177d73f34e024b5ce",
+  "jobs": {
+    "flash-hard-portfolio-0000-1": {
+      "uid": "flash-hard-portfolio-0000-1",
+      "arm": "flash",
+      "id": "hard-portfolio-0000",
+      "group": "portfolio",
+      "trial": 1,
+      "first_in_block": true
+    },
+    "max-hard-portfolio-0000-1": {
+      "uid": "max-hard-portfolio-0000-1",
+      "arm": "max",
+      "id": "hard-portfolio-0000",
+      "group": "portfolio",
+      "trial": 1,
+      "first_in_block": true
+    },
+    "flash-hard-calendar-0000-1": {
+      "uid": "flash-hard-calendar-0000-1",
+      "arm": "flash",
+      "id": "hard-calendar-0000",
+      "group": "calendar",
+      "trial": 1,
+      "first_in_block": true
+    },
+    "max-hard-calendar-0000-1": {
+      "uid": "max-hard-calendar-0000-1",
+      "arm": "max",
+      "id": "hard-calendar-0000",
+      "group": "calendar",
+      "trial": 1,
+      "first_in_block": true
+    },
+    "flash-hard-clearing-0000-1": {
+      "uid": "flash-hard-clearing-0000-1",
+      "arm": "flash",
+      "id": "hard-clearing-0000",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": true
+    },
+    "max-hard-clearing-0000-1": {
+      "uid": "max-hard-clearing-0000-1",
+      "arm": "max",
+      "id": "hard-clearing-0000",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": true
+    },
+    "flash-hard-portfolio-0001-1": {
+      "uid": "flash-hard-portfolio-0001-1",
+      "arm": "flash",
+      "id": "hard-portfolio-0001",
+      "group": "portfolio",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "max-hard-portfolio-0001-1": {
+      "uid": "max-hard-portfolio-0001-1",
+      "arm": "max",
+      "id": "hard-portfolio-0001",
+      "group": "portfolio",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "flash-hard-calendar-0001-1": {
+      "uid": "flash-hard-calendar-0001-1",
+      "arm": "flash",
+      "id": "hard-calendar-0001",
+      "group": "calendar",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "max-hard-calendar-0001-1": {
+      "uid": "max-hard-calendar-0001-1",
+      "arm": "max",
+      "id": "hard-calendar-0001",
+      "group": "calendar",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "max-hard-clearing-0001-1": {
+      "uid": "max-hard-clearing-0001-1",
+      "arm": "max",
+      "id": "hard-clearing-0001",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "flash-hard-clearing-0001-1": {
+      "uid": "flash-hard-clearing-0001-1",
+      "arm": "flash",
+      "id": "hard-clearing-0001",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": false
+    }
+  },
+  "workers": 1,
+  "blocks": {
+    "hard-portfolio-0000": "7338e5d2f095cbb0ba78a0df6b33809fc8d22b85cd8668428d20193228390869",
+    "hard-calendar-0000": "321e7fff0e7510a2fad44b91707c5a5fbb3130eea5bbce876956cd64a95cbdbe",
+    "hard-clearing-0000": "c7eb741a54d84e0fccbeaf66fab9f9fab73dd9836cbe68f4ce23a88f7de4039c",
+    "hard-portfolio-0001": "7338e5d2f095cbb0ba78a0df6b33809fc8d22b85cd8668428d20193228390869",
+    "hard-calendar-0001": "321e7fff0e7510a2fad44b91707c5a5fbb3130eea5bbce876956cd64a95cbdbe",
+    "hard-clearing-0001": "c7eb741a54d84e0fccbeaf66fab9f9fab73dd9836cbe68f4ce23a88f7de4039c"
+  },
+  "maximum": 32768,
+  "arms": {
+    "flash": {
+      "model": "flash",
+      "effort": "xhigh",
+      "helper": "",
+      "layout": "stable"
+    },
+    "max": {
+      "model": "max",
+      "effort": "xhigh",
+      "helper": "",
+      "layout": "stable"
+    }
+  },
+  "profiles": {
+    "flash": {
+      "model": "qwen3.8-flash",
+      "endpoint": "fa668b3f58744ba00f0a394b588cf41148ded4dfb8ca3e7b27ae4beccd5f6ad3"
+    },
+    "max": {
+      "model": "qwen3.8-max",
+      "endpoint": "fa668b3f58744ba00f0a394b588cf41148ded4dfb8ca3e7b27ae4beccd5f6ad3"
+    }
+  }
+}

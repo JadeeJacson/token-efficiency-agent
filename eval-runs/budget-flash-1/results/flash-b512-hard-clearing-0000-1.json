@@ -1,0 +1,33 @@
+{
+  "uid": "flash-b512-hard-clearing-0000-1",
+  "arm": "flash-b512",
+  "id": "hard-clearing-0000",
+  "group": "clearing",
+  "trial": 1,
+  "first_in_block": true,
+  "calls": [
+    {
+      "role": "decide",
+      "profile": "flash",
+      "requested": "qwen3.8-flash",
+      "returned": "qwen3.8-flash",
+      "request_sha": "b4526f500415f01439c4553f8d8855eca3cdd340069423fe743c48c9c066bd3e",
+      "finish": "stop",
+      "ms": 5156,
+      "text": "106: P10662, R1, rev 11, ok, cost=9, value=3",
+      "tokens": {
+        "input": 9266,
+        "output": 543,
+        "total": 9809,
+        "cached": 9216,
+        "reasoning": 512,
+        "cache_write": null
+      }
+    }
+  ],
+  "diagnostics": {},
+  "passed": false,
+  "reason": "invalid_json",
+  "error": null,
+  "ms": 5157
+}

@@ -1,0 +1,33 @@
+{
+  "uid": "max-hard-calendar-0000-1",
+  "arm": "max",
+  "id": "hard-calendar-0000",
+  "group": "calendar",
+  "trial": 1,
+  "first_in_block": true,
+  "calls": [
+    {
+      "role": "decide",
+      "profile": "max",
+      "requested": "qwen3.8-max",
+      "returned": "qwen3.8-max",
+      "request_sha": "fbd0a1765cf754b056c1fd1b0dbb2087cf527e29094b3903fd485ed04cf15dbb",
+      "finish": "stop",
+      "ms": 88534,
+      "text": "Looking at this problem, I need to:\n1. Filter P30730 rows, keep highest rev per id, exclude void states\n2. Find 1–5 non-overlapping items with cost ≤ 52 maximizing value\n\n**Step 1: Keep highest rev per id, exclude void**\n\n| id | rev | cost | value | start | end |\n|----|-----|------|-------|-------|-----|\n| R0 | 17 | 17 | 78 | 9 | 13 |\n| R1 | 14 | — | — | — | — | **void → excluded** |\n| R2 | 15 | 13 | 89 | 16 | 18 |\n| R3 | 25 | 20 | 87 | 16 | 21 |\n| R4 | 15 | 6 | 61 | 1 | 7 |\n| R5 | 15 | 17 | 18 | 12 | 15 |\n| R6 | 24 | 8 | 55 | 0 | 2 |\n| R7 | 20 | 8 | 77 | 9 | 12 |\n| R8 | 20 | 14 | 81 | 9 | 14 |\n| R9 | 12 | 8 | 69 | 6 | 12 |\n\n**Step 2: Check compatibility (half-open intervals)**\n\nKey observations:\n- R7 [9,12) and R5 [12,15) are compatible (end=start)\n- R7 [9,12) and R2 [16,18) compatible\n- R4 [1,7) compatible with R7, R0, R8 (all start ≥ 9)\n- R2 and R3 conflict (overlap at [16,18))\n\n**Step 3: Best combination found**\n\nR4 [1,7) + R7 [9,12) + R2 [16,18): cost = 6+8+13 = 27 ≤ 52, value = 61+77+89 = **227**\n\nVerified no combination of 4 or 5 items can reach 227 (best 4-item combo yields 215).\n\n{\"ids\":[\"R2\",\"R4\",\"R7\"],\"cost\":27,\"value\":227}",
+      "tokens": {
+        "input": 9288,
+        "output": 4661,
+        "total": 13949,
+        "cached": 0,
+        "reasoning": 4096,
+        "cache_write": null
+      }
+    }
+  ],
+  "diagnostics": {},
+  "passed": false,
+  "reason": "invalid_json",
+  "error": null,
+  "ms": 88535
+}

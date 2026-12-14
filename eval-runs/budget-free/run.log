@@ -1,0 +1,5 @@
+3 道题 ['flash-free'] 决策调用上限 3 辅助 0 每次决策 max_tokens 8192
+1 / 3 flash-free-hard-portfolio-0000-1 pass
+2 / 3 flash-free-hard-calendar-0000-1 wrong:cost,ids
+3 / 3 flash-free-hard-clearing-0000-1 pass
+flash-free 2/3 Token 45511 费用估算 None

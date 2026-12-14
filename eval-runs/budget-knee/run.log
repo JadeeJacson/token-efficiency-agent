@@ -1,0 +1,9 @@
+3 道题 ['flash-b4096', 'flash-b8192'] 决策调用上限 6 辅助 0 每次决策 max_tokens 8192
+1 / 6 flash-b4096-hard-portfolio-0000-1 wrong:cost,ids,value
+2 / 6 flash-b8192-hard-portfolio-0000-1 pass
+3 / 6 flash-b4096-hard-calendar-0000-1 wrong:cost,ids,value
+4 / 6 flash-b8192-hard-calendar-0000-1 pass
+5 / 6 flash-b4096-hard-clearing-0000-1 pass
+6 / 6 flash-b8192-hard-clearing-0000-1 pass
+flash-b4096 1/3 Token 37753 费用估算 None
+flash-b8192 3/3 Token 44885 费用估算 None

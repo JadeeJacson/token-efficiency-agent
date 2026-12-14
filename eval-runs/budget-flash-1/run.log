@@ -1,0 +1,17 @@
+9 道题 ['flash-b64', 'flash-b128', 'flash-b256', 'flash-b512', 'flash-b1024', 'flash-b2048'] 决策调用上限 54 辅助 0 每次决策 max_tokens 8192
+1 / 54 flash-b64-hard-portfolio-0000-1 wrong:cost,ids,value
+2 / 54 flash-b128-hard-portfolio-0000-1 wrong:cost,ids,value
+3 / 54 flash-b512-hard-portfolio-0000-1 invalid_json
+4 / 54 flash-b1024-hard-portfolio-0000-1 invalid_json
+5 / 54 flash-b2048-hard-portfolio-0000-1 wrong:cost,ids,value
+6 / 54 flash-b256-hard-portfolio-0000-1 invalid_json
+7 / 54 flash-b256-hard-calendar-0000-1 wrong:cost,ids,value
+8 / 54 flash-b128-hard-calendar-0000-1 invalid_json
+9 / 54 flash-b2048-hard-calendar-0000-1 wrong:cost,ids,value
+10 / 54 flash-b64-hard-calendar-0000-1 wrong:cost,ids,value
+11 / 54 flash-b512-hard-calendar-0000-1 wrong:cost,ids,value
+12 / 54 flash-b1024-hard-calendar-0000-1 invalid_json
+13 / 54 flash-b2048-hard-clearing-0000-1 invalid_json
+14 / 54 flash-b1024-hard-clearing-0000-1 wrong:amounts,total
+15 / 54 flash-b512-hard-clearing-0000-1 invalid_json
+16 / 54 flash-b64-hard-clearing-0000-1 wrong:amounts,total

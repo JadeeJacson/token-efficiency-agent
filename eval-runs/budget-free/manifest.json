@@ -1,0 +1,56 @@
+{
+  "mode": "live",
+  "study": "budget",
+  "revision": "19ce619304495f4f3b49cc20e2cf12141c571fac+dirty",
+  "python": "3.13.15",
+  "implementation": "4ccf8e8c44519b2b0fd4c3267c31bca55b9325b614d759f9655f28cc5b2312d5",
+  "suite": "4d3fc402ae872bfede3fccf1fa89f935872d8ac1e40656e07cb8061283c2469c",
+  "jobs": {
+    "flash-free-hard-portfolio-0000-1": {
+      "uid": "flash-free-hard-portfolio-0000-1",
+      "arm": "flash-free",
+      "id": "hard-portfolio-0000",
+      "group": "portfolio",
+      "trial": 1,
+      "first_in_block": true
+    },
+    "flash-free-hard-calendar-0000-1": {
+      "uid": "flash-free-hard-calendar-0000-1",
+      "arm": "flash-free",
+      "id": "hard-calendar-0000",
+      "group": "calendar",
+      "trial": 1,
+      "first_in_block": true
+    },
+    "flash-free-hard-clearing-0000-1": {
+      "uid": "flash-free-hard-clearing-0000-1",
+      "arm": "flash-free",
+      "id": "hard-clearing-0000",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": true
+    }
+  },
+  "workers": 1,
+  "blocks": {
+    "hard-portfolio-0000": "7338e5d2f095cbb0ba78a0df6b33809fc8d22b85cd8668428d20193228390869",
+    "hard-calendar-0000": "321e7fff0e7510a2fad44b91707c5a5fbb3130eea5bbce876956cd64a95cbdbe",
+    "hard-clearing-0000": "c7eb741a54d84e0fccbeaf66fab9f9fab73dd9836cbe68f4ce23a88f7de4039c"
+  },
+  "maximum": 8192,
+  "arms": {
+    "flash-free": {
+      "model": "flash",
+      "effort": "",
+      "helper": "",
+      "layout": "stable",
+      "budget": null
+    }
+  },
+  "profiles": {
+    "flash": {
+      "model": "qwen3.8-flash",
+      "endpoint": "7cbf2306d7facc55fd08ea52e1d6891e0dc6bc6af6d5442df34f17403670ad2a"
+    }
+  }
+}

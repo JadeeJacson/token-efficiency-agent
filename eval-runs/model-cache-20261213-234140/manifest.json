@@ -1,0 +1,247 @@
+{
+  "mode": "live",
+  "study": "cache",
+  "revision": "19ce619304495f4f3b49cc20e2cf12141c571fac+dirty",
+  "implementation": "6a7ef2f9899d0d301a433e5114577dbd02e41993be0e75509e58b3651168a632",
+  "suite": "140666fff78f9b062f2ff9e72df385cb7c4a10b6bd674bbb76b19674b236db0a",
+  "jobs": {
+    "flash-dynamic-hard-clearing-0000-1": {
+      "uid": "flash-dynamic-hard-clearing-0000-1",
+      "arm": "flash-dynamic",
+      "id": "hard-clearing-0000",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": true
+    },
+    "max-stable-hard-clearing-0000-1": {
+      "uid": "max-stable-hard-clearing-0000-1",
+      "arm": "max-stable",
+      "id": "hard-clearing-0000",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": true
+    },
+    "flash-stable-hard-clearing-0000-1": {
+      "uid": "flash-stable-hard-clearing-0000-1",
+      "arm": "flash-stable",
+      "id": "hard-clearing-0000",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": true
+    },
+    "max-dynamic-hard-clearing-0000-1": {
+      "uid": "max-dynamic-hard-clearing-0000-1",
+      "arm": "max-dynamic",
+      "id": "hard-clearing-0000",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": true
+    },
+    "flash-dynamic-hard-clearing-0001-1": {
+      "uid": "flash-dynamic-hard-clearing-0001-1",
+      "arm": "flash-dynamic",
+      "id": "hard-clearing-0001",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "flash-stable-hard-clearing-0001-1": {
+      "uid": "flash-stable-hard-clearing-0001-1",
+      "arm": "flash-stable",
+      "id": "hard-clearing-0001",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "max-dynamic-hard-clearing-0001-1": {
+      "uid": "max-dynamic-hard-clearing-0001-1",
+      "arm": "max-dynamic",
+      "id": "hard-clearing-0001",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "max-stable-hard-clearing-0001-1": {
+      "uid": "max-stable-hard-clearing-0001-1",
+      "arm": "max-stable",
+      "id": "hard-clearing-0001",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "max-dynamic-hard-clearing-0002-1": {
+      "uid": "max-dynamic-hard-clearing-0002-1",
+      "arm": "max-dynamic",
+      "id": "hard-clearing-0002",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "flash-stable-hard-clearing-0002-1": {
+      "uid": "flash-stable-hard-clearing-0002-1",
+      "arm": "flash-stable",
+      "id": "hard-clearing-0002",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "max-stable-hard-clearing-0002-1": {
+      "uid": "max-stable-hard-clearing-0002-1",
+      "arm": "max-stable",
+      "id": "hard-clearing-0002",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "flash-dynamic-hard-clearing-0002-1": {
+      "uid": "flash-dynamic-hard-clearing-0002-1",
+      "arm": "flash-dynamic",
+      "id": "hard-clearing-0002",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "max-dynamic-hard-clearing-0004-1": {
+      "uid": "max-dynamic-hard-clearing-0004-1",
+      "arm": "max-dynamic",
+      "id": "hard-clearing-0004",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "flash-dynamic-hard-clearing-0004-1": {
+      "uid": "flash-dynamic-hard-clearing-0004-1",
+      "arm": "flash-dynamic",
+      "id": "hard-clearing-0004",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "max-stable-hard-clearing-0004-1": {
+      "uid": "max-stable-hard-clearing-0004-1",
+      "arm": "max-stable",
+      "id": "hard-clearing-0004",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "flash-stable-hard-clearing-0004-1": {
+      "uid": "flash-stable-hard-clearing-0004-1",
+      "arm": "flash-stable",
+      "id": "hard-clearing-0004",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "flash-stable-hard-clearing-0005-1": {
+      "uid": "flash-stable-hard-clearing-0005-1",
+      "arm": "flash-stable",
+      "id": "hard-clearing-0005",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "max-dynamic-hard-clearing-0005-1": {
+      "uid": "max-dynamic-hard-clearing-0005-1",
+      "arm": "max-dynamic",
+      "id": "hard-clearing-0005",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "max-stable-hard-clearing-0005-1": {
+      "uid": "max-stable-hard-clearing-0005-1",
+      "arm": "max-stable",
+      "id": "hard-clearing-0005",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "flash-dynamic-hard-clearing-0005-1": {
+      "uid": "flash-dynamic-hard-clearing-0005-1",
+      "arm": "flash-dynamic",
+      "id": "hard-clearing-0005",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "flash-stable-hard-clearing-0006-1": {
+      "uid": "flash-stable-hard-clearing-0006-1",
+      "arm": "flash-stable",
+      "id": "hard-clearing-0006",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "max-stable-hard-clearing-0006-1": {
+      "uid": "max-stable-hard-clearing-0006-1",
+      "arm": "max-stable",
+      "id": "hard-clearing-0006",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "max-dynamic-hard-clearing-0006-1": {
+      "uid": "max-dynamic-hard-clearing-0006-1",
+      "arm": "max-dynamic",
+      "id": "hard-clearing-0006",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": false
+    },
+    "flash-dynamic-hard-clearing-0006-1": {
+      "uid": "flash-dynamic-hard-clearing-0006-1",
+      "arm": "flash-dynamic",
+      "id": "hard-clearing-0006",
+      "group": "clearing",
+      "trial": 1,
+      "first_in_block": false
+    }
+  },
+  "workers": 1,
+  "blocks": {
+    "hard-clearing-0000": "c7eb741a54d84e0fccbeaf66fab9f9fab73dd9836cbe68f4ce23a88f7de4039c",
+    "hard-clearing-0001": "c7eb741a54d84e0fccbeaf66fab9f9fab73dd9836cbe68f4ce23a88f7de4039c",
+    "hard-clearing-0002": "c7eb741a54d84e0fccbeaf66fab9f9fab73dd9836cbe68f4ce23a88f7de4039c",
+    "hard-clearing-0004": "c7eb741a54d84e0fccbeaf66fab9f9fab73dd9836cbe68f4ce23a88f7de4039c",
+    "hard-clearing-0005": "c7eb741a54d84e0fccbeaf66fab9f9fab73dd9836cbe68f4ce23a88f7de4039c",
+    "hard-clearing-0006": "c7eb741a54d84e0fccbeaf66fab9f9fab73dd9836cbe68f4ce23a88f7de4039c"
+  },
+  "maximum": 32768,
+  "arms": {
+    "flash-dynamic": {
+      "model": "flash",
+      "effort": "xhigh",
+      "helper": "",
+      "layout": "dynamic"
+    },
+    "flash-stable": {
+      "model": "flash",
+      "effort": "xhigh",
+      "helper": "",
+      "layout": "stable"
+    },
+    "max-dynamic": {
+      "model": "max",
+      "effort": "xhigh",
+      "helper": "",
+      "layout": "dynamic"
+    },
+    "max-stable": {
+      "model": "max",
+      "effort": "xhigh",
+      "helper": "",
+      "layout": "stable"
+    }
+  },
+  "profiles": {
+    "flash": {
+      "model": "qwen3.8-flash",
+      "endpoint": "fa668b3f58744ba00f0a394b588cf41148ded4dfb8ca3e7b27ae4beccd5f6ad3"
+    },
+    "max": {
+      "model": "qwen3.8-max",
+      "endpoint": "fa668b3f58744ba00f0a394b588cf41148ded4dfb8ca3e7b27ae4beccd5f6ad3"
+    }
+  }
+}

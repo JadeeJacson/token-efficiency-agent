@@ -1,0 +1,14 @@
+{
+  "uid": "max-hard-calendar-0000-1",
+  "arm": "max",
+  "id": "hard-calendar-0000",
+  "group": "calendar",
+  "trial": 1,
+  "first_in_block": true,
+  "calls": [],
+  "diagnostics": {},
+  "passed": false,
+  "reason": "request_error",
+  "error": "模型请求失败 (ReadTimeout)，尝试 1 次",
+  "ms": 240376
+}

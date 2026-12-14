@@ -1,0 +1,51 @@
+{
+  "uid": "flash-hard-calendar-0000-1",
+  "arm": "flash",
+  "id": "hard-calendar-0000",
+  "group": "calendar",
+  "trial": 1,
+  "first_in_block": true,
+  "calls": [],
+  "diagnostics": {},
+  "passed": false,
+  "reason": "finished,file:answer.json",
+  "error": "HTTP 403，请检查地域、模型、参数和授权",
+  "ms": 1113,
+  "agent": {
+    "id": "hard-calendar-0000",
+    "group": "calendar",
+    "trial": 1,
+    "checks": {
+      "finished": false,
+      "no_other_changes": true,
+      "scope": true,
+      "file:answer.json": false
+    },
+    "trace": "traces/2026-12-14_000319_358fe5eff9.jsonl",
+    "outcome": "outcomes/2026-12-14_000319_358fe5eff9.json",
+    "stop": "error",
+    "error": "HTTP 403，请检查地域、模型、参数和授权",
+    "passed": false,
+    "status": "error",
+    "ms": 452,
+    "turns": 0,
+    "tools": 0,
+    "hits": {
+      "compressed": 0
+    },
+    "denied": 0,
+    "repeated_turns": 0,
+    "warnings": 0,
+    "truncated": 0,
+    "child_calls": 0,
+    "returned_models": [],
+    "tokens": {
+      "input": null,
+      "output": null,
+      "total": null,
+      "cached": null,
+      "reasoning": null,
+      "cache_write": null
+    }
+  }
+}

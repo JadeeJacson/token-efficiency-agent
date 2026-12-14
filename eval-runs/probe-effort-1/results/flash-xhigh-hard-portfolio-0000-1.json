@@ -1,0 +1,33 @@
+{
+  "uid": "flash-xhigh-hard-portfolio-0000-1",
+  "arm": "flash-xhigh",
+  "id": "hard-portfolio-0000",
+  "group": "portfolio",
+  "trial": 1,
+  "first_in_block": true,
+  "calls": [
+    {
+      "role": "decide",
+      "profile": "flash",
+      "requested": "qwen3.8-flash",
+      "returned": "qwen3.8-flash",
+      "request_sha": "7862882611545077377ac5cf7e1e582db6c5ab637bd8b1c0ef579b224d3d9cfe",
+      "finish": "stop",
+      "ms": 80990,
+      "text": "{\"ids\":[\"R1\",\"R4\",\"R6\",\"R8\"],\"cost\":44,\"value\":239}",
+      "tokens": {
+        "input": 9280,
+        "output": 8820,
+        "total": 18100,
+        "cached": 0,
+        "reasoning": 8791,
+        "cache_write": null
+      }
+    }
+  ],
+  "diagnostics": {},
+  "passed": true,
+  "reason": "",
+  "error": null,
+  "ms": 80990
+}

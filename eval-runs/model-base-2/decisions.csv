@@ -1,0 +1,13 @@
+﻿arm,id,trial,passed,reason,ms,first_in_block,decide_cost,decide_ms,decide_calls,decide_input,decide_output,decide_total,decide_cached,decide_reasoning,decide_cache_write
+flash,hard-calendar-0000,1,False,"wrong:cost,ids,value",30973,True,,30972,1,9288,4122,13410,0,4096,
+flash,hard-calendar-0001,1,False,"wrong:cost,ids,value",30302,False,,30301,1,9288,4125,13413,8192,4096,
+flash,hard-clearing-0000,1,True,,13281,True,,13280,1,9266,2179,11445,0,2107,
+flash,hard-clearing-0001,1,True,,19925,False,,19925,1,9267,2813,12080,1024,2738,
+flash,hard-portfolio-0000,1,False,"wrong:cost,ids,value",31571,True,,31569,1,9268,4125,13393,0,4096,
+flash,hard-portfolio-0001,1,False,wrong:ids,29203,False,,29202,1,9268,4125,13393,8192,4096,
+max,hard-calendar-0000,1,False,invalid_json,88535,True,,88534,1,9288,4661,13949,0,4096,
+max,hard-calendar-0001,1,False,invalid_json,71176,False,,71175,1,9288,4588,13876,8448,4096,
+max,hard-clearing-0000,1,True,,49354,True,,49353,1,9266,3014,12280,0,2942,
+max,hard-clearing-0001,1,True,,54017,False,,54017,1,9267,3553,12820,8448,3478,
+max,hard-portfolio-0000,1,False,"wrong:cost,ids,value",77455,True,,77454,1,9268,4125,13393,0,4096,
+max,hard-portfolio-0001,1,True,,72163,False,,72162,1,9268,4125,13393,8448,4096,

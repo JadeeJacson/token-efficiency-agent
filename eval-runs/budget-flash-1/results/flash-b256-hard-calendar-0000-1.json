@@ -1,0 +1,33 @@
+{
+  "uid": "flash-b256-hard-calendar-0000-1",
+  "arm": "flash-b256",
+  "id": "hard-calendar-0000",
+  "group": "calendar",
+  "trial": 1,
+  "first_in_block": true,
+  "calls": [
+    {
+      "role": "decide",
+      "profile": "flash",
+      "requested": "qwen3.8-flash",
+      "returned": "qwen3.8-flash",
+      "request_sha": "d6f76028f32d777defafc670624581d8e6b7f9b8ca57d1f29129dfc1b5a3a4c6",
+      "finish": "stop",
+      "ms": 4528,
+      "text": "{\"ids\":[\"R2\",\"R7\",\"R8\"],\"cost\":52,\"value\":164}",
+      "tokens": {
+        "input": 9288,
+        "output": 282,
+        "total": 9570,
+        "cached": 0,
+        "reasoning": 256,
+        "cache_write": null
+      }
+    }
+  ],
+  "diagnostics": {},
+  "passed": false,
+  "reason": "wrong:cost,ids,value",
+  "error": null,
+  "ms": 4529
+}
