@@ -62,3 +62,9 @@ model = "qwen3.8-max"
 api_key_env = "DASHSCOPE_API_KEY"
 enable_thinking = true
 reasoning_effort = "low"
+
+# Control Code 显示用的窗口示例，请按实际服务调整。不会改变请求或本地裁剪阈值。
+# 也可在单个 [profiles.xxx] 下设置 context_window = 1000000。
+[context_windows]
+"qwen3.8-flash" = 1000000
+"qwen3.8-max" = 1000000

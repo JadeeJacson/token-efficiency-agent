@@ -20,7 +20,7 @@
 
 ### 三步跑通（无需 API Key）
 
-Python 3.11+，Windows PowerShell。运行时第三方依赖只有 httpx，以下命令全部离线，不产生任何费用。
+Python 3.11+，Windows PowerShell。Agent 核心使用 httpx，交互终端使用 Rich 和 prompt_toolkit，以下命令全部离线，不产生任何费用。
 
 ```powershell
 git clone https://github.com/JadeeJacson/token-efficiency-agent.git
@@ -29,7 +29,7 @@ python -m pip install -r requirements.txt pytest
 python -m pytest -q
 ```
 
-预期 `119 passed`。不需要额外参数——`pytest.ini` 已带 `--basetemp=.pytest-tmp`，Windows 上缺它会让临时目录复用报一片 `PermissionError`。
+预期 `130 passed`。不需要额外参数——`pytest.ini` 已带 `--basetemp=.pytest-tmp`，Windows 上缺它会让临时目录复用报一片 `PermissionError`。
 
 ```powershell
 python -m lab.run --offline --matrix lab/first.toml --only control drop extract --group recall --out eval-runs/quickstart
@@ -89,6 +89,10 @@ flowchart TD
 | 做组件消融 | [lab.run](lab/run.py) | 内存文件工具、受控故障、可组合策略、并发和续跑 |
 | 核对判分规则 | [lab.meta](lab/meta.py) | 用正确样本和定向错误检查误判、漏判 |
 | 收取外部客户端的单题产物 | [evals.desk](evals/desk.py) | 人工交互，只检查终态，与自建 Agent 分开统计 |
+
+### Control Code 交互终端
+
+[界面示例、观测指标和 GUI 接入](docs/control-code.md) · F1 查看快捷键，F2 勾选观测项。输入 `/theme forest` 切换主题，`/settings save` 保存偏好。可用 `--plain` 保留滚动终端模式。
 
 ### 连接模型
 

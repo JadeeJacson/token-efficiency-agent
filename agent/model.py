@@ -105,7 +105,7 @@ class ModelClient:
             timeout=timeout,  # 单次请求超时（秒）。大模型生成慢，要给足
             headers={
                 # HTTP 头：告诉服务器「我是谁、发的是什么格式、要什么格式」
-                "Authorization": f"Bearer {api_key}",  # 密钥放这里
+                **({"Authorization": f"Bearer {api_key}"} if api_key else {}),
                 "Content-Type": "application/json",
             },
         )
