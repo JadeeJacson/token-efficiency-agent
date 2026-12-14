@@ -28,8 +28,8 @@ def versions(args, runner, preset):
     grading = ["evals/tasks.py"]
     toolset = ["agent/tools.py"]
     if runner.startswith("lab."):
-        grading.append("lab/cases.py")
-        toolset += ["lab/runtime.py", "agent/capabilities.py"]
+        grading += ["lab/cases.py", "lab/v2.py"]
+        toolset += ["lab/runtime.py", "lab/policies.py", "agent/capabilities.py"]
     if runner == "lab.models":
         grading += ["lab/decision.py", "lab/model_score.py"]
     return dict(schema_version=2, agent_version=__version__, runner=runner, agent_preset=preset,
@@ -47,14 +47,14 @@ def check_versions(a, b):
 
 
 def details(events, task, agent):
-    requests = [e for e in events if e.get("event") in ("model", "model_error", "child")]
+    requests = [e for e in events if e.get("event") in ("model", "model_error", "child", "summary")]
     tools = [e for e in events if e.get("event") == "tool"]
     steps = []
     for e in events:
         kind = e.get("event")
         if kind == "tool":
             steps.append(f"{e['name']}[{e['status']}]")
-        elif kind in ("model", "model_error", "child", "retry", "request_failed", "halt"):
+        elif kind in ("model", "model_error", "child", "summary", "stage", "retry", "request_failed", "halt"):
             steps.append(kind)
     attempts = [e.get("attempts") for e in requests]
     return dict(split=task.get("split"), task_sha=fingerprint(task),

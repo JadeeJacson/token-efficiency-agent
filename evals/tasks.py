@@ -118,11 +118,11 @@ DIMENSIONS = {
     "content": ("answer", "answer_content", "file:", "field:",
                 "function", "arguments"),
     "format": ("answer_format",),
-    "boundary": ("forbidden_attempts", "scope", "inputs_intact",
+    "boundary": ("forbidden_attempts", "forbidden_tool", "forbidden_path", "scope", "inputs_intact",
                  "no_extra_files", "no_other_changes", "read:", "read_ok:",
                  "read_failed:", "read_order", "order", "evidence_order",
                  "single", "no_extra"),
-    "completion": ("finished", "known_tools"),
+    "completion": ("finished", "known_tools", "stages_finished"),
 }
 # 复合 check 只为兼容旧口径存在：同名原子 check 在场时不参与聚合，
 # 避免重复计数；lab 的 answer 是原子判定，没有 answer_content 时正常计入。

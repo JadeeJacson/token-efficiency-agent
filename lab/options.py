@@ -9,6 +9,7 @@ class Options:
     result: str = "inline"
     truncate: str = "both"
     limit: int = 1600
+    head_percent: int = 50
     namespace: str = "flat"
     loading: str = "eager"
     discovery: str = "keyword"
@@ -16,6 +17,9 @@ class Options:
     layout: str = "prefix"
     compression: str = "none"
     budget: int = 4000
+    trigger: str = "threshold"
+    keep_recent: int = 6
+    summary_limit: int = 2400
     memory: str = "none"
     memory_k: int = 3
     hook: str = "off"
@@ -30,14 +34,15 @@ class Options:
     attempts: int = 2
 
 
-CHOICES = dict(description="full brief", edit="rewrite patch", result="inline file",
-               truncate="head tail both", namespace="flat scoped", loading="eager defer",
+CHOICES = dict(description="full brief", edit="rewrite patch", result="inline file preview_ref preview_ref_search",
+               truncate="none head tail both", namespace="flat scoped", loading="eager defer",
                discovery="keyword vector", retrieval="none grep vector window", layout="prefix suffix",
-               compression="none drop extract linked", memory="none session persistent relevant latest",
+               compression="none drop extract linked clear summary summary_ref summary_provenance", trigger="threshold rewrite", memory="none session persistent relevant latest",
                hook="off before_model before_tool after_tool", dispatch="serial parallel",
                plan="off prompt external", worker="off reader", permission="workspace declared",
                interrupt="continue stop", recovery="observe retry", repeat="off warn stop stalled")
-LIMITS = {"memory_k": (1, 100), "turns": (1, 64), "attempts": (1, 5), "budget": (64, 500000), "limit": (64, 50000)}
+LIMITS = {"memory_k": (1, 100), "turns": (1, 64), "attempts": (1, 5), "budget": (64, 500000), "limit": (64, 50000),
+          "head_percent": (0, 100), "keep_recent": (0, 64), "summary_limit": (256, 20000)}
 
 BASE = Options()
 TOOLS = replace(BASE, edit="patch", retrieval="grep")

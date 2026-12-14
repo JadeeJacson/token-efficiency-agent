@@ -37,8 +37,14 @@ def export(root):
             row.update(pv.flat_versions(cfg))
             row.update(pv.trial_columns(item, path.parent.name + "/"))
             row.update({"option_" + k: v for k, v in cfg["options"].items()})
-            row.update({k:item[k] for k in ("id","group","trial","status","stop","ms","turns",
-                                             "tools","child_calls","denied","truncated","warnings","repeated_turns")})
+            row.update({k:item.get(k) for k in ("id","group","family","layer","difficulty",
+                                             "suite_version","trial","status","stop","ms","turns",
+                                             "main_turns","summary_calls","tools","child_calls",
+                                             "denied","truncated","warnings","repeated_turns")})
+            row.update({"policy_"+k:v for k,v in item.get("policy", {}).items()})
+            row.update({f"role_{role}_{k}":v for role, values in item.get("role_tokens", {}).items()
+                        for k,v in values.items()})
+            row.update({"dimension_"+k:v for k,v in (item.get("dimensions") or {}).items()})
             if "pair" in task:
                 row.update({k: task[k] for k in ("study", "pair", "side", "condition", "split")})
                 row["layout_case"] = task.get("layout_case", "all")

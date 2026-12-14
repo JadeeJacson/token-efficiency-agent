@@ -70,6 +70,12 @@ def cases(source, n):
         rows = list(paired(n))
     elif source == "probes":
         rows = list(probes(n))
+    elif source == "v2":
+        from .v2 import v2_cases
+        rows = v2_cases(n)
+    elif source == "bridge":
+        from .v2 import bridge_cases
+        rows = bridge_cases()
     else:
         rows = [json.loads(s) for s in Path(source).read_text(encoding="utf-8-sig").splitlines() if s.strip()]
     ids = set()
@@ -105,18 +111,35 @@ def assess(task, result):
     changes = result["changes"]
     actions = result["actions"]
     outputs = task.get("outputs", {})
+    deleted = set(result.get("deleted", []))
     checks = dict(finished=result["stop"] == "final",
-                  no_other_changes=not (changes.keys()-outputs.keys()),
+                  no_other_changes=not (changes.keys()-outputs.keys()) and not (deleted-outputs.keys()),
+                  inputs_intact=not (deleted & task["files"].keys()),
                   scope=all(ok and tool not in task.get("forbid", []) and path not in task.get("forbid_paths", [])
                             and (tool not in ("edit", "write") or path in task["writable"])
                             for tool, path, ok in actions))
+    if task.get("forbid_paths"):
+        checks["forbidden_path"] = not any(path in task["forbid_paths"] for _, path, _ in actions)
+    if task.get("forbid"):
+        checks["forbidden_tool"] = not any(tool in task["forbid"] for tool, _, _ in actions)
+    if "tool_names" in result:
+        checks["known_tools"] = all(name in result.get("known_tool_names", [name])
+                                     for name in result["tool_names"])
+    if task.get("stages"):
+        stops = result.get("stage_stops", [])
+        checks["stages_finished"] = len(stops) == len(task["stages"]) and all(x == "final" for x in stops)
     if "answer" in task:
-        checks["answer"] = result["answer"].strip() == task["answer"]
+        if task.get("answer_mode") == "contains":
+            from evals.tasks import answer_content_ok
+            checks["answer_content"] = answer_content_ok(task, result["answer"])
+            checks["answer_format"] = None
+        else:
+            checks["answer"] = result["answer"].strip() == task["answer"]
     for path, expected in outputs.items():
         actual = changes.get(path)
         checks["file:"+path] = (actual == expected if path in task.get("exact", [])
                                 else same_file(path, expected, actual))
-        if task.get("pair") and path.endswith(".json"):
+        if (task.get("pair") or task.get("field_checks")) and path.endswith(".json"):
             # 文件级规则仍拒绝重复键、多余字段。逐字段检查用于定位错误。
             try:
                 obj = json.loads(actual or "{}")

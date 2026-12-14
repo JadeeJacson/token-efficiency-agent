@@ -36,11 +36,19 @@ def summary(rows, prices=None):
             rates[f"pass^{k}"] = mean(all_k)
     # 维度聚合：每个维度只统计有适用 check 的 trial，不适用的不进分母。
     dims = {}
+    cross = {"difficulty": {}, "family": {}, "layer": {}}
     for row in valid:
-        for name, ok in dimensions(row.get("checks", {})).items():
+        row_dims = row.get("dimensions") or dimensions(row.get("checks", {}))
+        for name, ok in row_dims.items():
             dims.setdefault(name, [0, 0])
             dims[name][0] += ok
             dims[name][1] += 1
+            for axis in cross:
+                key = row.get(axis)
+                if key:
+                    bucket = cross[axis].setdefault(key, {}).setdefault(name, [0, 0])
+                    bucket[0] += ok
+                    bucket[1] += 1
     usage = sums([r["tokens"] for r in valid])
     cached_fraction = (usage["cached"] / usage["input"]
                        if usage["cached"] is not None and usage["input"] else None)
@@ -58,8 +66,33 @@ def summary(rows, prices=None):
                 tokens_per_success=usage["total"]/wins if wins and usage["total"] is not None else None,
                 cached_fraction=cached_fraction, cost=cost,
                 cost_per_success=cost/wins if wins and cost is not None else None,
+                p50_ms=latencies[math.ceil(.50*len(valid))-1] if valid else None,
                 p95_ms=latencies[math.ceil(.95*len(valid))-1] if valid else None,
                 mean_turns=mean(r["turns"] for r in valid) if valid else None,
+                mean_main_turns=(mean(r["main_turns"] for r in valid)
+                                 if valid and all("main_turns" in r for r in valid) else None),
+                summary_calls=sum(r.get("summary_calls", 0) for r in valid),
+                role_tokens={role: sums([r["role_tokens"][role] for r in valid
+                                         if r.get("role_tokens", {}).get(role)])
+                             for role in ("main", "summary", "child")},
+                policy={key: sum(r.get("policy", {}).get(key, 0) or 0 for r in valid)
+                        for key in ("result_original_chars", "result_visible_chars",
+                                    "result_omitted_chars", "preview_refs", "fetch_calls",
+                                    "fetch_success", "search_calls", "search_hits",
+                                    "summary_generations", "summary_fallbacks")},
+                by_difficulty={g: {"passed": sum(t["passed"] for t in ts), "valid": len(ts)}
+                               for g, ts in group_by([r for r in valid if r.get("difficulty")],
+                                                     "difficulty").items()},
+                by_family={g: {"passed": sum(t["passed"] for t in ts), "valid": len(ts)}
+                           for g, ts in group_by([r for r in valid if r.get("family")],
+                                                 "family").items()},
+                by_layer={g: {"passed": sum(t["passed"] for t in ts), "valid": len(ts)}
+                          for g, ts in group_by([r for r in valid if r.get("layer")],
+                                                "layer").items()},
+                cross_dimensions={axis: {key: {d: {"passed": p, "valid": v}
+                                               for d, (p, v) in values.items()}
+                                         for key, values in groups.items()}
+                                  for axis, groups in cross.items()},
                 mean_tools=mean(r["tools"] for r in valid) if valid else None,
                 repeated_trials=sum(bool(r.get("repeated_turns")) for r in valid),
                 warnings=sum(r.get("warnings", 0) for r in valid),

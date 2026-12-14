@@ -49,6 +49,19 @@ python -m lab.results eval-runs/compress
 - 失败题是实验数据。运行错误独立记录，退出码 2 也可能表示未跑完。续跑时原命令加 --resume，已完成的成功和失败均保留，运行错误重试。需保留原目录、Git 版本、配置和题集。先完成已有实验再更新代码，不能同时写同一目录。意外中断或请求错误仍可能计费。
 - 每个配置有独立 report.json、traces 和 outcomes。根目录 tasks.json 留存原始题，lab.results 用当前判分器复核，生成 trials.csv，原分数不变。日志和快照可能含明文任务、输出和文件，默认忽略，不要直接发布。
 
+## 评测集 v2 第一期
+
+v2 与 v1 分开版本化。`--suite bridge` 是 9 道 v1 回归题；`--suite v2` 是 6 个代码/文件工作流 dev 模板族 × D1-D4，`--seeds` 控制每族每难度的参数实例数。第一期只比较工具结果处理与上下文压缩，对照臂在 [lab/v2.toml](../lab/v2.toml)。工具结果臂和上下文臂分开解读，不合成总分；真实校准前不把 dev 通过率当成难度结论。
+
+```powershell
+python -m lab.meta --suite bridge v2
+python -m lab.run --suite bridge --matrix lab/v2.toml --only result-full
+python -m lab.run --suite v2 --seeds 1 --matrix lab/v2.toml --only result-full result-head-tail preview-ref preview-ref-search
+python -m lab.run --suite v2 --seeds 1 --matrix lab/v2.toml --only context-full context-clear context-extract summary summary-ref summary-provenance
+```
+
+以上命令只预览。真实运行需显式加 `--profile`，并先看调用上界；摘要臂的主模型与摘要模型在第一期固定为同一 profile。报告按 difficulty、family、layer 与 content/format/safety/process/completion 交叉汇总，并单列主模型、摘要和 child 的 token，fetch/search 恢复次数与摘要生成/回退次数。
+
 ## 阶段和开关
 
 | 预设 | 在前一阶段上改变的能力 |
@@ -66,9 +79,9 @@ python -m lab.results eval-runs/compress
 |---|---|---|
 | 工具描述与选择 | description=full/brief，namespace=flat/scoped，loading=eager/defer，discovery=keyword/vector | discover 次数、非法工具、首轮 schema 成本。discovery 仅在 defer 生效 |
 | 改写、局部编辑 | edit=rewrite/patch | patch 题的终态、编辑次数、失败后回退。patch 增加 edit，保留 write |
-| 工具结果 | result=inline/file，limit，truncate=head/tail/both | position 的关键值位置、截断和 fetch 次数。file 为 trial 内虚拟结果文件 |
+| 工具结果 | result=inline/file/preview_ref/preview_ref_search，limit，truncate=none/head/tail/both，head_percent | position 与 v2 长结果的关键值位置、原始/可见/省略字符、fetch/search 恢复。file 是旧版无预览引用，preview 两臂是 v2 产品形态 |
 | 检索 | retrieval=none/grep/vector/window | retrieve 任务。grep 做字面匹配，vector 做稀疏 TF-IDF 余弦排序，无外部嵌入。window 对 find 命中行补同文件下一行 |
-| 组装与压缩 | layout=prefix/suffix，compression=none/drop/extract/linked，budget | linked 使用最新工具返回的编号检索旧行。观察 recall 的旧事实是否可用，compressed 次数。layout 只改变动态提示插入点。压缩保留工具配对和最新结果，按字符软预算，不是生成式摘要 |
+| 组装与压缩 | layout=prefix/suffix，compression=none/drop/extract/linked/clear/summary/summary_ref/summary_provenance，budget，trigger，keep_recent | drop/extract/linked 是旧机制探针；clear 是清旧工具结果下限；summary 三臂是有状态结构化摘要，阈值触发后缓存稳定文本，失败回退并记录。summary_provenance 单独检验来源引用与离散状态层 |
 | 会话和长期记忆 | memory=none/session/persistent/relevant/latest，memory_k | session 和 long。注入预置历史，跨会话通过独立 SQLite 库关闭重开，latest 先按版本去重，和 relevant 都默认取前三条。未评估自动提炼、遗忘或真实用户跨天使用 |
 | 事件和 hook | hook=off/before_model/before_tool/after_tool，dispatch=serial/parallel | 两个只读回调，串行或并行后按注册顺序合并提示。工具前后生成的提示下一次模型调用可见，权限判定始终同步 |
 | 计划和委派 | plan=off/prompt/external，worker=off/reader | finish、drift，计划板次数、只读助手实际调用数。助手有独立上下文，无工具，费用计入总量 |
