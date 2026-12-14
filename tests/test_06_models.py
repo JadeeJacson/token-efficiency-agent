@@ -2,11 +2,12 @@ import csv
 import json
 import sys
 from decimal import Decimal, ROUND_HALF_UP
+from pathlib import Path
 
 import httpx
 import pytest
 
-from agent.config import Profile, get_profile
+from agent.config import Profile, get_profile, load_config
 from agent.model import Reply
 from lab.decision import Arm, decision, designs, grade, request, run_one, selected
 from lab.hard import hard, make
@@ -217,3 +218,13 @@ def test_no_dependent_batch(tmp_path,monkeypatch):
     with pytest.raises(SystemExit):
         invoke(monkeypatch,tmp_path/"bad","--batch","--study","team")
     assert not (tmp_path/"bad").exists()
+
+
+def test_example_qwen_profile_defaults_to_medium(monkeypatch):
+    # 默认 profile 不设环境变量时也不能落入服务端自然思考。
+    monkeypatch.delenv("QWEN_REASONING_EFFORT", raising=False)
+    monkeypatch.setenv("QWEN_API_KEY", "dummy-only")
+    cfg = load_config(Path(__file__).parents[1] / "config.example.toml")
+    assert get_profile(cfg, "qwen").reasoning_effort == "medium"
+    monkeypatch.setenv("QWEN_REASONING_EFFORT", "low")
+    assert get_profile(cfg, "qwen").reasoning_effort == "low"
