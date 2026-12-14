@@ -180,6 +180,12 @@ def test_fullscreen_keyboard_and_approval(desk):
             app = asyncio.create_task(screen.app.run_async())
             try:
                 await until(lambda: screen.app.is_running)
+                pipe.send_text("\x1bOR")  # F3
+                await until(lambda: a.ui.settings.panel == "bottom")
+                pipe.send_text("\x1bOS")  # F4
+                await until(lambda: screen.panel_offset == 1)
+                pipe.send_text("\x1bOR")
+                await until(lambda: a.ui.settings.panel == "auto")
                 pipe.send_text("/statusline\r")
                 await until(lambda: screen.picking)
                 pipe.send_text(" \x1bOQ")
@@ -201,3 +207,30 @@ def test_fullscreen_keyboard_and_approval(desk):
                     screen.app.exit()
                     await app
     asyncio.run(check())
+
+
+def test_fold_restore_and_persistence(desk):
+    from ui.screen import panel_layout
+    ctrl, _ = desk
+    settings = ctrl.monitor.settings
+    fields = settings.fields
+    assert panel_layout(settings, 120) == "side"
+    ctrl.execute("/panel")
+    assert panel_layout(settings, 120) == "bottom"
+    ctrl.execute("/panel rail")
+    assert panel_layout(settings, 120) == "rail"
+    assert panel_layout(settings, 75) == "bottom"
+    assert settings.panel == "rail"
+    ctrl.execute("/panel")
+    assert settings.panel == "auto"
+    ctrl.execute("/settings save")
+    loaded = Settings.load(ctrl.preferences)
+    loaded.set_panel("toggle")
+    assert loaded.panel == "rail"
+    ctrl.execute("/panel off")
+    assert panel_layout(settings, 120) == "off" and settings.fields == fields
+    with pytest.raises(ValueError):
+        ctrl.execute("/panel invalid")
+    assert settings.panel == "off"
+    ctrl.preferences.write_text('{"theme":"pink"}')
+    assert Settings.load(ctrl.preferences).panel == "auto"

@@ -29,7 +29,7 @@ python -m pip install -r requirements.txt pytest
 python -m pytest -q
 ```
 
-预期 `130 passed`。不需要额外参数——`pytest.ini` 已带 `--basetemp=.pytest-tmp`，Windows 上缺它会让临时目录复用报一片 `PermissionError`。
+预期 `156 passed`。不需要额外参数——`pytest.ini` 已带 `--basetemp=.pytest-tmp`，Windows 上缺它会让临时目录复用报一片 `PermissionError`。
 
 ```powershell
 python -m lab.run --offline --matrix lab/first.toml --only control drop extract --group recall --out eval-runs/quickstart
@@ -92,7 +92,7 @@ flowchart TD
 
 ### Control Code 交互终端
 
-[界面示例、观测指标和 GUI 接入](docs/control-code.md) · F1 查看快捷键，F2 勾选观测项。输入 `/theme forest` 切换主题，`/settings save` 保存偏好。可用 `--plain` 保留滚动终端模式。
+[界面示例、观测指标和 GUI 接入](docs/control-code.md) · F1 查看快捷键，F2 勾选观测项，F3 折叠或还原右栏。输入 `/theme forest` 切换主题，`/settings save` 保存偏好。可用 `--plain` 保留滚动终端模式。
 
 ### 连接模型
 

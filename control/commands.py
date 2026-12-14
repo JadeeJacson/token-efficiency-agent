@@ -5,7 +5,7 @@ from uuid import uuid4
 from agent.config import get_profile, load_config
 from agent.model import ModelClient
 from agent.session import Session
-from .state import FIELDS, THEMES, PRESETS, cache_rate, number, percent, usage_text
+from .state import FIELDS, THEMES, PRESETS, PANELS, cache_rate, number, percent, usage_text
 
 EFFORTS = ("default", "none", "minimal", "low", "medium", "high", "xhigh", "max")
 COMMANDS = {
@@ -14,6 +14,7 @@ COMMANDS = {
     "effort": "[low / medium / high / default …]  推理档位", "thinking": "on / off / default  请求思考",
     "reasoning": "显示或折叠思考", "stream": "切换流式传输", "trust": "切换普通命令免确认",
     "theme": "[名称]  配色", "ui": "normal / learn / eval  展示预设",
+    "panel": "[auto / rail / bottom / off]  折叠或移动观测区",
     "settings": "[save]  查看或保存界面偏好", "statusline": "[字段列表 / off]  观测项与顺序",
     "usage": "[compact / detail / off]  用量与显示方式", "stats": "本次打开会话以来的用量",
     "context": "消息组成与裁剪", "cache": "缓存命中历史", "trace": "最近任务轨迹",
@@ -22,6 +23,7 @@ COMMANDS = {
     "clear": "清屏保留会话", "exit": "退出",
 }
 KEYS = """Control Code    键盘操作
+F3             折叠 / 还原观测区      F4           轮换观测项
 F2             选择观测项             空格         勾选后 F2 应用
 F1             快捷键                 Ctrl+P       命令面板
 Enter          发送 / 采纳补全        Alt+Enter    换行
@@ -72,7 +74,7 @@ class Controller:
 
     def choices(self, cmd):
         return {
-            "theme": THEMES, "ui": tuple(PRESETS), "effort": EFFORTS,
+            "panel": PANELS, "theme": THEMES, "ui": tuple(PRESETS), "effort": EFFORTS,
             "usage": ("compact", "detail", "off"), "thinking": ("on", "off", "default"),
             "profile": tuple(self.cfg["profiles"]), "settings": ("save",),
             "statusline": (*FIELDS, "off"),
@@ -117,13 +119,16 @@ class Controller:
             if arg:
                 s.preset(arg)
             return Response(f"预设 {s.mode}   ·   normal / learn / eval")
+        if cmd == "panel":
+            s.set_panel(arg or "toggle")
+            return Response(f"观测区 {s.panel} · F3 折叠或还原 · F4 轮换")
         if cmd == "settings":
             if arg == "save":
                 s.save(self.preferences)
                 return Response(f"界面偏好已保存到 {self.preferences}")
             return Response(f"主题 {s.theme} · 预设 {s.mode} · 用量 {s.usage}\n"
                             f"工具全文 {s.verbose} · 思考可见 {s.reasoning}\n"
-                            f"观测项 {s.fields or 'off'}\n/settings save 保存这些界面偏好")
+                            f"布局 {s.panel} · 观测项 {s.fields or 'off'}\n/settings save 保存这些界面偏好")
         if cmd == "statusline":
             if arg:
                 s.select(arg)

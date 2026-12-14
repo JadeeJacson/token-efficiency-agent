@@ -70,7 +70,7 @@ def run_plain(controller):
                 ui.write("warn", answer)
             if len(ui.rows) - ui.task_start > 1 and ui.settings.usage != "off":
                 ui.stats(ui.task_start)
-            if ui.settings.fields:
+            if ui.settings.fields and ui.settings.panel != "off":
                 ui.write("info", "  ".join(f"{k} {v} {bar}".rstrip()
                                           for k, v, _, bar in observations(ui, controller.window)))
         except KeyboardInterrupt:

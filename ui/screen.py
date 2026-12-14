@@ -115,6 +115,17 @@ class Transcript(UIControl):
                          line_count=max(1, len(shown)), show_cursor=False)
 
 
+def panel_layout(settings, columns):
+    """Never change the user's stored preference in response to a resize."""
+    if not settings.fields or settings.panel == "off":
+        return "off"
+    if settings.panel == "auto" and columns >= 106:
+        return "side"
+    if settings.panel == "rail" and columns >= 90:
+        return "rail"
+    return "bottom"
+
+
 class Screen:
     def __init__(self, controller):
         self.controller = controller
@@ -134,7 +145,7 @@ class Screen:
                                completer=Suggestions(controller), read_only=Condition(lambda: self.busy))
         self.editor.window.height = self.editor_height
         self.editor.buffer.on_text_changed += self.suggest
-        self.wide = Condition(lambda: self.size.columns >= 106 and bool(self.obs.settings.fields))
+        self.panel_offset = 0
         self.load_history()
         self.styles = {k: stylesheet(k) for k in PALETTES}
         self.picking = False
@@ -147,13 +158,14 @@ class Screen:
         ])
         transcript = HSplit([ConditionalContainer(Window(self.view, style="class:surface"), ~active),
                              ConditionalContainer(selector, active)])
-        side = ConditionalContainer(Window(FormattedTextControl(self.sidebar), width=32,
-                                           style="class:panel"), self.wide)
+        side = ConditionalContainer(
+            Window(FormattedTextControl(self.sidebar), width=lambda: 16 if self.panel == "rail" else 32,
+                   style="class:panel"),
+            Condition(lambda: self.panel in ("side", "rail")))
         body = HSplit([
             line_bar(self.header, "class:panel"), line_bar(self.session_line),
             VSplit([transcript, side]), line_bar(self.status_line),
-            ConditionalContainer(line_bar(self.narrow, height=2),
-                                 ~self.wide & Condition(lambda: bool(self.obs.settings.fields))),
+            ConditionalContainer(line_bar(self.footer), Condition(lambda: self.panel == "bottom")),
             self.editor, self.search, line_bar(self.hints, "class:panel"),
         ])
         menu = Float(xcursor=True, ycursor=True, content=CompletionsMenu(max_height=9, scroll_offset=1))
@@ -197,7 +209,7 @@ class Screen:
         self.view.blocks.clear()
         self.view.scroll = 0
         self.view.streaming = False
-        self.view.append("welcome", "Control Code   /   F1 快捷键    F2 观测项    Ctrl+P 命令面板    /settings 界面", {})
+        self.view.append("welcome", "Control Code   /   F1 快捷键   F2 观测项   F3 折叠   Ctrl+P 命令   /settings", {})
         self.view.append("info", "输入 / 浏览命令，@ 补全工作区路径。用 /theme 切换配色。", {})
         for msg in self.agent.session.messages:
             role = msg["role"]
@@ -224,9 +236,26 @@ class Screen:
         return [("class:muted", "  会话  "), ("class:ink", one_line(a.session.path.stem)),
                 ("class:muted", "    /    " + one_line(a.ctx.cwd.name) + "   " + self.branch)]
 
+    @property
+    def panel(self):
+        return panel_layout(self.obs.settings, self.size.columns)
+
+    def metrics(self):
+        items = list(observations(self.obs, self.controller.window, compact=self.panel != "side"))
+        start = self.panel_offset % max(1, len(items))
+        return items[start:] + items[:start]
+
     def sidebar(self):
-        out = [("class:title", "\n  观测"), ("class:muted", "    /statusline\n\n")]
-        for label, value, style, progress in observations(self.obs, self.controller.window):
+        if self.panel == "rail":
+            out = [("class:title", " 观测   F3 / F4\n")]
+            for label, value, style, progress in self.metrics():
+                out.extend([("class:muted", "\n " + label + "\n"),
+                            ("class:" + style, " " + value + "\n")])
+                if progress:
+                    out.append(("class:" + style, " " + progress + "\n"))
+            return out
+        out = [("class:title", "\n  观测"), ("class:muted", "    F3 折叠  F4 轮换\n\n")]
+        for label, value, style, progress in self.metrics():
             pad = " " * max(1, 28 - get_cwidth(label + value))
             out.extend([("class:muted", "  " + label + pad), ("class:" + style, value + "\n")])
             if progress:
@@ -234,21 +263,19 @@ class Screen:
         out.append(("class:muted", "\n  /context   /cache   /trace"))
         return out
 
-    def narrow(self):
-        out = []
-        used = line = 0
-        for label, value, style, progress in observations(self.obs, self.controller.window):
-            item = f"  {label} {value}"
-            if progress and self.size.columns >= 56:
-                item += " " + progress
-            cells = get_cwidth(item)
-            if used and used + cells >= self.size.columns:
-                if line:
-                    break
-                out.append(("", "\n"))
-                line, used = 1, 0
-            out.append(("class:" + style, item))
-            used += cells
+    def footer(self):
+        items = self.metrics()
+        out, used = [], 0
+        for i, (label, value, style, progress) in enumerate(items):
+            prefix = f"  {label} "
+            if progress and self.size.columns >= 90 and label == "窗口":
+                value = progress + " " + value
+            width = get_cwidth(prefix + value)
+            if used + width + (9 if i + 1 < len(items) else 0) > self.size.columns and i:
+                out.append(("class:muted", f"  +{len(items)-i} F4"))
+                break
+            out.extend([("class:muted", prefix), ("class:" + style, value)])
+            used += width
         return out
 
     def status_line(self):
@@ -266,8 +293,8 @@ class Screen:
             return [("class:muted", "  ↑ ↓ 移动    空格选择    F2 应用    Esc 取消")]
         if self.busy:
             return [("class:muted", "  Ctrl+C 取消任务    PgUp / PgDn 翻页")]
-        hints = "  F1 快捷键    F2 观测项    Ctrl+P 命令"
-        if self.size.columns >= 86:
+        hints = "  F1 快捷键    F2 观测项    F3 折叠    Ctrl+P 命令"
+        if self.size.columns >= 98:
             hints += "    Ctrl+O 工具    Ctrl+T 思考    Alt+Enter 换行"
         return [("class:muted", hints)]
 
@@ -337,6 +364,8 @@ class Screen:
             return
         try:
             result = self.controller.execute(line)
+            if line.split()[0].lower() in ("/panel", "/ui", "/statusline"):
+                self.panel_offset = 0
             if result.action == "exit":
                 self.app.exit()
             elif result.action == "session":
@@ -366,6 +395,15 @@ class Screen:
         editing = has_focus(self.editor)
         waiting = Condition(lambda: self.approval is not None)
         idle = editing & Condition(lambda: not self.busy)
+
+        @keys.add("f3", filter=editing & ~waiting)
+        def fold(event):
+            self.panel_offset = 0
+            self.obs.settings.set_panel("toggle")
+
+        @keys.add("f4", filter=editing & ~waiting)
+        def rotate(event):
+            self.panel_offset += 1
 
         @keys.add("f2", filter=idle)
         def choose(event):

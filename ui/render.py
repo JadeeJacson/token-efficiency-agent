@@ -62,7 +62,7 @@ def level(n, limit):
     return "bad" if n >= .95*limit else "warn" if n >= .8*limit else "accent"
 
 
-def observations(obs, window):
+def observations(obs, window, *, compact=False):
     data = obs.snapshot()
     row, ctx = data["last"], data["context"]
     n, hit, chars, limit = row["input"], row["cached"], ctx.get("chars"), ctx.get("limit")
@@ -86,13 +86,22 @@ def observations(obs, window):
         "errors": ("工具未成功", str(data["errors"]), "bad" if data["errors"] else "ink"),
         "time": ("任务耗时", f"{number(data['task_ms'])} ms", "ink"),
     }
+    if compact:
+        values.update({
+            "context": ("窗口" if window else "输入", rate if window else short(n), level(n, window)),
+            "budget": ("字符", short(chars) + "/" + short(limit), level(chars, limit)),
+            "cache": ("缓存", percent(data["cache_rate"]), "good"),
+            "latency": ("模型", f"{number(data['ms'])}ms", "ink"),
+            "tools": ("工具", str(data["tools"]), "ink"),
+            "total": ("累计", short(data["session"]["total"]), "ink"),
+        })
     for key in obs.settings.fields.split():
         label, value, style = values[key]
         progress = ""
         if key == "context" and window and n is not None:
-            progress = bar(n, window, 22)
+            progress = bar(n, window, 7 if compact else 22)
         if key == "budget" and limit:
-            progress = bar(chars, limit, 22)
+            progress = bar(chars, limit, 7 if compact else 22)
         yield label, value, style, progress
 
 

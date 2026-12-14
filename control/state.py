@@ -8,6 +8,7 @@ from threading import Event
 from agent.metrics import sums, tokens
 
 THEMES = ("amber", "forest", "pink", "silver", "hacker")
+PANELS = ("auto", "rail", "bottom", "off")
 FIELDS = ("context", "budget", "cache", "input", "output", "reasoning", "latency",
           "first", "retries", "tools", "cuts", "turns", "total", "miss", "errors", "time")
 PRESETS = {
@@ -25,6 +26,17 @@ class Settings:
     reasoning: bool = False
     verbose: bool = False
     fields: str = PRESETS["normal"][3]
+    panel: str = "auto"
+    folded: str = "bottom"
+
+    def set_panel(self, placement):
+        if placement == "toggle":
+            placement = self.folded if self.panel == "auto" else "auto"
+        if placement not in PANELS:
+            raise ValueError("可选布局 " + " / ".join(PANELS))
+        if placement in ("rail", "bottom"):
+            self.folded = placement
+        self.panel = placement
 
     def preset(self, mode):
         if mode not in PRESETS:
@@ -46,6 +58,7 @@ class Settings:
         try:
             option = cls(**json.loads(path.read_text(encoding="utf-8")))
             if (option.theme not in THEMES or option.mode not in PRESETS
+                    or option.panel not in PANELS or option.folded not in ("rail", "bottom")
                     or option.usage not in ("compact", "detail", "off")
                     or type(option.reasoning) is not bool or type(option.verbose) is not bool):
                 return cls()

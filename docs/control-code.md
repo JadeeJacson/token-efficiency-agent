@@ -48,7 +48,18 @@ python main.py --theme amber --ui normal
 
 ## 观测区
 
-满 106 列时在右侧显示，否则在输入区上方展示最多两行，优先显示排在前面的字段。用 F2 选择，或逐项指定优先顺序。
+按 F3 收起右栏，再按一次恢复。默认折叠到输入框上方的一行。用 F2 选择指标，F4 将首项移到末尾，便于查看放不下的项目。F4 只临时轮换，保存顺序使用 /statusline。折叠和移动面板会保留已选指标。
+
+| 命令 | 布局 |
+|---|---|
+| /panel auto | 满 106 列显示 32 列右栏，更窄时使用底栏 |
+| /panel bottom | 输入框上方单行显示，作为 F3 的折叠位置 |
+| /panel rail | 16 列窄右栏，作为 F3 的折叠位置。终端不足 90 列时临时退到底栏 |
+| /panel off | 暂时隐藏观测区，/panel auto 恢复。/statusline off 则清空字段选择 |
+
+[查看底栏效果](control-code-bottom.svg) · [查看窄右栏效果](control-code-rail.svg)
+
+可以用 `--panel rail` 启动，或用 `/settings save` 保存当前布局和折叠偏好。普通滚动模式只区分展示与隐藏。可逐项指定观测顺序。
 
 ```text
 /statusline context cache latency first tools total
@@ -75,6 +86,14 @@ python main.py --theme amber --ui normal
 `/effort low` 设置下一次请求的 reasoning_effort。可用 default、none、minimal、low、medium、high、xhigh、max。default 不发送该字段。/thinking on、off、default 控制 enable_thinking。具体支持范围取决于服务。/stream 切换流式传输。
 
 窗口大小只影响显示。可以用 `--context-window 1000000` 覆盖初始值，或按 config.example.toml 的 context_windows 表逐模型配置。也可在对应 profile 下写 context_window。兼容旧配置时，项目常用的 qwen3.8-flash 和 qwen3.8-max 暂按 1,000,000 显示，其他未知窗口不推测。请按你的实际端点调整。切换模型或 profile 后重新查表。
+
+## Windows 命令确认
+
+在 Windows 交互模式下，工具继续使用 bash 这个协议名。Python 的 shell=True 通过系统命令解释器执行命令，默认通常为 cmd.exe。启动终端是 PowerShell 并不意味着 Agent 工具也使用 PowerShell。模型会收到 Windows 语法提示。
+
+默认所有 shell 命令都确认。开启 /trust 后，CMD 的 del、erase、rd、rmdir，PowerShell 的 Remove-Item、ri，以及若干覆盖、移动与系统操作仍会请求确认。匹配忽略大小写，检查复合命令，确认提示和拦截使用同一规则。静态规则可能误报或漏报，不能替代系统隔离。请只在专用工作目录中使用，保留默认确认。
+
+参考 [Python subprocess](https://docs.python.org/3/library/subprocess.html#subprocess.Popen)、[Microsoft del](https://learn.microsoft.com/windows-server/administration/windows-commands/del)、[Microsoft rmdir](https://learn.microsoft.com/windows-server/administration/windows-commands/rmdir) 和 [PowerShell Remove-Item](https://learn.microsoft.com/powershell/module/microsoft.powershell.management/remove-item)。
 
 ## GUI 接入
 

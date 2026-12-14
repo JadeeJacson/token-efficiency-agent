@@ -11,7 +11,7 @@ from agent.policy import Policy
 from agent.session import Session
 from agent.tools import BashTool, ReadTool, WriteTool, ToolContext
 from control.commands import Controller, EFFORTS
-from control.state import Monitor, PRESETS, Settings, THEMES
+from control.state import Monitor, PANELS, PRESETS, Settings, THEMES
 from ui.plain import TerminalUI, confirm, run_plain
 
 
@@ -52,6 +52,7 @@ def parse_args():
     parser.add_argument("--ui", choices=PRESETS, help="界面预设")
     parser.add_argument("--theme", choices=THEMES, help="配色")
     parser.add_argument("--usage", choices=("compact", "detail", "off"), help="逐请求用量")
+    parser.add_argument("--panel", choices=PANELS, help="全屏观测区布局")
     parser.add_argument("--statusline", help="空格或逗号分隔的观测项，off 隐藏")
     parser.add_argument("--context-window", type=int, help="本次初始模型的窗口大小，仅用于展示")
     args = parser.parse_args()
@@ -68,7 +69,15 @@ def build_agent(profile, args, session, ui):
     )
     ctx = ToolContext(cwd=Path(args.cwd).resolve(), confirm=confirm, timeout=args.timeout)
     agent = Agent(model, session, Policy(trust_mode=args.trust), ctx, ui)
-    for tool in (BashTool(), ReadTool(), WriteTool()):
+    shell = BashTool()
+    if os.name == "nt":
+        # 只改交互入口的工具说明。保留 bash 协议名及实验环境的 schema。
+        shell.description = ("在 Windows 工作目录通过系统命令解释器执行命令（通常是 cmd.exe）。"
+                             "使用 Windows 语法。PowerShell 命令需显式调用 powershell.exe 或 pwsh。")
+        shell.params = {"type": "object", "required": ["command"], "properties": {
+            "command": {"type": "string", "description": "完整 Windows 命令，例如 dir /b 或 git status"}
+        }}
+    for tool in (shell, ReadTool(), WriteTool()):
         agent.register(tool)
     return agent
 
@@ -93,6 +102,8 @@ def main():
                         ("reasoning", args.show_reasoning)):
         if value is not None:
             setattr(settings, name, value)
+    if args.panel:
+        settings.set_panel(args.panel)
     if args.statusline:
         try:
             settings.select(args.statusline)
