@@ -6,6 +6,8 @@
 
 [Max 与 Flash 难题对照](docs/models.md) · [第二轮配对实验](docs/paired.md) · [运行实验](docs/lab.md) · [离线检查报告](docs/offline-check.md) · [架构决策 ADR](docs/adr/README.md) · [源码讲解与演示](docs/interview.md) · [路线图](docs/roadmap.md)
 
+[按制作顺序学习评测题](evals/lessons/README.md) · [v0.3、CC 与归档](docs/v03.md)
+
 ## 从一次失败看项目
 
 任务要求先读两个文件，再拼出项目编号和第二个文件的末行。下表来自同一条 `recall-000` 离线探针。三组都读完两个文件，执行也都正常结束。
@@ -29,7 +31,7 @@ python -m pip install -r requirements.txt pytest
 python -m pytest -q
 ```
 
-预期 `156 passed`。不需要额外参数——`pytest.ini` 已带 `--basetemp=.pytest-tmp`，Windows 上缺它会让临时目录复用报一片 `PermissionError`。
+不需要额外参数——`pytest.ini` 已带 `--basetemp=.pytest-tmp`，Windows 上缺它会让临时目录复用报一片 `PermissionError`。
 
 ```powershell
 python -m lab.run --offline --matrix lab/first.toml --only control drop extract --group recall --out eval-runs/quickstart

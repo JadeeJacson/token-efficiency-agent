@@ -22,3 +22,9 @@ sessions/
 
 # 运行报告和本地轨迹
 # 2026-12-13 起 eval-runs/ 随仓库一起提交，供远程分析，不再忽略。
+
+# 临时批次及派生数据库单独存放，归档仍可进入 Git。
+/eval-runs/local/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

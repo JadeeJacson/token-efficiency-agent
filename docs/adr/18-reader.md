@@ -18,9 +18,9 @@
 
 ## 怎样验证
 
-运行 `python -m pytest -q tests/test_lab.py -k reader_and_usage`。说明为什么 `turns` 可能大于主循环轮数上限。
+运行 `python -m pytest -q tests/test_04_lab.py -k reader_and_usage`。说明为什么 `turns` 可能大于主循环轮数上限。
 
-[reader 工具](../../lab/runtime.py) · [调用计量](../../lab/run.py) · [用量回归测试](../../tests/test_lab.py)
+[reader 工具](../../lab/runtime.py) · [调用计量](../../lab/run.py) · [用量回归测试](../../tests/test_04_lab.py)
 
 ## 何时重新考虑
 

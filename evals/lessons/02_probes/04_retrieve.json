@@ -1,0 +1,24 @@
+[
+  {
+    "id": "retrieve-000",
+    "group": "retrieve",
+    "prompt": "在文档中找到 ORBIT0 active 的 code，只回复值。",
+    "files": {
+      "doc0.txt": "ORBIT0 archive region=0 code=786",
+      "doc1.txt": "ORBIT0 archive region=1 code=533",
+      "doc2.txt": "ORBIT0 archive region=2 code=763",
+      "doc3.txt": "ORBIT0 archive region=3 code=640",
+      "doc4.txt": "ORBIT0 archive region=4 code=657",
+      "doc5.txt": "ORBIT0 archive region=5 code=962",
+      "doc6.txt": "ORBIT0 archive region=6 code=120",
+      "doc7.txt": "ORBIT0 archive region=7 code=806",
+      "doc8.txt": "ORBIT0 archive region=8 code=472",
+      "doc9.txt": "ORBIT0 archive region=9 code=645",
+      "doc10.txt": "ORBIT0 active code=ID30884",
+      "doc11.txt": "ORBIT0 archive region=11 code=794"
+    },
+    "split": "dev",
+    "answer": "ID30884",
+    "writable": []
+  }
+]

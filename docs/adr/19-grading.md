@@ -18,9 +18,9 @@
 
 ## 怎样验证
 
-运行 `python -m pytest -q tests/test_eval.py -k no_file_no_credit`。一个反例只有口头完成，另一个已写对文件却因轮数耗尽而失败。
+运行 `python -m pytest -q tests/test_03_eval.py -k no_file_no_credit`。一个反例只有口头完成，另一个已写对文件却因轮数耗尽而失败。
 
-[文件评测 grade](../../evals/tasks.py) · [实验室 assess](../../lab/cases.py) · [缺文件测试](../../tests/test_eval.py)
+[文件评测 grade](../../evals/tasks.py) · [实验室 assess](../../lab/cases.py) · [缺文件测试](../../tests/test_03_eval.py)
 
 ## 何时重新考虑
 

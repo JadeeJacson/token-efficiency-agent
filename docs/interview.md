@@ -70,7 +70,7 @@ for arm in ("control", "drop", "extract"):
 
 **“为什么两次 read 都成功了还要判失败？”**
 
-[assess](../lab/cases.py) 分开检查执行是否结束、是否实际请求了指定读取以及答案是否正确。读过不代表最终用对。再举一个反例，模型可能说“写好了”，但环境里没有目标文件。[测试用例](../tests/test_eval.py) 对此单独断言。
+[assess](../lab/cases.py) 分开检查执行是否结束、是否实际请求了指定读取以及答案是否正确。读过不代表最终用对。再举一个反例，模型可能说“写好了”，但环境里没有目标文件。[测试用例](../tests/test_03_eval.py) 对此单独断言。
 
 **“既然 extract 通过 8/8，可以上线吗？”**
 
@@ -93,10 +93,10 @@ for arm in ("control", "drop", "extract"):
 
 ```powershell
 python -m pip install pytest
-python -m pytest -q tests/test_eval.py -k repeated
+python -m pytest -q tests/test_03_eval.py -k repeated
 ```
 
-打开 [回归测试](../tests/test_eval.py) 中的 `test_repeated_across_ids_but_not_tasks`。测试注入四个回复，直接检查每次请求的最后一条消息角色。同时跑提醒开启和关闭两种情况。关闭提醒时仍要在工具事件中观察到重复。
+打开 [回归测试](../tests/test_03_eval.py) 中的 `test_repeated_across_ids_but_not_tasks`。测试注入四个回复，直接检查每次请求的最后一条消息角色。同时跑提醒开启和关闭两种情况。关闭提醒时仍要在工具事件中观察到重复。
 
 **“为什么不在第二次调用前直接阻止？”** 有些读取是为了确认状态已变化。当前机制在生成下一次请求时提醒，第二次调用已经执行。对于不能重复提交的写操作，应另做操作标识与幂等校验。相邻相等也无法发现 A、B 交替的循环。
 

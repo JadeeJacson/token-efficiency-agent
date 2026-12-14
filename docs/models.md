@@ -197,6 +197,6 @@ python -m lab.model_review eval-runs/model-base --batch eval-runs/model-batch
 
 ## 验证与资料
 
-[自动测试](../tests/test_models.py) 用位掩码枚举、逐时段冲突核对和 Decimal 舍入独立复算 48 个实例。HTTP 模拟覆盖五类实验、重跑、角色合计和 Batch 乱序回收。`python -m lab.meta --suite hard` 另外检查 24 道文件任务的 144 个构造样本。这些检查不能推断哪个模型更优。
+[自动测试](../tests/test_06_models.py) 用位掩码枚举、逐时段冲突核对和 Decimal 舍入独立复算 48 个实例。HTTP 模拟覆盖五类实验、重跑、角色合计和 Batch 乱序回收。`python -m lab.meta --suite hard` 另外检查 24 道文件任务的 144 个构造样本。这些检查不能推断哪个模型更优。
 
 [百炼思考参数](https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions) · [上下文缓存](https://help.aliyun.com/zh/model-studio/context-cache) · [批量推理](https://help.aliyun.com/zh/model-studio/batch-inference)

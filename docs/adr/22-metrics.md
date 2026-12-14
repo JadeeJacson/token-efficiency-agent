@@ -20,7 +20,7 @@
 
 同题三次两次成功，从中无放回抽两次，三种组合至少成功一次，只有一种全成功。因此两个估计分别是 1 和 1/3。
 
-[用量归一化](../../agent/metrics.py) · [组合公式与聚合](../../evals/report.py) · [已知样例测试](../../tests/test_eval.py)
+[用量归一化](../../agent/metrics.py) · [组合公式与聚合](../../evals/report.py) · [已知样例测试](../../tests/test_03_eval.py)
 
 ## 何时重新考虑
 

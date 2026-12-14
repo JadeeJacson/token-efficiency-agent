@@ -20,7 +20,7 @@ SDK 能减少协议维护，适合快速覆盖厂商新功能。这里要观察�
 
 解释为什么省略 `enable_thinking` 与显式发送 `false` 可能得到不同结果。
 
-[ModelClient 与 Reply](../../agent/model.py) · [profile 解析](../../agent/config.py) · [请求字段测试](../../tests/test_model_reasoning_effort.py)
+[ModelClient 与 Reply](../../agent/model.py) · [profile 解析](../../agent/config.py) · [请求字段测试](../../tests/test_01_model_reasoning_effort.py)
 
 ## 何时重新考虑
 

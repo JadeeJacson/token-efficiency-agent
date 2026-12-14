@@ -20,7 +20,7 @@
 
 从 `Agent.run()` 跟到 `_run()`，说出哪一层决定继续调用工具、哪一层决定展示文字。
 
-[build_agent](../../main.py) · [Agent.run](../../agent/loop.py) · [Sequence 测试替身](../../tests/test_eval.py)
+[build_agent](../../main.py) · [Agent.run](../../agent/loop.py) · [Sequence 测试替身](../../tests/test_03_eval.py)
 
 ## 何时重新考虑
 

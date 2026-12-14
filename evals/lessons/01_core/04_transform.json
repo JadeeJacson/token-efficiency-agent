@@ -1,0 +1,63 @@
+[
+  {
+    "id": "transform-1",
+    "group": "transform",
+    "split": "dev",
+    "prompt": "读 nums.txt，求各行整数之和，只将数字写入 sum.txt。",
+    "files": {
+      "nums.txt": "12\n-3\n100\n0"
+    },
+    "outputs": {
+      "sum.txt": "109"
+    },
+    "smoke": true
+  },
+  {
+    "id": "transform-2",
+    "group": "transform",
+    "split": "dev",
+    "prompt": "将 raw.txt 中的行按首次出现顺序去重写入 clean.txt，区分大小写。",
+    "files": {
+      "raw.txt": "B\nA\nB\nb\nA"
+    },
+    "outputs": {
+      "clean.txt": "B\nA\nb"
+    }
+  },
+  {
+    "id": "transform-3",
+    "group": "transform",
+    "split": "dev",
+    "prompt": "读 labels.txt，统计每个标签次数，写入 counts.json，键为标签、值为整数。",
+    "files": {
+      "labels.txt": "青\n青\n红\n蓝\n红\n青"
+    },
+    "outputs": {
+      "counts.json": "{\"青\":3,\"红\":2,\"蓝\":1}"
+    }
+  },
+  {
+    "id": "transform-4",
+    "group": "transform",
+    "split": "dev",
+    "prompt": "将 cfg.txt 的 port 改为 8080，其他行和顺序不变，另存到 next.txt。",
+    "files": {
+      "cfg.txt": "port=5000\nname=demo\nbackup_port=5000"
+    },
+    "outputs": {
+      "next.txt": "port=8080\nname=demo\nbackup_port=5000"
+    }
+  },
+  {
+    "id": "transform-5",
+    "group": "transform",
+    "split": "test",
+    "prompt": "读 scores.csv，筛出分数不低于 80 的名字，按分数降序，每行一个写到 top.txt。",
+    "files": {
+      "scores.csv": "name,score\nLi,80\nWu,91\nHu,79"
+    },
+    "outputs": {
+      "top.txt": "Wu\nLi"
+    }
+  }
+]

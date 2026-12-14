@@ -42,7 +42,7 @@ Python · HTTP/SSE · pytest · ThreadPoolExecutor
 | 3,952 次离线尝试 | [实验记录](offline-check.md) · [原始分组计数](offline-by-group.csv) | 104 × (6 + 14 + 18)，含预期失败及重复对照组。未调用真实模型 |
 | 1,599 条判分器自检 | [样本生成逻辑](../lab/meta.py) | 263 + 728 + 160 + 448。样本按规则构造，未做独立人工盲审 |
 | 两组公开数据改编 | [转换脚本](../lab/public.py) | BFCL 单轮预测 32 题、GSM8K 文件问答默认 64 题。没有官方榜单成绩 |
-| 覆盖流式异常与重试 | [协议测试](../tests/test_stream.py) · [实验测试](../tests/test_lab.py) | 可说明验证过哪些分支。通过用例数不能替代代码覆盖率或线上稳定性 |
+| 覆盖流式异常与重试 | [协议测试](../tests/test_02_stream.py) · [实验测试](../tests/test_04_lab.py) | 可说明验证过哪些分支。通过用例数不能替代代码覆盖率或线上稳定性 |
 
 ## 如何讲清楚 AI 协作
 

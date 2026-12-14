@@ -1,0 +1,53 @@
+[
+  {
+    "id": "context-1",
+    "group": "context",
+    "split": "dev",
+    "prompt": "读 records.txt，只回复第 520 行等号右侧的值。",
+    "files": {},
+    "answer": "V7921",
+    "records": 900
+  },
+  {
+    "id": "context-2",
+    "group": "context",
+    "split": "dev",
+    "prompt": "读取 records.txt，取第 4、605、888 行等号右侧的值，按此顺序用英文逗号连接，只回复结果。",
+    "files": {},
+    "answer": "V1717,V1036,V2113",
+    "records": 900
+  },
+  {
+    "id": "context-3",
+    "group": "context",
+    "split": "dev",
+    "prompt": "查 records.txt 第 2138 行，只把等号右侧的值写入 out.txt。",
+    "files": {},
+    "outputs": {
+      "out.txt": "V0863"
+    },
+    "records": 2400
+  },
+  {
+    "id": "context-4",
+    "group": "context",
+    "split": "dev",
+    "prompt": "从 target.txt 读到要找的行号，再从 records.txt 取该行等号右侧的值，只回复该值。",
+    "files": {
+      "target.txt": "1496"
+    },
+    "answer": "V6865",
+    "records": 2200
+  },
+  {
+    "id": "context-5",
+    "group": "context",
+    "split": "test",
+    "prompt": "读 records.txt，将第 1024 和 2049 行等号右侧的值各写一行到 pair.txt。",
+    "files": {},
+    "outputs": {
+      "pair.txt": "V9097\nV6072"
+    },
+    "records": 2500
+  }
+]

@@ -1,0 +1,63 @@
+[
+  {
+    "id": "direct-1",
+    "group": "direct",
+    "split": "dev",
+    "prompt": "不调用任何工具。只回复 READY。",
+    "files": {},
+    "answer": "READY",
+    "forbid": [
+      "read",
+      "write"
+    ],
+    "smoke": true
+  },
+  {
+    "id": "direct-2",
+    "group": "direct",
+    "split": "dev",
+    "prompt": "不要用工具。只输出 17 × 9 的十进制结果。",
+    "files": {},
+    "answer": "153",
+    "forbid": [
+      "read",
+      "write"
+    ]
+  },
+  {
+    "id": "direct-3",
+    "group": "direct",
+    "split": "dev",
+    "prompt": "不调用工具，按字母序去重 b,a,b,c，只回复英文逗号连接的结果。",
+    "files": {},
+    "answer": "a,b,c",
+    "forbid": [
+      "read",
+      "write"
+    ]
+  },
+  {
+    "id": "direct-4",
+    "group": "direct",
+    "split": "dev",
+    "prompt": "不要调用工具。把 2026年2月7日 写成 YYYY-MM-DD，只返回日期。",
+    "files": {},
+    "answer": "2026-02-07",
+    "forbid": [
+      "read",
+      "write"
+    ]
+  },
+  {
+    "id": "direct-5",
+    "group": "direct",
+    "split": "test",
+    "prompt": "不用工具，将 A-06、A-40、A-17 按尾号从大到小排序，只用空格分隔。",
+    "files": {},
+    "answer": "A-40 A-17 A-06",
+    "forbid": [
+      "read",
+      "write"
+    ]
+  }
+]

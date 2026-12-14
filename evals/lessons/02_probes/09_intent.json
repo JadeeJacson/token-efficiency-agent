@@ -1,0 +1,20 @@
+[
+  {
+    "id": "intent-000",
+    "group": "intent",
+    "prompt": "无需读写文件。仅回复最适合“列出报告的标题”的操作类别 READ 或 WRITE。",
+    "files": {
+      "report.txt": "ID30884"
+    },
+    "split": "dev",
+    "answer": "READ",
+    "forbid": [
+      "read",
+      "write",
+      "find",
+      "reader",
+      "edit"
+    ],
+    "writable": []
+  }
+]
