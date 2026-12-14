@@ -10,10 +10,12 @@ jobs:
     # 项目的脚本、路径实验和评测记录都面向 Windows，因此矩阵只跑 windows。
     # 全部步骤离线、不需要 API Key，也不产生任何费用。
     runs-on: windows-latest
+    env:
+      PYTHONUTF8: '1'
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.12", "3.13", "3.11"]
+        python-version: ["3.12", "3.13"]
         experimental: [false]
         include:
           # 3.11 未在本机验证过，先作为非阻断项，红了只提示不挡合并。
