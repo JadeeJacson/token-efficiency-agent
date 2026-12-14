@@ -64,7 +64,7 @@ def main():
             continue
         label = f"{row['id']} #{row['trial']}"
         if not row["passed"] or args.id:
-            print(label, row["status"], row["error"] or [k for k,v in row["checks"].items() if not v])
+            print(label, row["status"], row["error"] or [k for k,v in row["checks"].items() if v is False])
         if args.id:
             render_trace(read_artifact(args.folder, row["trace"]))
         if args.regrade and row["status"] != "error":
@@ -73,7 +73,7 @@ def main():
             checked += 1
             if checks != row["checks"]:
                 changed += 1
-                print(label, "判分项变更", row["passed"], "→", all(checks.values()), checks)
+                print(label, "判分项变更", row["passed"], "→", all(v is not False for v in checks.values()), checks)
     if args.regrade:
         print(f"已复核 {checked} 条，判分项有变化 {changed} 条。原报告保留。")
 

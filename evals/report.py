@@ -5,6 +5,7 @@ from collections import defaultdict
 from statistics import mean
 
 from agent.metrics import sums
+from .tasks import dimensions
 
 
 def group_by(rows, field):
@@ -33,6 +34,13 @@ def summary(rows):
                 all_k.append(math.comb(c, k) / math.comb(n, k))
             rates[f"pass@{k}"] = mean(any_k)
             rates[f"pass^{k}"] = mean(all_k)
+    # 维度聚合：每个维度只统计有适用 check 的 trial，不适用的不进分母。
+    dims = {}
+    for row in valid:
+        for name, ok in dimensions(row.get("checks", {})).items():
+            dims.setdefault(name, [0, 0])
+            dims[name][0] += ok
+            dims[name][1] += 1
     usage = sums([r["tokens"] for r in valid])
     latencies = sorted(r["ms"] for r in valid)
     return dict(trials=len(rows), errors=len(rows)-len(valid), tasks=len(tasks),
@@ -47,7 +55,8 @@ def summary(rows):
                 denied=sum(r.get("denied", 0) for r in valid),
                 truncated=sum(r.get("truncated", 0) for r in valid),
                 by_group={g: {"passed": sum(t["passed"] for t in ts), "valid": len(ts)}
-                          for g, ts in group_by(valid, "group").items()})
+                          for g, ts in group_by(valid, "group").items()},
+                dimensions={d: {"passed": p, "valid": v} for d, (p, v) in dims.items()})
 
 
 def show(stats):
@@ -59,6 +68,9 @@ def show(stats):
     print(f"重复调用的任务尝试 {stats['repeated_trials']} · 触发提醒 {stats['warnings']} · "
           f"拒绝 {stats['denied']} · 工具截断 {stats['truncated']}")
     print("  ".join(f"{key} {value:.1%}" for key, value in stats["rates"].items()))
+    if stats.get("dimensions"):
+        print("维度 " + "  ".join(f"{d} {v['passed']}/{v['valid']}"
+                                  for d, v in stats["dimensions"].items()))
 
 
 def controls(cfg):

@@ -89,7 +89,7 @@ def trial(model, task, number, out, max_turns=8, repeat_warning=True):
     snapshot = out / "outcomes" / (events[0]["run_id"] + ".json")
     snapshot.parent.mkdir(exist_ok=True)
     snapshot.write_text(json.dumps(outcome, ensure_ascii=False), encoding="utf-8")
-    passed = all(checks.values()) and not error
+    passed = all(ok is not False for ok in checks.values()) and not error
     return dict(**pv.details(events, task, agent), id=task["id"], group=task["group"], trial=number, run_id=events[0]["run_id"],
                 trace=session.path.relative_to(out).as_posix(), passed=passed,
                 outcome=snapshot.relative_to(out).as_posix(),
@@ -221,7 +221,7 @@ def main():
                 result = trial(model, task, number, out, args.max_turns, args.repeat_warning)
                 rows.append(result)
                 save()
-                detail = result["error"] or ", ".join(k for k, ok in result["checks"].items() if not ok)
+                detail = result["error"] or ", ".join(k for k, ok in result["checks"].items() if ok is False)
                 total = result["tokens"]["total"]
                 print(f"[{len(rows)}/{count}] {task['id']}  {result['status']}  "
                       f"{result['turns']} 轮  {total if total is not None else '?'} tokens  {detail}", flush=True)
