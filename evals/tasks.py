@@ -1,7 +1,7 @@
 """题目、测试环境和判分器。只让模型看到 prompt 和自己读到的数据。"""
 import json
 import re
-from pathlib import Path, PureWindowsPath
+from pathlib import Path
 
 from agent.loop import SYSTEM_PROMPT
 from agent.policy import Policy
@@ -12,10 +12,16 @@ PROMPT = SYSTEM_PROMPT.replace("- bash: 执行 shell 命令\n", "") + """
 只创建任务要求的新文件，已有文件只读。严格遵守用户指定的输出格式。"""
 
 
+RESERVED_STEMS = {"con", "prn", "aux", "nul"} | {f"com{i}" for i in range(1, 10)} | {f"lpt{i}" for i in range(1, 10)}
+
+
 def valid_name(name):
     # 单层文件名让 Windows 和 POSIX 使用同一个工作区契约。
+    # 保留名自己列而不用标准库：pathlib.PurePath.is_reserved() 在 3.13 弃用、3.15 移除，
+    # os.path.isreserved() 需要 3.13+ 且只有 Windows 的 ntpath 有。上面的正则不允许分隔符、
+    # 空格和结尾点号，所以只比 stem 与 Windows 的判定等价（22 个样本名逐一比对无差异）。
     return (isinstance(name, str) and bool(re.fullmatch(r"[A-Za-z0-9_-]{1,64}\.[a-z0-9]{1,10}", name))
-            and not PureWindowsPath(name).is_reserved())
+            and name.split(".", 1)[0].lower() not in RESERVED_STEMS)
 
 
 def load_cases(path=SUITE):
