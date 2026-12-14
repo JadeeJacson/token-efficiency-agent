@@ -17,7 +17,7 @@ from agent.metrics import elapsed, sums, tokens
 from agent.model import ModelClient
 from agent.session import Session
 from evals.report import show, summary
-from evals.run import revision
+from evals.run import environment, revision
 from .cases import assess, cases, digest
 from .offline import Probe
 from .paired import STUDIES, factorial
@@ -200,7 +200,7 @@ def main():
         p.error("任务快照变化，请使用新目录")
     atomic(task_path, tasks)
     reports, seen, jobs = {}, set(), []
-    common = dict(revision=revision(), python=sys.version.split()[0], profile=args.profile, model=profile.model if profile else Probe.model,
+    common = dict(revision=revision(), python=sys.version.split()[0], environment=environment(), profile=args.profile, model=profile.model if profile else Probe.model,
                   endpoint_sha=digest(profile.base_url if profile else ""), offline=args.offline,
                   max_tokens=args.max_tokens, repeat=args.repeat, ids=[t["id"] for t in tasks],
                   suite_sha=digest(tasks), grader_sha=digest(Path(__file__).with_name("cases.py").read_text(encoding="utf-8")),

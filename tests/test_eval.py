@@ -10,7 +10,7 @@ from agent.policy import Policy
 from agent.session import Session
 from agent.tools import ToolContext, ReadTool
 from evals.tasks import FixturePolicy, grade, load_cases, same_file
-from evals.run import trial, main
+from evals.run import environment, trial, main
 from evals.report import compare, summary
 
 TASKS = {task["id"]: task for task in load_cases()}
@@ -159,3 +159,10 @@ def test_context_labels():
     assert TASKS["context-3"]["outputs"]["out.txt"] == value(2138)
     assert TASKS["context-4"]["answer"] == value(1496)
     assert TASKS["context-5"]["outputs"]["pair.txt"] == "\n".join(map(value, [1024, 2049]))
+
+
+def test_environment_snapshot_records_platform_without_hostname():
+    env = environment()
+    assert set(env) == {"os", "release", "arch", "python", "implementation",
+                        "encoding", "filesystem_encoding"}
+    assert env["os"] and env["python"] == sys.version.split()[0]

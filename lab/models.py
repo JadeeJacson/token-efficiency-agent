@@ -8,7 +8,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from agent.config import Profile, get_profile, load_config
-from evals.run import revision
+from evals.run import environment, revision
 from .cases import digest
 from .decision import EFFORTS, designs, run_one
 from .hard import GROUPS, make
@@ -64,7 +64,7 @@ def build(args):
     code = digest({f.relative_to(base).as_posix(): f.read_text(encoding="utf-8")
                    for pkg in ("agent", "lab", "evals") for f in (base/pkg).glob("*.py")})
     manifest = dict(mode="batch" if args.batch else "live", study=args.study, revision=revision(),
-                    python=sys.version.split()[0],
+                    python=sys.version.split()[0], environment=environment(),
                     implementation=code, suite=digest(tasks), jobs=jobs, workers=args.workers,
                     blocks={k:digest(t["files"]) for k,t in tasks.items()}, maximum=args.max_tokens,
                     arms={k:asdict(a) for k,a in arms.items()},

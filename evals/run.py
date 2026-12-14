@@ -2,7 +2,10 @@
 import argparse
 import hashlib
 import json
+import locale
+import platform
 import subprocess
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -111,6 +114,14 @@ def revision():
         return "unknown"
 
 
+def environment():
+    """运行环境快照：跨机器比较时先看这里。不记主机名，避免把个人机器信息写进报告。"""
+    return dict(os=platform.system(), release=platform.release(), arch=platform.machine(),
+                python=sys.version.split()[0], implementation=platform.python_implementation(),
+                encoding=locale.getpreferredencoding(False),
+                filesystem_encoding=sys.getfilesystemencoding())
+
+
 def digest(value):
     return hashlib.sha256(value.encode()).hexdigest()
 
@@ -176,7 +187,7 @@ def main():
         raise SystemExit(f"目录已存在，换个名称保留原始结果 {out}")
     out.mkdir(parents=True)
     print(f"{model.model} → {out}")
-    config = dict(created=datetime.now(timezone.utc).isoformat(), revision=revision(),
+    config = dict(created=datetime.now(timezone.utc).isoformat(), revision=revision(), environment=environment(),
                   profile=args.profile, model=model.model, offline=not args.profile,
                   endpoint_sha=digest(getattr(model, "base_url", "")),
                   thinking=getattr(model, "enable_thinking", None),
