@@ -179,6 +179,12 @@ def test_transport_resume_batch(tmp_path, monkeypatch, study):
     n = len(sent)
     invoke(monkeypatch,live,"--study",study,"--live","--resume")
     assert len(sent) == n
+    from evals.archive import archive, verify
+    copy = archive(live, study, tmp_path / "exports")
+    verify(copy)
+    assert len(list((copy / "results").glob("*.json"))) == len(load(live/"manifest.json")["jobs"])
+    if study == "agent":
+        assert len(list(copy.glob("agent/*/traces/*.jsonl"))) == 6
     summary = load(live/"summary.json")
     assert all(s["passed"] == 1 for s in summary["arms"].values())
     assert "test-only-key" not in (live/"manifest.json").read_text(encoding="utf-8")
@@ -198,6 +204,7 @@ def test_transport_resume_batch(tmp_path, monkeypatch, study):
         lines.append(json.dumps(dict(custom_id=req["custom_id"],response=dict(status_code=200,body=data))))
     output.write_text("\n".join(reversed(lines)), encoding="utf-8")
     assert collect(batch,[output])["arms"]["max"]["success"] == 1
+    verify(archive(batch, "batch", tmp_path / "exports"))
     assert compare(live,batch)["flash"]["delta_pp"] == 0
     with pytest.raises(ValueError):
         collect(batch,[output,output])
