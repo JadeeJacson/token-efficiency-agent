@@ -127,7 +127,8 @@ def get_profile(cfg: dict, name: str) -> Profile:
     if not api_key and not is_local:
         raise SystemExit(
             f"profile '{name}' 缺少 api_key。\n"
-            f"请设置环境变量（推荐）：export {key_env_name or '<你的环境变量名>'}=sk-xxx\n"
+            f"PowerShell：$env:{key_env_name or '<你的环境变量名>'} = \"sk-xxx\"（或 Read-Host -AsSecureString 避免回显）\n"
+            f"bash/zsh：export {key_env_name or '<你的环境变量名>'}=sk-xxx\n"
             f"或在 config.toml 的 [{name}] 段里直接写 api_key = \"sk-xxx\"（不推荐）"
         )
 

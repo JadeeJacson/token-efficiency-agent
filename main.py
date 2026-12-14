@@ -189,7 +189,7 @@ def parse_args():
     parser.add_argument("--model", default=None, help="临时覆盖模型名")
     parser.add_argument(
         "--reasoning-effort",
-        choices=["", "none", "low", "medium", "high"],
+        choices=["", "none", "minimal", "low", "medium", "high", "xhigh", "max"],
         default=None,
         help="临时覆盖 profile 的思考档位；空字符串表示不发送该参数",
     )
