@@ -58,6 +58,8 @@ def run_plain(controller):
                     break
                 if result.action == "copy":
                     ui.write("info", "普通模式请手动复制\n" + result.text)
+                elif result.action == "mascot":
+                    ui.write("info", "CC 预览请使用全屏模式。")
                 elif result.action == "clear":
                     ui.write("info", "普通模式保留终端滚动历史。")
                 elif line == "/keys":

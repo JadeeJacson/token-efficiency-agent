@@ -10,6 +10,8 @@ from .state import FIELDS, THEMES, PRESETS, PANELS, cache_rate, number, percent,
 EFFORTS = ("default", "none", "minimal", "low", "medium", "high", "xhigh", "max")
 COMMANDS = {
     "help": "命令一览", "keys": "快捷键", "status": "会话与模型状态", "config": "生效配置（隐藏密钥）",
+    "cc": "on / off / static / demo  像素伙伴",
+    "memory": "list / set 键 内容 / forget 键 / on / off  项目备忘",
     "model": "[模型名]  切换当前服务的模型", "profile": "[名称]  重载服务配置",
     "effort": "[low / medium / high / default …]  推理档位", "thinking": "on / off / default  请求思考",
     "reasoning": "显示或折叠思考", "stream": "切换流式传输", "trust": "切换普通命令免确认",
@@ -67,13 +69,15 @@ class Controller:
 
     def status(self):
         a, m = self.agent, self.agent.model
-        return dict(session=a.session.path.stem, cwd=str(a.ctx.cwd), profile=self.profile.name,
+        return dict(agent=getattr(a, "preset", "mini"), memory=getattr(getattr(a, "memory", None), "enabled", False),
+                    session=a.session.path.stem, cwd=str(a.ctx.cwd), profile=self.profile.name,
                     model=m.model, effort=m.reasoning_effort or "default", stream=m.stream,
                     thinking=m.enable_thinking, trust=a.policy.trust_mode, window=self.window,
                     tools=list(a.tools), timeout=a.ctx.timeout, max_turns=a.max_turns)
 
     def choices(self, cmd):
         return {
+            "cc": ("on", "off", "static", "demo"), "memory": ("list", "set", "forget", "on", "off"),
             "panel": PANELS, "theme": THEMES, "ui": tuple(PRESETS), "effort": EFFORTS,
             "usage": ("compact", "detail", "off"), "thinking": ("on", "off", "default"),
             "profile": tuple(self.cfg["profiles"]), "settings": ("save",),
@@ -133,6 +137,18 @@ class Controller:
             if arg:
                 s.select(arg)
             return Response(f"显示顺序 {s.fields or 'off'}\n可选 " + " ".join(FIELDS) + " / off")
+        if cmd == "cc":
+            if arg in ("demo", "party", "nap"):
+                s.mascot = True
+                return Response(arg, "mascot")
+            if arg in ("on", "off", "static"):
+                s.mascot = arg != "off"
+                s.animation = arg == "on"
+            return Response(f"CC {s.mascot} · 动画 {s.animation} · /cc on / off / static / demo")
+        if cmd == "memory":
+            if not hasattr(a, "memory"):
+                raise ValueError("项目记忆仅在 --agent control 可用")
+            return Response(a.memory.command(arg))
         if cmd == "model":
             if arg and arg != m.model:
                 if len(arg.split()) != 1:

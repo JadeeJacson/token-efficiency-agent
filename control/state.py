@@ -28,6 +28,8 @@ class Settings:
     fields: str = PRESETS["normal"][3]
     panel: str = "auto"
     folded: str = "bottom"
+    mascot: bool = True
+    animation: bool = True
 
     def set_panel(self, placement):
         if placement == "toggle":
@@ -60,6 +62,7 @@ class Settings:
             if (option.theme not in THEMES or option.mode not in PRESETS
                     or option.panel not in PANELS or option.folded not in ("rail", "bottom")
                     or option.usage not in ("compact", "detail", "off")
+                    or type(option.mascot) is not bool or type(option.animation) is not bool
                     or type(option.reasoning) is not bool or type(option.verbose) is not bool):
                 return cls()
             option.select(option.fields or "off")

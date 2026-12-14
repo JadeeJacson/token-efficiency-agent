@@ -22,6 +22,7 @@ from prompt_toolkit.utils import get_cwidth
 
 from control.commands import COMMANDS, KEYS
 from control.state import FIELDS
+from .cc import Companion, FACES, sprite
 from .render import Block, PALETTES, clean, make_console, observations
 
 
@@ -132,6 +133,7 @@ class Screen:
         self.agent = controller.agent
         self.obs = controller.monitor
         self.view = Transcript(self)
+        self.cc = Companion()
         self.busy = False
         self.approval = None
         self.started = 0
@@ -210,7 +212,7 @@ class Screen:
         self.view.scroll = 0
         self.view.streaming = False
         self.view.append("welcome", "Control Code   /   F1 快捷键   F2 观测项   F3 折叠   Ctrl+P 命令   /settings", {})
-        self.view.append("info", "输入 / 浏览命令，@ 补全工作区路径。用 /theme 切换配色。", {})
+        self.view.append("info", "输入 / 浏览命令，@ 补全工作区路径。用 /theme 切换配色，/cc demo 预览状态。", {})
         for msg in self.agent.session.messages:
             role = msg["role"]
             if role == "assistant":
@@ -223,10 +225,20 @@ class Screen:
                     self.view.append("content" if role == "assistant" else role, msg["content"], {})
         self.view.streaming = False
 
+    def show_sprite(self):
+        s = self.obs.settings
+        return (s.mascot and self.panel == "side" and "NO_COLOR" not in os.environ
+                and self.size.rows >= len(s.fields.split()) + self.editor_height() + 21)
+
     def header(self):
         a, m = self.agent, self.agent.model
         trust = a.policy.trust_mode
-        return [("class:title", "  CONTROL CODE  "), ("class:warn" if trust else "class:good",
+        face, _ = self.cc.frame(self.obs, self.busy, self.approval)
+        mark = ("[" + FACES[face][0] + "] " if self.obs.settings.mascot and not self.show_sprite() else "")
+        preset = getattr(a, "preset", "mini")
+        if getattr(getattr(a, "memory", None), "enabled", False):
+            preset += " · 记忆开启"
+        return [("class:title", "  " + mark + "CONTROL CODE  " + preset + "  "), ("class:warn" if trust else "class:good",
                 "信任模式" if trust else "默认确认"), ("class:muted", "   /   "),
                 ("class:ink", one_line(m.model)), ("class:soft", "  " + (m.reasoning_effort or "default")),
                 ("class:muted", "   ·   " + one_line(self.controller.profile.name))]
@@ -255,6 +267,8 @@ class Screen:
                     out.append(("class:" + style, " " + progress + "\n"))
             return out
         out = [("class:title", "\n  观测"), ("class:muted", "    F3 折叠  F4 轮换\n\n")]
+        if self.show_sprite():
+            out.extend(sprite(PALETTES[self.obs.settings.theme], *self.cc.frame(self.obs, self.busy, self.approval)))
         for label, value, style, progress in self.metrics():
             pad = " " * max(1, 28 - get_cwidth(label + value))
             out.extend([("class:muted", "  " + label + pad), ("class:" + style, value + "\n")])
@@ -339,6 +353,7 @@ class Screen:
         except Exception as exc:
             self.add("error", str(exc))
         finally:
+            self.cc.finished(self.obs)
             self.busy = False
             self.app.invalidate()
 
@@ -354,6 +369,7 @@ class Screen:
         self.view.scroll = 0
         if not line.startswith("/"):
             self.add("user", line)
+            self.cc.play()
             self.busy = True
             self.obs.cancel.clear()
             self.started = monotonic()
@@ -368,7 +384,10 @@ class Screen:
                 self.panel_offset = 0
             if result.action == "exit":
                 self.app.exit()
+            elif result.action == "mascot":
+                self.cc.play(result.text)
             elif result.action == "session":
+                self.cc = Companion()
                 self.load_history()
                 self.add("info", result.text)
             elif result.action == "clear":

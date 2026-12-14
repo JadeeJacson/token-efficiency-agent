@@ -10,6 +10,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from time import perf_counter
 
+from agent.capabilities import replace_unique
 from agent.loop import Agent
 from agent.metrics import elapsed
 from agent.policy import Policy
@@ -320,9 +321,10 @@ class Experiment(Agent):
                 return "Error: 文件不存在 " + path
             text = self.files[path]
             if key == "edit":
-                if not a["old"] or text.count(a["old"]) != 1:
-                    return "Error: 旧内容需要唯一匹配"
-                self.files[path] = text.replace(a["old"], a["new"], 1)
+                try:
+                    self.files[path] = replace_unique(text, a["old"], a["new"])
+                except ValueError as exc:
+                    return f"Error: {exc}"
                 return "已替换一次"
             start = max(0, a.get("offset", 1)-1)
             lines = text.splitlines()

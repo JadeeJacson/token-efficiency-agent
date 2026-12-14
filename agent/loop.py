@@ -114,7 +114,7 @@ class Agent:
         self._repeat = False
         self.stop_reason = "error"
         start = perf_counter()
-        self._meta(event="start", at=datetime.now(timezone.utc).isoformat(),
+        self._meta(event="start", preset=getattr(self, "preset", type(self).__name__), at=datetime.now(timezone.utc).isoformat(),
                               model=self.model.model, max_turns=self.max_turns,
                               max_tokens=getattr(self.model, "max_tokens", None),
                               stream=getattr(self.model, "stream", None),
@@ -286,8 +286,11 @@ class Agent:
 
     # ---- 内部：构造发给模型的消息列表（含上下文裁剪）----------------------
 
+    def _extra_context(self):
+        return []
+
     def _build_messages(self) -> list[dict]:
-        msgs = [self._system_msg] + self.session.messages
+        msgs = [self._system_msg, *self._extra_context(), *self.session.messages]
 
         self.cut_count = 0
         if self._repeat and self.repeat_warning:
@@ -346,7 +349,7 @@ class Agent:
         """工具调用的一行摘要（终端里灰色显示用）。"""
         if tc.name == "bash":
             return str(tc.arguments.get("command", ""))[:80]
-        if tc.name in ("read", "write"):
+        if tc.name in ("read", "write", "edit"):
             return str(tc.arguments.get("path", ""))[:80]
         return json.dumps(tc.arguments, ensure_ascii=False)[:80]
 

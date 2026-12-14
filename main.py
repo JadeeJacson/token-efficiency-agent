@@ -5,11 +5,11 @@ import sys
 from pathlib import Path
 
 from agent.config import get_profile, load_config
-from agent.loop import Agent
 from agent.model import ModelClient
 from agent.policy import Policy
 from agent.session import Session
-from agent.tools import BashTool, ReadTool, WriteTool, ToolContext
+from agent.tools import ToolContext
+from agent.presets import workspace
 from control.commands import Controller, EFFORTS
 from control.state import Monitor, PANELS, PRESETS, Settings, THEMES
 from ui.plain import TerminalUI, confirm, run_plain
@@ -48,6 +48,12 @@ def parse_args():
                         help="bash 命令超时秒数（默认 60）")
     parser.add_argument("--verbose", action=argparse.BooleanOptionalAction, default=None,
                         help="一开始就显示工具输出全文")
+    parser.add_argument("--agent", choices=("mini", "control"), default="control")
+    parser.add_argument("--no-edit", dest="edit", action="store_false", help="不注册局部编辑")
+    parser.add_argument("--no-search", dest="search", action="store_false", help="不注册 grep")
+    parser.add_argument("--memory", action="store_true", help="加载本项目显式记忆并随请求发送")
+    parser.add_argument("--mascot", action=argparse.BooleanOptionalAction, help="显示 CC")
+    parser.add_argument("--animation", action=argparse.BooleanOptionalAction, help="CC 动画")
     parser.add_argument("--plain", action="store_true", help="普通滚动终端，无全屏快捷键")
     parser.add_argument("--ui", choices=PRESETS, help="界面预设")
     parser.add_argument("--theme", choices=THEMES, help="配色")
@@ -56,6 +62,8 @@ def parse_args():
     parser.add_argument("--statusline", help="空格或逗号分隔的观测项，off 隐藏")
     parser.add_argument("--context-window", type=int, help="本次初始模型的窗口大小，仅用于展示")
     args = parser.parse_args()
+    if args.agent == "mini" and args.memory:
+        parser.error("mini 不加载项目记忆")
     if args.context_window is not None and args.context_window <= 0:
         parser.error("--context-window 必须为正数")
     return args
@@ -68,18 +76,8 @@ def build_agent(profile, args, session, ui):
         reasoning_effort=args.reasoning_effort if args.reasoning_effort is not None else profile.reasoning_effort,
     )
     ctx = ToolContext(cwd=Path(args.cwd).resolve(), confirm=confirm, timeout=args.timeout)
-    agent = Agent(model, session, Policy(trust_mode=args.trust), ctx, ui)
-    shell = BashTool()
-    if os.name == "nt":
-        # 只改交互入口的工具说明。保留 bash 协议名及实验环境的 schema。
-        shell.description = ("在 Windows 工作目录通过系统命令解释器执行命令（通常是 cmd.exe）。"
-                             "使用 Windows 语法。PowerShell 命令需显式调用 powershell.exe 或 pwsh。")
-        shell.params = {"type": "object", "required": ["command"], "properties": {
-            "command": {"type": "string", "description": "完整 Windows 命令，例如 dir /b 或 git status"}
-        }}
-    for tool in (shell, ReadTool(), WriteTool()):
-        agent.register(tool)
-    return agent
+    return workspace(model, session, Policy(trust_mode=args.trust), ctx, ui, preset=args.agent,
+                     edit=args.edit, search=args.search, memory=args.memory)
 
 
 def main():
@@ -99,7 +97,7 @@ def main():
     if args.ui:
         settings.preset(args.ui)
     for name, value in (("theme", args.theme), ("usage", args.usage), ("verbose", args.verbose),
-                        ("reasoning", args.show_reasoning)):
+                        ("mascot", args.mascot), ("animation", args.animation), ("reasoning", args.show_reasoning)):
         if value is not None:
             setattr(settings, name, value)
     if args.panel:
