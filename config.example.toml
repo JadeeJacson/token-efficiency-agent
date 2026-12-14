@@ -42,6 +42,9 @@ base_url_env = "QWEN_BASE_URL"
 model = "qwen3.8-flash"
 model_env = "QWEN_MODEL"
 api_key_env = "QWEN_API_KEY"
+# 默认档位写死，避免不设环境变量时落入服务端自然思考（成本与延迟不可控）。
+# QWEN_REASONING_EFFORT 可覆盖；自然思考只应作为显式实验臂出现。
+reasoning_effort = "medium"
 reasoning_effort_env = "QWEN_REASONING_EFFORT"
 # stream = true
 # include_usage = true  # 其他服务若不接受 stream_options 可关闭
