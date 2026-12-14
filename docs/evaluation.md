@@ -16,17 +16,17 @@ python -m pytest -q
 
 固定脚本跑三条路径，分别是直接回答、读取、读取后写入。适合检查环境、工具回传和判分。测试里另有 40 题的白盒样例，已知预期结果，不能当模型成绩。
 
-## 2 · 连接百炼
+## 2 · 连接模型服务
 
-示例 profile 为北京共享域名的 qwen-plus。按 [官方地域说明](https://help.aliyun.com/zh/model-studio/base-url) 选与你的 Key 匹配的 OpenAI 兼容地址，包含 `/compatible-mode/v1`，不含 `/chat/completions`。需要覆盖时在当前 PowerShell 设置 `$env:DASHSCOPE_BASE_URL`。请确认使用按量 API 对应的地址和权限。密钥只留本机，避免发到聊天或写入仓库。
+示例 profile 为千问 MaaS 端点上的 qwen3.8-flash（`https://maas.qianwenaiapi.com/compatible-mode/v1`）。按 [官方地域说明](https://help.aliyun.com/zh/model-studio/base-url) 选与你的 Key 匹配的 OpenAI 兼容地址，包含 `/compatible-mode/v1`，不含 `/chat/completions`。需要覆盖时在当前 PowerShell 设置 `$env:QWEN_BASE_URL`。密钥只留本机，避免发到聊天或写入仓库。
 
 ```powershell
 # 若已配置环境变量，可跳过下一行。输入时隐藏字符，命令历史不含密钥。
-$env:DASHSCOPE_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'DashScope Key' -AsSecureString)).Password
+$env:QWEN_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'Qwen Key' -AsSecureString)).Password
 python main.py --config config.example.toml --profile qwen --thinking
 ```
 
-试着输入「读 README.md 的前 10 行，用一句话说明项目用途」，再输入 /stats。正常交互保留原有 read、write、bash 能力，工作目录不提供隔离，留意确认提示。结束后可用 `Remove-Item Env:DASHSCOPE_API_KEY` 清理当前进程的环境变量。
+试着输入「读 README.md 的前 10 行，用一句话说明项目用途」，再输入 /stats。正常交互保留原有 read、write、bash 能力，工作目录不提供隔离，留意确认提示。结束后可用 `Remove-Item Env:QWEN_API_KEY` 清理当前进程的环境变量。
 
 | 操作 | 影响 |
 |---|---|

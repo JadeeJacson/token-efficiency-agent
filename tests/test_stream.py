@@ -53,6 +53,7 @@ def test_real_http_stream_loop(tmp_path, capsys, monkeypatch):
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     ui = TerminalUI()
+    monkeypatch.setenv("QWEN_API_KEY", "dummy-only")
     profile = get_profile(load_config(Path(__file__).parents[1] / "config.example.toml"), "qwen")
     model = ModelClient.from_profile(profile, base_url=f"http://127.0.0.1:{server.server_port}",
                                      thinking=True, on_delta=ui.delta, max_tokens=256)

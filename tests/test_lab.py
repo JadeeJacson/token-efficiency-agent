@@ -106,9 +106,9 @@ def test_resume_and_matrix(tmp_path, monkeypatch):
 
 
 def test_profile_and_validation(monkeypatch):
-    monkeypatch.setenv("QWEN_TOKEN_PLAN_API_KEY","dummy-only")
-    monkeypatch.setenv("QWEN_TOKEN_PLAN_MODEL","test-model")
-    cfg = get_profile(load_config(Path(__file__).parents[1]/"config.example.toml"), "qwen-plan")
+    monkeypatch.setenv("QWEN_API_KEY","dummy-only")
+    monkeypatch.setenv("QWEN_MODEL","test-model")
+    cfg = get_profile(load_config(Path(__file__).parents[1]/"config.example.toml"), "qwen")
     assert cfg.model=="test-model"
     with pytest.raises(ValueError):
         resolve("base", {"memory":"typo"})

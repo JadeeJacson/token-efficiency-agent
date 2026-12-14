@@ -59,7 +59,7 @@ foreach ($study in 'context','editing','memory','search','recovery','workflow','
 }
 ```
 
-**真实模型先试一组。** 将 `local` 换成自己已配置、允许批跑且支持工具调用的模型配置名。先做小样，确认工具格式、返回用量和成本。下面是 16 次任务尝试，最多 224 次模型调用，HTTP 重试另计。按[配置说明](lab.md)接入，密钥留在本机。离线和真实模型分目录。
+**真实模型先试一组。** 将 `local` 换成自己已配置且支持工具调用的模型配置名。先做小样，确认工具格式、返回用量和成本。下面是 16 次任务尝试，最多 224 次模型调用，HTTP 重试另计。按[配置说明](lab.md)接入，密钥留在本机。离线和真实模型分目录。
 
 ```powershell
 python -m lab.run --study pipeline --group settlement --seeds 2 --profile local --workers 1 --minutes 15 --out eval-runs/settle-real

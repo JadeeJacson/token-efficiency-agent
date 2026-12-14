@@ -16,7 +16,7 @@ python -m lab.meta
 
 Python 3.11+，在仓库根目录运行。第一组 14 个配置，104 道探针，共 1,456 次固定脚本试验，CSV 用 Excel 打开。--offline 只读脚本策略，不使用模型或密钥。脚本知道题目类型，按预设步骤查找可见信息，故意不处理所有恢复路径。它适合排查实验设计，不能用于模型排名。
 
-**有交互套餐时**，按 [千问官方接入指南](https://platform.qianwenai.com/docs/developer-guides/clients-and-developer-tools/qwen-code) 在 Qwen Code 中配置 qwen3.8-flash。另开 PowerShell，运行 `python -m evals.desk chain-4`，在客户端中打开显示的独立目录，亲自提交那一道任务。回到 PowerShell 按提示收卷。可换 transform-3、context-3、context-5。desk 不读取密钥，不启动另一个客户端，不收集工具轨迹，只测外部客户端终态。样本在 eval-runs/manual，临时目录复核后手动清理。
+**有外部客户端时**，按 [千问官方接入指南](https://platform.qianwenai.com/docs/developer-guides/clients-and-developer-tools/qwen-code) 在 Qwen Code 中配置 qwen3.8-flash。另开 PowerShell，运行 `python -m evals.desk chain-4`，在客户端中打开显示的独立目录，亲自提交那一道任务。回到 PowerShell 按提示收卷。可换 transform-3、context-3、context-5。desk 不读取密钥，不启动另一个客户端，不收集工具轨迹，只测外部客户端终态。样本在 eval-runs/manual，临时目录复核后手动清理。
 
 也可以在交互工具里开展更有长期价值的工作。打开仓库，分别请它完成以下任务，每次先自己看一遍结果。
 
@@ -24,11 +24,11 @@ Python 3.11+，在仓库根目录运行。第一组 14 个配置，104 道探针
 2. 对自己最关心的两个场景提供一份真实且去敏的操作记录。请它提炼新的独立任务和易混淆的对照任务，保留原始目标和失败证据，数据先存在 eval-runs/candidates。
 3. 让它复核关注的轨迹，先隐藏评分器结论，给出通过与否和依据，再核对自动判分。把分歧留下来做元评测。不要把密钥、真实用户资料和不宜外发的文件交给模型。
 
-[千问公开规范](https://platform.qianwenai.com/docs/token-plan/token-plan-permissions-and-usage) 对交互工具与非交互批量区分计费和使用范围。提供的地址和模型在 config.example.toml 的 qwen-plan，支持 QWEN_TOKEN_PLAN_BASE_URL、QWEN_TOKEN_PLAN_MODEL、QWEN_TOKEN_PLAN_API_KEY，适用于获准接入的交互客户端。lab.run 不向该套餐地址发批量请求，也没有付费回退。若有单独合同，以适用的书面授权和对应接口为准。
+[千问 MaaS 端点](https://maas.qianwenaiapi.com/compatible-mode/v1) 是 [config.example.toml](../config.example.toml) 里 `qwen` 的默认地址，可用 `QWEN_BASE_URL`、`QWEN_MODEL`、`QWEN_API_KEY` 覆盖。仓库只提交环境变量名，密钥留在本机。模型调用按控制台计费规则结算，扩大规模前先核对额度与账单。
 
 ## 自动实验
 
-不写 --offline 或 --profile 时只预览题数、配置、调用上界。运行示例采用本机已部署且支持工具调用的 OpenAI 兼容模型，按实际情况调整本地 config.toml。可改为获准批量的服务。模型调用可能计费。
+不写 --offline 或 --profile 时只预览题数、配置、调用上界。运行示例采用本机已部署且支持工具调用的 OpenAI 兼容模型，按实际情况调整本地 config.toml。模型调用可能计费。
 
 ```powershell
 # 预览，先只比较三个压缩方案
