@@ -1,0 +1,41 @@
+name: offline-regression
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  offline:
+    # 项目的脚本、路径实验和评测记录都面向 Windows，因此矩阵只跑 windows。
+    # 全部步骤离线、不需要 API Key，也不产生任何费用。
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.11"]
+        experimental: [false]
+        include:
+          # 3.11 未在本机验证过，先作为非阻断项，红了只提示不挡合并。
+          - python-version: "3.11"
+            experimental: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pytest
+      - name: 回归测试
+        run: python -m pytest -q
+      - name: 判分器元评测与固定脚本冒烟
+        run: |
+          python -m lab.meta
+          python -m evals.run --offline
+      - name: 验证 README 宣称的 8 / 0 / 8
+        run: |
+          python -m lab.run --offline --matrix lab/first.toml --only control drop extract --group recall --out eval-runs/ci-quickstart
+          python -m lab.results eval-runs/ci-quickstart
+          python -c "import csv,collections;rows=list(csv.DictReader(open('eval-runs/ci-quickstart/trials.csv',encoding='utf-8-sig')));c=collections.Counter((r['arm'],r['status']) for r in rows);got={a:c[(a,'pass')] for a in ('control','drop','extract')};print(got);assert got=={'control':8,'drop':0,'extract':8}, got"

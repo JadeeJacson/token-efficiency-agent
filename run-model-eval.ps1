@@ -9,8 +9,7 @@
 #
 # 关键点：
 # - 默认端点是千问 MaaS；换端点用 -BaseUrl。
-# - Key 只从环境变量读 DASHSCOPE_API_KEY；根目录 use-agent-env.ps1 已从本机受保护
-#   存储导出该变量。没有时提示输入（不回显）。
+# - Key 只从环境变量读 DASHSCOPE_API_KEY；没有时提示输入（不回显）。
 # - 默认档位 medium、输出上限 32768。2026-12-14 实测 qwen3.8-flash 单题思考量：
 #   none 不思考 / low 51 / medium 68 / high 58 / xhigh 269 / max 739 reasoning tokens，
 #   墙钟 0.81s / 1.07s / 1.25s / 0.99s / 3.44s / 8.14s。批跑默认用 medium 控时间；

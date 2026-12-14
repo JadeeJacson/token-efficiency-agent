@@ -2,6 +2,8 @@
 
 **减少上下文后，Agent 还能把任务做对吗？** 这个项目用 Python 实现工具调用循环，并通过可重复的对照实验追踪每次决策的代价。
 
+[离线回归 CI](https://github.com/JadeeJacson/token-efficiency-agent/actions/workflows/ci.yml)：Windows × Python 3.11–3.13，全部步骤离线、无需密钥。
+
 [Max 与 Flash 难题对照](docs/models.md) · [第二轮配对实验](docs/paired.md) · [运行实验](docs/lab.md) · [离线检查报告](docs/offline-check.md) · [架构决策 ADR](docs/adr/README.md) · [源码讲解与演示](docs/interview.md) · [路线图](docs/roadmap.md)
 
 ## 从一次失败看项目
@@ -16,18 +18,28 @@
 
 与占位符相比，摘录多用了 37 个字符，保住了关键编号。**这个例子验证的是信息可见性。** 字符数只包括工具正文，固定脚本不会主动补读。真实模型的成功率、Token 用量和账单仍需单独测量。
 
-### 无需 API Key 即可复现
+### 三步跑通（无需 API Key）
 
-在仓库根目录使用 Python 3.11+。运行时第三方依赖只有 httpx。
+Python 3.11+，Windows PowerShell。运行时第三方依赖只有 httpx，以下命令全部离线，不产生任何费用。
 
 ```powershell
-python -m pip install -r requirements.txt
-python -m lab.run --offline --matrix lab/first.toml --only control drop extract --group recall --out eval-runs/recall-demo
-python -m lab.results eval-runs/recall-demo
-python -m evals.run --compare eval-runs/recall-demo/control eval-runs/recall-demo/drop
+git clone https://github.com/JadeeJacson/token-efficiency-agent.git
+cd token-efficiency-agent
+python -m pip install -r requirements.txt pytest
+python -m pytest -q
 ```
 
-这会对同一模板的 8 个输入运行 3 种策略。预期通过数依次为 **8、0、8**。打开 `eval-runs/recall-demo/trials.csv` 查看分项，再按[逐条演示](docs/interview.md)核对日志与终态。重复实验请使用新的输出目录。
+预期 `119 passed`。不需要额外参数——`pytest.ini` 已带 `--basetemp=.pytest-tmp`，Windows 上缺它会让临时目录复用报一片 `PermissionError`。
+
+```powershell
+python -m lab.run --offline --matrix lab/first.toml --only control drop extract --group recall --out eval-runs/quickstart
+python -m lab.results eval-runs/quickstart
+python -m evals.run --compare eval-runs/quickstart/control eval-runs/quickstart/drop
+```
+
+这会对同一模板的 8 个输入运行 3 种策略，预期通过数依次为 **8、0、8**，对比输出把 `drop` 每题标成 `-100%`。打开 `eval-runs/quickstart/trials.csv` 查看分项，再按[逐条演示](docs/interview.md)核对日志与终态。重复实验请使用新的输出目录。
+
+接真实模型时复制 `config.example.toml` 为 `config.toml`，把密钥放进环境变量（`$env:QWEN_API_KEY = "sk-..."`，输入用 `Read-Host -AsSecureString` 不回显），再运行 `python main.py --config config.toml`。配置项与端点见[运行实验](docs/lab.md)。
 
 ## 跑过基础题后，试一次跨模块对照
 
@@ -108,9 +120,9 @@ python main.py --config config.example.toml --profile local
 
 ## 测试和证据
 
+安装与全量回归见[三步跑通](#三步跑通无需-api-key)。此外两条离线自检：
+
 ```powershell
-python -m pip install pytest
-python -m pytest -q
 python -m evals.run --offline
 python -m lab.meta
 ```

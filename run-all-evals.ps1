@@ -1,4 +1,4 @@
-﻿# run-all-evals.ps1 —— 在已加载本机密钥（. .\scripts\use-agent-env.ps1）的终端里一次跑完全部评测
+﻿# run-all-evals.ps1 —— 在已设好 QWEN_API_KEY 的终端里一次跑完全部评测
 #
 # 用法（在仓库根目录，或任意目录直接调用）：
 #   .\run-all-evals.ps1                    # 全量：免费自检 + 真实模型
