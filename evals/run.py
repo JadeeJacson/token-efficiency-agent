@@ -131,6 +131,7 @@ def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     pv.arguments(parser)
     parser.add_argument("--reasoning-effort", help="覆盖服务配置中的思考档位")
+    parser.add_argument("--vary", action="append", help="比较时要求只有指定字段变化，可重复，例如 options.edit")
     parser.add_argument("--compare", type=Path, nargs=2, metavar=("A", "B"))
     parser.add_argument("--suite", choices=["smoke", "dev", "test", "all"], default="smoke")
     parser.add_argument("--tasks", type=Path, default=SUITE)
@@ -154,10 +155,12 @@ def main():
     args = parse_args()
     if args.compare:
         try:
-            compare(*args.compare)
+            compare(*args.compare, vary=args.vary)
         except (ValueError, OSError) as exc:
             raise SystemExit(str(exc))
         return
+    if args.vary:
+        raise SystemExit("--vary 仅用于 --compare")
     if min(args.repeat, args.max_turns, args.max_tokens if args.max_tokens is not None else 1) < 1:
         raise SystemExit("repeat、max-tokens 和 max-turns 必须为正整数")
     tasks = load_cases(args.tasks)

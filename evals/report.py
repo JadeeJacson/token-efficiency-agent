@@ -61,7 +61,21 @@ def show(stats):
     print("  ".join(f"{key} {value:.1%}" for key, value in stats["rates"].items()))
 
 
-def compare(left, right):
+def controls(cfg):
+    """Keep effective settings, flatten nested options and omit display-only labels."""
+    ignored = {"created", "experiment", "tags"}
+    def walk(items, prefix=""):
+        for key, value in items.items():
+            if not prefix and key in ignored:
+                continue
+            if isinstance(value, dict):
+                yield from walk(value, prefix + key + ".")
+            else:
+                yield prefix + key, value
+    return dict(walk(cfg))
+
+
+def compare(left, right, vary=None):
     def read(path):
         return json.loads((path / "report.json").read_text(encoding="utf-8"))
     from .provenance import check_versions
@@ -81,10 +95,15 @@ def compare(left, right):
     if any(a["config"].get(k) != b["config"].get(k) for k in
            ("core_sha", "toolset_sha", "runner_sha", "policy_sha", "environment", "agent_version")):
         print("实现或环境不同，仅作描述性对照，请核对实验变量")
+    left_cfg, right_cfg = controls(a["config"]), controls(b["config"])
+    missing = object()
+    changed = {k for k in left_cfg.keys() | right_cfg.keys()
+               if left_cfg.get(k, missing) != right_cfg.get(k, missing)}
     print("配置差异")
-    for k, v in a["config"].items():
-        if v != b["config"].get(k):
-            print(f"  {k}  {v} → {b['config'].get(k)}")
+    for key in sorted(changed):
+        print(f"  {key}  {left_cfg.get(key)} → {right_cfg.get(key)}")
+    if vary and changed != set(vary):
+        raise ValueError("实际变化与 --vary 声明不符，实际为 " + (", ".join(sorted(changed)) or "无变化"))
     for name, report in ((left, a), (right, b)):
         print(name)
         show(report["summary"])

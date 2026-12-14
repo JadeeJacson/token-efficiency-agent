@@ -62,3 +62,15 @@ def test_numbered_lessons():
     rows = list(pages())
     assert len(rows) == 43
     assert sum(len(items) for path, items in rows if path.parent.name == "01_core") == 40
+
+
+def test_lessons_match_numbered_guide():
+    from pathlib import Path
+    from json import loads
+    root = Path(__file__).resolve().parents[1] / "evals" / "lessons"
+    for key, items in pages():
+        if key.parent.name in ("01_core", "02_probes"):
+            snapshot = loads((root / key).read_text(encoding="utf-8"))
+            assert [r["id"] for r in items] == [r["id"] for r in snapshot]
+        else:
+            assert (root / key.with_suffix(".md")).is_file()

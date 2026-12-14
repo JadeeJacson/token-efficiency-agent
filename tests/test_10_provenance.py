@@ -28,6 +28,11 @@ def test_frozen_inputs_and_comparison(tmp_path, monkeypatch):
         with pytest.raises(ValueError, match=field):
             compare(a, b)
         data["config"][field] = old
+    data["config"]["max_turns"] += 1
+    (b/"report.json").write_text(json.dumps(data), encoding="utf-8")
+    assert compare(a, b, ["max_turns"]) == {}
+    with pytest.raises(ValueError, match="vary"):
+        compare(a, b, ["model"])
     data["trials"][1] = data["trials"][0]
     (b/"report.json").write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(ValueError, match="trial"):
@@ -49,3 +54,16 @@ def test_lab_manifest_and_resume(tmp_path, monkeypatch):
     with pytest.raises(SystemExit):
         lab_run.main()
     assert saved == plan.read_bytes()
+
+
+def test_only_edit_changes(tmp_path, monkeypatch):
+    root = tmp_path / "edit"
+    monkeypatch.setattr(sys, "argv", ["run", "--offline", "--matrix", "lab/first.toml",
+                                      "--only", "control", "patch", "--group", "patch", "--seeds", "4",
+                                      "--order-seed", "42", "--experiment", "edit", "--tag", "win",
+                                      "--dataset-version", "v1", "--grader-version", "v1", "--out", str(root)])
+    lab_run.main()
+    assert len(export(root)) == 8
+    monkeypatch.setattr(sys, "argv", ["run", "--compare", str(root/"control"), str(root/"patch"),
+                                      "--vary", "options.edit"])
+    run.main()

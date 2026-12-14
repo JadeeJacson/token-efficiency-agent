@@ -132,6 +132,7 @@ class Controller:
                 return Response(f"界面偏好已保存到 {self.preferences}")
             return Response(f"主题 {s.theme} · 预设 {s.mode} · 用量 {s.usage}\n"
                             f"工具全文 {s.verbose} · 思考可见 {s.reasoning}\n"
+                            f"CC {s.mascot} · 动画 {s.animation}\n"
                             f"布局 {s.panel} · 观测项 {s.fields or 'off'}\n/settings save 保存这些界面偏好")
         if cmd == "statusline":
             if arg:
@@ -144,6 +145,8 @@ class Controller:
             if arg in ("on", "off", "static"):
                 s.mascot = arg != "off"
                 s.animation = arg == "on"
+            elif arg:
+                raise ValueError("可选 on / off / static / demo")
             return Response(f"CC {s.mascot} · 动画 {s.animation} · /cc on / off / static / demo")
         if cmd == "memory":
             if not hasattr(a, "memory"):

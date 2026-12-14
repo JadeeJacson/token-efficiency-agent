@@ -4,6 +4,8 @@
 
 ![Control Code 琥珀主题](control-code.svg)
 
+[CC 状态、Mini 和 Control 预设、项目记忆](v03.md) · [Scope 概念图](design/cc-scope.webp)
+
 ## 快速上手
 
 在 Windows Terminal 中安装依赖并使用已有配置启动。没有配置时，先按 README 复制示例并设置对应的密钥环境变量。
@@ -125,4 +127,4 @@ stats = monitor.snapshot()
 
 在单个工作线程调用 agent.run，主线程消费事件并刷新视图。kind 包括 turn、reasoning、content、finish、tool、result、diff、ask、usage、info、warn。finish 表示该次模型流结束。usage 在相应工具组结束后发出。原始片段可能包含控制字符，宿主须清洗后再显示。monitor.trace 提供最近任务的结构化事件。执行中避免切换模型、配置或会话。可设置 monitor.cancel 请求取消，处理未决确认，下一次运行前调用 monitor.cancel.clear()。退出时关闭 agent.model.http。
 
-controller.execute 返回带 text 和 action 的 Response。宿主处理 session、copy、clear、exit 等动作，并处理配置或文件错误。界面宿主不得直接将未经用户确认的模型输出解释成控制命令。
+controller.execute 返回带 text 和 action 的 Response。mascot 动作的 text 指定预览效果。宿主处理 session、copy、clear、exit 等动作，并处理配置或文件错误。界面宿主不得直接将未经用户确认的模型输出解释成控制命令。
