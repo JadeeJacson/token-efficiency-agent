@@ -85,6 +85,49 @@ def test_effort_cache_cost():
     p = get_profile({"profiles":{"a":{"base_url":"http://localhost","model":"m","reasoning_effort":"xhigh"}}},"a")
     assert p.reasoning_effort == "xhigh"
     assert "reasoning_effort" not in request("m","off",[],128)
+    assert len(designs("low")["budget"]) == 18
+    free = request("m", "", [], 128)
+    assert free["enable_thinking"] is True and "reasoning_effort" not in free and "thinking_budget" not in free
+    assert designs("low", 512)["compare"]["flash"].budget == 512
+    body = request("m","low",[],128,budget=256)
+    assert body["thinking_budget"] == 256 and "reasoning_effort" not in body
+    assert body["enable_thinking"] is True
+    for arm in designs("low")["budget"].values():
+        sent = request(arm.model, arm.effort, [], 128, arm.budget)
+        assert "reasoning_effort" not in sent
+        assert sent.get("thinking_budget") == arm.budget
+
+
+def test_budget_reaches_live_transport():
+    # 只测 request() 抓不到漏传：预算必须出现在 run_one 实际发出的请求体里。
+    seen = []
+
+    def fake(profile, body):
+        seen.append(body)
+        return Reply(text='{"ids": [], "total": 0, "rows": []}', tool_calls=[], finish_reason="stop",
+                     usage={}, ms=1, first_ms=1)
+
+    arm = Arm("flash", "", budget=320)
+    run_one(make("portfolio", 0), arm, {"flash": Profile("flash", "http://x", "m", "k")}, 8192,
+           transport=fake)
+    assert seen and seen[-1]["thinking_budget"] == 320
+    assert "reasoning_effort" not in seen[-1]
+    plain = []
+    run_one(make("calendar", 0), Arm("flash", "medium"),
+            {"flash": Profile("flash", "http://x", "m", "k")}, 8192,
+            transport=lambda p, b: (plain.append(b),
+                                    Reply(text='{"ids": [], "total": 0, "rows": []}', tool_calls=[],
+                                          finish_reason="stop", usage={}, ms=1, first_ms=1))[1])
+    assert "thinking_budget" not in plain[-1] and plain[-1]["reasoning_effort"] == "medium"
+
+
+def test_cli_rejects_effort_with_budget(tmp_path, monkeypatch):
+    for extra in (("--study", "compare", "--effort", "low", "--budget", "512"),
+                  ("--study", "budget", "--budget", "512"),
+                  ("--study", "budget", "--effort", "low")):
+        monkeypatch.setattr(sys, "argv", ["models", "--out", str(tmp_path / "x"), "--seeds", "1", *extra])
+        with pytest.raises(SystemExit):
+            main()
     for layout in ("stable", "dynamic"):
         a,b = [decision(make("calendar", n),Arm("max",layout=layout))[1]["content"] for n in (0,1)]
         assert (a[:8000] == b[:8000]) == (layout == "stable")
@@ -138,7 +181,7 @@ def test_transport_resume_batch(tmp_path, monkeypatch, study):
     assert len(sent) == n
     summary = load(live/"summary.json")
     assert all(s["passed"] == 1 for s in summary["arms"].values())
-    assert "test-only-key" not in (live/"manifest.json").read_text()
+    assert "test-only-key" not in (live/"manifest.json").read_text(encoding="utf-8")
     if study == "agent":
         assert summary["arms"]["max-both"]["tokens"]["total"] == 300
         assert len(list(live.glob("agent/*/traces/*.jsonl"))) == 6
@@ -150,15 +193,15 @@ def test_transport_resume_batch(tmp_path, monkeypatch, study):
     output = tmp_path/"out.jsonl"
     lines = []
     for path in batch.glob("*.jsonl"):
-        req = json.loads(path.read_text())
+        req = json.loads(path.read_text(encoding="utf-8"))
         data = response(req["body"],dict(content=answer))
         lines.append(json.dumps(dict(custom_id=req["custom_id"],response=dict(status_code=200,body=data))))
-    output.write_text("\n".join(reversed(lines)))
+    output.write_text("\n".join(reversed(lines)), encoding="utf-8")
     assert collect(batch,[output])["arms"]["max"]["success"] == 1
     assert compare(live,batch)["flash"]["delta_pp"] == 0
     with pytest.raises(ValueError):
         collect(batch,[output,output])
-    output.write_text(lines[0])
+    output.write_text(lines[0], encoding="utf-8")
     with pytest.raises(ValueError):
         collect(batch,[output])
 

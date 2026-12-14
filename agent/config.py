@@ -136,10 +136,10 @@ def get_profile(cfg: dict, name: str) -> Profile:
     if not reasoning_effort:
         reasoning_effort = p.get("reasoning_effort", "")
     reasoning_effort = str(reasoning_effort).strip()
-    if reasoning_effort not in {"", "none", "low", "medium", "high", "xhigh"}:
+    if reasoning_effort not in {"", "none", "minimal", "low", "medium", "high", "xhigh", "max"}:
         raise SystemExit(
             f"profile '{name}' 的 reasoning_effort 不合法：{reasoning_effort}。"
-            "可选值：none、low、medium、high、xhigh，或留空。"
+            "可选值：none、minimal、low、medium、high、xhigh、max，或留空。"
         )
 
     for flag in ("enable_thinking", "stream", "include_usage"):

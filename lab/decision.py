@@ -16,17 +16,21 @@ class Arm:
     effort: str = "low"
     helper: str = ""
     layout: str = "stable"
+    budget: int | None = None
 
 
 MODELS = ("flash", "max")
 EFFORTS = ("off", "low", "medium", "xhigh")
+BUDGETS = (64, 128, 256, 512, 1024, 2048, 4096, 8192)
 
 
-def designs(effort):
-    basic = {m: Arm(m, effort) for m in MODELS}
+def designs(effort, budget=None):
+    basic = {m: Arm(m, effort, budget=budget) for m in MODELS}
     result = {
         "compare": basic,
         "thinking": {f"{m}-{e}": Arm(m, e) for m in MODELS for e in EFFORTS},
+        "budget": {f"{m}-b{b}": Arm(m, "", budget=b) for m in MODELS for b in BUDGETS} |
+                  {f"{m}-free": Arm(m, "") for m in MODELS},
         "team": {**basic, **{f"max-{h}": Arm("max", effort, h)
                              for h in ("classify", "compress", "both", "rule")}},
         "cache": {f"{m}-{layout}": Arm(m, effort, layout=layout)
@@ -47,10 +51,14 @@ def decision(task, arm, ledger=None, hint=""):
     return messages(SCHEMA + "仅输出要求的 JSON 对象，无额外字段、解释或代码围栏。", "\n".join(parts))
 
 
-def request(model, effort, msgs, maximum):
-    body = dict(model=model, messages=msgs, max_tokens=maximum, enable_thinking=effort != "off",
-                stream=False)
-    if effort != "off":
+def request(model, effort, msgs, maximum, budget=None):
+    # 端点拒收 reasoning_effort 与 thinking_budget 同时出现，所以后者存在时只发预算。
+    # effort 传空串表示「只开思考、不发任何限制参数」，用于测模型的自然思考量。
+    body = dict(model=model, messages=msgs, max_tokens=maximum,
+                enable_thinking=effort != "off" or budget is not None, stream=False)
+    if budget is not None:
+        body["thinking_budget"] = budget
+    elif effort not in ("off", ""):
         body["reasoning_effort"] = effort
     return body
 
@@ -58,6 +66,7 @@ def request(model, effort, msgs, maximum):
 def send(profile, body):
     client = ModelClient.from_profile(profile, stream=False, thinking=body["enable_thinking"],
                                       reasoning_effort=body.get("reasoning_effort", ""),
+                                      thinking_budget=body.get("thinking_budget"),
                                       max_tokens=body["max_tokens"], max_retries=1, timeout=240)
     try:
         return client.chat(body["messages"], [])
@@ -113,7 +122,7 @@ def run_agent(task, arm, profile, maximum, folder, calls, number):
         model = profile.model
 
         def chat(self, messages, tools):
-            body = request(self.model, arm.effort, messages, maximum)
+            body = request(self.model, arm.effort, messages, maximum, arm.budget)
             body["tools"] = tools
             then = time.perf_counter()
             reply = client.chat(messages, tools)
@@ -135,8 +144,8 @@ def run_one(task, arm, profiles, maximum, transport=send, agent_folder=None, num
     start = time.perf_counter()
     calls, diagnostics = [], {}
 
-    def call(role, key, effort, msgs, cap):
-        body = request(profiles[key].model, effort, msgs, cap)
+    def call(role, key, effort, msgs, cap, budget=None):
+        body = request(profiles[key].model, effort, msgs, cap, budget)
         then = time.perf_counter()
         reply = transport(profiles[key], body)
         calls.append(record(role, key, body, reply, elapsed(then)))
@@ -172,7 +181,7 @@ def run_one(task, arm, profiles, maximum, transport=send, agent_folder=None, num
             reason = ",".join(k for k, v in result["checks"].items() if not v)
             return dict(calls=calls, diagnostics=diagnostics, passed=result["passed"],
                         reason=reason, error=result["error"], ms=elapsed(start), agent=result)
-        reply = call("decide", arm.model, arm.effort, decision(task, arm, ledger, hint), maximum)
+        reply = call("decide", arm.model, arm.effort, decision(task, arm, ledger, hint), maximum, arm.budget)
         passed, reason = grade(task, reply)
         error = None
     except (RuntimeError, ValueError, KeyError, IndexError, TypeError) as exc:

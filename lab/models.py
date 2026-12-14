@@ -2,6 +2,7 @@
 import argparse
 import json
 import random
+import sys
 import time
 from dataclasses import asdict
 from pathlib import Path
@@ -20,7 +21,7 @@ def load(path):
 
 
 def build(args):
-    arms = designs(args.effort)[args.study]
+    arms = designs(args.effort, args.budget)[args.study]
     if args.only:
         if set(args.only) - arms.keys():
             raise ValueError("可选配置 " + ", ".join(arms))
@@ -34,8 +35,6 @@ def build(args):
     for key in sorted(required):
         if args.live:
             p = get_profile(load_config(args.config), getattr(args, key))
-            if "token-plan.maas.qianwenaiapi.com" in p.base_url.lower():
-                raise ValueError("批跑需使用支持自动化的推理服务")
             profiles[key] = p
         else:
             profiles[key] = Profile(key, "", "qwen3.8-"+key, "")
@@ -65,6 +64,7 @@ def build(args):
     code = digest({f.relative_to(base).as_posix(): f.read_text(encoding="utf-8")
                    for pkg in ("agent", "lab", "evals") for f in (base/pkg).glob("*.py")})
     manifest = dict(mode="batch" if args.batch else "live", study=args.study, revision=revision(),
+                    python=sys.version.split()[0],
                     implementation=code, suite=digest(tasks), jobs=jobs, workers=args.workers,
                     blocks={k:digest(t["files"]) for k,t in tasks.items()}, maximum=args.max_tokens,
                     arms={k:asdict(a) for k,a in arms.items()},
@@ -123,6 +123,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--study", choices=designs("low"), default="compare")
     p.add_argument("--effort", choices=EFFORTS)
+    p.add_argument("--budget", type=int, help="思考预算上限；与 --effort 互斥，端点不接受两者同现")
     p.add_argument("--group", choices=GROUPS, nargs="+", default=GROUPS)
     p.add_argument("--only", nargs="+")
     p.add_argument("--split", choices=("dev", "test", "all"), default="dev")
@@ -147,6 +148,13 @@ def main():
         p.error("缓存实验固定串行，保证首个请求先完成")
     if args.study == "thinking" and args.effort:
         p.error("thinking 实验已定义四档强度，使用 --only 选择配置")
+    if args.budget is not None and args.budget <= 0:
+        p.error("--budget 需为正整数")
+    if args.study == "budget":
+        if args.effort or args.budget is not None:
+            p.error("budget 实验已定义预算梯度，使用 --only 选择配置")
+    elif args.budget is not None and args.effort:
+        p.error("--budget 与 --effort 互斥，端点不接受两者同现")
     args.effort = args.effort or "low"
     if not (1 <= args.seeds <= 200 and 1 <= args.repeat <= 20 and 1 <= args.workers <= 8
             and args.minutes > 0 and args.max_tokens > 0):

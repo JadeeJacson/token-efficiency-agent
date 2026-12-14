@@ -15,7 +15,7 @@ def requests(manifest, tasks):
     for uid, job in manifest["jobs"].items():
         arm = Arm(**manifest["arms"][job["arm"]])
         model = manifest["profiles"][arm.model]["model"]
-        body = request(model, arm.effort, decision(tasks[job["id"]], arm), manifest["maximum"])
+        body = request(model, arm.effort, decision(tasks[job["id"]], arm), manifest["maximum"], arm.budget)
         yield job, dict(custom_id=uid+"-"+digest(body)[:20], method="POST",
                         url="/v1/chat/completions", body=body)
 

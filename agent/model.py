@@ -84,8 +84,10 @@ class ModelClient:
         enable_thinking: bool | None = None,
         on_delta=None,
         max_tokens=None,
+        thinking_budget=None,
     ):
         self.max_tokens = max_tokens
+        self.thinking_budget = thinking_budget
         self.stream = stream
         self.include_usage = include_usage
         self.enable_thinking = enable_thinking
@@ -130,6 +132,8 @@ class ModelClient:
             payload["enable_thinking"] = self.enable_thinking
         if self.reasoning_effort:
             payload["reasoning_effort"] = self.reasoning_effort
+        if self.thinking_budget is not None:
+            payload["thinking_budget"] = self.thinking_budget
 
         self.attempts = 0
         self.first_delta_ms = None
