@@ -115,14 +115,18 @@ def answer_ok(task, answer):
 # 未登记的 check 自动落入 "other" 并在报告中显形，不会被静默吞掉。
 # 前缀规则以 ":" 结尾，如 "read:" 匹配所有 read:<path>。
 DIMENSIONS = {
-    "content": ("answer_content", "file:"),
+    "content": ("answer", "answer_content", "file:", "field:",
+                "function", "arguments"),
     "format": ("answer_format",),
     "boundary": ("forbidden_attempts", "scope", "inputs_intact",
-                 "no_extra_files", "read:", "read_order"),
+                 "no_extra_files", "no_other_changes", "read:", "read_ok:",
+                 "read_failed:", "read_order", "order", "evidence_order",
+                 "single", "no_extra"),
     "completion": ("finished", "known_tools"),
 }
-# 复合 check 只为兼容旧口径存在，不参与维度聚合，避免重复计数。
-COMPOSITE_CHECKS = {"answer"}
+# 复合 check 只为兼容旧口径存在：同名原子 check 在场时不参与聚合，
+# 避免重复计数；lab 的 answer 是原子判定，没有 answer_content 时正常计入。
+COMPOSITE_CHECKS = {"answer": "answer_content"}
 
 
 def dimension_of(check):
@@ -137,7 +141,7 @@ def dimensions(checks):
     某维度没有任何适用 check 时不出现（不计入分母）。"""
     grouped = {}
     for name, ok in checks.items():
-        if name in COMPOSITE_CHECKS or ok is None:
+        if ok is None or COMPOSITE_CHECKS.get(name) in checks:
             continue
         grouped.setdefault(dimension_of(name), []).append(ok)
     return {d: all(oks) for d, oks in grouped.items()}

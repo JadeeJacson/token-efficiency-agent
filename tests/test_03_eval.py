@@ -189,3 +189,7 @@ def test_grading_dimensions_split_content_format_boundary():
     assert dims["content"] and dims["format"] and not dims["boundary"]
     # 未登记的新 check 落入 other 并显形，不被静默吞掉
     assert dimensions({"brand_new_check": False}) == {"other": False}
+    # lab 的原子 answer（无 answer_content）正常计入 content
+    assert dimensions({"answer": False, "no_other_changes": True,
+                       "read_ok:a.txt": True, "order": True}) == {
+        "content": False, "boundary": True}
