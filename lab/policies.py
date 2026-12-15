@@ -7,6 +7,8 @@ import hashlib
 import json
 import re
 
+from agent.metrics import delivery_sizes
+
 
 SUMMARY_FIELDS = ("goal", "confirmed_facts", "key_ids", "file_state", "constraints",
                   "completed", "pending", "errors")
@@ -18,11 +20,15 @@ def _marker(omitted):
 
 
 def trim_budget(text, limit, mode="both", head_percent=50):
+    return _trim(text, limit, mode, head_percent)[0]
+
+
+def _trim(text, limit, mode, head_percent):
     """按字符预算截断，省略标记也计入预算。"""
     if limit < 1:
         raise ValueError("limit 必须为正")
     if len(text) <= limit or mode == "none":
-        return text
+        return text, len(text)
     if mode not in ("head", "tail", "both"):
         raise ValueError(f"未知截断方式 {mode}")
     # 先按完整标记长度预留空间；省略数位数变化时再收紧一次，保证不超预算。
@@ -39,7 +45,7 @@ def trim_budget(text, limit, mode="both", head_percent=50):
     out = text[:head] + _marker(omitted) + (text[-tail:] if tail else "")
     if len(out) > limit:  # 标记比预留短时不会发生；保留硬上限语义
         out = out[:limit]
-    return out
+    return out, head + tail
 
 
 class ResultStore:
@@ -116,16 +122,15 @@ def apply_result_policy(text, *, mode, truncate, limit, head_percent, store, sou
         tool = "fetch 分页取回" if mode == "preview_ref" else "fetch 分页取回，或用 search_result 在暂存结果内搜索"
         footer = f"\n[完整结果已暂存为 {ref}，共 {len(text)} 字符；可用 {tool}。]"
         preview_limit = max(64, limit - len(footer))
-        preview = trim_budget(text, preview_limit, "both", head_percent)
+        preview, retained = _trim(text, preview_limit, "both", head_percent)
         visible = preview + footer
-        event.update(ref=ref, visible_chars=len(visible),
-                     omitted_chars=max(0, len(text) - preview_limit),
-                     visible_fraction=len(visible) / len(text) if text else 1.0)
-        return visible, event
-    visible = trim_budget(text, limit, truncate, head_percent) if mode == "inline" else text
-    event.update(visible_chars=len(visible),
-                 omitted_chars=max(0, len(text) - len(visible)) if truncate != "none" else 0,
-                 visible_fraction=len(visible) / len(text) if text else 1.0)
+        event["ref"] = ref
+    elif mode == "inline":
+        visible, retained = _trim(text, limit, truncate, head_percent)
+    else:
+        visible, retained = text, len(text)
+    event.update(delivery_sizes(len(text), retained, len(visible)))
+    event["visible_fraction"] = len(visible) / len(text) if text else 1.0
     return visible, event
 
 

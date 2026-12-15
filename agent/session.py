@@ -8,9 +8,8 @@ session.py —— 会话持久化：把对话存成 JSONL 文件，支持断点�
      而大 JSON 要整个重写，写一半崩了整个文件就废了；
   2. 人可以直接 tail -f 看实时日志，调试友好。
 
-设计决策（面试可讲）：存「模型看到的」而不是「原始发生的」。
-bash 输出 100KB 时存截断后的 8KB——因为 JSONL 的使命是【可复现】：
-重新加载 = 精确重建下一次的请求上下文。存全文会让「重放」和「实际」不一致。
+日志保留工具交付给会话的文本。构造下一次请求时仍可能裁剪或加入提示。
+恢复仅生成内存视图，不重放工具，不将合成结果写回原始日志。
 """
 
 import json
@@ -41,11 +40,12 @@ class Session:
             stamp = datetime.now().strftime("%Y-%m-%d_%H%M%S")
             self.path = self.dir / f"{stamp}_{uuid4().hex[:10]}.jsonl"
 
-        # messages 是「发给模型 API 的完整消息列表」的内存副本。
-        # 它是 agent 的全部状态——循环每一轮都基于它构造请求。
+        # messages 保存会话历史，模型请求另行组装。
         self.messages: list[dict] = []
 
         self.run_id = None
+        self._needs_newline = False
+        self.write_failed = False
         if resume_path:
             self._load()
 
@@ -58,16 +58,25 @@ class Session:
         # JSONL 日志必须用 "a"——每次只写新增的一行，历史永不重写。
         if self.run_id:
             event = {**event, "run_id": self.run_id}
-        with open(self.path, "a", encoding="utf-8") as f:
-            # ensure_ascii=False 让中文按原样写入而不是 \\uXXXX 转义，
-            # 文件人能直接读；indent 不写 = 压缩成一行（JSONL 要求一行一条）
-            f.write(json.dumps(event, ensure_ascii=False) + "\n")
+        if self.write_failed:
+            raise RuntimeError("会话写入失败，请重新加载并核实最后一次操作")
+        # 若最后一行没有换行（包括半个 UTF-8 字符），隔开后再追加。
+        prefix = "\n" if self._needs_newline else ""
+        data = (prefix + json.dumps(event, ensure_ascii=False) + "\n").encode("utf-8")
+        self.write_failed = True
+        with self.path.open("ab") as f:
+            f.write(data)
+        self._needs_newline = False
+        self.write_failed = False
+
+    def _log_message(self, msg):
+        self._append({"t": msg["role"], "msg": msg})
+        self.messages.append(msg)
 
     def log_user(self, text: str):
         """记录用户输入。"""
         msg = {"role": "user", "content": text}
-        self.messages.append(msg)
-        self._append({"t": "user", "msg": msg})
+        self._log_message(msg)
 
     def log_assistant(self, text: str, tool_calls_raw: list = None):
         """
@@ -78,18 +87,16 @@ class Session:
         msg = {"role": "assistant", "content": text or ""}
         if tool_calls_raw:
             msg["tool_calls"] = tool_calls_raw
-        self.messages.append(msg)
-        self._append({"t": "assistant", "msg": msg})
+        self._log_message(msg)
 
     def log_tool(self, call_id: str, result: str):
         """
-        记录工具执行结果（已截断的版本，即模型实际看到的）。
+        记录工具执行结果（交付版，可能在下一次组装时被裁剪）。
         role=tool + tool_call_id 是 OpenAI 协议规定的回传格式：
         模型靠 tool_call_id 把结果和自己发起的那次调用配对。
         """
         msg = {"role": "tool", "tool_call_id": call_id, "content": result}
-        self.messages.append(msg)
-        self._append({"t": "tool", "msg": msg})
+        self._log_message(msg)
 
     def log_meta(self, **info):
         """
@@ -104,58 +111,66 @@ class Session:
     # ---- 读：断点恢复 -----------------------------------------------------
 
     def _load(self):
-        """
-        从 JSONL 文件重建 messages 列表。
-
-        关键的边界情况：上次程序崩在「模型已发出 tool_call、工具还没执行完」
-        ——文件里就有 assistant(带tool_calls) 却没有配对的 tool 结果。
-        直接把这个历史发给 API 会报 400（协议要求每个 tool_call 必须有回音）。
-        解法：给每个孤儿 tool_call 补一条合成结果 "interrupted"。
-        这 10 行代码处理了 90% 的崩溃恢复场景。
-        """
-        events = []
-        with open(self.path, encoding="utf-8") as f:
-            for line_no, line in enumerate(f, start=1):
-                line = line.strip()  # 去掉行尾换行和空白
-                if not line:
-                    continue  # 跳过空行
+        """逐行解码，避免残缺 UTF-8 让先前完整记录也无法恢复。"""
+        with self.path.open("rb") as f:
+            for line_no, line in enumerate(f, 1):
+                self._needs_newline = not line.endswith(b"\n")
+                if not line.strip():
+                    continue
                 try:
-                    events.append(json.loads(line))
-                except json.JSONDecodeError:
-                    # 最后一行可能是崩溃时写了一半的残缺 JSON——跳过并警告，
-                    # 不能因为一行坏数据让整个恢复失败
-                    print(f"  [警告] 会话文件第 {line_no} 行不是合法 JSON，已跳过")
+                    event = json.loads(line.decode("utf-8"))
+                    if not isinstance(event, dict):
+                        raise ValueError
+                    role = event.get("t")
+                    if role == "meta":
+                        continue
+                    msg = event.get("msg")
+                    if (role not in ("user", "assistant", "tool") or not isinstance(msg, dict)
+                            or msg.get("role") != role or not isinstance(msg.get("content"), str)):
+                        raise ValueError
+                    if role == "tool" and not isinstance(msg.get("tool_call_id"), str):
+                        raise ValueError
+                    if "tool_calls" in msg:
+                        calls = msg["tool_calls"]
+                        if role != "assistant" or not isinstance(calls, list):
+                            raise ValueError
+                        for tc in calls:
+                            fn = tc["function"]
+                            if (tc.get("type") != "function" or not isinstance(fn, dict)
+                                    or not isinstance(fn.get("name"), str) or not fn["name"]
+                                    or not isinstance(fn.get("arguments"), str)):
+                                raise ValueError
+                        ids = [tc["id"] for tc in calls]
+                        if not all(isinstance(i, str) and i for i in ids) or len(set(ids)) != len(ids):
+                            raise ValueError
+                    self.messages.append(msg)
+                except (ValueError, TypeError, KeyError):
+                    print(f"  [警告] 会话第 {line_no} 行损坏，保留原文并跳过")
+        self.repair_pairs()
 
-        self.messages = []
-        for ev in events:
-            if ev.get("t") in ("user", "assistant", "tool"):
-                self.messages.append(ev["msg"])
-            # t == "meta" 的事件不进 messages（它不是对话内容）
+    def repair_pairs(self):
+        """调用 ID 仅在所属 assistant 批次内有效。合成结果仅用于下一次请求。"""
+        view, pending = [], {}
 
-        self._heal_orphan_tool_calls()
+        def finish_batch():
+            for call_id in pending:
+                view.append({"role": "tool", "tool_call_id": call_id,
+                             "content": "[interrupted: 上次会话在此中断，结果未知，请先核实，勿自动重试]"})
+            pending.clear()
 
-    def _heal_orphan_tool_calls(self):
-        """给没有配对的 tool_call 补合成结果（见 _load 的注释）。"""
-        # 第一步：收集所有已经有结果的 call_id
-        answered = {
-            m["tool_call_id"] for m in self.messages if m.get("role") == "tool"
-        }
-        # ---- 高级特性讲解：集合推导式 {x for ...} -------------------------
-        # 和列表推导式同款语法，产出 set（集合）。集合查重/查存在是 O(1)，
-        # 比列表的 in（O(n)）快，这里用它做「哪些 call_id 已被回答」的索引。
-
-        # 第二步：找出 assistant 消息里没被回答的 tool_call，逐个补结果
-        for m in self.messages:
-            if m.get("role") == "assistant" and m.get("tool_calls"):
-                for tc in m["tool_calls"]:
-                    if tc["id"] not in answered:
-                        self.messages.append({
-                            "role": "tool",
-                            "tool_call_id": tc["id"],
-                            "content": "[interrupted: 上次会话在此中断，结果未知]",
-                        })
-                        # 合成的修复事件也写回文件，保证下次加载状态一致
-                        self._append({"t": "tool", "msg": self.messages[-1]})
+        for msg in self.messages:
+            if msg["role"] == "tool":
+                key = msg["tool_call_id"]
+                if key not in pending:
+                    print("  [警告] 忽略重复或无法配对的工具结果")
+                    continue
+                del pending[key]
+            else:
+                finish_batch()
+                pending.update((tc["id"], None) for tc in msg.get("tool_calls", []))
+            view.append(msg)
+        finish_batch()
+        self.messages = view
 
     # ---- 杂项 -------------------------------------------------------------
 

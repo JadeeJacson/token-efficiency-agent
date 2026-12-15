@@ -12,7 +12,7 @@ from time import perf_counter
 
 from agent.capabilities import replace_unique
 from agent.loop import Agent
-from agent.metrics import elapsed
+from agent.metrics import delivery_sizes, elapsed
 from agent.policy import Policy
 from agent.tools import ToolContext
 from evals.tasks import valid_name
@@ -143,7 +143,7 @@ class Experiment(Agent):
             self.context_policy = ContextPolicy(
                 mode=cfg.compression, budget=cfg.budget, trigger=cfg.trigger,
                 keep_recent=cfg.keep_recent, summary_limit=cfg.summary_limit,
-                store=self.store, summarizer=self._summarize)
+                store=self.store, summarizer=self._summarize_history)
         self.allowed = set(task.get("writable", []))
         self.blocked = set(task.get("protected", []))
         self.faults = dict(task.get("faults", {}))
@@ -200,7 +200,12 @@ class Experiment(Agent):
             {"name": tool.name, "description": tool.description, "params": tool.params},
             ensure_ascii=False)) for tool in self.tools.values())
 
-    def _summarize(self, prompt):
+    def _limits(self):
+        return dict(result=self.cfg.result, truncate=self.cfg.truncate, limit=self.cfg.limit,
+                    head_percent=self.cfg.head_percent, compression=self.cfg.compression,
+                    budget=self.cfg.budget, keep_recent=self.cfg.keep_recent)
+
+    def _summarize_history(self, prompt):
         start = perf_counter()
         reply = self.model.chat(
             [{"role": "system", "content": "你负责压缩 agent 历史，只输出要求的 JSON。"},
@@ -238,11 +243,14 @@ class Experiment(Agent):
         generated = [e for e in context if e.get("action") == "generate"]
         return dict(
             schema_chars=self.schema_chars,
+            result_metrics_version=2,
             result_events=len(self.result_events),
+            result_retained_chars=sum(e["retained_chars"] for e in self.result_events),
+            result_metadata_chars=sum(e["metadata_chars"] for e in self.result_events),
             result_original_chars=sum(e["original_chars"] for e in self.result_events),
             result_visible_chars=sum(e["visible_chars"] for e in self.result_events),
             result_omitted_chars=sum(e["omitted_chars"] for e in self.result_events),
-            preview_refs=sum(bool(e.get("ref")) for e in self.result_events),
+            preview_refs=sum(bool(e.get("ref")) and e["mode"].startswith("preview") for e in self.result_events),
             fetch_calls=sum(e["tool"] == "fetch" for e in self.recovery_events),
             fetch_success=sum(e["tool"] == "fetch" and e.get("found") for e in self.recovery_events),
             search_calls=sum(e["tool"] == "search_result" for e in self.recovery_events),
@@ -376,40 +384,47 @@ class Experiment(Agent):
                 self.read_sequence.append(path)
                 self.read_failed.append(path)
                 return "Error: 二次读取仍然失败"
-        output = self.invoke(key, args)
+        output = self.invoke(key, args, turn=turn, call_id=tc.id)
         if key == "read" and output and not output.startswith("Error:"):
             self.read_sequence.append(path)
             self.read_ok.append(path)
         self.pending = self.hook("after_tool") or self.pending
         if key not in ("read", "find", "reader") or output.startswith("Error:"):
             return output
-        if self.cfg.result in ("preview_ref", "preview_ref_search"):
+        visible, event = self._deliver(output, path or key)
+        event.update(turn=turn, call_id=tc.id, name=tc.name)
+        self.result_events.append(event)
+        self.session.log_meta(event="result_policy", **event)
+        return visible
+
+    def _deliver(self, output, source):
+        """各路径统一记账，保留旧版 50% 截断将省略标记算在预算外的行为。"""
+        cfg = self.cfg
+        preview = cfg.result in ("preview_ref", "preview_ref_search")
+        if preview or (cfg.result == "inline" and cfg.truncate != "none" and cfg.head_percent != 50):
             visible, event = apply_result_policy(
-                output, mode=self.cfg.result, truncate=self.cfg.truncate,
-                limit=self.cfg.limit, head_percent=self.cfg.head_percent,
-                store=self.store, source=path or key)
-            self.result_events.append(event)
-            self.session.log_meta(event="result_policy", turn=turn, **event)
+                output, mode=cfg.result, truncate=cfg.truncate, limit=cfg.limit,
+                head_percent=cfg.head_percent, store=self.store, source=source)
             if event.get("ref"):
                 self.hits["offload"] += 1
-                self.hits[self.cfg.result] += 1
-            return visible
-        if self.cfg.result == "file" and len(output) > self.cfg.limit:
-            ref = self.store.put(output, path or key)
-            self.hits["offload"] += 1
-            return f"已暂存到虚拟结果文件 {ref}，共 {len(output)} 字符，请用 fetch 分页读取。"
-        if self.cfg.truncate == "none":
-            return output
-        if self.cfg.head_percent != 50:
-            visible, event = apply_result_policy(
-                output, mode="inline", truncate=self.cfg.truncate, limit=self.cfg.limit,
-                head_percent=self.cfg.head_percent, store=self.store, source=path or key)
-            self.result_events.append(event)
-            self.session.log_meta(event="result_policy", turn=turn, **event)
-            return visible
-        return trim(output, self.cfg.limit, self.cfg.truncate)
+                self.hits[cfg.result] += 1
+            return visible, event
 
-    def invoke(self, key, a):
+        ref = None
+        if cfg.result == "file" and len(output) > cfg.limit:
+            ref = self.store.put(output, source)
+            self.hits["offload"] += 1
+            visible = f"已暂存到虚拟结果文件 {ref}，共 {len(output)} 字符，请用 fetch 分页读取。"
+            retained = 0
+        elif cfg.truncate == "none":
+            visible, retained = output, len(output)
+        else:
+            visible = trim(output, cfg.limit, cfg.truncate)
+            retained = min(len(output), cfg.limit)
+        return visible, dict(mode=cfg.result, truncate=cfg.truncate, source=source,
+                             limit=cfg.limit, ref=ref, **delivery_sizes(len(output), retained, len(visible)))
+
+    def invoke(self, key, a, *, turn=None, call_id=None):
         path = a.get("path")
         if key == "discover":
             options = {f"{n} {t.description}": n for n,t in self.catalog.items() if n != key}
@@ -420,24 +435,24 @@ class Experiment(Agent):
         if key == "plan":
             self.plan = a["content"][:1000]
             return "计划板已更新"
-        if key == "fetch":
-            if self.cfg.result == "file" and self.cfg.compression != "summary_ref":
-                if path not in self.refs:
-                    return "Error: 无此暂存结果"
+        if key in ("fetch", "search_result"):
+            if key == "search_result":
+                text, event = self.store.search(path, a["query"], self.cfg.limit)
+                event["query"] = a["query"]
+            elif self.cfg.result == "file" and self.cfg.compression != "summary_ref":
+                # 历史 file 路径直接返回切片，不添加分页头。
                 start = a.get("offset", 0)
-                return self.refs[path][start:start+self.cfg.limit]
-            text, event = self.store.fetch(path, a.get("offset", 0), self.cfg.limit)
-            event = {"tool": "fetch", "ref": path, **event}
+                found = path in self.refs
+                text = self.refs[path][start:start+self.cfg.limit] if found else "Error: 无此暂存结果"
+                event = dict(found=found, offset=start, returned_chars=len(text) if found else 0,
+                             header_chars=0)
+            else:
+                text, event = self.store.fetch(path, a.get("offset", 0), self.cfg.limit)
+            event.update(tool=key, ref=path, turn=turn, call_id=call_id)
             self.recovery_events.append(event)
             self.session.log_meta(event="recovery", **event)
-            self.hits["fetch_success" if event["found"] else "fetch_missing"] += 1
-            return text
-        if key == "search_result":
-            text, event = self.store.search(path, a["query"], self.cfg.limit)
-            event = {"tool": "search_result", "ref": path, "query": a["query"], **event}
-            self.recovery_events.append(event)
-            self.session.log_meta(event="recovery", **event)
-            self.hits["search_success" if event["found"] else "search_missing"] += 1
+            prefix = "fetch" if key == "fetch" else "search"
+            self.hits[prefix + ("_success" if event["found"] else "_missing")] += 1
             return text
         if key == "write":
             self.files[path] = a["content"]

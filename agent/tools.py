@@ -15,9 +15,11 @@ tools.py —— 工具定义：agent 的「手和脚」
 """
 
 import subprocess  # 标准库：执行外部命令（bash）
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
+
+from .metrics import delivery_sizes
 
 # 单条工具输出的最大字符数。超过就「砍中间、留头尾」。
 # 为什么必须有这个：模型上下文窗口有限，一条 100KB 的命令输出
@@ -40,12 +42,28 @@ class ToolContext:
     confirm: Callable[[str], bool]         # 问用户 y/n 的函数，由 CLI 注入
     timeout: int = 60                      # bash 命令超时秒数
 
+    output_chars: int = MAX_OUTPUT_CHARS
+    delivery: dict | None = field(default=None, init=False, repr=False)
+
     # ---- 高级特性讲解：Callable[[str], bool] ------------------------------
     # 类型注解里的 Callable 描述「一个函数长什么样」：
     # Callable[[参数类型们], 返回类型]。
     # Callable[[str], bool] = 接收一个字符串、返回布尔值的函数。
     # 这里 confirm 字段存的不是调用结果，而是【函数本身】——
     # Python 里函数是「一等公民」，可以像变量一样赋值、传参。
+
+    def __post_init__(self):
+        if type(self.output_chars) is not int or self.output_chars < 1:
+            raise ValueError("output_chars 需要正整数")
+
+    def deliver(self, text: str, *, exit_code=None) -> str:
+        """只记录本次调用的大小和原生执行信号。保持工具字符串返回协议。"""
+        result = truncate(text, self.output_chars)
+        retained = min(len(text), self.output_chars)
+        self.delivery = dict(mode="inline", limit=self.output_chars, exit_code=exit_code,
+                             status="ok" if exit_code in (None, 0) else "error",
+                             **delivery_sizes(len(text), retained, len(result)))
+        return result
 
 
 # ---- 截断函数：所有工具输出共用 -----------------------------------------
@@ -173,7 +191,7 @@ class BashTool(Tool):
         if stderr:
             parts.append(f"[stderr]\n{stderr}")
         parts.append(f"[exit code: {result.returncode}]")
-        return truncate("\n".join(parts))
+        return ctx.deliver("\n".join(parts), exit_code=result.returncode)
 
 
 # ---- 工具二：read（读文本文件）-------------------------------------------
@@ -234,7 +252,7 @@ class ReadTool(Tool):
         total = len(lines)
         end = offset - 1 + len(selected)
         footer = f"\n[显示第 {offset}-{end} 行 / 共 {total} 行]"
-        return truncate(numbered + footer)
+        return ctx.deliver(numbered + footer)
 
 
 # ---- 工具三：write（写文件）----------------------------------------------

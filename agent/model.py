@@ -15,6 +15,7 @@ model.py —— 模型客户端（整个项目里「智能」的唯一来源）
 3. 流式增量只用于展示，整轮成功后才向主循环提交工具调用。
 """
 
+import logging
 import json  # 标准库：JSON 序列化/反序列化
 import time  # 标准库：重试之间的睡眠
 from dataclasses import dataclass, field
@@ -143,7 +144,10 @@ class ModelClient:
             if text and self.first_delta_ms is None:
                 self.first_delta_ms = round((time.perf_counter() - start) * 1000)
             if self.on_delta and text and kind != "tool":
-                self.on_delta(kind, text)
+                try:
+                    self.on_delta(kind, text)
+                except Exception as exc:
+                    logging.getLogger(__name__).warning("流式展示失败 (%s)", type(exc).__name__)
 
         for attempt in range(self.max_retries):
             self.attempts += 1

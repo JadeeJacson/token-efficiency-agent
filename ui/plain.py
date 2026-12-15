@@ -36,7 +36,7 @@ class TerminalUI(Monitor):
 def confirm(_):
     try:
         return input("允许执行吗？[y/N] ").strip().lower() in {"y", "yes"}
-    except (KeyboardInterrupt, EOFError):
+    except EOFError:
         return False
 
 

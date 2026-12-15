@@ -1,4 +1,5 @@
 """终端和评测报告共用计量口径。缺失的用量不补零。"""
+import json
 from time import perf_counter
 
 
@@ -33,3 +34,21 @@ def sums(rows):
     return {key: sum(row[key] for row in rows)
             if rows and all(row[key] is not None for row in rows) else None
             for key in tokens({})}
+
+
+def request_sizes(messages, schema):
+    """与上下文软预算同口径。按请求顺序保留每次出现，跨轮复用 ID 也不合并。"""
+    def size(obj):
+        return len(json.dumps(obj, ensure_ascii=False))
+
+    return dict(message_chars=sum(map(size, messages)), schema_chars=size(schema) if schema else 0,
+                tool_messages=[dict(index=i, call_id=m["tool_call_id"],
+                                    request_visible_chars=len(m["content"]))
+                               for i, m in enumerate(messages) if m["role"] == "tool"])
+
+
+def delivery_sizes(original, retained, delivered):
+    """原文按工具生成的字符串计算。省略标记、暂存说明等计入新增开销。"""
+    return dict(original_chars=original, retained_chars=retained, omitted_chars=original-retained,
+                metadata_chars=delivered-retained, delivered_chars=delivered,
+                visible_chars=delivered, measurement_status="measured")

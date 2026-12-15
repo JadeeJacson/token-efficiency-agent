@@ -12,12 +12,12 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 from uuid import uuid4
 
-from agent.config import get_profile, load_config
-from agent.loop import Agent
+from agent.config import add_budget_arguments, get_profile, load_config
+from agent.loop import Agent, MAX_CONTEXT_CHARS
 from agent.metrics import elapsed, sums, tokens
 from agent.model import ModelClient, Reply, ToolCall
 from agent.session import Session
-from agent.tools import ReadTool, ToolContext, WriteTool
+from agent.tools import MAX_OUTPUT_CHARS, ReadTool, ToolContext, WriteTool
 from . import provenance as pv
 from .report import compare, show, summary
 from .tasks import FixturePolicy, PROMPT, SUITE, grade, load_cases
@@ -58,7 +58,8 @@ class ScriptedModel:
         return Reply("", [ToolCall("w", "write", {"path": "sum.txt", "content": str(total)})])
 
 
-def trial(model, task, number, out, max_turns=8, repeat_warning=True):
+def trial(model, task, number, out, max_turns=8, repeat_warning=True, *,
+          context_chars=MAX_CONTEXT_CHARS, keep_recent=6, output_chars=MAX_OUTPUT_CHARS):
     policy = FixturePolicy(task["files"])
     session = Session(out / "traces")
     start = perf_counter()
@@ -67,7 +68,8 @@ def trial(model, task, number, out, max_turns=8, repeat_warning=True):
         root = Path(tmp)
         for name, text in task["files"].items():
             (root / name).write_text(text, encoding="utf-8")
-        agent = Agent(model, session, policy, ToolContext(root, lambda _: False),
+        agent = Agent(model, session, policy, ToolContext(root, lambda _: False, output_chars=output_chars),
+                      context_chars=context_chars, keep_recent=keep_recent,
                       max_turns=max_turns, repeat_warning=repeat_warning, system_prompt=PROMPT)
         agent.register(FixtureRead())
         agent.register(FixtureWrite())
@@ -138,6 +140,7 @@ def parse_args():
     parser.add_argument("--id", action="append", help="指定题号，可重复，覆盖 --suite")
     parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--max-tokens", type=int, help="每轮请求的生成上限，默认不发送")
+    add_budget_arguments(parser)
     parser.add_argument("--max-turns", type=int, default=8)
     parser.add_argument("--repeat-warning", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--thinking", action=argparse.BooleanOptionalAction)
@@ -163,6 +166,9 @@ def main():
         raise SystemExit("--vary 仅用于 --compare")
     if min(args.repeat, args.max_turns, args.max_tokens if args.max_tokens is not None else 1) < 1:
         raise SystemExit("repeat、max-tokens 和 max-turns 必须为正整数")
+    if min(args.context_chars, args.output_chars) < 1 or args.keep_recent < 0:
+        raise SystemExit("字符预算必须为正，keep-recent 不能为负")
+    limits = dict(context_chars=args.context_chars, keep_recent=args.keep_recent, output_chars=args.output_chars)
     tasks = load_cases(args.tasks)
     if args.id:
         tasks = [t for t in tasks if t["id"] in args.id]
@@ -195,7 +201,7 @@ def main():
         raise SystemExit(f"目录已存在，换个名称保留原始结果 {out}")
     out.mkdir(parents=True)
     print(f"{model.model} → {out}")
-    config = dict(**pv.versions(args, "evals.run", "fixture"), suite="ids" if args.id else args.suite,
+    config = dict(**pv.versions(args, "evals.run", "fixture"), **limits, suite="ids" if args.id else args.suite,
                   created=datetime.now(timezone.utc).isoformat(), revision=revision(), environment=environment(),
                   profile=args.profile, model=model.model, prices=profile.prices if profile else None, offline=not args.profile,
                   endpoint_sha=digest(getattr(model, "base_url", "")),
@@ -219,7 +225,7 @@ def main():
     try:
         for number in range(1, args.repeat + 1):
             for task in tasks:
-                result = trial(model, task, number, out, args.max_turns, args.repeat_warning)
+                result = trial(model, task, number, out, args.max_turns, args.repeat_warning, **limits)
                 rows.append(result)
                 save()
                 detail = result["error"] or ", ".join(k for k, ok in result["checks"].items() if ok is False)

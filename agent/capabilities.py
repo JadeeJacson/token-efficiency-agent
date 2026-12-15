@@ -7,7 +7,7 @@ import re
 import stat
 from tempfile import NamedTemporaryFile
 
-from .tools import Tool, truncate
+from .tools import Tool
 
 
 def replace_unique(text, old, new):
@@ -90,8 +90,8 @@ class GrepTool(Tool):
                     if query in line:
                         found.append(f"{path.relative_to(root)}:{line_no}: {line[:400]}")
                         if len(found) >= 50:
-                            return truncate("\n".join(found) + "\n… 已到 50 条上限")
-            return truncate("\n".join(found)) or "未匹配"
+                            return ctx.deliver("\n".join(found) + "\n… 已到 50 条上限")
+            return ctx.deliver("\n".join(found) or "未匹配")
         except (OSError, ValueError, RuntimeError) as exc:
             return f"Error: {exc}"
 
