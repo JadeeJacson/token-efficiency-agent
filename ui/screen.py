@@ -151,7 +151,7 @@ class Screen:
         self.load_history()
         self.styles = {k: stylesheet(k) for k in PALETTES}
         self.picking = False
-        labels = "上次输入窗口 消息字符预算 缓存命中率 输入量 输出量 推理量 模型耗时 首段延迟 重试次数 任务工具 调用裁剪条数 任务请求数 累计用量 未命中量 工具未成功 任务耗时".split()
+        labels = "上次输入窗口 消息字符预算 缓存命中率 会话费用 输入量 输出量 推理量 模型耗时 首段延迟 重试次数 任务工具 调用裁剪条数 任务请求数 累计用量 未命中量 工具未成功 任务耗时".split()
         self.picker = CheckboxList([(k, f"{k:12} {label}") for k, label in zip(FIELDS, labels, strict=True)])
         active = Condition(lambda: self.picking)
         selector = HSplit([

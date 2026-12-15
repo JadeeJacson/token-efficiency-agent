@@ -4,7 +4,7 @@ import math
 from collections import defaultdict
 from statistics import mean
 
-from agent.metrics import sums
+from agent.metrics import cost as usage_cost, sums
 from .tasks import dimensions
 
 
@@ -54,11 +54,7 @@ def summary(rows, prices=None):
                        if usage["cached"] is not None and usage["input"] else None)
     # 有效成本：缓存命中按 cached 单价折算，输出按 output 单价。
     # prices 未声明或 usage 不完整时为 None，不拿猜测填充。
-    cost = None
-    if prices and None not in (usage["input"], usage["cached"], usage["output"]):
-        cost = ((usage["input"] - usage["cached"]) * prices["input"]
-                + usage["cached"] * prices["cached"]
-                + usage["output"] * prices["output"]) / 1_000_000
+    cost = usage_cost(usage, prices)
     latencies = sorted(r["ms"] for r in valid)
     return dict(trials=len(rows), errors=len(rows)-len(valid), tasks=len(tasks),
                 passed=wins, success=wins/len(valid) if valid else None,

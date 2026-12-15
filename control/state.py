@@ -5,16 +5,16 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from threading import Event
 
-from agent.metrics import sums, tokens
+from agent.metrics import cost as usage_cost, sums, tokens
 
 THEMES = ("amber", "forest", "pink", "silver", "hacker")
 PANELS = ("auto", "rail", "bottom", "off")
-FIELDS = ("context", "budget", "cache", "input", "output", "reasoning", "latency",
+FIELDS = ("context", "budget", "cache", "cost", "input", "output", "reasoning", "latency",
           "first", "retries", "tools", "cuts", "turns", "total", "miss", "errors", "time")
 PRESETS = {
-    "normal": ("compact", False, False, "context budget cache latency tools total"),
+    "normal": ("compact", False, False, "context budget cache cost latency tools total"),
     "learn": ("detail", True, True, "context budget input output reasoning cache first latency tools cuts"),
-    "eval": ("detail", False, False, "context cache miss input output first latency retries tools errors time"),
+    "eval": ("detail", False, False, "context cache cost miss input output first latency retries tools errors time"),
 }
 
 
@@ -90,18 +90,26 @@ def percent(value):
     return "—" if value is None else f"{value:.1f}%"
 
 
-def usage_text(row):
-    return (f"输入 {number(row['input'])}  输出 {number(row['output'])}  合计 {number(row['total'])}"
+def money(value):
+    return "—" if value is None else f"¥{value:.4f}"
+
+
+def usage_text(row, prices=None):
+    text = (f"输入 {number(row['input'])}  输出 {number(row['output'])}  合计 {number(row['total'])}"
             f"  缓存 {number(row['cached'])} ({percent(cache_rate(row))})"
             f"  推理 {number(row['reasoning'])}")
+    if prices:
+        text += f"  费用 {money(usage_cost(row, prices))}"
+    return text
 
 
 class Monitor:
     """Agent callbacks in, structured events out. Emit may run on the worker thread."""
 
-    def __init__(self, emit, settings=None):
+    def __init__(self, emit, settings=None, prices=None):
         self.emit = emit
         self.settings = settings or Settings()
+        self.prices = prices  # profile 声明的单价；None 表示不折算费用
         self.cancel = Event()
         self.reset()
 
@@ -193,7 +201,8 @@ class Monitor:
             row, ms, turn = self.pending
             self.pending = None
             if self.settings.usage != "off":
-                self.emit("usage", "", row=row, ms=ms, turn=turn, detail=self.settings.usage == "detail")
+                self.emit("usage", "", row=row, ms=ms, turn=turn,
+                          detail=self.settings.usage == "detail", prices=self.prices)
 
     def tool_start(self, name, summary):
         self.phase = f"执行 {name}"
@@ -234,9 +243,14 @@ class Monitor:
 
     def snapshot(self):
         tools = [e for e in self.trace if e["event"] == "tool"]
+        task, session = sums(self.rows[self.task_start:]), sums(self.rows)
         return dict(phase=self.phase, turn=self.turn, context=self.context,
-                    last=self.last, task=sums(self.rows[self.task_start:]), session=sums(self.rows),
-                    cache_rate=cache_rate(self.last), first_ms=self.request.get("first_delta_ms"),
+                    last=self.last, task=task, session=session,
+                    cache_rate=cache_rate(self.last),
+                    session_cache_rate=cache_rate(session),
+                    task_cost=usage_cost(task, self.prices),
+                    session_cost=usage_cost(session, self.prices),
+                    first_ms=self.request.get("first_delta_ms"),
                     ms=self.request.get("ms"), attempts=self.request.get("attempts"),
                     tools=len(tools), errors=sum(e["status"] != "ok" for e in tools),
                     task_ms=self.task_ms)
@@ -274,7 +288,7 @@ class Monitor:
 
     def stats_text(self, start=0):
         rows = self.rows[start:]
-        return f"{len(rows)} 请求  {usage_text(sums(rows))}" if rows else "暂无用量。"
+        return f"{len(rows)} 请求  {usage_text(sums(rows), self.prices)}" if rows else "暂无用量。"
 
     def context_text(self, window):
         if not self.context:

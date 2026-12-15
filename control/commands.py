@@ -5,7 +5,8 @@ from uuid import uuid4
 from agent.config import get_profile, load_config
 from agent.model import ModelClient
 from agent.session import Session
-from .state import FIELDS, THEMES, PRESETS, PANELS, cache_rate, number, percent, usage_text
+from agent.metrics import cost as usage_cost
+from .state import FIELDS, THEMES, PRESETS, PANELS, cache_rate, money, number, percent, usage_text
 
 EFFORTS = ("default", "none", "minimal", "low", "medium", "high", "xhigh", "max")
 COMMANDS = {
@@ -49,6 +50,7 @@ class Controller:
         self.agent = agent
         self.monitor = agent.ui
         self.profile = profile
+        self.monitor.prices = profile.prices if agent.model.model == profile.model else None
         self.cfg = cfg
         self.config_path = config_path
         self.preferences = preferences
@@ -157,6 +159,7 @@ class Controller:
                 if len(arg.split()) != 1:
                     raise ValueError("请指定单个模型名")
                 m.model = arg
+                obs.prices = self.profile.prices if arg == self.profile.model else None
                 self.window = self.capacity(arg)
                 obs.clear_request()
             return Response(f"模型 {m.model} · 服务 {self.profile.name}（/profile 切换服务）")
@@ -166,6 +169,7 @@ class Controller:
                 profile = get_profile(fresh, arg)
                 replacement = ModelClient.from_profile(profile, on_delta=obs.delta)
                 a.model, self.cfg, self.profile = replacement, fresh, profile
+                obs.prices = profile.prices
                 m.http.close()
                 self.window = self.capacity(replacement.model)
                 obs.clear_request()
@@ -196,17 +200,17 @@ class Controller:
             if arg:
                 s.usage = arg
                 return Response("用量展示 " + arg)
-            return Response("上次请求  " + usage_text(obs.last) + "\n本次任务  "
+            return Response("上次请求  " + usage_text(obs.last, obs.prices) + "\n本次任务  "
                             + obs.stats_text(obs.task_start) + "\n打开以来  " + obs.stats_text())
         if cmd == "context":
             return Response(obs.context_text(self.window))
         if cmd == "trace":
             return Response(obs.trace_text())
         if cmd == "cache":
-            lines = ["请求      输入      命中      命中率"]
+            lines = ["请求      输入      命中      命中率      费用"]
             for i, row in enumerate(obs.rows, 1):
                 lines.append(f"{i:>4} {number(row['input']):>10} {number(row['cached']):>10}"
-                             f" {percent(cache_rate(row)):>10}")
+                             f" {percent(cache_rate(row)):>10} {money(usage_cost(row, obs.prices)):>10}")
             return Response("\n".join(lines) + "\n" + obs.stats_text())
         if cmd == "last":
             return Response(obs.last_tool if obs.last_tool is not None else "暂无工具结果。")

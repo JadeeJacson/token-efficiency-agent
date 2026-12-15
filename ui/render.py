@@ -8,7 +8,8 @@ from rich.console import Console
 from rich.markdown import Markdown
 from rich.text import Text
 
-from control.state import cache_rate, number, percent
+from agent.metrics import cost as usage_cost
+from control.state import cache_rate, money, number, percent
 
 
 @dataclass(frozen=True)
@@ -73,6 +74,7 @@ def observations(obs, window, *, compact=False):
         "context": ("上次输入", f"{short(n)}/{short(window)}  {rate}", level(n, window)),
         "budget": ("消息字符", f"{short(chars)}/{short(limit)}", level(chars, limit)),
         "cache": ("缓存命中", percent(data["cache_rate"]), "good"),
+        "cost": ("会话费用", money(data["session_cost"]), "accent"),
         "input": ("输入", number(n), "soft"), "output": ("输出", number(row["output"]), "soft"),
         "reasoning": ("推理", number(row["reasoning"]), "soft"),
         "latency": ("模型耗时", f"{number(data['ms'])} ms", "ink"),
@@ -91,6 +93,7 @@ def observations(obs, window, *, compact=False):
             "context": ("窗口" if window else "输入", rate if window else short(n), level(n, window)),
             "budget": ("字符", short(chars) + "/" + short(limit), level(chars, limit)),
             "cache": ("缓存", percent(data["cache_rate"]), "good"),
+            "cost": ("费用", money(data["session_cost"]), "accent"),
             "latency": ("模型", f"{number(data['ms'])}ms", "ink"),
             "tools": ("工具", str(data["tools"]), "ink"),
             "total": ("累计", short(data["session"]["total"]), "ink"),
@@ -105,7 +108,7 @@ def observations(obs, window, *, compact=False):
         yield label, value, style, progress
 
 
-def usage_line(row, ms, turn, detail):
+def usage_line(row, ms, turn, detail, prices=None):
     items = [("muted", f"  {turn:02}  "), ("soft", f"输入 {number(row['input'])}"),
              ("ink", f"  输出 {number(row['output'])}")]
     if detail:
@@ -114,6 +117,8 @@ def usage_line(row, ms, turn, detail):
     items.append(("good", f"  缓存 {hit}{percent(cache_rate(row))}"))
     if detail:
         items.append(("soft", f"  推理 {number(row['reasoning'])}"))
+    if prices:
+        items.append(("accent", f"  费用 {money(usage_cost(row, prices))}"))
     items.append(("muted", f"  {ms/1000:.2f}s"))
     return items
 

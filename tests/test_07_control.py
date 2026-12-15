@@ -234,3 +234,28 @@ def test_fold_restore_and_persistence(desk):
     assert settings.panel == "off"
     ctrl.preferences.write_text('{"theme":"pink"}')
     assert Settings.load(ctrl.preferences).panel == "auto"
+
+
+def test_cost_and_session_cache_observability():
+    from control.state import money
+    from ui.render import observations
+    prices = {"input": 0.8, "cached": 0.1, "output": 2.7}
+    ui = Monitor(lambda *_a, **_k: None, prices=prices)
+    ui.turn_end({"prompt_tokens": 10000, "completion_tokens": 1000,
+                 "prompt_tokens_details": {"cached_tokens": 8000}}, 100)
+    ui.turn_end({"prompt_tokens": 10000, "completion_tokens": 1000,
+                 "prompt_tokens_details": {"cached_tokens": 2000}}, 100)
+    snap = ui.snapshot()
+    assert snap["session_cache_rate"] == 50.0
+    # 未命中 10000×0.8 + 命中 10000×0.1 + 输出 2000×2.7，单位元/百万
+    assert abs(snap["session_cost"] - 0.0144) < 1e-9
+    assert money(snap["session_cost"]) == "¥0.0144"
+    assert "费用 ¥0.0144" in ui.stats_text()
+    labels = {label: value for label, value, *_ in observations(ui, 1000000)}
+    assert labels["会话费用"] == "¥0.0144" and labels["缓存命中"] == "20.0%"
+    # 未声明价格时不折算，显示占位而不是猜测数字
+    bare = Monitor(lambda *_a, **_k: None)
+    bare.turn_end({"prompt_tokens": 100, "completion_tokens": 10,
+                   "prompt_tokens_details": {"cached_tokens": 50}}, 10)
+    assert bare.snapshot()["session_cost"] is None
+    assert "费用" not in bare.stats_text()
