@@ -8,6 +8,8 @@
 
 [按制作顺序学习评测题](evals/lessons/README.md) · [v0.3、CC 与归档](docs/v03.md)
 
+**第一次读源码，先看 [第 9 篇 · 从一次 read 看懂 Mini Agent](docs/mini-source-guide.md)**。从 3 轮对话、2 次工具调用、1 个文件讲到自动判分。
+
 [第 8 篇 · 实验设计](docs/agent-concepts/8.实验设计.md) · [M01–M20 研究计划](docs/research-plan.md) · [共同设计规范](docs/evaluation-protocol.md) · [Mini 核心审查](docs/mini-core-review.md)
 
 当前先讨论 M05。任务质量达到约定要求时，怎样交付工具结果能降低总成本？用首次证据保留和后续恢复解释差异。
