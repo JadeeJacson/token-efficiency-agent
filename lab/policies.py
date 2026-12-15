@@ -76,7 +76,8 @@ class ResultStore:
         # 返回规模以正文计，header 是恢复协议成本，单独在事件里显形。
         return header + body, {"found": True, "offset": start, "next_offset": end,
                                 "total_chars": len(text), "returned_chars": len(body),
-                                "header_chars": len(header)}
+                                "header_chars": len(header),
+                                "delivered_chars": len(header) + len(body)}
 
     def search(self, ref, query, limit=1600, context_lines=1):
         if ref not in self.refs:
@@ -93,35 +94,65 @@ class ResultStore:
                 if j not in seen:
                     seen.add(j)
                     chosen.append(j)
+        # header 也计入单次预算。先按最长 header 预留，正文只用剩余空间；
+        # 单条命中行本身超预算时在行内截断并显式标记，不能整行放行。
+        header = f"[{ref} 搜索 {query!r}：{len(matched)} 处命中，结果已按预算截断]\n"
+        body_budget = max(0, limit - len(header))
         rendered = []
         used = 0
-        limit = max(1, limit - 96)
+        line_truncated = False
         for j in sorted(chosen):
             row = f"{j + 1}\t{lines[j]}"
-            if rendered and used + len(row) + 1 > limit:
-                break
-            rendered.append(row)
-            used += len(row) + 1
-        header = f"[{ref} 搜索 {query!r}：{len(matched)} 处命中"
-        if len(rendered) < len(chosen):
-            header += "，结果已按预算截断"
-        header += "]\n"
-        body = "\n".join(rendered) if rendered else "无命中"
-        return header + body, {"found": True, "hits": len(matched),
-                                "returned_lines": len(rendered), "returned_chars": len(body),
-                                "header_chars": len(header),
-                                "truncated": len(rendered) < len(chosen)}
+            extra = len(row) + (1 if rendered else 0)
+            if used + extra <= body_budget:
+                rendered.append(row)
+                used += extra
+                continue
+            remaining = body_budget - used - (1 if rendered else 0)
+            marker = "…[行内截断]"
+            if remaining > len(marker):
+                rendered.append(row[:remaining - len(marker)] + marker)
+                line_truncated = True
+            break
+        truncated = line_truncated or len(rendered) < len(chosen)
+        if not truncated:
+            header = f"[{ref} 搜索 {query!r}：{len(matched)} 处命中]\n"
+        body = "\n".join(rendered) if rendered else ("[命中行超出预算]" if matched else "无命中")
+        text = header + body
+        if len(text) > limit:  # query 极长等极端情况仍守硬上限
+            text = text[:limit]
+            truncated = True
+        return text, {"found": True, "hits": len(matched),
+                      "returned_lines": len(rendered), "returned_chars": len(body),
+                      "header_chars": len(header), "delivered_chars": len(text),
+                      "truncated": truncated, "line_truncated": line_truncated}
 
 
-def apply_result_policy(text, *, mode, truncate, limit, head_percent, store, source):
+PREVIEW_MODES = ("preview_ref", "preview_ref_search",
+                 "preview_ref_search_only", "preview_ref_hybrid")
+
+_PREVIEW_TOOLS = {
+    "preview_ref": "fetch 分页取回",
+    "preview_ref_search": "fetch 分页取回，或用 search_result 在暂存结果内搜索",
+    "preview_ref_search_only": "search_result 在暂存结果内搜索",
+    "preview_ref_hybrid": "search_result 搜索，证据不足时 fetch 一次有界兜底",
+}
+
+
+def apply_result_policy(text, *, mode, truncate, limit, head_percent, store, source,
+                        stable_preview=False):
     """把原始工具结果变成模型可见文本，并返回 manipulation-check 事件。"""
     event = {"mode": mode, "truncate": truncate, "source": source,
              "original_chars": len(text), "limit": limit, "ref": None}
-    if mode in ("preview_ref", "preview_ref_search") and len(text) > limit:
+    if mode in PREVIEW_MODES and len(text) > limit:
         ref = store.put(text, source)
-        tool = "fetch 分页取回" if mode == "preview_ref" else "fetch 分页取回，或用 search_result 在暂存结果内搜索"
-        footer = f"\n[完整结果已暂存为 {ref}，共 {len(text)} 字符；可用 {tool}。]"
-        preview_limit = max(64, limit - len(footer))
+        # 各预览组的 footer 长度不同，但预览正文必须一致（M05 P/S/H 同首包正文），
+        # 因此统一按最长 footer 预留空间，正文只由原文、limit 与头尾比例决定。
+        footers = {name: f"\n[完整结果已暂存为 {ref}，共 {len(text)} 字符；可用 {tool}。]"
+                   for name, tool in _PREVIEW_TOOLS.items()}
+        footer = footers[mode]
+        reserve = max(len(item) for item in footers.values()) if stable_preview else len(footer)
+        preview_limit = max(64, limit - reserve)
         preview, retained = _trim(text, preview_limit, "both", head_percent)
         visible = preview + footer
         event["ref"] = ref

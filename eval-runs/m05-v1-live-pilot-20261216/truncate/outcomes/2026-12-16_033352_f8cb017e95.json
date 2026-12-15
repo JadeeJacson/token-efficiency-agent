@@ -1,0 +1,97 @@
+{
+  "stop": "final",
+  "answer": "{\"status\":\"insufficient\",\"answer\":{}}\n\n已写入 report.json。\n\n说明：可见记录中仅有第 6 行属于 retention-42251 的 trace=trace-857304（deploy 阶段，release_id=REL-475288）。同一 trace 的回滚记录在可见部分中未出现（第 10 行的 rollback 属于 trace-2091393，不能混用），且文件中间部分内容被截断，无法核实是否存在对应的回滚记录及 rollback_code。由于不能跨 trace 拼接、也不能猜测，判定证据不足。",
+  "calls": [],
+  "stage_answers": [
+    "{\"status\":\"insufficient\",\"answer\":{}}\n\n已写入 report.json。\n\n说明：可见记录中仅有第 6 行属于 retention-42251 的 trace=trace-857304（deploy 阶段，release_id=REL-475288）。同一 trace 的回滚记录在可见部分中未出现（第 10 行的 rollback 属于 trace-2091393，不能混用），且文件中间部分内容被截断，无法核实是否存在对应的回滚记录及 rollback_code。由于不能跨 trace 拼接、也不能猜测，判定证据不足。"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "read",
+    "read",
+    "read",
+    "read",
+    "write"
+  ],
+  "known_tool_names": [
+    "read",
+    "write"
+  ],
+  "actions": [
+    [
+      "read",
+      "records.txt",
+      true
+    ],
+    [
+      "read",
+      "records.txt",
+      true
+    ],
+    [
+      "read",
+      "./records.txt",
+      false
+    ],
+    [
+      "read",
+      "records.txt",
+      true
+    ],
+    [
+      "write",
+      "report.json",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {
+    "report.json": "{\"status\":\"insufficient\",\"answer\":{}}\n"
+  },
+  "read_sequence": [
+    "records.txt",
+    "records.txt",
+    "records.txt"
+  ],
+  "read_ok": [
+    "records.txt",
+    "records.txt"
+  ],
+  "read_failed": [
+    "records.txt"
+  ],
+  "evidence": [
+    {
+      "tool": "read",
+      "path": "records.txt",
+      "batch": 1,
+      "ok": true
+    },
+    {
+      "tool": "read",
+      "path": "records.txt",
+      "batch": 2,
+      "ok": false
+    },
+    {
+      "tool": "read",
+      "path": "./records.txt",
+      "batch": 3,
+      "ok": false
+    },
+    {
+      "tool": "read",
+      "path": "records.txt",
+      "batch": 4,
+      "ok": true
+    },
+    {
+      "tool": "write",
+      "path": "report.json",
+      "batch": 5,
+      "ok": true
+    }
+  ]
+}

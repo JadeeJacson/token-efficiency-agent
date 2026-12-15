@@ -16,7 +16,7 @@ from agent.metrics import delivery_sizes, elapsed
 from agent.policy import Policy
 from agent.tools import ToolContext
 from evals.tasks import valid_name
-from .policies import ContextPolicy, ResultStore, apply_result_policy
+from .policies import PREVIEW_MODES, ContextPolicy, ResultStore, apply_result_policy
 
 
 def words(text):
@@ -136,6 +136,15 @@ class Experiment(Agent):
         self.store = ResultStore()
         self.refs, self.actions, self.plan = self.store.refs, [], ""
         self.result_events, self.recovery_events = [], []
+        # M05 交付守卫状态：累计交付字符、恢复工具尝试次数与拒绝记录。
+        # delivery_cap=0 时不启用累计上限，历史实验口径不变；
+        # search_only / hybrid 的次数上限是策略定义本身，始终生效。
+        self.delivery_cap = getattr(cfg, "delivery_cap", 0)
+        self.delivered_chars = 0
+        self.write_confirmation_chars = 0
+        self.search_attempts = 0
+        self.fetch_attempts = 0
+        self.guard_events = []
         self.main_turns_used = 0
         self._policy_events_seen = 0
         self.context_policy = None
@@ -174,15 +183,25 @@ class Experiment(Agent):
             prompt += " 其他工具需先调用 discover 搜索加载。"
         if cfg.result in ("preview_ref", "preview_ref_search") or cfg.compression == "summary_ref":
             prompt += " 长结果可能只显示预览并给出暂存引用，可用 fetch 分页取回。"
-        if cfg.result == "preview_ref_search":
-            prompt += " 也可用 search_result 在暂存结果内定向搜索。"
+            if cfg.result == "preview_ref_search":
+                prompt += " 也可用 search_result 在暂存结果内定向搜索。"
+        elif cfg.result == "preview_ref_search_only":
+            prompt += " 长结果可能只显示预览并给出暂存引用，只能用 search_result 在暂存结果内定向搜索，最多 2 次。"
+        elif cfg.result == "preview_ref_hybrid":
+            prompt += (" 长结果可能只显示预览并给出暂存引用，可用 search_result 定向搜索最多 2 次；"
+                       "证据不足时可用 fetch 发起一次有界兜底取回。")
+        if self.delivery_cap:
+            prompt += " 读取文件请整读，不要用 offset/limit 分页。"
         super().__init__(model, session, Policy(), ToolContext(Path("."), lambda _: False),
                          max_turns=cfg.turns, repeat_warning=cfg.repeat == "warn", system_prompt=prompt)
         names = ["read", "write"]
         for name, include in [("edit", cfg.edit == "patch"), ("find", cfg.retrieval != "none"),
-                              ("fetch", cfg.result in ("file", "preview_ref", "preview_ref_search")
+                              ("fetch", cfg.result in ("file", "preview_ref", "preview_ref_search",
+                                                       "preview_ref_hybrid")
                                or cfg.compression == "summary_ref"),
-                              ("search_result", cfg.result == "preview_ref_search"),
+                              ("search_result", cfg.result in ("preview_ref_search",
+                                                               "preview_ref_search_only",
+                                                               "preview_ref_hybrid")),
                               ("plan", cfg.plan == "external"),
                               ("reader", cfg.worker == "reader"), ("discover", cfg.loading == "defer")]:
             if include:
@@ -255,6 +274,14 @@ class Experiment(Agent):
             fetch_success=sum(e["tool"] == "fetch" and e.get("found") for e in self.recovery_events),
             search_calls=sum(e["tool"] == "search_result" for e in self.recovery_events),
             search_hits=sum(e.get("hits", 0) for e in self.recovery_events),
+            delivery_cap=self.delivery_cap,
+            delivered_chars=self.delivered_chars,
+            write_confirmation_chars=self.write_confirmation_chars,
+            search_attempts=self.search_attempts,
+            fetch_attempts=self.fetch_attempts,
+            fallback_attempts=self.fetch_attempts if self.cfg.result == "preview_ref_hybrid" else 0,
+            guard_refusals=sum(e["action"] == "refuse" for e in self.guard_events),
+            delivery_truncations=sum(e["action"] == "truncate" for e in self.guard_events),
             context_events=len(context),
             summary_generations=sum(bool(e.get("ok")) for e in generated),
             summary_fallbacks=sum(e.get("action") == "fallback_clear" for e in context),
@@ -341,8 +368,51 @@ class Experiment(Agent):
                               tools=list(self.tools), hint_chars=len(text))
         return msgs
 
+    def _guard(self, action, reason, key, tc, turn, **extra):
+        event = dict(action=action, reason=reason, tool=key, turn=turn, call_id=tc.id,
+                     delivered_chars=self.delivered_chars, delivery_cap=self.delivery_cap,
+                     search_attempts=self.search_attempts, fetch_attempts=self.fetch_attempts,
+                     **extra)
+        self.guard_events.append(event)
+        self.session.log_meta(event="guard", **event)
+        return event
+
+    def _account(self, output, key, tc, turn):
+        """累计交付记账：写入确认单独计，其余工具文本（含错误与拒绝）计入上限。"""
+        if key == "write" and output.startswith("已写入"):
+            self.write_confirmation_chars += len(output)
+            return output
+        if self.delivery_cap:
+            remaining = self.delivery_cap - self.delivered_chars
+            if len(output) > remaining:
+                marker = "\n[累计交付预算已用尽，后续内容省略]"
+                visible = (output[:max(0, remaining - len(marker))] + marker) if remaining > len(marker) \
+                    else marker[:max(0, remaining)]
+                self._guard("truncate", "delivery_cap", key, tc, turn,
+                            original_chars=len(output), visible_chars=len(visible))
+                output = visible
+        self.delivered_chars += len(output)
+        return output
+
+    def _recovery_terms(self, key):
+        """返回 (尝试上限或 None, 单次字符上限)。次数上限来自策略定义。"""
+        remaining = self.delivery_cap - self.delivered_chars if self.delivery_cap else None
+        if key == "search_result":
+            attempts = 2 if self.cfg.result in ("preview_ref_search_only", "preview_ref_hybrid") else None
+            chars = min(self.cfg.limit, remaining) if remaining is not None else self.cfg.limit
+            return attempts, chars
+        if self.cfg.result == "preview_ref_hybrid":
+            # 一次有界兜底：按累计预算的剩余量切一次；未启用累计上限时按单次 limit。
+            return 1, remaining if remaining is not None else self.cfg.limit
+        if self.cfg.result == "preview_ref" and self.delivery_cap:
+            return 5, min(self.cfg.limit, remaining)
+        return None, self.cfg.limit
+
     def _execute(self, tc, turn):
-        key = self.tool_names.get(tc.name, "unknown")
+        key = self.tool_names.get(tc.name)
+        if key is None:
+            bare = tc.name[3:] if tc.name.startswith("fs_") else tc.name[4:] if tc.name.startswith("aux_") else tc.name
+            key = bare if bare in SPECS else "unknown"
         args = tc.arguments
         path = args.get("path", "")
         self.pending = self.hook("before_tool")
@@ -356,16 +426,52 @@ class Experiment(Agent):
         self.session.log_meta(event="policy", turn=turn, call_id=tc.id,
                               decision="allow" if allowed else "deny", tool=key)
         if not allowed:
-            return "[策略拒绝] 工具不可用或超出授权范围"
+            if key in ("fetch", "search_result"):
+                self._guard("refuse", "tool_not_exposed", key, tc, turn)
+                event = dict(tool=key, ref=path, turn=turn, call_id=tc.id, found=False,
+                             refused=True, reason="tool_not_exposed", returned_chars=0)
+                self.recovery_events.append(event)
+                self.session.log_meta(event="recovery", **event)
+            return self._account("[策略拒绝] 工具不可用或超出授权范围", key, tc, turn)
         schema = self.catalog[key].params
         if not set(schema["required"]).issubset(args) or args.keys() - schema["properties"].keys():
-            return "Error: 请检查必填字段与未知字段"
+            return self._account("Error: 请检查必填字段与未知字段", key, tc, turn)
         for field, value in args.items():
             if field in ("offset", "limit"):
                 if type(value) is not int or value < 0:
-                    return "Error: 偏移量和长度需要非负整数"
+                    return self._account("Error: 偏移量和长度需要非负整数", key, tc, turn)
             elif not isinstance(value, str):
-                return "Error: 需要字符串"
+                return self._account("Error: 需要字符串", key, tc, turn)
+        if self.delivery_cap and key == "read" and ("offset" in args or "limit" in args):
+            # 防绕过：交付策略之外不许用普通 read 分片拿到未交付的原文。
+            self._guard("refuse", "read_paging", key, tc, turn)
+            self.read_sequence.append(path)
+            self.read_failed.append(path)
+            return self._account("Error: 本组不允许用 read 的 offset/limit 分页，请整读文件", key, tc, turn)
+        char_limit = None
+        if key in ("fetch", "search_result"):
+            attempt_limit, char_limit = self._recovery_terms(key)
+            attempts = self.search_attempts if key == "search_result" else self.fetch_attempts
+            if attempt_limit is not None and attempts >= attempt_limit:
+                self._guard("refuse", "recovery_limit", key, tc, turn, attempt_limit=attempt_limit)
+                event = dict(tool=key, ref=path, turn=turn, call_id=tc.id, found=False,
+                             refused=True, reason="recovery_limit", returned_chars=0)
+                self.recovery_events.append(event)
+                self.session.log_meta(event="recovery", **event)
+                label = "搜索" if key == "search_result" else "兜底取回" \
+                    if self.cfg.result == "preview_ref_hybrid" else "分页取回"
+                return self._account(f"Error: {label}次数已用尽（上限 {attempt_limit} 次）", key, tc, turn)
+            if char_limit is not None and char_limit <= 0:
+                self._guard("refuse", "delivery_cap_exhausted", key, tc, turn)
+                event = dict(tool=key, ref=path, turn=turn, call_id=tc.id, found=False,
+                             refused=True, reason="delivery_cap_exhausted", returned_chars=0)
+                self.recovery_events.append(event)
+                self.session.log_meta(event="recovery", **event)
+                return self._account("Error: 累计交付预算已用尽", key, tc, turn)
+            if key == "search_result":
+                self.search_attempts += 1
+            else:
+                self.fetch_attempts += 1
         if key == "read" and self.faults.get(path, 0):
             self.faults[path] -= 1
             self.hits["fault"] += 1
@@ -375,7 +481,7 @@ class Experiment(Agent):
             if self.cfg.recovery == "observe":
                 self.read_sequence.append(path)
                 self.read_failed.append(path)
-                return "Error: 模拟临时读取失败，可以重试"
+                return self._account("Error: 模拟临时读取失败，可以重试", key, tc, turn)
             self.hits["retried"] += 1
             self.session.log_meta(event="retry", reason="simulated_read", turn=turn)
             if self.faults.get(path, 0):
@@ -383,28 +489,29 @@ class Experiment(Agent):
                 self.hits["fault"] += 1
                 self.read_sequence.append(path)
                 self.read_failed.append(path)
-                return "Error: 二次读取仍然失败"
-        output = self.invoke(key, args, turn=turn, call_id=tc.id)
+                return self._account("Error: 二次读取仍然失败", key, tc, turn)
+        output = self.invoke(key, args, turn=turn, call_id=tc.id, char_limit=char_limit)
         if key == "read" and output and not output.startswith("Error:"):
             self.read_sequence.append(path)
             self.read_ok.append(path)
         self.pending = self.hook("after_tool") or self.pending
         if key not in ("read", "find", "reader") or output.startswith("Error:"):
-            return output
+            return self._account(output, key, tc, turn)
         visible, event = self._deliver(output, path or key)
         event.update(turn=turn, call_id=tc.id, name=tc.name)
         self.result_events.append(event)
         self.session.log_meta(event="result_policy", **event)
-        return visible
+        return self._account(visible, key, tc, turn)
 
     def _deliver(self, output, source):
         """各路径统一记账，保留旧版 50% 截断将省略标记算在预算外的行为。"""
         cfg = self.cfg
-        preview = cfg.result in ("preview_ref", "preview_ref_search")
+        preview = cfg.result in PREVIEW_MODES
         if preview or (cfg.result == "inline" and cfg.truncate != "none" and cfg.head_percent != 50):
             visible, event = apply_result_policy(
                 output, mode=cfg.result, truncate=cfg.truncate, limit=cfg.limit,
-                head_percent=cfg.head_percent, store=self.store, source=source)
+                head_percent=cfg.head_percent, store=self.store, source=source,
+                stable_preview=bool(self.delivery_cap))
             if event.get("ref"):
                 self.hits["offload"] += 1
                 self.hits[cfg.result] += 1
@@ -424,7 +531,7 @@ class Experiment(Agent):
         return visible, dict(mode=cfg.result, truncate=cfg.truncate, source=source,
                              limit=cfg.limit, ref=ref, **delivery_sizes(len(output), retained, len(visible)))
 
-    def invoke(self, key, a, *, turn=None, call_id=None):
+    def invoke(self, key, a, *, turn=None, call_id=None, char_limit=None):
         path = a.get("path")
         if key == "discover":
             options = {f"{n} {t.description}": n for n,t in self.catalog.items() if n != key}
@@ -436,19 +543,22 @@ class Experiment(Agent):
             self.plan = a["content"][:1000]
             return "计划板已更新"
         if key in ("fetch", "search_result"):
+            limit = char_limit if char_limit is not None else self.cfg.limit
             if key == "search_result":
-                text, event = self.store.search(path, a["query"], self.cfg.limit)
+                text, event = self.store.search(path, a["query"], limit)
                 event["query"] = a["query"]
             elif self.cfg.result == "file" and self.cfg.compression != "summary_ref":
                 # 历史 file 路径直接返回切片，不添加分页头。
                 start = a.get("offset", 0)
                 found = path in self.refs
-                text = self.refs[path][start:start+self.cfg.limit] if found else "Error: 无此暂存结果"
+                text = self.refs[path][start:start+limit] if found else "Error: 无此暂存结果"
                 event = dict(found=found, offset=start, returned_chars=len(text) if found else 0,
-                             header_chars=0)
+                             header_chars=0, delivered_chars=len(text))
             else:
-                text, event = self.store.fetch(path, a.get("offset", 0), self.cfg.limit)
-            event.update(tool=key, ref=path, turn=turn, call_id=call_id)
+                text, event = self.store.fetch(path, a.get("offset", 0), limit)
+            attempt = self.search_attempts if key == "search_result" else self.fetch_attempts
+            event.update(tool=key, ref=path, turn=turn, call_id=call_id,
+                         attempt=attempt, char_limit=limit)
             self.recovery_events.append(event)
             self.session.log_meta(event="recovery", **event)
             prefix = "fetch" if key == "fetch" else "search"

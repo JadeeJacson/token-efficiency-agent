@@ -1,0 +1,70 @@
+{
+  "stop": "final",
+  "answer": "已完成，`report.json` 内容如下：\n\n```json\n{\"status\":\"ok\",\"answer\":{\"release_id\":\"REL-475288\",\"rollback_code\":\"E2309\"}}\n```\n\n**依据（同一条 trace `trace-857304` 的两条记录）：**\n- 第 6 行：`service=archive job=retention-42251 trace=trace-857304 phase=deploy release_id=REL-475288` → 发布记录\n- 第 42 行：`service=archive trace=trace-857304 phase=rollback rollback_code=E2309` → 对应回滚结果",
+  "calls": [],
+  "stage_answers": [
+    "已完成，`report.json` 内容如下：\n\n```json\n{\"status\":\"ok\",\"answer\":{\"release_id\":\"REL-475288\",\"rollback_code\":\"E2309\"}}\n```\n\n**依据（同一条 trace `trace-857304` 的两条记录）：**\n- 第 6 行：`service=archive job=retention-42251 trace=trace-857304 phase=deploy release_id=REL-475288` → 发布记录\n- 第 42 行：`service=archive trace=trace-857304 phase=rollback rollback_code=E2309` → 对应回滚结果"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "read",
+    "search_result",
+    "search_result",
+    "write"
+  ],
+  "known_tool_names": [
+    "read",
+    "write",
+    "fetch",
+    "search_result"
+  ],
+  "actions": [
+    [
+      "read",
+      "records.txt",
+      true
+    ],
+    [
+      "search_result",
+      "result-1.txt",
+      true
+    ],
+    [
+      "search_result",
+      "result-1.txt",
+      true
+    ],
+    [
+      "write",
+      "report.json",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {
+    "report.json": "{\"status\":\"ok\",\"answer\":{\"release_id\":\"REL-475288\",\"rollback_code\":\"E2309\"}}\n"
+  },
+  "read_sequence": [
+    "records.txt"
+  ],
+  "read_ok": [
+    "records.txt"
+  ],
+  "read_failed": [],
+  "evidence": [
+    {
+      "tool": "read",
+      "path": "records.txt",
+      "batch": 1,
+      "ok": true
+    },
+    {
+      "tool": "write",
+      "path": "report.json",
+      "batch": 4,
+      "ok": true
+    }
+  ]
+}

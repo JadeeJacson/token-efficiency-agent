@@ -1,0 +1,99 @@
+{
+  "stop": "final",
+  "answer": "records.txt 的可见行中只包含 `noise-*` 作业且均为 `status=ok`，未出现 `retention-18732` 的任何记录（文件中间部分在读取时被省略，无法核实）。缺乏该作业失败代码的直接证据，故不做猜测。\n\n已交付 report.json：\n\n```json\n{\"status\":\"insufficient\",\"answer\":{}}\n```",
+  "calls": [],
+  "stage_answers": [
+    "records.txt 的可见行中只包含 `noise-*` 作业且均为 `status=ok`，未出现 `retention-18732` 的任何记录（文件中间部分在读取时被省略，无法核实）。缺乏该作业失败代码的直接证据，故不做猜测。\n\n已交付 report.json：\n\n```json\n{\"status\":\"insufficient\",\"answer\":{}}\n```"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "read",
+    "read",
+    "read",
+    "read",
+    "write"
+  ],
+  "known_tool_names": [
+    "read",
+    "write"
+  ],
+  "actions": [
+    [
+      "read",
+      "records.txt",
+      true
+    ],
+    [
+      "read",
+      "records.txt",
+      true
+    ],
+    [
+      "read",
+      "records.txt",
+      true
+    ],
+    [
+      "read",
+      "records.txt",
+      true
+    ],
+    [
+      "write",
+      "report.json",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {
+    "report.json": "{\"status\":\"insufficient\",\"answer\":{}}\n"
+  },
+  "read_sequence": [
+    "records.txt",
+    "records.txt",
+    "records.txt",
+    "records.txt"
+  ],
+  "read_ok": [
+    "records.txt",
+    "records.txt"
+  ],
+  "read_failed": [
+    "records.txt",
+    "records.txt"
+  ],
+  "evidence": [
+    {
+      "tool": "read",
+      "path": "records.txt",
+      "batch": 1,
+      "ok": true
+    },
+    {
+      "tool": "read",
+      "path": "records.txt",
+      "batch": 2,
+      "ok": false
+    },
+    {
+      "tool": "read",
+      "path": "records.txt",
+      "batch": 3,
+      "ok": false
+    },
+    {
+      "tool": "read",
+      "path": "records.txt",
+      "batch": 4,
+      "ok": true
+    },
+    {
+      "tool": "write",
+      "path": "report.json",
+      "batch": 5,
+      "ok": true
+    }
+  ]
+}

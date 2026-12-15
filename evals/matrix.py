@@ -76,6 +76,7 @@ def main(argv=None):
     design = p.add_mutually_exclusive_group()
     design.add_argument("--study", choices=STUDIES, help="运行指定主题的配对四组对照")
     p.add_argument("--group", nargs="+")
+    p.add_argument("--id", action="append", help="指定题号，可重复（如 M05 pilot 子集）")
     p.add_argument("--seeds", type=int, default=8)
     p.add_argument("--split", choices=("dev","test","all"), default="all")
     p.add_argument("--limit", type=int)
@@ -126,6 +127,11 @@ def main(argv=None):
         if set(args.group) - {t["group"] for t in tasks}:
             p.error("未知题组")
         tasks = [t for t in tasks if t["group"] in args.group]
+    if args.id:
+        if set(args.id) - {t["id"] for t in tasks}:
+            p.error("未知题号")
+        wanted = set(args.id)
+        tasks = [t for t in tasks if t["id"] in wanted]
     if args.split!="all":
         tasks = [t for t in tasks if t["split"]==args.split]
     tasks = tasks[:args.limit]

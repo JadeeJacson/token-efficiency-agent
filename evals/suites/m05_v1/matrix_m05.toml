@@ -1,0 +1,54 @@
+# M05 正式五组（docs/m05-evaluation-v1.md §3）。
+# 与 matrix_pr3.toml 的区别：S 只准搜索、H 为搜索＋一次有界兜底，
+# 全组启用 9000 字符累计交付上限与防绕过守卫。阶段 1 只跑 full/truncate/hybrid。
+# attempts=1：不做隐藏的请求级重试；协议允许的一次补跑在 trial 层显式进行。
+
+[variants.full]
+truncate = "none"
+limit = 9000
+delivery_cap = 9000
+turns = 12
+permission = "declared"
+attempts = 1
+repeat = "off"
+
+[variants.truncate]
+truncate = "both"
+result = "inline"
+limit = 1600
+head_percent = 49
+delivery_cap = 9000
+turns = 12
+permission = "declared"
+attempts = 1
+repeat = "off"
+
+[variants.page]
+result = "preview_ref"
+limit = 1600
+head_percent = 49
+delivery_cap = 9000
+turns = 12
+permission = "declared"
+attempts = 1
+repeat = "off"
+
+[variants.search]
+result = "preview_ref_search_only"
+limit = 1600
+head_percent = 49
+delivery_cap = 9000
+turns = 12
+permission = "declared"
+attempts = 1
+repeat = "off"
+
+[variants.hybrid]
+result = "preview_ref_hybrid"
+limit = 1600
+head_percent = 49
+delivery_cap = 9000
+turns = 12
+permission = "declared"
+attempts = 1
+repeat = "off"
