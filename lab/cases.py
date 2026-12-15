@@ -145,7 +145,9 @@ def assess(task, result):
                 obj = json.loads(actual or "{}")
             except (ValueError, RecursionError):
                 obj = {}
-            for key, value in json.loads(expected).items():
+            expected_obj = json.loads(expected)
+            checks["schema:"+path] = isinstance(obj, dict) and set(obj) == set(expected_obj)
+            for key, value in expected_obj.items():
                 got = obj.get(key) if isinstance(obj, dict) else None
                 checks[f"field:{path}.{key}"] = type(value) is type(got) and value == got
     seen = [p for t,p,ok in actions if ok and t == "read"]

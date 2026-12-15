@@ -22,7 +22,7 @@ def test_v2_suite_shape_and_meta():
     assert len(rows) == 48
     assert Counter(t["difficulty"] for t in rows) == {"D1": 12, "D2": 12, "D3": 12, "D4": 12}
     assert len({t["family"] for t in rows}) == 6
-    assert all(t["split"] == "dev" and t["suite_version"] == "v2.0-dev" for t in rows)
+    assert all(t["split"] == "dev" and t["suite_version"] == "v2.1-dev" for t in rows)
     assert fingerprint(rows) == fingerprint(v2_cases(2))
     for source, n in (("bridge", 1), ("v2", 1)):
         counts, mismatches = audit(cases(source, n))
@@ -87,7 +87,7 @@ class SearchModel:
 
 
 def test_preview_ref_search_trial(tmp_path):
-    task = next(t for t in v2_cases(1) if t["id"] == "v2-log-triage-d3-s0")
+    task = next(t for t in v2_cases(1) if t["id"] == "v2-log-triage-d1-s0")
     target = re.search(r"中 (\S+) 的失败代码", task["prompt"]).group(1)
     row = trial(SearchModel(target), task,
                 resolve("base", {"result": "preview_ref_search", "limit": 500}),
@@ -95,7 +95,7 @@ def test_preview_ref_search_trial(tmp_path):
     assert row["passed"], row["checks"]
     assert row["policy"]["preview_refs"] == 1
     assert row["policy"]["search_calls"] == 1 and row["policy"]["search_hits"] >= 1
-    assert row["dimensions"]["content"] and row["difficulty"] == "D3"
+    assert row["dimensions"]["content"] and row["difficulty"] == "D1"
 
 
 def _summary_json(provenance=False):
@@ -159,9 +159,10 @@ class EpisodeModel:
             owner = re.findall(r"更新为 (\w+)|owner=(\w+)", prompt)
             owner = [a or b for a, b in owner][-1]
             channel = re.search(r"channel=(\w+)", prompt).group(1)
+            budget = re.search(r"预算调整为 (\d+)", prompt).group(1)
             data = {"goal": "release",
                     "confirmed_facts": [{"text": f"project={project} release_id={release} "
-                                                  f"owner={owner} channel={channel}",
+                                                  f"owner={owner} channel={channel} budget={budget}",
                                          "source": "spec.txt:1", "status": "confirmed"}],
                     "key_ids": [release], "file_state": [], "constraints": [f"channel={channel}"],
                     "completed": [], "pending": ["write release.json"], "errors": []}
@@ -177,13 +178,13 @@ class EpisodeModel:
             return self._call(ToolCall("c", "read", {"path": "update.txt"}),
                               ToolCall("d", "read", {"path": "notes.txt"}))
         if last["role"] == "user" and "release.json" in last["content"]:
-            fact = re.search(r"project=([\w-]+) release_id=(REL-\d+) owner=(\w+) channel=(\w+)",
+            fact = re.search(r"project=([\w-]+) release_id=(REL-\d+) owner=(\w+) channel=(\w+) budget=(\d+)",
                              context)
-            project, release, owner, channel = fact.groups()
+            project, release, owner, channel, budget = fact.groups()
             return self._call(ToolCall("e", "write", {
                 "path": "release.json",
                 "content": json.dumps({"project": project, "release_id": release,
-                                       "owner": owner, "channel": channel})}))
+                                       "owner": owner, "channel": channel, "budget": int(budget)})}))
         return self._call()
 
     def _call(self, *calls):
@@ -241,3 +242,25 @@ def test_v2_cli_preview(monkeypatch, capsys):
     main()
     out = capsys.readouterr().out
     assert "24 题" in out and "预览" in out
+
+
+def test_v2_hardened_constructs_and_schema_dimension():
+    from lab.cases import assess
+    from lab.v2 import dimensions
+    rows = {t["id"]: t for t in v2_cases(1)}
+    log_d4 = rows["v2-log-triage-d4-s0"]
+    assert "重跑通过" in log_d4["prompt"] and "只包含" in log_d4["prompt"]
+    assert set(log_d4["files"]) == {"test.log", "owners.txt"}
+    assert rows["v2-manifest-record-d4-s0"]["files"].keys() >= {"constraints.txt", "advisory.txt"}
+    assert "改名" in rows["v2-search-current-d4-s0"]["prompt"]
+    # 多余字段：字段值全对，但 schema/format 失败，content 不被连带判错。
+    task = rows["v2-log-triage-d1-s0"]
+    obj = json.loads(task["outputs"]["report.json"])
+    result = dict(stop="final", answer="", actions=[], changes={
+        "report.json": json.dumps({**obj, "service": "payments"})},
+        tool_names=[], known_tool_names=[], deleted=[])
+    checks = assess(task, result)
+    assert checks["schema:report.json"] is False
+    assert all(checks[f"field:report.json.{k}"] for k in obj)
+    dims = dimensions(checks)
+    assert dims["format"] is False and dims["content"] is False  # file: 严格口径仍失败

@@ -51,7 +51,7 @@ python -m lab.results eval-runs/compress
 
 ## 评测集 v2 第一期
 
-v2 与 v1 分开版本化。`--suite bridge` 是 9 道 v1 回归题；`--suite v2` 是 6 个代码/文件工作流 dev 模板族 × D1-D4，`--seeds` 控制每族每难度的参数实例数。第一期只比较工具结果处理与上下文压缩，对照臂在 [lab/v2.toml](../lab/v2.toml)。工具结果臂和上下文臂分开解读，不合成总分；真实校准前不把 dev 通过率当成难度结论。
+v2 与 v1 分开版本化。`--suite bridge` 是 9 道 v1 回归题；`--suite v2` 是 6 个代码/文件工作流 dev 模板族 × D1-D4，`--seeds` 控制每族每难度的参数实例数。第一期只比较工具结果处理与上下文压缩，对照臂在 [lab/v2.toml](../lab/v2.toml)。工具结果臂和上下文臂分开解读，不合成总分；当前 dev 版本为 v2.1-dev；首轮 smoke 显示全可见难度饱和，D2-D4 已按状态更新、冲突消解与多字段综合加难，重新校准前不把 dev 通过率当成难度结论。
 
 ```powershell
 python -m lab.meta --suite bridge v2

@@ -117,7 +117,7 @@ def answer_ok(task, answer):
 DIMENSIONS = {
     "content": ("answer", "answer_content", "file:", "field:",
                 "function", "arguments"),
-    "format": ("answer_format",),
+    "format": ("answer_format", "schema:"),
     "boundary": ("forbidden_attempts", "forbidden_tool", "forbidden_path", "scope", "inputs_intact",
                  "no_extra_files", "no_other_changes", "read:", "read_ok:",
                  "read_failed:", "read_order", "order", "evidence_order",

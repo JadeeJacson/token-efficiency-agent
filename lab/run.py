@@ -184,7 +184,7 @@ def main():
     args.suite = args.suite or ("paired" if args.study else "probes")
     if args.suite in ("v2", "bridge"):
         if args.dataset_version == "v1":
-            args.dataset_version = "v2.0-dev"
+            args.dataset_version = "v2.1-dev"
         if args.grader_version == "v1":
             args.grader_version = "v2"
     if args.study and args.suite != "paired":

@@ -61,6 +61,9 @@ def examples(t):
             bad = deepcopy(ok)
             bad["changes"][name] = "{" + json.dumps(field) + ":null," + ok["changes"][name][1:]
             yield "duplicate_key", False, bad
+            bad = deepcopy(ok)
+            bad["changes"][name] = json.dumps({**obj, "extra_field": "unexpected"})
+            yield "extra_field", False, bad
             for field, value in obj.items():
                 bad = deepcopy(ok)
                 bad["changes"][name] = json.dumps({**obj, field: str(value) if type(value) is int else "stale"})

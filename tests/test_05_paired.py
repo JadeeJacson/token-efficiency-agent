@@ -32,7 +32,7 @@ def test_dataset_invariants():
         assert sum(clean.get(k) != stress.get(k) for k in ("prior", "history", "files", "faults")) == 1
         assert all(clean["files"].get(k) != v for k, v in clean["outputs"].items())
     counts, mismatches = audit(tasks)
-    assert not mismatches and counts == {"TP": 416, "TN": 2964}
+    assert not mismatches and counts == {"TP": 416, "TN": 3108}
 
 
 @pytest.mark.parametrize("study", STUDIES)
