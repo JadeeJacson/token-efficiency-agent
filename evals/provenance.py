@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from agent import __version__
+from agent.metrics import cost
 
 ROOT = Path(__file__).resolve().parents[1]
 BOUNDARIES = ("schema_version", "runner", "dataset_version", "grader_version", "grading_sha")
@@ -46,16 +47,19 @@ def check_versions(a, b):
             raise ValueError(f"{name} 不一致，请分组报告或统一版本重跑")
 
 
+def path_step(event):
+    kind = event.get("event")
+    if kind == "tool":
+        return f"{event['name']}[{event['status']}]"
+    if kind in ("model", "model_error", "child", "summary", "stage", "retry", "request_failed", "halt"):
+        return kind
+    return None
+
+
 def details(events, task, agent):
     requests = [e for e in events if e.get("event") in ("model", "model_error", "child", "summary")]
     tools = [e for e in events if e.get("event") == "tool"]
-    steps = []
-    for e in events:
-        kind = e.get("event")
-        if kind == "tool":
-            steps.append(f"{e['name']}[{e['status']}]")
-        elif kind in ("model", "model_error", "child", "summary", "stage", "retry", "request_failed", "halt"):
-            steps.append(kind)
+    steps = filter(None, map(path_step, events))
     attempts = [e.get("attempts") for e in requests]
     return dict(split=task.get("split"), task_sha=fingerprint(task),
                 system_sha=fingerprint(agent._system_msg) if agent else None,
@@ -71,7 +75,7 @@ def details(events, task, agent):
 def flat_versions(cfg):
     names = (*BOUNDARIES, "agent_version", "experiment", "agent_preset", "revision", "core_sha",
              "toolset_sha", "runner_sha", "policy_sha", "suite_sha", "grader_sha", "implementation_sha",
-             "endpoint_sha", "order_seed", "seeds", "study", "max_tokens", "thinking", "stream",
+             "endpoint_sha", "order_seed", "seeds", "suite", "study", "max_tokens", "thinking", "stream",
              "effort", "workers", "model", "offline", "mode")
     return {**{k: cfg.get(k) for k in names}, "tags": " | ".join(cfg.get("tags", [])),
             **{"env_" + k: v for k, v in cfg.get("environment", {}).items()}}
@@ -85,3 +89,16 @@ def trial_columns(row, prefix=""):
     ratio = hits / n if n and hits is not None and 0 <= hits <= n else None
     return {**{k: row.get(k) for k in names}, "cache_fraction": ratio,
             **{key: prefix + row[key] for key in ("trace", "outcome") if row.get(key)}}
+
+
+def analysis_columns(row, cfg):
+    """按保存时的价格和维度导出，不用当前判分器改写历史成绩。"""
+    fields = ("family", "layer", "difficulty", "suite_version", "main_turns", "summary_calls", "child_calls")
+    values = {k: row.get(k) for k in fields}
+    usage = row.get("tokens") or {}
+    values["cost"] = cost(usage, cfg.get("prices")) if {"input", "output", "cached"} <= usage.keys() else None
+    for key, prefix in (("axes", "axis"), ("policy", "policy"), ("dimensions", "dimension")):
+        values.update({prefix + "_" + k: v for k, v in (row.get(key) or {}).items()})
+    for role, counts in (row.get("role_tokens") or {}).items():
+        values.update({f"role_{role}_{k}": v for k, v in counts.items()})
+    return values

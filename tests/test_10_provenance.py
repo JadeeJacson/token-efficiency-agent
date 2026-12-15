@@ -33,6 +33,13 @@ def test_frozen_inputs_and_comparison(tmp_path, monkeypatch):
     assert compare(a, b, ["max_turns"]) == {}
     with pytest.raises(ValueError, match="vary"):
         compare(a, b, ["model"])
+    row = data["trials"][0]
+    row["checks"]["answer_format"] = None
+    row["passed"] = False
+    (b/"report.json").write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="不适用"):
+        compare(a, b)
+    row["passed"] = True
     data["trials"][1] = data["trials"][0]
     (b/"report.json").write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(ValueError, match="trial"):

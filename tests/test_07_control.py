@@ -259,3 +259,28 @@ def test_cost_and_session_cache_observability():
                    "prompt_tokens_details": {"cached_tokens": 50}}, 10)
     assert bare.snapshot()["session_cost"] is None
     assert "费用" not in bare.stats_text()
+
+
+def test_historical_cost_survives_price_changes(desk):
+    ctrl, events = desk
+    obs = ctrl.monitor
+    obs.prices = {"input": 1, "cached": 0, "output": 0}
+    obs.turn_end(usage(10000, 2000), 10)
+    obs.prices["input"] = 2
+    obs.flush()
+    assert next(meta["prices"]["input"] for kind, _, meta in events if kind == "usage") == 1
+    obs.task_start = 1
+    obs.turn_end(usage(10000, 8000), 10)
+    assert obs.snapshot()["task_cost"] == pytest.approx(.004)
+    assert obs.snapshot()["session_cost"] == pytest.approx(.012)
+    assert "¥0.0080" in ctrl.execute("/cache").text
+    ctrl.execute("/statusline cache session_cache cost")
+    assert [v for _, v, *_ in observations(obs, 1000000)] == ["80.0%", "50.0%", "¥0.0120"]
+    ctrl.execute("/model unpriced")
+    assert "¥0.0120" in ctrl.execute("/stats").text
+    obs.turn_end(usage(1000, 200), 10)
+    assert obs.snapshot()["session_cost"] is None
+    assert "¥0.0080" in ctrl.execute("/cache").text
+    assert "费用 —" in ctrl.execute("/stats").text
+    ctrl.execute("/new")
+    assert not obs.costs

@@ -8,10 +8,11 @@ from lab.cases import cases
 
 def pages(seeds=1):
     for folder, suite in [("01_core", "core"), ("02_probes", "probes"),
-                          ("03_paired", "paired"), ("04_models", "hard")]:
+                          ("03_paired", "paired"), ("04_models", "hard"),
+                          ("05_bridge", "bridge"), ("06_v2", "v2")]:
         groups = defaultdict(list)
         for row in cases(suite, seeds):
-            groups[row["group"]].append(row)
+            groups["regression" if suite == "bridge" else row["group"]].append(row)
         for i, (name, items) in enumerate(groups.items(), 1):
             yield Path(folder) / f"{i:02}_{name}.json", items
 

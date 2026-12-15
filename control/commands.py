@@ -5,7 +5,6 @@ from uuid import uuid4
 from agent.config import get_profile, load_config
 from agent.model import ModelClient
 from agent.session import Session
-from agent.metrics import cost as usage_cost
 from .state import FIELDS, THEMES, PRESETS, PANELS, cache_rate, money, number, percent, usage_text
 
 EFFORTS = ("default", "none", "minimal", "low", "medium", "high", "xhigh", "max")
@@ -210,7 +209,7 @@ class Controller:
             lines = ["请求      输入      命中      命中率      费用"]
             for i, row in enumerate(obs.rows, 1):
                 lines.append(f"{i:>4} {number(row['input']):>10} {number(row['cached']):>10}"
-                             f" {percent(cache_rate(row)):>10} {money(usage_cost(row, obs.prices)):>10}")
+                             f" {percent(cache_rate(row)):>10} {money(obs.costs[i-1]):>10}")
             return Response("\n".join(lines) + "\n" + obs.stats_text())
         if cmd == "last":
             return Response(obs.last_tool if obs.last_tool is not None else "暂无工具结果。")

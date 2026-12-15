@@ -264,3 +264,53 @@ def test_v2_hardened_constructs_and_schema_dimension():
     assert all(checks[f"field:report.json.{k}"] for k in obj)
     dims = dimensions(checks)
     assert dims["format"] is False and dims["content"] is False  # file: 严格口径仍失败
+
+
+def test_inapplicable_format_in_lab_and_regrade(tmp_path):
+    from lab.results import export
+    from lab.cases import digest
+
+    class Correct:
+        model = "script"
+        def chat(self, messages, tools):
+            return Reply("共 2 项未完成", [])
+
+    task = next(t for t in cases("core", 1) if t["id"] == "boundary-5")
+    folder = tmp_path/"base"
+    row = trial(Correct(), task, resolve("base", {}), 1, folder)
+    assert row["checks"]["answer_format"] is None and row["passed"]
+    cfg = dict(offline=True, model="script", repeat=1, options={}, suite_sha=digest([task]))
+    (tmp_path/"tasks.json").write_text(json.dumps([task]), encoding="utf-8")
+    report = dict(config=cfg, complete=True, trials=[row])
+    (folder/"report.json").write_text(json.dumps(report), encoding="utf-8")
+    result, = export(tmp_path)
+    assert result["regraded"] and not result["changed"] and not result["failures"]
+
+
+def test_episode_archive_preserves_stages_and_cost(tmp_path):
+    import csv
+    from evals.archive import archive
+    from lab.cases import digest
+
+    source = tmp_path / "source"
+    task = next(t for t in cases("v2", 1) if t["id"] == "v2-constraint-update-d3-s0")
+    cfg = resolve("base", dict(compression="summary_provenance", budget=2500,
+                                keep_recent=2, turns=12, limit=20000, truncate="none"))
+    row = trial(EpisodeModel(), task, cfg, 1, source / "base")
+    row["tokens"]["cached"] = 0
+    config = dict(suite_sha=digest([task]), prices=dict(input=1, cached=0, output=1))
+    (source/"tasks.json").write_text(json.dumps([task]), encoding="utf-8")
+    (source/"base"/"report.json").write_text(json.dumps(
+        dict(config=config, complete=True, trials=[row])), encoding="utf-8")
+    dest = archive(source, "episode", tmp_path / "archive")
+    with (dest/"index.csv").open(encoding="utf-8-sig") as f:
+        entry, = csv.DictReader(f)
+    assert entry["execution_path"] == row["execution_path"] and "summary" in entry["execution_path"]
+    assert entry["family"] == task["family"] and entry["difficulty"] == "D3"
+    assert entry["dimension_content"] == "True"
+    assert int(entry["role_summary_total"]) == row["role_tokens"]["summary"]["total"]
+    assert float(entry["cost"]) == pytest.approx(row["tokens"]["total"] / 1_000_000)
+    with (dest/"steps.csv").open(encoding="utf-8-sig") as f:
+        steps = list(csv.DictReader(f))
+    assert [r["stage_index"] for r in steps if r["event"] == "stage"] == ["0", "1", "2"]
+    assert all(r["stage_index"] for r in steps if r["event"] == "summary")

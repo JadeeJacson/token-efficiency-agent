@@ -27,24 +27,21 @@ def export(root):
             task = index[item["id"]]
             outcome = json.loads(read_artifact(path.parent, item["outcome"]))
             new = assess(task, outcome) if not item["error"] else {}
-            changed = bool(new) and (new != item["checks"] or all(new.values()) != item["passed"])
+            regraded = all(ok is not False for ok in new.values()) if new else None
+            changed = bool(new) and (new != item["checks"] or regraded != item["passed"])
             if changed:
                 differences.append((path.parent.name, item["id"], item["trial"]))
             row = dict(arm=path.parent.name, offline=cfg["offline"], model=cfg["model"],
                        complete=report["complete"], repeat=cfg["repeat"],
-                       regraded=all(new.values()) if new else None, changed=changed,
-                       failures=" ".join(k for k,v in item["checks"].items() if not v))
+                       regraded=regraded, changed=changed,
+                       failures=" ".join(k for k,v in item["checks"].items() if v is False))
             row.update(pv.flat_versions(cfg))
             row.update(pv.trial_columns(item, path.parent.name + "/"))
             row.update({"option_" + k: v for k, v in cfg["options"].items()})
-            row.update({k:item.get(k) for k in ("id","group","family","layer","difficulty",
-                                             "suite_version","trial","status","stop","ms","turns",
-                                             "main_turns","summary_calls","tools","child_calls",
-                                             "denied","truncated","warnings","repeated_turns")})
-            row.update({"policy_"+k:v for k,v in item.get("policy", {}).items()})
-            row.update({f"role_{role}_{k}":v for role, values in item.get("role_tokens", {}).items()
-                        for k,v in values.items()})
-            row.update({"dimension_"+k:v for k,v in (item.get("dimensions") or {}).items()})
+            row.update({k:item.get(k) for k in ("id", "group", "trial", "status", "stop", "ms",
+                                               "turns", "tools", "denied", "truncated", "warnings",
+                                               "repeated_turns")})
+            row.update(pv.analysis_columns(item, cfg))
             if "pair" in task:
                 row.update({k: task[k] for k in ("study", "pair", "side", "condition", "split")})
                 row["layout_case"] = task.get("layout_case", "all")

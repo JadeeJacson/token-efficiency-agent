@@ -64,7 +64,7 @@ python main.py --theme amber --ui normal
 可以用 `--panel rail` 启动，或用 `/settings save` 保存当前布局和折叠偏好。普通滚动模式只区分展示与隐藏。可逐项指定观测顺序。
 
 ```text
-/statusline context cache latency first tools total
+/statusline context cache session_cache cost latency first tools total
 /statusline off
 /settings save
 ```
@@ -74,6 +74,7 @@ python main.py --theme amber --ui normal
 | context | 上次请求的 prompt_tokens 与模型窗口之比，包含缓存命中量。未收到用量时留空 |
 | budget、cuts | 组装请求后，裁剪后的 JSON 消息字符数和省略的历史工具结果数。120,000 字符是尝试裁剪的阈值，工具定义另计 |
 | input、output、reasoning | 最近一次模型请求用量。推理量是输出的细分项 |
+| session_cache、cost | 会话累计命中量除以累计输入量。按每次请求当时的 profile 单价加总费用，切换模型后既往费用保持不变。有请求缺少计量或价格时，累计费用显示为 — |
 | cache、miss | 命中 Token 占输入的比例，以及未命中的输入量。相邻已知命中率下降至少 40 个百分点时提示，原因需另查 |
 | latency、first、retries | 请求耗时、首个增量延迟、重试次数，含服务等待。首段可能是思考或工具片段 |
 | tools、errors、turns、time | 最近任务的工具数、未成功工具数（含拒绝与取消）、请求轮次、任务结束后的总耗时。工具计时包含确认等待 |

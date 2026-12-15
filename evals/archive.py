@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
 
-from .provenance import ROOT, flat_versions, trial_columns, fingerprint
+from .provenance import ROOT, analysis_columns, fingerprint, flat_versions, path_step, trial_columns
 
 ARCHIVE = ROOT / "eval-runs" / "archive"
 SECRET = re.compile(r"""(?ix)
@@ -64,6 +64,7 @@ def collect(root, stage):
                     turns=trial.get("turns"), tools=trial.get("tools"))
         info.update(flat_versions(cfg))
         info.update(trial_columns(trial, prefix))
+        info.update(analysis_columns(trial, cfg))
         info.update({"tokens_" + k: v for k, v in trial.get("tokens", {}).items()})
         info.update({"option_" + k: v for k, v in cfg.get("options", {}).items()})
         if "jobs" in cfg:
@@ -81,18 +82,20 @@ def collect(root, stage):
                 raise ValueError("无效产物引用 " + name)
         json.loads(copy(info["outcome"]))
         actions = []
+        stage_index = None
         for i, line in enumerate(copy(info["trace"]).splitlines(), 1):
             event = json.loads(line)
             kind = event.get("event")
             if not kind:
                 continue
-            steps.append(dict(**ident, file=info["trace"], location=f"L{i}", event=kind,
+            if kind == "stage":
+                stage_index = event.get("index")
+            steps.append(dict(**ident, stage_index=stage_index, file=info["trace"], location=f"L{i}", event=kind,
                               **{k: event.get(k) for k in ("turn", "name", "status", "decision",
                                                           "ms", "chars", "attempts", "context_cut")}))
-            if kind == "tool":
-                actions.append(event["name"] + "[" + event["status"] + "]")
-            elif kind in ("model", "child", "model_error", "halt", "retry", "request_failed"):
-                actions.append(kind)
+            step = path_step(event)
+            if step:
+                actions.append(step)
         info["execution_path"] = " → ".join(actions)
         index.append(info)
 

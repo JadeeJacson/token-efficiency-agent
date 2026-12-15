@@ -9,7 +9,7 @@ from agent.metrics import cost as usage_cost, sums, tokens
 
 THEMES = ("amber", "forest", "pink", "silver", "hacker")
 PANELS = ("auto", "rail", "bottom", "off")
-FIELDS = ("context", "budget", "cache", "cost", "input", "output", "reasoning", "latency",
+FIELDS = ("context", "budget", "cache", "session_cache", "cost", "input", "output", "reasoning", "latency",
           "first", "retries", "tools", "cuts", "turns", "total", "miss", "errors", "time")
 PRESETS = {
     "normal": ("compact", False, False, "context budget cache cost latency tools total"),
@@ -115,6 +115,7 @@ class Monitor:
 
     def reset(self):
         self.rows = []
+        self.costs = []  # 按请求结算，切换模型或价格时保留已发生的费用。
         self.trace = []
         self.task_start = 0
         self.last_tool = None
@@ -193,16 +194,18 @@ class Monitor:
             self.emit("warn", f"缓存命中率 {percent(self.previous_rate)} → {percent(rate)} · /cache 查看历史")
         self.previous_rate = rate
         self.rows.append(self.last)
-        self.pending = (self.last, ms, self.turn)
+        prices = dict(self.prices) if self.prices else None
+        self.costs.append(usage_cost(self.last, prices))
+        self.pending = (self.last, ms, self.turn, prices)
         self.emit("finish", "")
 
     def flush(self):
         if self.pending:
-            row, ms, turn = self.pending
+            row, ms, turn, prices = self.pending
             self.pending = None
             if self.settings.usage != "off":
                 self.emit("usage", "", row=row, ms=ms, turn=turn,
-                          detail=self.settings.usage == "detail", prices=self.prices)
+                          detail=self.settings.usage == "detail", prices=prices)
 
     def tool_start(self, name, summary):
         self.phase = f"执行 {name}"
@@ -241,6 +244,10 @@ class Monitor:
         self.phase = "等待确认"
         self.emit("ask", f"{name} · 请求确认\n{question}")
 
+    def total_cost(self, start=0):
+        values = self.costs[start:]
+        return sum(values) if values and None not in values else None
+
     def snapshot(self):
         tools = [e for e in self.trace if e["event"] == "tool"]
         task, session = sums(self.rows[self.task_start:]), sums(self.rows)
@@ -248,8 +255,8 @@ class Monitor:
                     last=self.last, task=task, session=session,
                     cache_rate=cache_rate(self.last),
                     session_cache_rate=cache_rate(session),
-                    task_cost=usage_cost(task, self.prices),
-                    session_cost=usage_cost(session, self.prices),
+                    task_cost=self.total_cost(self.task_start),
+                    session_cost=self.total_cost(),
                     first_ms=self.request.get("first_delta_ms"),
                     ms=self.request.get("ms"), attempts=self.request.get("attempts"),
                     tools=len(tools), errors=sum(e["status"] != "ok" for e in tools),
@@ -288,7 +295,12 @@ class Monitor:
 
     def stats_text(self, start=0):
         rows = self.rows[start:]
-        return f"{len(rows)} 请求  {usage_text(sums(rows), self.prices)}" if rows else "暂无用量。"
+        if not rows:
+            return "暂无用量。"
+        text = f"{len(rows)} 请求  {usage_text(sums(rows))}"
+        if self.prices or any(v is not None for v in self.costs[start:]):
+            text += f"  费用 {money(self.total_cost(start))}"
+        return text
 
     def context_text(self, window):
         if not self.context:

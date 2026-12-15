@@ -151,6 +151,10 @@ def compare(left, right, vary=None):
         actual = [(r["id"], r["trial"]) for r in report["trials"]]
         if set(actual) != expected or len(actual) != len(expected) or any(r.get("error") for r in report["trials"]):
             raise ValueError("有重复、缺失或无效的 trial")
+        for row in report["trials"]:
+            checks = row.get("checks", {})
+            if None in checks.values() and row["passed"] != all(ok is not False for ok in checks.values()):
+                raise ValueError(f"{row['id']} 的历史判分与不适用项口径不符，请先复核")
     if any(a["config"].get(k) != b["config"].get(k) for k in
            ("core_sha", "toolset_sha", "runner_sha", "policy_sha", "environment", "agent_version")):
         print("实现或环境不同，仅作描述性对照，请核对实验变量")

@@ -60,7 +60,11 @@ def test_cc_priority_eggs_and_static():
 
 def test_numbered_lessons():
     rows = list(pages())
-    assert len(rows) == 43
+    assert sum(path.parent.name[:2] <= "04" for path, items in rows) == 43
+    assert sum(len(items) for path, items in rows if path.parent.name == "05_bridge") == 9
+    v2 = [items for path, items in rows if path.parent.name == "06_v2"]
+    assert len(v2) == 6
+    assert all([r["difficulty"] for r in items] == ["D1", "D2", "D3", "D4"] for items in v2)
     assert sum(len(items) for path, items in rows if path.parent.name == "01_core") == 40
 
 

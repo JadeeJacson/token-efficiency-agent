@@ -82,7 +82,7 @@ def trial(model, task, cfg, number, folder):
                   deleted=sorted(task["files"].keys() - agent.files.keys()) if agent else [],
                   changes={k:v for k,v in agent.files.items() if task["files"].get(k) != v} if agent else {})
     checks = assess(task, result)
-    passed = all(checks.values()) and error is None
+    passed = all(ok is not False for ok in checks.values()) and error is None
     snapshot = folder / "outcomes" / session.path.name.replace(".jsonl", ".json")
     snapshot.parent.mkdir(exist_ok=True)
     atomic(snapshot, result)
