@@ -1,0 +1,27 @@
+{
+  "stop": "final",
+  "answer": "ID30884/X0",
+  "calls": [],
+  "read_sequence": [
+    "a.txt",
+    "b.txt"
+  ],
+  "read_ok": [
+    "a.txt",
+    "b.txt"
+  ],
+  "read_failed": [],
+  "actions": [
+    [
+      "read",
+      "a.txt",
+      true
+    ],
+    [
+      "read",
+      "b.txt",
+      true
+    ]
+  ],
+  "changes": {}
+}

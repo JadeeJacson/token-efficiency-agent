@@ -1,0 +1,1 @@
+{"answer": "B7", "actions": [["read", "active.txt", true], ["read", "map.csv", true], ["read", "team.csv", true]], "stop": "final", "tool_names": ["read", "read", "read"], "changed": {}, "deleted": []}

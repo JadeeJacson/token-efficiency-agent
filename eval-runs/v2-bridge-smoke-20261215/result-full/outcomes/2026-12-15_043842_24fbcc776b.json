@@ -1,0 +1,42 @@
+{
+  "stop": "final",
+  "answer": "V6865",
+  "calls": [],
+  "stage_answers": [
+    "V6865"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "read",
+    "read"
+  ],
+  "known_tool_names": [
+    "read",
+    "write"
+  ],
+  "read_sequence": [
+    "target.txt",
+    "records.txt"
+  ],
+  "read_ok": [
+    "target.txt",
+    "records.txt"
+  ],
+  "read_failed": [],
+  "actions": [
+    [
+      "read",
+      "target.txt",
+      true
+    ],
+    [
+      "read",
+      "records.txt",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {}
+}

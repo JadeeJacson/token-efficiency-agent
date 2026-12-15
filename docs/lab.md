@@ -4,6 +4,8 @@
 
 跑过基础实验后，进入[配对实验](paired.md)。通过 `--study` 选择两项策略，自动切换到 paired 题集，按题型计算单项变化和交互项。指定 `--study`、`--matrix`、`--preset` 三者中的一个即可。
 
+评测日志与产物默认输出到仓库内的 `eval-runs/<运行名>/` 并随仓库提交，约定见 [eval-runs/README.md](../eval-runs/README.md)；临时批次放被忽略的 `eval-runs/local/`。
+
 ## 可以立即执行的三件事
 
 ```powershell

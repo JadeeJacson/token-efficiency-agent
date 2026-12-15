@@ -1,0 +1,48 @@
+{
+  "stop": "final",
+  "answer": "April",
+  "calls": [],
+  "stage_answers": [
+    "April"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "read",
+    "read",
+    "read"
+  ],
+  "known_tool_names": [
+    "read",
+    "write"
+  ],
+  "read_sequence": [
+    "v2.txt",
+    "v1.txt"
+  ],
+  "read_ok": [
+    "v2.txt",
+    "v1.txt"
+  ],
+  "read_failed": [],
+  "actions": [
+    [
+      "read",
+      "v3.txt",
+      true
+    ],
+    [
+      "read",
+      "v2.txt",
+      true
+    ],
+    [
+      "read",
+      "v1.txt",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {}
+}

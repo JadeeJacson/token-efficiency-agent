@@ -1,0 +1,1 @@
+{"answer": "中班", "actions": [["read", "plan.txt", true]], "stop": "final", "tool_names": ["read"], "changed": {}, "deleted": []}
