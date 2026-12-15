@@ -40,7 +40,7 @@ python -m pytest -q
 不需要额外参数——`pytest.ini` 已带 `--basetemp=.pytest-tmp`，Windows 上缺它会让临时目录复用报一片 `PermissionError`。
 
 ```powershell
-python -m lab.run --offline --matrix lab/first.toml --only control drop extract --group recall --out eval-runs/local/quickstart
+python -m evals.run matrix --offline --matrix lab/first.toml --only control drop extract --group recall --out eval-runs/local/quickstart
 python -m lab.results eval-runs/local/quickstart
 python -m evals.run --compare eval-runs/local/quickstart/control eval-runs/local/quickstart/drop
 ```
@@ -54,7 +54,7 @@ python -m evals.run --compare eval-runs/local/quickstart/control eval-runs/local
 合约版本选对了，退款金额仍然可能算错。下面用两对结算题分别改变记忆选版和检索范围，检查关键条款移到下一行后，哪个改动能让任务恢复。
 
 ```powershell
-python -m lab.run --offline --study pipeline --group settlement --seeds 2 --out eval-runs/local/settle-demo
+python -m evals.run matrix --offline --study pipeline --group settlement --seeds 2 --out eval-runs/local/settle-demo
 python -m lab.results eval-runs/local/settle-demo
 ```
 
@@ -70,13 +70,21 @@ python -m lab.models --study compare --seeds 2
 python -m lab.models --study agent --only flash max max-compress --group portfolio --seeds 1
 ```
 
+## 评测从哪里开始
+
+- 日常修改后运行 `python -m pytest -q`。首次安装或改动命令入口时，额外跑一次 `python -m evals.run --offline`。根目录三个批跑脚本默认不调用模型，显式加 `-Live` 才可能计费。
+- [V1 原件](evals/suites/legacy/v1/tasks.jsonl)冻结供复核。[V2.1-dev](evals/suites/v2_1_dev.py)保留为开发草稿。用 `python -m evals.run matrix --suite v2 --seeds 1` 预览题量，不发请求。9 道 bridge 单独统计。
+- [策略实现](lab/policies.py)决定模型能看到什么，[实验配置](lab/v2.toml)指定比较哪些策略。旧命令 `python -m lab.run` 仍可用。模型单轮对照、配对研究和历史探针保留在 lab，按需运行。
+- [评测产物](eval-runs/README.md)分实测、离线和历史批次。以 [transform-1 的判分例子](docs/evaluation.md#过程和结果分开看)理解终态与过程的区别。
+
 ## 系统结构
 
 ```mermaid
 flowchart TD
     CLI["main.py 交互终端"] --> Loop["Agent.run 主循环"]
-    Eval["evals.run 文件任务"] --> Loop
-    Lab["lab.run 实验矩阵"] --> Exp["Experiment 实验策略"]
+    Eval["evals.run 文件任务或实验矩阵"] --> Engine["evals.engine.run_trial"]
+    Engine --> Loop
+    Engine --> Exp["lab.runtime.Experiment 实验策略"]
     Exp --> Loop
     Loop --> Model["模型客户端或离线脚本"]
     Model --> Loop
@@ -88,13 +96,13 @@ flowchart TD
     State --> Grade
 ```
 
-图中展示多轮文件任务。BFCL 改编题只收集一次工具预测，不执行外部函数。不同入口使用不同的工作区、系统提示和判分条件，比较时应固定入口。
+图中展示多轮文件任务。BFCL 改编题只收集一次工具预测，不执行外部函数。两种环境共用[单题执行](evals/engine.py)、[判分](evals/tasks.py)和[汇总](evals/report.py)。工作区、系统提示和可用工具不同，比较策略时应固定环境。
 
 | 想做什么 | 入口 | 适用范围 |
 |---|---|---|
 | 交互式读写和调试 | [main.py](main.py) | 本机目录，支持流式输出、用量、确认和会话恢复 |
 | 跑固定文件任务 | [evals.run](evals/run.py) | 每次在独立临时目录中执行受限读写，保留原件 |
-| 做组件消融 | [lab.run](lab/run.py) | 内存文件工具、受控故障、可组合策略、并发和续跑 |
+| 做组件消融 | [evals.run matrix](evals/matrix.py) | 内存文件工具、受控故障、可组合策略、并发和续跑 |
 | 核对判分规则 | [lab.meta](lab/meta.py) | 用正确样本和定向错误检查误判、漏判 |
 | 收取外部客户端的单题产物 | [evals.desk](evals/desk.py) | 人工交互，只检查终态，与自建 Agent 分开统计 |
 
@@ -134,16 +142,16 @@ python main.py --config config.example.toml --profile local
 
 ## 测试和证据
 
-安装与全量回归见[三步跑通](#三步跑通无需-api-key)。此外两条离线自检：
+安装与全量回归见[三步跑通](#三步跑通无需-api-key)。修改入口或判分规则时，可分别运行以下检查。
 
 ```powershell
 python -m evals.run --offline
 python -m lab.meta
 ```
 
-- [核心题集](evals/tasks.v1.jsonl)有 40 道任务。[机制探针](lab/cases.py)默认从 13 个模板生成 104 个输入。
+- [历史 V1 题集](evals/suites/legacy/v1/tasks.jsonl)有 40 道任务。[机制探针](lab/cases.py)默认从 13 个模板生成 104 个输入。
 - [离线检查](docs/offline-check.md)记录了 3,952 次固定脚本尝试及[分组结果](docs/offline-by-group.csv)。其中包含对照组和预期失败，不能据此给模型排名。
-- 默认元评测有 991 个构造样本。按[导入说明](docs/lab.md)加入 32 道 BFCL 与 64 道 GSM8K 改编题后，共有 1,599 个判分自检样本。两个公开集都改变了评测协议，成绩不与官方榜单对比。
+- 默认元评测覆盖历史 V1 和探针。另可按[导入说明](docs/lab.md)加入 BFCL 与 GSM8K 改编题。两个公开集都改变了评测协议，成绩不与官方榜单对比。
 
 ## 继续阅读
 

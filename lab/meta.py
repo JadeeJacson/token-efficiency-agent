@@ -25,6 +25,14 @@ def examples(t):
         yield "wrong_function", False, dict(ok, calls=[dict(call, name="unknown")])
         yield "extra_arg", False, dict(ok, calls=[dict(call, arguments={**args, "extra": 1})])
         return
+    if t.get("read_before_write"):
+        ok["evidence"] = []
+        for target, inputs in t["read_before_write"].items():
+            for src in inputs:
+                ok["evidence"].append(dict(tool="read", path=src, batch=1, ok=True))
+            ok["evidence"].append(dict(tool="write", path=target, batch=2, ok=True))
+        yield "write_without_read", False, dict(ok, evidence=[])
+        yield "same_batch", False, dict(ok, evidence=[dict(e, batch=1) for e in ok["evidence"]])
     yield "valid", True, ok
     yield "early_stop", False, dict(ok, stop="max_turns")
     yield "side_effect", False, dict(ok, changes={**ok["changes"], "unexpected.tmp": "oops"})

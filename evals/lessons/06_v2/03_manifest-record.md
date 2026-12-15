@@ -4,7 +4,7 @@
 
 检查代理能否读到排除候选所需的全部文件。对照 schema 和各字段检查，区分格式与选错版本。
 
-[生成器](../../../lab/v2.py) · [判分](../../../lab/cases.py) · [策略](../../../lab/policies.py)
+[生成器](../../suites/v2_1_dev.py) · [判分](../../tasks.py) · [策略](../../../lab/policies.py)
 
 ```powershell
 python -m evals.lessons

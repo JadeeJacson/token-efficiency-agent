@@ -2,7 +2,7 @@
 
 检查标记与目标值分行时能否定位。
 
-[查看源题](../../../lab/paired.py) · [查看判分](../../../lab/cases.py)
+[查看源题](../../../lab/paired.py) · [查看判分](../../tasks.py)
 
 ```powershell
 python -m evals.lessons

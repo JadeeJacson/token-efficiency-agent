@@ -11,7 +11,7 @@
 ```powershell
 git pull --ff-only origin main
 python -m pip install -r requirements.txt
-python -m lab.run --offline --matrix lab/first.toml --workers 4 --out eval-runs/first
+python -m evals.run matrix --offline --matrix lab/first.toml --workers 4 --out eval-runs/first
 python -m lab.results eval-runs/first
 python -m lab.meta
 ```
@@ -22,7 +22,7 @@ Python 3.11+，在仓库根目录运行。第一组 14 个配置，104 道探针
 
 也可以在交互工具里开展更有长期价值的工作。打开仓库，分别请它完成以下任务，每次先自己看一遍结果。
 
-1. 阅读 evals/tasks.v1.jsonl 和 evals/tasks.py，找出单一正确答案可能误伤其他合理解的五道题。输出题号、反例、人工判断和建议的最小改动，先不改程序。
+1. 阅读 evals/suites/legacy/v1/tasks.jsonl 和 evals/tasks.py，找出单一正确答案可能误伤其他合理解的五道题。输出题号、反例、人工判断和建议的最小改动，先不改程序。
 2. 对自己最关心的两个场景提供一份真实且去敏的操作记录。请它提炼新的独立任务和易混淆的对照任务，保留原始目标和失败证据，数据先存在 eval-runs/candidates。
 3. 让它复核关注的轨迹，先隐藏评分器结论，给出通过与否和依据，再核对自动判分。把分歧留下来做元评测。不要把密钥、真实用户资料和不宜外发的文件交给模型。
 
@@ -34,10 +34,10 @@ Python 3.11+，在仓库根目录运行。第一组 14 个配置，104 道探针
 
 ```powershell
 # 预览，先只比较三个压缩方案
-python -m lab.run --matrix lab/first.toml --only control drop extract --group recall --seeds 2
+python -m evals.run matrix --matrix lab/first.toml --only control drop extract --group recall --seeds 2
 
 # 实际模型，小规模、每次尝试不超过 5 轮
-python -m lab.run --config config.example.toml --profile local --matrix lab/first.toml --only control drop extract --group recall --seeds 2 --set turns=5 --max-tokens 1024 --workers 1 --minutes 15 --out eval-runs/compress
+python -m evals.run matrix --config config.example.toml --profile local --matrix lab/first.toml --only control drop extract --group recall --seeds 2 --set turns=5 --max-tokens 1024 --workers 1 --minutes 15 --out eval-runs/compress
 
 # 完成后按题比较、看过程、复核终态和导出 CSV
 python -m evals.run --compare eval-runs/compress/control eval-runs/compress/extract
@@ -57,9 +57,9 @@ v2 与 v1 分开版本化。`--suite bridge` 是 9 道 v1 回归题；`--suite v
 
 ```powershell
 python -m lab.meta --suite bridge v2
-python -m lab.run --suite bridge --matrix lab/v2.toml --only result-full
-python -m lab.run --suite v2 --seeds 1 --matrix lab/v2.toml --only result-full result-head-tail preview-ref preview-ref-search
-python -m lab.run --suite v2 --seeds 1 --matrix lab/v2.toml --only context-full context-clear context-extract summary summary-ref summary-provenance
+python -m evals.run matrix --suite bridge --matrix lab/v2.toml --only result-full
+python -m evals.run matrix --suite v2 --seeds 1 --matrix lab/v2.toml --only result-full result-head-tail preview-ref preview-ref-search
+python -m evals.run matrix --suite v2 --seeds 1 --matrix lab/v2.toml --only context-full context-clear context-extract summary summary-ref summary-provenance
 ```
 
 以上命令只预览。真实运行需显式加 `--profile`，并先看调用上界；摘要臂的主模型与摘要模型在第一期固定为同一 profile。报告按 difficulty、family、layer 与 content/format/safety/process/completion 交叉汇总，并单列主模型、摘要和 child 的 token，fetch/search 恢复次数与摘要生成/回退次数。
@@ -96,8 +96,8 @@ python -m lab.run --suite v2 --seeds 1 --matrix lab/v2.toml --only context-full 
 ```powershell
 python -m lab.public --size 64
 python -m lab.meta --suite core probes eval-runs/public/bfcl.jsonl eval-runs/public/gsm.jsonl
-python -m lab.run --suite eval-runs/public/bfcl.jsonl --matrix lab/second.toml --only control brief --limit 4
-python -m lab.run --suite eval-runs/public/gsm.jsonl --preset base tools --limit 4
+python -m evals.run matrix --suite eval-runs/public/bfcl.jsonl --matrix lab/second.toml --only control brief --limit 4
+python -m evals.run matrix --suite eval-runs/public/gsm.jsonl --preset base tools --limit 4
 ```
 
 最后两条是预览，添加支持自动化的 --profile 与 --config 才会实测。

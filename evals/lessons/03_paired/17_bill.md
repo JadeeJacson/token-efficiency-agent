@@ -2,7 +2,7 @@
 
 核对有效订单和单价，排除作废记录。
 
-[查看源题](../../../lab/paired.py) · [查看判分](../../../lab/cases.py)
+[查看源题](../../../lab/paired.py) · [查看判分](../../tasks.py)
 
 ```powershell
 python -m evals.lessons

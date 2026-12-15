@@ -4,7 +4,7 @@
 
 先在日志里找最后有效记录，再看 owners.txt。对照 result_omitted_chars 和 fetch_success 判断模型能否找回证据。
 
-[生成器](../../../lab/v2.py) · [判分](../../../lab/cases.py) · [策略](../../../lab/policies.py)
+[生成器](../../suites/v2_1_dev.py) · [判分](../../tasks.py) · [策略](../../../lab/policies.py)
 
 ```powershell
 python -m evals.lessons

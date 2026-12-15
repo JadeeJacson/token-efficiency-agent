@@ -2,7 +2,7 @@
 
 先读映射表再查订单，比较无关行放大后的召回。
 
-[查看源题](../../../lab/paired.py) · [查看判分](../../../lab/cases.py)
+[查看源题](../../../lab/paired.py) · [查看判分](../../tasks.py)
 
 ```powershell
 python -m evals.lessons

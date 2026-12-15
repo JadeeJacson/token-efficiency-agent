@@ -8,8 +8,8 @@ from .tasks import load_cases, SUITE, grade
 
 
 def prepare(task):
-    if task.get("reads") or task.get("forbid") or task.get("forbid_paths"):
-        raise ValueError("此题要求操作轨迹，请选用只看终态的题，如 transform-1、chain-4。")
+    if task.get("read_before_write") or task.get("reads") or task.get("forbid") or task.get("forbid_paths"):
+        raise ValueError("此题要求操作轨迹，请选用只看终态的题，如 write-1、chain-4。")
     work = Path(tempfile.mkdtemp(prefix="mini-task-"))
     for name, text in task["files"].items():
         (work / name).write_text(text, encoding="utf-8")

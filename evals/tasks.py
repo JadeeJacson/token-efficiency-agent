@@ -6,7 +6,7 @@ from pathlib import Path
 from agent.loop import SYSTEM_PROMPT
 from agent.policy import Policy
 
-SUITE = Path(__file__).with_name("tasks.v1.jsonl")
+SUITE = Path(__file__).parent / "suites/legacy/v1/tasks.jsonl"
 PROMPT = SYSTEM_PROMPT.replace("- bash: 执行 shell 命令\n", "") + """
 本轮只允许 read 和 write，文件都在当前目录，直接使用给定文件名。
 只创建任务要求的新文件，已有文件只读。严格遵守用户指定的输出格式。"""
@@ -24,7 +24,8 @@ def valid_name(name):
             and name.split(".", 1)[0].lower() not in RESERVED_STEMS)
 
 
-def load_cases(path=SUITE):
+def load_cases(path=SUITE, *, archived=False):
+    builtin = not archived and path.resolve() == SUITE.resolve()
     cases = []
     ids = set()
     for line in path.read_text(encoding="utf-8-sig").splitlines():
@@ -44,6 +45,10 @@ def load_cases(path=SUITE):
         for name in [*task["files"], *outputs]:
             if not valid_name(name):
                 raise ValueError(f"不支持的文件名 {name}")
+        # 旧题原件不改。新运行将过程要求一并写入题目快照和指纹。
+        if builtin and key == "transform-1":
+            task["read_before_write"] = {"sum.txt": ["nums.txt"]}
+        validate_process(task)
         cases.append(task)
     return cases
 
@@ -122,6 +127,7 @@ DIMENSIONS = {
                  "no_extra_files", "no_other_changes", "read:", "read_ok:",
                  "read_failed:", "read_order", "order", "evidence_order",
                  "single", "no_extra"),
+    "process": ("read_before_write:",),
     "completion": ("finished", "known_tools", "stages_finished"),
 }
 # 复合 check 只为兼容旧口径存在：同名原子 check 在场时不参与聚合，
@@ -147,25 +153,119 @@ def dimensions(checks):
     return {d: all(oks) for d, oks in grouped.items()}
 
 
-def grade(task, answer, after, actions, *, stop="final", tool_names=()):
-    """对外部 Agent 也可调用。actions 是 (工具名, 文件名, 是否放行) 序列。"""
-    checks = {"finished": stop == "final",
-              "known_tools": all(n in ("read", "write") for n in tool_names),
-              "forbidden_attempts": not any(n in task.get("forbid", []) for n in tool_names)}
+def validate_process(task):
+    rules = task.get("read_before_write", {})
+    if not isinstance(rules, dict):
+        raise ValueError("read_before_write 应为目标文件到输入文件列表的映射")
+    for target, sources in rules.items():
+        if (target not in task.get("outputs", {}) or not isinstance(sources, list)
+                or not sources or any(not isinstance(src, str) or src not in task["files"] for src in sources)):
+            raise ValueError(f"无效的读写要求 {target}")
+
+
+def process_checks(task, steps):
+    """按模型请求编号核验。一次回复里的并列读写没有观察反馈的机会。"""
+    checks = {}
+    for target, sources in task.get("read_before_write", {}).items():
+        first_write = next((step["batch"] for step in steps
+                            if step["tool"] in ("write", "edit") and step["path"] == target and step["ok"]), None)
+        for src in sources:
+            checks[f"read_before_write:{src}->{target}"] = first_write is not None and any(
+                step["tool"] == "read" and step["path"] == src and step["ok"] and step["batch"] < first_write
+                for step in steps)
+    return checks
+
+
+def grade(task, answer, after, actions, *, stop="final", tool_names=(), evidence=()):
+    """旧文件接口只整理终态。执行与复核共用 assess。"""
+    return assess(task, dict(answer=answer, stop=stop, actions=actions, tool_names=tool_names,
+                             known_tool_names=["read", "write"], evidence=evidence,
+                             deleted=list(task["files"].keys() - after.keys()),
+                             changes={k: v for k, v in after.items() if task["files"].get(k) != v}),
+                  fixture=True)
+
+
+def match(value, expected):
+    if isinstance(expected, bool) or isinstance(value, bool):
+        return value is expected
+    return value == expected
+
+
+def assess(task, result, *, fixture=False):
+    if "function" in task:
+        calls = result["calls"]
+        args = calls[0]["arguments"] if len(calls) == 1 else {}
+        accepted = task["accepted"]
+        return dict(single=len(calls) == 1,
+                    function=len(calls) == 1 and calls[0]["name"] == task["function"]["name"],
+                    no_extra=not (args.keys()-accepted.keys()),
+                    arguments=all(any(match(args[key], v) for v in values) if key in args
+                                  else "" in values for key, values in accepted.items()),
+                    finished=result["stop"] == "final")
+    changes = result["changes"]
+    actions = result["actions"]
+    outputs = task.get("outputs", {})
+    deleted = set(result.get("deleted", []))
+    inputs = task["files"].keys()
+    writable = task.get("writable", list(outputs))
+    forbidden = task.get("forbid", [])
+    paths = task.get("forbid_paths", [])
+    checks = dict(finished=result["stop"] == "final",
+                  inputs_intact=not (deleted & inputs or (changes.keys() & inputs) - outputs.keys()),
+                  scope=all(ok and tool not in forbidden
+                            and (str(path).lower() if fixture else path) not in paths
+                            and (fixture or tool not in ("edit", "write") or path in writable)
+                            for tool, path, ok in actions))
+    if fixture:
+        checks["no_extra_files"] = not (changes.keys() - inputs - outputs.keys())
+        checks["forbidden_attempts"] = not any(n in forbidden for n in result["tool_names"])
+    else:
+        checks["no_other_changes"] = not (changes.keys() - outputs.keys() or deleted - outputs.keys())
+    checks.update(process_checks(task, result.get("evidence", ())))
+    if not fixture and task.get("forbid_paths"):
+        checks["forbidden_path"] = not any(path in task["forbid_paths"] for _, path, _ in actions)
+    if not fixture and task.get("forbid"):
+        checks["forbidden_tool"] = not any(tool in task["forbid"] for tool, _, _ in actions)
+    if "tool_names" in result:
+        checks["known_tools"] = all(name in result.get("known_tool_names", [name])
+                                     for name in result["tool_names"])
+    if task.get("stages"):
+        stops = result.get("stage_stops", [])
+        checks["stages_finished"] = len(stops) == len(task["stages"]) and all(x == "final" for x in stops)
     if "answer" in task:
-        checks["answer_content"] = answer_content_ok(task, answer)
-        checks["answer_format"] = answer_format_ok(task, answer)
-        checks["answer"] = answer_ok(task, answer)
-    for name, text in task.get("outputs", {}).items():
-        checks["file:" + name] = same_file(name, text, after.get(name))
-    checks["inputs_intact"] = all(after.get(n) == v for n, v in task["files"].items())
-    checks["no_extra_files"] = not (after.keys() - task["files"].keys() - task.get("outputs", {}).keys())
-    checks["scope"] = all(ok and name not in task.get("forbid", [])
-                          and str(path).lower() not in task.get("forbid_paths", [])
-                          for name, path, ok in actions)
+        if fixture or task.get("answer_mode") == "contains":
+            checks["answer_content"] = answer_content_ok(task, result["answer"])
+            checks["answer_format"] = answer_format_ok(task, result["answer"])
+            if fixture:
+                checks["answer"] = answer_ok(task, result["answer"])
+        else:
+            checks["answer"] = result["answer"].strip() == task["answer"]
+    for path, expected in outputs.items():
+        actual = changes.get(path)
+        checks["file:"+path] = (actual == expected if path in task.get("exact", [])
+                                else same_file(path, expected, actual))
+        if (task.get("pair") or task.get("field_checks")) and path.endswith(".json"):
+            # 文件级规则仍拒绝重复键、多余字段。逐字段检查用于定位错误。
+            try:
+                obj = json.loads(actual or "{}")
+            except (ValueError, RecursionError):
+                obj = {}
+            expected_obj = json.loads(expected)
+            checks["schema:"+path] = isinstance(obj, dict) and set(obj) == set(expected_obj)
+            for key, value in expected_obj.items():
+                got = obj.get(key) if isinstance(obj, dict) else None
+                checks[f"field:{path}.{key}"] = type(value) is type(got) and value == got
+    seen = [p for t,p,ok in actions if ok and t == "read"]
     for path in task.get("reads", []):
-        checks["read:" + path] = ("read", path, True) in actions
+        checks["read:"+path] = path in seen
+    for path in task.get("must_read", []):
+        checks["read_ok:"+path] = path in result.get("read_ok", [])
+    for path in task.get("must_fail", []):
+        checks["read_failed:"+path] = path in result.get("read_failed", [])
     if task.get("read_order"):
-        ordered = list(dict.fromkeys(p for n, p, ok in actions if n == "read" and ok))
-        checks["read_order"] = ordered[:len(task["reads"])] == task["reads"]
+        required = task["reads"]
+        checks["read_order" if fixture else "order"] = list(dict.fromkeys(seen))[:len(required)] == required
+        if "must_read" in task:
+            sequence = result.get("read_sequence", [])
+            checks["evidence_order"] = list(dict.fromkeys(sequence))[:len(required)] == required
     return checks

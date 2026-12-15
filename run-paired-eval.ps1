@@ -5,14 +5,15 @@
 #   run-paired-eval.ps1 跑工具矩阵层（lab.run：paired 七个主题 + hard 难题）
 # 两个脚本输出目录前缀不同（model-* / paired-* / hard-*），可以开两个终端并行。
 #
+# 默认仅在本地检查或预览。显式传 -Live 才会请求模型，可能计费。
 # 用法：
-#   .\run-paired-eval.ps1                      # 预览 + 七个 paired 主题实时跑
+#   .\run-paired-eval.ps1 -Live                      # 预览 + 七个 paired 主题实时跑
 #   .\run-paired-eval.ps1 -FreeOnly            # 只预览题量和调用上限（无请求、不写盘）
 #   .\run-paired-eval.ps1 -OfflineOnly         # 跑离线配对探针（固定脚本，不花钱、写盘）
-#   .\run-paired-eval.ps1 -Studies context,memory -Seeds 2
-#   .\run-paired-eval.ps1 -Hard -SkipPaired   # 只跑 hard 难题套件
-#   .\run-paired-eval.ps1 -Arms control,a -Studies pipeline   # 先预跑部分配置
-#   .\run-paired-eval.ps1 -Tag 20261213-1      # 复用同一 Tag 会对已存在目录加 --resume
+#   .\run-paired-eval.ps1 -Live -Studies context,memory -Seeds 2
+#   .\run-paired-eval.ps1 -Live -Hard -SkipPaired   # 只跑 hard 难题套件
+#   .\run-paired-eval.ps1 -Live -Arms control,a -Studies pipeline   # 先预跑部分配置
+#   .\run-paired-eval.ps1 -Live -Tag 20261213-1      # 复用同一 Tag 会对已存在目录加 --resume
 #
 # 关键点：
 # - 默认 profile 是 config.toml 里的 qwen（千问 MaaS 端点）。
@@ -39,10 +40,14 @@ param(
     [string[]]$Studies = @(),
     [switch]$Hard,
     [switch]$SkipPaired,
+    [switch]$Live,
     [switch]$FreeOnly,
     [switch]$OfflineOnly,
     [string]$Tag       = (Get-Date -Format 'yyyyMMdd-HHmmss')
 )
+
+if ($Live -and ($FreeOnly -or $OfflineOnly)) { throw '-Live 与离线参数不能混用' }
+if (-not $Live -and -not $OfflineOnly) { $FreeOnly = $true }
 
 $ErrorActionPreference = 'Continue'
 Set-Location $PSScriptRoot
@@ -101,12 +106,12 @@ Write-Host "主题：$($names -join ', ')$(if ($Hard) { '  + hard' })" -Foregrou
 Invoke-Py @('-m', 'lab.meta', '--suite', 'paired') '配对题判分器元评测（不花钱）'
 
 foreach ($n in $names) {
-    $preview = @('-m', 'lab.run', '--study', $n, '--seeds', "$Seeds", '--config', $Config)
+    $preview = @('-m', 'evals.run', 'matrix', '--study', $n, '--seeds', "$Seeds", '--config', $Config)
     if ($Limit -gt 0) { $preview += @('--limit', "$Limit") }
     Invoke-Py $preview "预览 $n（不花钱，不发请求，不写盘）"
 }
 if ($Hard) {
-    $preview = @('-m', 'lab.run', '--suite', 'hard', '--seeds', "$Seeds", '--config', $Config)
+    $preview = @('-m', 'evals.run', 'matrix', '--suite', 'hard', '--seeds', "$Seeds", '--config', $Config)
     Invoke-Py $preview '预览 hard（不花钱，不发请求，不写盘）'
 }
 
@@ -120,8 +125,8 @@ if ($FreeOnly) {
 if ($OfflineOnly) {
     $dirs = @()
     foreach ($n in $names) {
-        $out = "eval-runs/paired-$n-offline-$Tag"
-        $runArgs = @('-m', 'lab.run', '--study', $n, '--seeds', "$Seeds", '--offline',
+        $out = "eval-runs/local/paired-offline-$n-$Tag"
+        $runArgs = @('-m', 'evals.run', 'matrix', '--study', $n, '--seeds', "$Seeds", '--offline',
                      '--workers', "$Workers", '--config', $Config, '--out', $out)
         if ($Limit -gt 0) { $runArgs += @('--limit', "$Limit") }
         if (Test-Path $out) { $runArgs += '--resume' }
@@ -145,8 +150,8 @@ if (-not (Get-Item "env:$KeyEnv" -ErrorAction SilentlyContinue)) {
 
 $dirs = @()
 foreach ($n in $names) {
-    $out = "eval-runs/paired-$n-$Tag"
-    $runArgs = @('-m', 'lab.run', '--study', $n, '--seeds', "$Seeds",
+    $out = "eval-runs/paired-live-$n-$Tag"
+    $runArgs = @('-m', 'evals.run', 'matrix', '--study', $n, '--seeds', "$Seeds",
                  '--profile', $Profile, '--config', $Config,
                  '--workers', "$Workers", '--minutes', "$Minutes", '--max-tokens', "$MaxTokens",
                  '--out', $out)
@@ -158,8 +163,8 @@ foreach ($n in $names) {
     $dirs += $out
 }
 if ($Hard) {
-    $out = "eval-runs/hard-$Tag"
-    $runArgs = @('-m', 'lab.run', '--suite', 'hard', '--seeds', "$Seeds",
+    $out = "eval-runs/hard-live-$Tag"
+    $runArgs = @('-m', 'evals.run', 'matrix', '--suite', 'hard', '--seeds', "$Seeds",
                  '--profile', $Profile, '--config', $Config,
                  '--workers', "$Workers", '--minutes', "$Minutes", '--max-tokens', "$MaxTokens",
                  '--out', $out)

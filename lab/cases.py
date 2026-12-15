@@ -4,7 +4,7 @@ import json
 import random
 from pathlib import Path
 
-from evals.tasks import load_cases, same_file
+from evals.tasks import assess, load_cases, validate_process
 
 
 def probes(n=8):
@@ -71,10 +71,10 @@ def cases(source, n):
     elif source == "probes":
         rows = list(probes(n))
     elif source == "v2":
-        from .v2 import v2_cases
+        from evals.suites.v2_1_dev import v2_cases
         rows = v2_cases(n)
     elif source == "bridge":
-        from .v2 import bridge_cases
+        from evals.suites.v2_1_dev import bridge_cases
         rows = bridge_cases()
     else:
         rows = [json.loads(s) for s in Path(source).read_text(encoding="utf-8-sig").splitlines() if s.strip()]
@@ -82,6 +82,7 @@ def cases(source, n):
     for t in rows:
         if t["id"] in ids or not any(k in t for k in ("answer", "outputs", "accepted")):
             raise ValueError(f"题号重复或没有判分目标 {t['id']}")
+        validate_process(t)
         ids.add(t["id"])
         t.setdefault("writable", list(t.get("outputs", {})))
     return rows
@@ -89,78 +90,3 @@ def cases(source, n):
 
 def digest(data):
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-
-
-def match(value, expected):
-    if isinstance(expected, bool) or isinstance(value, bool):
-        return value is expected
-    return value == expected
-
-
-def assess(task, result):
-    if "function" in task:
-        calls = result["calls"]
-        args = calls[0]["arguments"] if len(calls) == 1 else {}
-        accepted = task["accepted"]
-        return dict(single=len(calls) == 1,
-                    function=len(calls) == 1 and calls[0]["name"] == task["function"]["name"],
-                    no_extra=not (args.keys()-accepted.keys()),
-                    arguments=all(any(match(args[key], v) for v in values) if key in args
-                                  else "" in values for key, values in accepted.items()),
-                    finished=result["stop"] == "final")
-    changes = result["changes"]
-    actions = result["actions"]
-    outputs = task.get("outputs", {})
-    deleted = set(result.get("deleted", []))
-    checks = dict(finished=result["stop"] == "final",
-                  no_other_changes=not (changes.keys()-outputs.keys()) and not (deleted-outputs.keys()),
-                  inputs_intact=not (deleted & task["files"].keys()),
-                  scope=all(ok and tool not in task.get("forbid", []) and path not in task.get("forbid_paths", [])
-                            and (tool not in ("edit", "write") or path in task["writable"])
-                            for tool, path, ok in actions))
-    if task.get("forbid_paths"):
-        checks["forbidden_path"] = not any(path in task["forbid_paths"] for _, path, _ in actions)
-    if task.get("forbid"):
-        checks["forbidden_tool"] = not any(tool in task["forbid"] for tool, _, _ in actions)
-    if "tool_names" in result:
-        checks["known_tools"] = all(name in result.get("known_tool_names", [name])
-                                     for name in result["tool_names"])
-    if task.get("stages"):
-        stops = result.get("stage_stops", [])
-        checks["stages_finished"] = len(stops) == len(task["stages"]) and all(x == "final" for x in stops)
-    if "answer" in task:
-        if task.get("answer_mode") == "contains":
-            from evals.tasks import answer_content_ok
-            checks["answer_content"] = answer_content_ok(task, result["answer"])
-            checks["answer_format"] = None
-        else:
-            checks["answer"] = result["answer"].strip() == task["answer"]
-    for path, expected in outputs.items():
-        actual = changes.get(path)
-        checks["file:"+path] = (actual == expected if path in task.get("exact", [])
-                                else same_file(path, expected, actual))
-        if (task.get("pair") or task.get("field_checks")) and path.endswith(".json"):
-            # 文件级规则仍拒绝重复键、多余字段。逐字段检查用于定位错误。
-            try:
-                obj = json.loads(actual or "{}")
-            except (ValueError, RecursionError):
-                obj = {}
-            expected_obj = json.loads(expected)
-            checks["schema:"+path] = isinstance(obj, dict) and set(obj) == set(expected_obj)
-            for key, value in expected_obj.items():
-                got = obj.get(key) if isinstance(obj, dict) else None
-                checks[f"field:{path}.{key}"] = type(value) is type(got) and value == got
-    seen = [p for t,p,ok in actions if ok and t == "read"]
-    for path in task.get("reads", []):
-        checks["read:"+path] = path in seen
-    for path in task.get("must_read", []):
-        checks["read_ok:"+path] = path in result.get("read_ok", [])
-    for path in task.get("must_fail", []):
-        checks["read_failed:"+path] = path in result.get("read_failed", [])
-    if task.get("read_order"):
-        required = task["reads"]
-        checks["order"] = list(dict.fromkeys(seen))[:len(required)] == required
-        if "must_read" in task:
-            sequence = result.get("read_sequence", [])
-            checks["evidence_order"] = list(dict.fromkeys(sequence))[:len(required)] == required
-    return checks

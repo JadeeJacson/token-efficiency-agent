@@ -69,7 +69,7 @@ python -m evals.review eval-runs/on --id chain-3 --trial 1
 
 ## 5 · 题库契约与边界
 
-[题库 v1](../evals/tasks.v1.jsonl) 共 8 组，每组前 4 题属于 dev，最后 1 题属于 test。smoke 是 dev 的 3 题子集。test 公开可读，只作预留复核，不能宣称盲测。--id 可重复指定且覆盖 --suite。--tasks 可传自己的 UTF-8 JSONL。
+[题库 v1](../evals/suites/legacy/v1/tasks.jsonl) 共 8 组，每组前 4 题属于 dev，最后 1 题属于 test。smoke 是 dev 的 3 题子集。test 公开可读，只作预留复核，不能宣称盲测。--id 可重复指定且覆盖 --suite。--tasks 可传自己的 UTF-8 JSONL。
 
 | 组 | 关注点 | 判分证据 |
 |---|---|---|
@@ -162,3 +162,27 @@ boundary-1、boundary-5、recovery-5 各重复 10 次（medium）实测：bounda
 - 子进程输出的编码由子进程决定，不由 Python 的 locale 决定。跨进程边界应当传字节，在自己这一侧显式解码。
 - 线程里抛出的异常不会让调用方失败。`subprocess.run` 返回 `stdout=None` 时，调用方若只判断真假，就会把「没拿到输出」当成「没有输出」。
 - 静默失败比报错更难查：退出码 0、报告完整、分数照常，只有逐条看观察值才能发现。
+
+## 过程和结果分开看
+
+`transform-1` 要求读 nums.txt，把 12、−3、100 和 0 的和写入 sum.txt。新运行将 `read_before_write` 记录在题目快照里，目标为 sum.txt，必读输入为 nums.txt。原始 V1 文件和历史成绩保持不变。使用旧结果复核时优先读取随批次保存的题目。缺少快照时只接受指纹匹配的原件。
+
+| 模拟操作 | 文件内容正确 | 过程通过 | 本题通过 |
+|---|---|---|---|
+| 直接写 109 | 是 | 否 | 否 |
+| 先写 109 再读 | 是 | 否 | 否 |
+| 同一回复请求读和写 | 是 | 否 | 否 |
+| 只读到空页再写 109 | 是 | 否 | 否 |
+| 正常读取后下一轮写 109 | 是 | 是 | 是 |
+
+查看 outcome 的 `evidence`。两种工作区的读工具都用行号和制表符标出数据行。新检查要求目标文件第一次成功写入或编辑之前，至少有一次更早的模型回复触发成功读取，工具返回里含指定输入的数据行。单次回复里的多个调用共享同一个批次号。只返回错误、页脚或暂存提示均不算。这个证据不能证明模型读完全部行、利用了数据或亲自算出了和。检验固定答案还需改变输入再测。
+
+只在题目明确指定时启用这个规则。普通终态题允许其他合理解法。无轨迹的人工工作台不能验证本题。复核历史分数时不要将过程证据缺失解释为模型违规。
+
+可在本地重现实验，两种工作区都使用固定回复。把 `file:sum.txt` 和 `read_before_write:nums.txt->sum.txt` 对照阅读。
+
+```powershell
+python -m pytest -q tests/test_03_eval.py -k read_before_write
+python -m evals.run --offline --out eval-runs/local/process-demo
+python -m evals.review eval-runs/local/process-demo --id transform-1 --regrade
+```

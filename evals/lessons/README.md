@@ -29,6 +29,6 @@ python -m evals.review eval-runs/local/first --id transform-1 --regrade
 
 ```powershell
 python -m lab.meta --suite bridge v2
-python -m lab.run --suite v2 --seeds 1 --matrix lab/v2.toml --only result-full preview-ref --group log-triage
-python -m lab.run --suite v2 --seeds 1 --matrix lab/v2.toml --only context-full summary-ref --group constraint-update
+python -m evals.run matrix --suite v2 --seeds 1 --matrix lab/v2.toml --only result-full preview-ref --group log-triage
+python -m evals.run matrix --suite v2 --seeds 1 --matrix lab/v2.toml --only context-full summary-ref --group constraint-update
 ```
