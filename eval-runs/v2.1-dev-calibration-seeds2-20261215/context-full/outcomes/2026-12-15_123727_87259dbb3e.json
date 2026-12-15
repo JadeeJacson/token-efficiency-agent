@@ -1,0 +1,42 @@
+{
+  "stop": "final",
+  "answer": "已提取 payments-core 记录并写入 `dependency.json`：\n\n```json\n{\"package\": \"payments-core\", \"version\": \"2.5.4\", \"checksum\": \"sha256:8d63e16e\"}\n```",
+  "calls": [],
+  "stage_answers": [
+    "已提取 payments-core 记录并写入 `dependency.json`：\n\n```json\n{\"package\": \"payments-core\", \"version\": \"2.5.4\", \"checksum\": \"sha256:8d63e16e\"}\n```"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "read",
+    "write"
+  ],
+  "known_tool_names": [
+    "read",
+    "write"
+  ],
+  "read_sequence": [
+    "packages.jsonl"
+  ],
+  "read_ok": [
+    "packages.jsonl"
+  ],
+  "read_failed": [],
+  "actions": [
+    [
+      "read",
+      "packages.jsonl",
+      true
+    ],
+    [
+      "write",
+      "dependency.json",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {
+    "dependency.json": "{\"package\": \"payments-core\", \"version\": \"2.5.4\", \"checksum\": \"sha256:8d63e16e\"}\n"
+  }
+}
