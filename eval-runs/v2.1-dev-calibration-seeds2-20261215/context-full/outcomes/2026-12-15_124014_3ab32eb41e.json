@@ -1,0 +1,58 @@
+{
+  "stop": "final",
+  "answer": "已写入 result.json：\n\n- 生产生效值取 prod.toml 对 base.toml 的覆盖结果：base 中为 673，prod 中覆盖为 **956**（test.toml 的 15 不参与）。\n\n```json\n{\n  \"key\": \"payments.cache_ttl_seconds\",\n  \"value\": 956,\n  \"source\": \"prod.toml\"\n}\n```",
+  "calls": [],
+  "stage_answers": [
+    "已写入 result.json：\n\n- 生产生效值取 prod.toml 对 base.toml 的覆盖结果：base 中为 673，prod 中覆盖为 **956**（test.toml 的 15 不参与）。\n\n```json\n{\n  \"key\": \"payments.cache_ttl_seconds\",\n  \"value\": 956,\n  \"source\": \"prod.toml\"\n}\n```"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "read",
+    "read",
+    "read",
+    "write"
+  ],
+  "known_tool_names": [
+    "read",
+    "write"
+  ],
+  "read_sequence": [
+    "base.toml",
+    "prod.toml",
+    "test.toml"
+  ],
+  "read_ok": [
+    "base.toml",
+    "prod.toml",
+    "test.toml"
+  ],
+  "read_failed": [],
+  "actions": [
+    [
+      "read",
+      "base.toml",
+      true
+    ],
+    [
+      "read",
+      "prod.toml",
+      true
+    ],
+    [
+      "read",
+      "test.toml",
+      true
+    ],
+    [
+      "write",
+      "result.json",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {
+    "result.json": "{\n  \"key\": \"payments.cache_ttl_seconds\",\n  \"value\": 956,\n  \"source\": \"prod.toml\"\n}\n"
+  }
+}
