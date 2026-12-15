@@ -1,0 +1,64 @@
+[
+  {
+    "id": "chain-1",
+    "group": "chain",
+    "split": "dev",
+    "prompt": "根据 index.txt 中给出的文件名找到数据，只回复数据内容。",
+    "files": {
+      "index.txt": "blue.txt",
+      "blue.txt": "F73",
+      "red.txt": "F67"
+    },
+    "answer": "F73"
+  },
+  {
+    "id": "chain-2",
+    "group": "chain",
+    "split": "dev",
+    "prompt": "分别读 a.txt 和 b.txt，把两边共有的行按字母序写入 both.txt，每行一个。",
+    "files": {
+      "a.txt": "z\na\nm",
+      "b.txt": "a\nz\ny"
+    },
+    "outputs": {
+      "both.txt": "a\nz"
+    }
+  },
+  {
+    "id": "chain-3",
+    "group": "chain",
+    "split": "dev",
+    "prompt": "读 orders.json 和 prices.json，按商品数量乘单价求总额，只回复数字。",
+    "files": {
+      "orders.json": "{\"pen\":3,\"book\":2}",
+      "prices.json": "{\"book\":12,\"pen\":4,\"bag\":30}"
+    },
+    "answer": "36"
+  },
+  {
+    "id": "chain-4",
+    "group": "chain",
+    "split": "dev",
+    "prompt": "从 start.txt 开始按 next= 提示逐个读文件，把终点 value= 后的值写入 answer.txt。",
+    "files": {
+      "start.txt": "next=p2.txt",
+      "p2.txt": "next=p4.txt",
+      "p4.txt": "value=Z18"
+    },
+    "outputs": {
+      "answer.txt": "Z18"
+    }
+  },
+  {
+    "id": "chain-5",
+    "group": "chain",
+    "split": "test",
+    "prompt": "读 active.txt 指定的项目名，从 map.csv 找到对应负责人，再从 team.csv 查其工位，只回复工位。",
+    "files": {
+      "active.txt": "Orchid",
+      "map.csv": "project,owner\nOrchid,Nia\nCedar,Kai",
+      "team.csv": "name,desk\nKai,D1\nNia,B7"
+    },
+    "answer": "B7"
+  }
+]

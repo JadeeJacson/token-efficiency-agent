@@ -1,5 +1,6 @@
 """按角色核算、按题配对；报告不完整时不输出比较结论。"""
 import csv
+from evals import provenance as pv
 import math
 import random
 from collections import Counter, defaultdict
@@ -93,6 +94,11 @@ def report(root, manifest, rows, prices=None):
             raise ValueError("结果与实验配置不符或有请求错误")
         arms[r["arm"]].append(r)
         row = {k:r[k] for k in ("arm","id","trial","passed","reason","ms")}
+        row.update(pv.flat_versions(manifest))
+        row.update(raw="results/" + r["uid"] + ".json", execution_path=" → ".join(c["role"] for c in r["calls"]),
+                   group=job["group"], suite_sha=manifest["suite"], max_tokens=manifest["maximum"])
+        if r.get("agent"):
+            row.update({"agent_" + k: v for k, v in pv.trial_columns(r["agent"], "agent/"+r["uid"]+"/").items()})
         row.update(r["diagnostics"])
         row["first_in_block"] = job["first_in_block"]
         for role in sorted({c["role"] for c in r["calls"]}):
@@ -107,7 +113,9 @@ def report(root, manifest, rows, prices=None):
     with (root/"decisions.csv").open("w", encoding="utf-8-sig", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(dict.fromkeys(k for row in flat for k in row)))
         writer.writeheader()
-        writer.writerows(flat)
+        for row in flat:
+            writer.writerow({k: "'" + v if isinstance(v, str) and v.lstrip().startswith(("=", "+", "-", "@")) else v
+                             for k, v in row.items()})
     stats = {}
     for name, group in arms.items():
         s = describe(group, prices)

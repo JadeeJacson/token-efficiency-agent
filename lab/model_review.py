@@ -2,6 +2,7 @@
 import argparse
 from pathlib import Path
 
+from evals.provenance import check_versions
 from .cases import digest
 from .model_score import contrast, report
 from .models import load
@@ -26,6 +27,7 @@ def compare(live, batch):
     for k in ("study", "implementation", "suite", "jobs", "arms", "maximum"):
         if a[k] != b[k]:
             raise ValueError(k+" 不一致")
+    check_versions(a, b)
     def fingerprints(rows):
         return {r["uid"]: [c["request_sha"] for c in r["calls"]] for r in rows}
     if fingerprints(x) != fingerprints(y):

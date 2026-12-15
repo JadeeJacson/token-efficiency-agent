@@ -127,6 +127,14 @@ python -m evals.review eval-runs/on --id chain-3 --trial 1
 - 放宽判据要收窄到具体题目并用测试锁定范围。全局改成「包含匹配」会让 `36` 命中 `136`，把错误答案判成通过，比误判更糟。
 - 判分规则和题库都有指纹（`grader_sha`、`suite_sha`），改任何一边都要记录，否则跨版本对比失去意义。
 
+### 2026-12-15 · 判分维度拆分：内容 / 格式 / 边界 / 完成
+
+boundary-1、boundary-5、recovery-5 各重复 10 次（medium）实测：boundary-5 为 10/10，另两题各 5/10；10 次失败全部只挂 `answer`，且回答内容全部正确，只是附带解释。单一 pass/fail 把内容、格式、边界三个构念压成一个数，总分随模型是否话多在 38–40 间摆动，掩盖真实信号。
+
+修复不是放宽判分，而是拆口径：`answer` 拆为 `answer_content`（目标值独立片段出现）与 `answer_format`（严格全等，仅题面要求只回复时适用，`contains` 题记 None 不进分母），原 `answer` 保留为两者与运算，严格通过定义不变。逐项 check 经 `evals/tasks.py` 的 `DIMENSIONS` 注册表聚合为 content / format / boundary / completion 四个维度写入 summary；新增 check 在注册表登记归属，未登记的自动落入 `other` 并在报告中显形，不会被静默吞掉。之后再出现同类 badcase，优先加 check 并登记维度，而不是改题目放宽口径。
+
+验证不重跑模型：outcomes 保存了原始回答与操作，用新判分器离线重判已有报告。40 题报告严格通过仍为 38/40，维度为 content 40/40、boundary 40/40、format 21/23；30 次重复严格仍为 20/30，维度为 content 30/30、boundary 30/30、format 10/20。严格数不变证明口径兼容，维度分解给出可行动结论：能力与边界满分，格式纪律约五成。
+
 ## 8 · 工具静默失败记录
 
 模型看到的观察值可能根本没生成。工具不抛异常、退出码也是 0，报告里一切正常，分数却建立在空输出上。本节记录这类失败。

@@ -20,7 +20,7 @@
 
 两种策略同为 8/8 时继续看注入长度与过时信息。当前结果仅覆盖预置记录的保存和读取。
 
-[SQLite 与提示组装](../../lab/runtime.py) · [session 和 long](../../lab/cases.py) · [机制测试](../../tests/test_lab.py)
+[SQLite 与提示组装](../../lab/runtime.py) · [session 和 long](../../lab/cases.py) · [机制测试](../../tests/test_04_lab.py)
 
 ## 何时重新考虑
 

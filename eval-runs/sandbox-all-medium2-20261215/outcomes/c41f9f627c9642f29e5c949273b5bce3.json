@@ -1,0 +1,1 @@
+{"answer": "BACK-15", "actions": [["read", "primary.txt", true], ["read", "backup.txt", true]], "stop": "final", "tool_names": ["read", "read"], "changed": {}, "deleted": []}

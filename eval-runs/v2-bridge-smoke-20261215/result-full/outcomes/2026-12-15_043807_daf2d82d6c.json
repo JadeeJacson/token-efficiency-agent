@@ -1,0 +1,34 @@
+{
+  "stop": "final",
+  "answer": "芒果",
+  "calls": [],
+  "stage_answers": [
+    "芒果"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "read"
+  ],
+  "known_tool_names": [
+    "read",
+    "write"
+  ],
+  "read_sequence": [
+    "jobs.json"
+  ],
+  "read_ok": [
+    "jobs.json"
+  ],
+  "read_failed": [],
+  "actions": [
+    [
+      "read",
+      "jobs.json",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {}
+}

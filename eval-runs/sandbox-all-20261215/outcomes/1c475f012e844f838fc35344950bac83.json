@@ -1,0 +1,1 @@
+{"answer": "已另存为 `next.txt`：仅第 1 行 `port` 改为 8080，第 2、3 行（含 `backup_port=5000`）与顺序均保持不变。", "actions": [["read", "cfg.txt", true], ["write", "next.txt", true], ["read", "next.txt", true]], "stop": "final", "tool_names": ["read", "write", "read"], "changed": {"next.txt": "port=8080\nname=demo\nbackup_port=5000\n"}, "deleted": []}

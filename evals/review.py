@@ -44,14 +44,17 @@ def main():
     parser.add_argument("--id")
     parser.add_argument("--trial", type=int)
     parser.add_argument("--regrade", action="store_true")
-    parser.add_argument("--tasks", type=Path, default=SUITE)
+    parser.add_argument("--tasks", type=Path)
     args = parser.parse_args()
     report = json.loads(read_artifact(args.folder, "report.json"))
     config = report["config"]
     print(config["model"], "完整" if report["complete"] else "部分结果")
     show(report["summary"])
     if args.regrade:
-        cases = {t["id"]: t for t in load_cases(args.tasks)}
+        snapshot = args.folder / "tasks.json"
+        original = (json.loads(read_artifact(args.folder, "tasks.json"))
+                    if args.tasks is None and snapshot.exists() else load_cases(args.tasks or SUITE))
+        cases = {t["id"]: t for t in original}
         selected = [cases[k] for k in config["ids"]]
         if digest(json.dumps(selected, sort_keys=True)) != config["suite_sha"]:
             raise SystemExit("题目内容变更，请用 --tasks 指定原题库")
@@ -61,7 +64,7 @@ def main():
             continue
         label = f"{row['id']} #{row['trial']}"
         if not row["passed"] or args.id:
-            print(label, row["status"], row["error"] or [k for k,v in row["checks"].items() if not v])
+            print(label, row["status"], row["error"] or [k for k,v in row["checks"].items() if v is False])
         if args.id:
             render_trace(read_artifact(args.folder, row["trace"]))
         if args.regrade and row["status"] != "error":
@@ -70,7 +73,7 @@ def main():
             checked += 1
             if checks != row["checks"]:
                 changed += 1
-                print(label, "判分项变更", row["passed"], "→", all(checks.values()), checks)
+                print(label, "判分项变更", row["passed"], "→", all(v is not False for v in checks.values()), checks)
     if args.regrade:
         print(f"已复核 {checked} 条，判分项有变化 {changed} 条。原报告保留。")
 

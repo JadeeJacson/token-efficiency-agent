@@ -19,6 +19,16 @@ def tokens(usage):
                 cache_write=usage.get("cache_creation_input_tokens"))
 
 
+def cost(row, prices):
+    """有效成本（元）：缓存命中按 cached 单价折算。prices 未声明或
+    usage 不完整时为 None，不拿猜测的价格填充。"""
+    if not prices or None in (row["input"], row["cached"], row["output"]):
+        return None
+    return ((row["input"] - row["cached"]) * prices["input"]
+            + row["cached"] * prices["cached"]
+            + row["output"] * prices["output"]) / 1_000_000
+
+
 def sums(rows):
     return {key: sum(row[key] for row in rows)
             if rows and all(row[key] is not None for row in rows) else None

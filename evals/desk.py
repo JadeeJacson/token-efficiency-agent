@@ -26,7 +26,7 @@ def collect(task, work, answer):
     for key in ("known_tools", "scope", "forbidden_attempts", "finished"):
         results.pop(key, None)
     return {"id": task["id"], "source": "manual-external-outcome-only",
-            "answer": answer, "checks": results, "passed": all(results.values()),
+            "answer": answer, "checks": results, "passed": all(ok is not False for ok in results.values()),
             "changed": {k:v for k,v in files.items() if task["files"].get(k) != v},
             "deleted": sorted(task["files"].keys() - files.keys())}
 

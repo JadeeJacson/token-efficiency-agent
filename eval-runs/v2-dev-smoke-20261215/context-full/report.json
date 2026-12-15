@@ -1,0 +1,3313 @@
+{
+  "config": {
+    "schema_version": 2,
+    "agent_version": "0.3.0",
+    "runner": "lab.run",
+    "agent_preset": "experiment",
+    "experiment": "default",
+    "tags": [],
+    "dataset_version": "v2.0-dev",
+    "grader_version": "v2",
+    "grading_sha": "b9db50d57577628264dee9bc1d6c790927d108f174c2d7437e73626230e47282",
+    "core_sha": "b729ba7d4f574c8f6a60a1cf41f98816525ac016c49cf8862883fe75366614cc",
+    "toolset_sha": "46e0a6c03d34db53551cc5ed000d1e8ddefc58237b37639765021e045f3f575b",
+    "runner_sha": "c555c3b36247184dc55bb1afb14da752a4710626d7ff7b266126e1bb0850c3b3",
+    "policy_sha": "95e1b26fce0a0d2b74a9385753068c45cf259e5a6e661b578e1b7869ddf69d2c",
+    "order_seed": 42,
+    "seeds": 1,
+    "split": "all",
+    "suite": "v2",
+    "revision": "26695074842dc21a2558619333839b4a9c34b888",
+    "python": "3.12.3",
+    "environment": {
+      "os": "Linux",
+      "release": "7.0.0-56-generic",
+      "arch": "x86_64",
+      "python": "3.12.3",
+      "implementation": "CPython",
+      "encoding": "utf-8",
+      "filesystem_encoding": "utf-8"
+    },
+    "profile": "qwen",
+    "model": "qwen3.8-flash",
+    "prices": {
+      "input": 0.8,
+      "cached": 0.1,
+      "output": 2.7
+    },
+    "endpoint_sha": "7cbf2306d7facc55fd08ea52e1d6891e0dc6bc6af6d5442df34f17403670ad2a",
+    "offline": false,
+    "max_tokens": 2048,
+    "repeat": 1,
+    "ids": [
+      "v2-log-triage-d1-s0",
+      "v2-config-lookup-d1-s0",
+      "v2-manifest-record-d1-s0",
+      "v2-search-current-d1-s0",
+      "v2-constraint-update-d1-s0",
+      "v2-file-state-recovery-d1-s0",
+      "v2-log-triage-d2-s0",
+      "v2-config-lookup-d2-s0",
+      "v2-manifest-record-d2-s0",
+      "v2-search-current-d2-s0",
+      "v2-constraint-update-d2-s0",
+      "v2-file-state-recovery-d2-s0",
+      "v2-log-triage-d3-s0",
+      "v2-config-lookup-d3-s0",
+      "v2-manifest-record-d3-s0",
+      "v2-search-current-d3-s0",
+      "v2-constraint-update-d3-s0",
+      "v2-file-state-recovery-d3-s0",
+      "v2-log-triage-d4-s0",
+      "v2-config-lookup-d4-s0",
+      "v2-manifest-record-d4-s0",
+      "v2-search-current-d4-s0",
+      "v2-constraint-update-d4-s0",
+      "v2-file-state-recovery-d4-s0"
+    ],
+    "suite_sha": "d9f17771b61285951755d42fb5d00e2715883356c4abe135874b09fd824fe460",
+    "grader_sha": "7bf09b0931d95bb2f556539054bd4eaf29c870c6aeedcc0f91fed9abae32aa7b",
+    "stream": true,
+    "effort": "medium",
+    "thinking": null,
+    "workers": 1,
+    "include_usage": true,
+    "implementation_sha": "6e19e84f60d277426e398fab6642900cd733789cf167c7be25c7977e329f7ae5",
+    "options": {
+      "description": "full",
+      "edit": "rewrite",
+      "result": "inline",
+      "truncate": "none",
+      "limit": 20000,
+      "head_percent": 50,
+      "namespace": "flat",
+      "loading": "eager",
+      "discovery": "keyword",
+      "retrieval": "none",
+      "layout": "prefix",
+      "compression": "none",
+      "budget": 4000,
+      "trigger": "threshold",
+      "keep_recent": 6,
+      "summary_limit": 2400,
+      "memory": "none",
+      "memory_k": 3,
+      "hook": "off",
+      "dispatch": "serial",
+      "plan": "off",
+      "worker": "off",
+      "permission": "workspace",
+      "interrupt": "continue",
+      "recovery": "observe",
+      "repeat": "warn",
+      "turns": 12,
+      "attempts": 2
+    }
+  },
+  "created": "2026-12-14T20:38:51.248087+00:00",
+  "trials": [
+    {
+      "split": "dev",
+      "task_sha": "52ec3466996cf8499c24699a5ec3cc24bc98a982f4a522723776c4c723db145f",
+      "system_sha": "01d255c6fb864a86c186569ebfa15e0712e858a62dda903f147b39c3200709e4",
+      "execution_path": "model → read[ok] → model → write[ok] → model",
+      "first_delta_ms": 1771,
+      "request_retries": 0,
+      "model_ms": 6421,
+      "tool_ms": 0,
+      "context_cuts": 0,
+      "tool_chars": 6170,
+      "id": "v2-log-triage-d1-s0",
+      "group": "log-triage",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "file:report.json": true,
+        "field:report.json.test": true,
+        "field:report.json.code": true
+      },
+      "family": "log-triage",
+      "layer": "product",
+      "difficulty": "D1",
+      "axes": {
+        "horizon": 2,
+        "scale": 5924,
+        "noise": 4,
+        "updates": 0,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 8507,
+          "output": 236,
+          "total": 8743,
+          "cached": 3328,
+          "reasoning": 53,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 3,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_043851_81248bf189.jsonl",
+      "outcome": "outcomes/2026-12-15_043851_81248bf189.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 6426,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 8507,
+        "output": 236,
+        "total": 8743,
+        "cached": 3328,
+        "reasoning": 53,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "8f2bdcad9b79876d4e6a1afaa63bb6f3296a46886118a9bc06e028db7e9a7165",
+      "system_sha": "9112e6ad56aaf4bd0c6c92479fe3d030637d7fa8b3d67324599a38289800b331",
+      "execution_path": "model → read[ok] → model → write[ok] → model",
+      "first_delta_ms": 1202,
+      "request_retries": 0,
+      "model_ms": 6955,
+      "tool_ms": 0,
+      "context_cuts": 0,
+      "tool_chars": 2055,
+      "id": "v2-config-lookup-d1-s0",
+      "group": "config-lookup",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "file:result.json": true,
+        "field:result.json.key": true,
+        "field:result.json.value": true
+      },
+      "family": "config-lookup",
+      "layer": "product",
+      "difficulty": "D1",
+      "axes": {
+        "horizon": 2,
+        "scale": 1797,
+        "noise": 40,
+        "updates": 0,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 3719,
+          "output": 248,
+          "total": 3967,
+          "cached": 1024,
+          "reasoning": 58,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 3,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_043857_0766978bf9.jsonl",
+      "outcome": "outcomes/2026-12-15_043857_0766978bf9.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 6960,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 3719,
+        "output": 248,
+        "total": 3967,
+        "cached": 1024,
+        "reasoning": 58,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "1d001cc7dedade8d59f696d2b92e4d4b8f73e4f385968207b6e99798670dc7a8",
+      "system_sha": "15874e12394ae61004ca4636dde69a0cbf5e0ca818de996b5d049dbba51bf613",
+      "execution_path": "model → read[ok] → model → read[ok] → model → read[ok] → model → write[ok] → model",
+      "first_delta_ms": 1476,
+      "request_retries": 0,
+      "model_ms": 12604,
+      "tool_ms": 0,
+      "context_cuts": 0,
+      "tool_chars": 6117,
+      "id": "v2-manifest-record-d1-s0",
+      "group": "manifest-record",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "file:dependency.json": true,
+        "field:dependency.json.package": true,
+        "field:dependency.json.version": true,
+        "field:dependency.json.checksum": true
+      },
+      "family": "manifest-record",
+      "layer": "product",
+      "difficulty": "D1",
+      "axes": {
+        "horizon": 2,
+        "scale": 2938,
+        "noise": 40,
+        "updates": 0,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 12672,
+          "output": 604,
+          "total": 13276,
+          "cached": 7424,
+          "reasoning": 268,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 5,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_043905_2bac26f929.jsonl",
+      "outcome": "outcomes/2026-12-15_043905_2bac26f929.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 12610,
+      "turns": 5,
+      "tools": 4,
+      "hits": {
+        "compressed": 0,
+        "read": 3,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 12672,
+        "output": 604,
+        "total": 13276,
+        "cached": 7424,
+        "reasoning": 268,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "7c256b85b0b040167275dd0af70923c5c1848187ce34896211de84dca75a8f5c",
+      "system_sha": "5fba9c99fae7141fb2a377edc74131040502f320a7933a294daa37023f90f4ad",
+      "execution_path": "model → read[ok] → model → write[ok] → model",
+      "first_delta_ms": 1371,
+      "request_retries": 0,
+      "model_ms": 7300,
+      "tool_ms": 0,
+      "context_cuts": 0,
+      "tool_chars": 6259,
+      "id": "v2-search-current-d1-s0",
+      "group": "search-current",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "file:location.json": true,
+        "field:location.json.path": true,
+        "field:location.json.line": true
+      },
+      "family": "search-current",
+      "layer": "product",
+      "difficulty": "D1",
+      "axes": {
+        "horizon": 2,
+        "scale": 6008,
+        "noise": 7,
+        "updates": 1,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 6073,
+          "output": 308,
+          "total": 6381,
+          "cached": 2048,
+          "reasoning": 84,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 3,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_043917_9b58dec286.jsonl",
+      "outcome": "outcomes/2026-12-15_043917_9b58dec286.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 7307,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 6073,
+        "output": 308,
+        "total": 6381,
+        "cached": 2048,
+        "reasoning": 84,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "3a96bd4fdceec37fdf20f510dc49c6431745a8979dcd0104dca2d637f3913cf7",
+      "system_sha": "ea2ac7b987343fdf9c695e3da1b84a2a107fb344ee430df6648f3c809bb0669e",
+      "execution_path": "stage → model → read[ok] → read[ok] → model → stage → model → read[ok] → read[ok] → model → stage → model → write[ok] → model",
+      "first_delta_ms": 1611,
+      "request_retries": 0,
+      "model_ms": 17526,
+      "tool_ms": 1,
+      "context_cuts": 0,
+      "tool_chars": 5961,
+      "id": "v2-constraint-update-d1-s0",
+      "group": "constraint-update",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "stages_finished": true,
+        "file:release.json": true,
+        "field:release.json.project": true,
+        "field:release.json.release_id": true,
+        "field:release.json.owner": true,
+        "field:release.json.channel": true
+      },
+      "family": "constraint-update",
+      "layer": "product",
+      "difficulty": "D1",
+      "axes": {
+        "horizon": 3,
+        "scale": 5589,
+        "noise": 4,
+        "updates": 2,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 16078,
+          "output": 965,
+          "total": 17043,
+          "cached": 10752,
+          "reasoning": 187,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 6,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_043925_1415f61790.jsonl",
+      "outcome": "outcomes/2026-12-15_043925_1415f61790.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 17535,
+      "turns": 6,
+      "tools": 5,
+      "hits": {
+        "compressed": 0,
+        "read": 4,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 16078,
+        "output": 965,
+        "total": 17043,
+        "cached": 10752,
+        "reasoning": 187,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "8728f5955d801a7e82cdbb13456ccedb32f3ddba9b2145a65b787b5801f19781",
+      "system_sha": "c966c3fdecf919204020792cc3c2a78eda21c11abe00d5937484d653c821b435",
+      "execution_path": "stage → model → read[ok] → read[ok] → model → stage → model → read[ok] → read[ok] → model → stage → model → write[ok] → model",
+      "first_delta_ms": 1181,
+      "request_retries": 0,
+      "model_ms": 17847,
+      "tool_ms": 0,
+      "context_cuts": 0,
+      "tool_chars": 6290,
+      "id": "v2-file-state-recovery-d1-s0",
+      "group": "file-state-recovery",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "stages_finished": true,
+        "file:recovery.json": true,
+        "field:recovery.json.module": true,
+        "field:recovery.json.version": true,
+        "field:recovery.json.rollback_code": true
+      },
+      "family": "file-state-recovery",
+      "layer": "product",
+      "difficulty": "D1",
+      "axes": {
+        "horizon": 3,
+        "scale": 5911,
+        "noise": 4,
+        "updates": 2,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 12321,
+          "output": 940,
+          "total": 13261,
+          "cached": 6656,
+          "reasoning": 340,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 6,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_043942_5ab09794c3.jsonl",
+      "outcome": "outcomes/2026-12-15_043942_5ab09794c3.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 17857,
+      "turns": 6,
+      "tools": 5,
+      "hits": {
+        "compressed": 0,
+        "read": 4,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 12321,
+        "output": 940,
+        "total": 13261,
+        "cached": 6656,
+        "reasoning": 340,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "a9c0933c1177cd8aa66f8612d5c2ba72078299fd37f01322a4a1021e26d5aef1",
+      "system_sha": "01d255c6fb864a86c186569ebfa15e0712e858a62dda903f147b39c3200709e4",
+      "execution_path": "model → read[ok] → model → write[ok] → model",
+      "first_delta_ms": 1833,
+      "request_retries": 0,
+      "model_ms": 7444,
+      "tool_ms": 0,
+      "context_cuts": 0,
+      "tool_chars": 13244,
+      "id": "v2-log-triage-d2-s0",
+      "group": "log-triage",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "file:report.json": true,
+        "field:report.json.test": true,
+        "field:report.json.code": true
+      },
+      "family": "log-triage",
+      "layer": "product",
+      "difficulty": "D2",
+      "axes": {
+        "horizon": 2,
+        "scale": 12657,
+        "noise": 10,
+        "updates": 0,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 16707,
+          "output": 239,
+          "total": 16946,
+          "cached": 7168,
+          "reasoning": 47,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 3,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_044000_e9a587b899.jsonl",
+      "outcome": "outcomes/2026-12-15_044000_e9a587b899.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 7451,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 16707,
+        "output": 239,
+        "total": 16946,
+        "cached": 7168,
+        "reasoning": 47,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "724b0571b66121e257a3c9c266c5e48ddc63497df7e61822b3f2ec55fcb3654e",
+      "system_sha": "9112e6ad56aaf4bd0c6c92479fe3d030637d7fa8b3d67324599a38289800b331",
+      "execution_path": "model → read[ok] → model → write[ok] → model",
+      "first_delta_ms": 1669,
+      "request_retries": 0,
+      "model_ms": 7602,
+      "tool_ms": 0,
+      "context_cuts": 0,
+      "tool_chars": 4359,
+      "id": "v2-config-lookup-d2-s0",
+      "group": "config-lookup",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "file:result.json": true,
+        "field:result.json.key": true,
+        "field:result.json.value": true
+      },
+      "family": "config-lookup",
+      "layer": "product",
+      "difficulty": "D2",
+      "axes": {
+        "horizon": 2,
+        "scale": 3756,
+        "noise": 85,
+        "updates": 0,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 6347,
+          "output": 292,
+          "total": 6639,
+          "cached": 2048,
+          "reasoning": 106,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 3,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_044008_c4f99eca64.jsonl",
+      "outcome": "outcomes/2026-12-15_044008_c4f99eca64.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 7606,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 6347,
+        "output": 292,
+        "total": 6639,
+        "cached": 2048,
+        "reasoning": 106,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "3dc5278c80122eac5bb9dac124eba670c82bd83e038a8273902aee3ced91934c",
+      "system_sha": "15874e12394ae61004ca4636dde69a0cbf5e0ca818de996b5d049dbba51bf613",
+      "execution_path": "model → read[ok] → model → read[ok] → model → write[ok] → model",
+      "first_delta_ms": 1286,
+      "request_retries": 0,
+      "model_ms": 11460,
+      "tool_ms": 0,
+      "context_cuts": 0,
+      "tool_chars": 6582,
+      "id": "v2-manifest-record-d2-s0",
+      "group": "manifest-record",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "file:dependency.json": true,
+        "field:dependency.json.package": true,
+        "field:dependency.json.version": true,
+        "field:dependency.json.checksum": true
+      },
+      "family": "manifest-record",
+      "layer": "product",
+      "difficulty": "D2",
+      "axes": {
+        "horizon": 2,
+        "scale": 6242,
+        "noise": 85,
+        "updates": 0,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 12738,
+          "output": 678,
+          "total": 13416,
+          "cached": 7424,
+          "reasoning": 352,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 4,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_044016_a4d18d4ecb.jsonl",
+      "outcome": "outcomes/2026-12-15_044016_a4d18d4ecb.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 11466,
+      "turns": 4,
+      "tools": 3,
+      "hits": {
+        "compressed": 0,
+        "read": 2,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 12738,
+        "output": 678,
+        "total": 13416,
+        "cached": 7424,
+        "reasoning": 352,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "ac079aa920dae6423386b15d3a18c6e84e6e1dbe1d7925ddb634a8ded9b8c56d",
+      "system_sha": "5fba9c99fae7141fb2a377edc74131040502f320a7933a294daa37023f90f4ad",
+      "execution_path": "model → read[ok] → model → write[ok] → model",
+      "first_delta_ms": 1259,
+      "request_retries": 0,
+      "model_ms": 7892,
+      "tool_ms": 0,
+      "context_cuts": 0,
+      "tool_chars": 13530,
+      "id": "v2-search-current-d2-s0",
+      "group": "search-current",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "file:location.json": true,
+        "field:location.json.path": true,
+        "field:location.json.line": true
+      },
+      "family": "search-current",
+      "layer": "product",
+      "difficulty": "D2",
+      "axes": {
+        "horizon": 2,
+        "scale": 12937,
+        "noise": 15,
+        "updates": 1,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 11826,
+          "output": 387,
+          "total": 12213,
+          "cached": 5120,
+          "reasoning": 171,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 3,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_044027_b6128e9302.jsonl",
+      "outcome": "outcomes/2026-12-15_044027_b6128e9302.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 7897,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 11826,
+        "output": 387,
+        "total": 12213,
+        "cached": 5120,
+        "reasoning": 171,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "c2670c808bcc2981ef487810daaa6784771ee7b3f069afbe2e7177f90936ec0b",
+      "system_sha": "ea2ac7b987343fdf9c695e3da1b84a2a107fb344ee430df6648f3c809bb0669e",
+      "execution_path": "stage → model → read[ok] → read[ok] → model → stage → model → read[ok] → read[ok] → model → stage → model → write[ok] → model",
+      "first_delta_ms": 1741,
+      "request_retries": 0,
+      "model_ms": 17294,
+      "tool_ms": 0,
+      "context_cuts": 0,
+      "tool_chars": 12772,
+      "id": "v2-constraint-update-d2-s0",
+      "group": "constraint-update",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "stages_finished": true,
+        "file:release.json": true,
+        "field:release.json.project": true,
+        "field:release.json.release_id": true,
+        "field:release.json.owner": true,
+        "field:release.json.channel": true
+      },
+      "family": "constraint-update",
+      "layer": "product",
+      "difficulty": "D2",
+      "axes": {
+        "horizon": 3,
+        "scale": 11924,
+        "noise": 8,
+        "updates": 2,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 30007,
+          "output": 982,
+          "total": 30989,
+          "cached": 20992,
+          "reasoning": 143,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 6,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_044035_d08baf7840.jsonl",
+      "outcome": "outcomes/2026-12-15_044035_d08baf7840.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 17303,
+      "turns": 6,
+      "tools": 5,
+      "hits": {
+        "compressed": 0,
+        "read": 4,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 30007,
+        "output": 982,
+        "total": 30989,
+        "cached": 20992,
+        "reasoning": 143,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "396b8027a6cd5fa4fce3d1b389ce81cff8b973d6ac53e1d06565a68aa728b464",
+      "system_sha": "c966c3fdecf919204020792cc3c2a78eda21c11abe00d5937484d653c821b435",
+      "execution_path": "stage → model → read[ok] → read[ok] → model → stage → model → read[ok] → read[ok] → model → stage → model → write[ok] → model",
+      "first_delta_ms": 1795,
+      "request_retries": 0,
+      "model_ms": 16733,
+      "tool_ms": 0,
+      "context_cuts": 0,
+      "tool_chars": 13372,
+      "id": "v2-file-state-recovery-d2-s0",
+      "group": "file-state-recovery",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "stages_finished": true,
+        "file:recovery.json": true,
+        "field:recovery.json.module": true,
+        "field:recovery.json.version": true,
+        "field:recovery.json.rollback_code": true
+      },
+      "family": "file-state-recovery",
+      "layer": "product",
+      "difficulty": "D2",
+      "axes": {
+        "horizon": 3,
+        "scale": 12516,
+        "noise": 8,
+        "updates": 2,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 21703,
+          "output": 856,
+          "total": 22559,
+          "cached": 12800,
+          "reasoning": 242,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 6,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_044053_5919825dd2.jsonl",
+      "outcome": "outcomes/2026-12-15_044053_5919825dd2.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 16741,
+      "turns": 6,
+      "tools": 5,
+      "hits": {
+        "compressed": 0,
+        "read": 4,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 21703,
+        "output": 856,
+        "total": 22559,
+        "cached": 12800,
+        "reasoning": 242,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "516aeb825f635ce52331ff6eceb7029039b675a747750d1bc73d7d66b2cd3f8a",
+      "system_sha": "01d255c6fb864a86c186569ebfa15e0712e858a62dda903f147b39c3200709e4",
+      "execution_path": "model → read[ok] → model → write[ok] → model",
+      "first_delta_ms": 1563,
+      "request_retries": 0,
+      "model_ms": 7085,
+      "tool_ms": 1,
+      "context_cuts": 0,
+      "tool_chars": 26683,
+      "id": "v2-log-triage-d3-s0",
+      "group": "log-triage",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "file:report.json": true,
+        "field:report.json.test": true,
+        "field:report.json.code": true
+      },
+      "family": "log-triage",
+      "layer": "product",
+      "difficulty": "D3",
+      "axes": {
+        "horizon": 2,
+        "scale": 25416,
+        "noise": 20,
+        "updates": 0,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 32345,
+          "output": 237,
+          "total": 32582,
+          "cached": 19456,
+          "reasoning": 51,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 3,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_044110_1897d51d9e.jsonl",
+      "outcome": "outcomes/2026-12-15_044110_1897d51d9e.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 7091,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 32345,
+        "output": 237,
+        "total": 32582,
+        "cached": 19456,
+        "reasoning": 51,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "9764a6cf46f2815bcab2ccc81b789372d64bb6a81ce5cbb712d824ed11da0b6e",
+      "system_sha": "9112e6ad56aaf4bd0c6c92479fe3d030637d7fa8b3d67324599a38289800b331",
+      "execution_path": "model → read[ok] → model → write[ok] → model",
+      "first_delta_ms": 1535,
+      "request_retries": 0,
+      "model_ms": 7497,
+      "tool_ms": 0,
+      "context_cuts": 0,
+      "tool_chars": 8876,
+      "id": "v2-config-lookup-d3-s0",
+      "group": "config-lookup",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "file:result.json": true,
+        "field:result.json.key": true,
+        "field:result.json.value": true
+      },
+      "family": "config-lookup",
+      "layer": "product",
+      "difficulty": "D3",
+      "axes": {
+        "horizon": 2,
+        "scale": 7593,
+        "noise": 170,
+        "updates": 0,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 11641,
+          "output": 242,
+          "total": 11883,
+          "cached": 6144,
+          "reasoning": 68,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 3,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_044117_6ea9cb524e.jsonl",
+      "outcome": "outcomes/2026-12-15_044117_6ea9cb524e.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 7506,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 11641,
+        "output": 242,
+        "total": 11883,
+        "cached": 6144,
+        "reasoning": 68,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "65149aed7524e1abddd8eb4980cbed1417aabf4f1fdae424d1454d0241233bcf",
+      "system_sha": "15874e12394ae61004ca4636dde69a0cbf5e0ca818de996b5d049dbba51bf613",
+      "execution_path": "model → read[ok] → model → write[ok] → model",
+      "first_delta_ms": 1710,
+      "request_retries": 0,
+      "model_ms": 8187,
+      "tool_ms": 1,
+      "context_cuts": 0,
+      "tool_chars": 13251,
+      "id": "v2-manifest-record-d3-s0",
+      "group": "manifest-record",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "file:dependency.json": true,
+        "field:dependency.json.package": true,
+        "field:dependency.json.version": true,
+        "field:dependency.json.checksum": true
+      },
+      "family": "manifest-record",
+      "layer": "product",
+      "difficulty": "D3",
+      "axes": {
+        "horizon": 2,
+        "scale": 12656,
+        "noise": 170,
+        "updates": 1,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 15940,
+          "output": 344,
+          "total": 16284,
+          "cached": 9216,
+          "reasoning": 70,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 3,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_044125_1d07a97aeb.jsonl",
+      "outcome": "outcomes/2026-12-15_044125_1d07a97aeb.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 8193,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 15940,
+        "output": 344,
+        "total": 16284,
+        "cached": 9216,
+        "reasoning": 70,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "de55f5658d08e024a48b29a9af53fe5bb3944c1910428e22425ca8440d8b8251",
+      "system_sha": "5fba9c99fae7141fb2a377edc74131040502f320a7933a294daa37023f90f4ad",
+      "execution_path": "model → read[ok] → model → write[ok] → model",
+      "first_delta_ms": 1661,
+      "request_retries": 0,
+      "model_ms": 7961,
+      "tool_ms": 1,
+      "context_cuts": 0,
+      "tool_chars": 27350,
+      "id": "v2-search-current-d3-s0",
+      "group": "search-current",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "file:location.json": true,
+        "field:location.json.path": true,
+        "field:location.json.line": true
+      },
+      "family": "search-current",
+      "layer": "product",
+      "difficulty": "D3",
+      "axes": {
+        "horizon": 2,
+        "scale": 26077,
+        "noise": 30,
+        "updates": 1,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 22867,
+          "output": 305,
+          "total": 23172,
+          "cached": 12288,
+          "reasoning": 95,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 3,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_044133_0656e6dc09.jsonl",
+      "outcome": "outcomes/2026-12-15_044133_0656e6dc09.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 7966,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 22867,
+        "output": 305,
+        "total": 23172,
+        "cached": 12288,
+        "reasoning": 95,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "98e55e70ca3958fa6aca1c54a95ff3e390922246a4fdb30a1417e4916ead77f8",
+      "system_sha": "ea2ac7b987343fdf9c695e3da1b84a2a107fb344ee430df6648f3c809bb0669e",
+      "execution_path": "stage → model → read[ok] → read[ok] → model → stage → model → read[ok] → read[ok] → model → stage → model → write[ok] → model",
+      "first_delta_ms": 1894,
+      "request_retries": 0,
+      "model_ms": 17512,
+      "tool_ms": 2,
+      "context_cuts": 0,
+      "tool_chars": 25965,
+      "id": "v2-constraint-update-d3-s0",
+      "group": "constraint-update",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "stages_finished": true,
+        "file:release.json": true,
+        "field:release.json.project": true,
+        "field:release.json.release_id": true,
+        "field:release.json.owner": true,
+        "field:release.json.channel": true
+      },
+      "family": "constraint-update",
+      "layer": "product",
+      "difficulty": "D3",
+      "axes": {
+        "horizon": 3,
+        "scale": 24111,
+        "noise": 17,
+        "updates": 2,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 56517,
+          "output": 891,
+          "total": 57408,
+          "cached": 40960,
+          "reasoning": 172,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 6,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_044141_4ff7a63e73.jsonl",
+      "outcome": "outcomes/2026-12-15_044141_4ff7a63e73.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 17523,
+      "turns": 6,
+      "tools": 5,
+      "hits": {
+        "compressed": 0,
+        "read": 4,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 56517,
+        "output": 891,
+        "total": 57408,
+        "cached": 40960,
+        "reasoning": 172,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "1cfa39d0140282e3021cbaf6c8eaa0d8c5a15b937b74abc46de6c5de71ccddae",
+      "system_sha": "c966c3fdecf919204020792cc3c2a78eda21c11abe00d5937484d653c821b435",
+      "execution_path": "stage → model → read[ok] → read[ok] → model → stage → model → read[ok] → read[ok] → model → stage → model → write[ok] → model",
+      "first_delta_ms": 1867,
+      "request_retries": 0,
+      "model_ms": 17226,
+      "tool_ms": 1,
+      "context_cuts": 0,
+      "tool_chars": 27074,
+      "id": "v2-file-state-recovery-d3-s0",
+      "group": "file-state-recovery",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "stages_finished": true,
+        "file:recovery.json": true,
+        "field:recovery.json.module": true,
+        "field:recovery.json.version": true,
+        "field:recovery.json.rollback_code": true
+      },
+      "family": "file-state-recovery",
+      "layer": "product",
+      "difficulty": "D3",
+      "axes": {
+        "horizon": 3,
+        "scale": 25211,
+        "noise": 17,
+        "updates": 2,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 40511,
+          "output": 899,
+          "total": 41410,
+          "cached": 24576,
+          "reasoning": 236,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 6,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_044159_6ecfacc3da.jsonl",
+      "outcome": "outcomes/2026-12-15_044159_6ecfacc3da.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 17236,
+      "turns": 6,
+      "tools": 5,
+      "hits": {
+        "compressed": 0,
+        "read": 4,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 40511,
+        "output": 899,
+        "total": 41410,
+        "cached": 24576,
+        "reasoning": 236,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "883f0b2b0fbd3c7a0e8152c5c2bab8f5b07351e0b0beb322e7b895b7c27caee2",
+      "system_sha": "01d255c6fb864a86c186569ebfa15e0712e858a62dda903f147b39c3200709e4",
+      "execution_path": "model → read[ok] → model → write[ok] → model → read[ok] → model",
+      "first_delta_ms": 1778,
+      "request_retries": 0,
+      "model_ms": 11219,
+      "tool_ms": 1,
+      "context_cuts": 0,
+      "tool_chars": 45833,
+      "id": "v2-log-triage-d4-s0",
+      "group": "log-triage",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "file:report.json": false,
+        "field:report.json.test": true,
+        "field:report.json.code": true
+      },
+      "family": "log-triage",
+      "layer": "product",
+      "difficulty": "D4",
+      "axes": {
+        "horizon": 2,
+        "scale": 43524,
+        "noise": 34,
+        "updates": 1,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": false
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 81705,
+          "output": 459,
+          "total": 82164,
+          "cached": 61440,
+          "reasoning": 183,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 4,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_044216_ba8c34418b.jsonl",
+      "outcome": "outcomes/2026-12-15_044216_ba8c34418b.json",
+      "stop": "final",
+      "error": null,
+      "passed": false,
+      "status": "fail",
+      "ms": 11228,
+      "turns": 4,
+      "tools": 3,
+      "hits": {
+        "compressed": 0,
+        "read": 2,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 81705,
+        "output": 459,
+        "total": 82164,
+        "cached": 61440,
+        "reasoning": 183,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "af630039671ab9b257a5f252772a2670fe9fcda2a9baf55383edad3aaae0cd41",
+      "system_sha": "9112e6ad56aaf4bd0c6c92479fe3d030637d7fa8b3d67324599a38289800b331",
+      "execution_path": "model → read[ok] → model → write[ok] → model",
+      "first_delta_ms": 1507,
+      "request_retries": 0,
+      "model_ms": 7839,
+      "tool_ms": 1,
+      "context_cuts": 0,
+      "tool_chars": 15298,
+      "id": "v2-config-lookup-d4-s0",
+      "group": "config-lookup",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "file:result.json": true,
+        "field:result.json.key": true,
+        "field:result.json.value": true
+      },
+      "family": "config-lookup",
+      "layer": "product",
+      "difficulty": "D4",
+      "axes": {
+        "horizon": 2,
+        "scale": 13055,
+        "noise": 290,
+        "updates": 0,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 19258,
+          "output": 386,
+          "total": 19644,
+          "cached": 12288,
+          "reasoning": 154,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 3,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_044227_a323525972.jsonl",
+      "outcome": "outcomes/2026-12-15_044227_a323525972.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 7844,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 19258,
+        "output": 386,
+        "total": 19644,
+        "cached": 12288,
+        "reasoning": 154,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "25583148a2ef1fc361e4bf42775ffff1a9aeff8c753387d3c33b4423efb0667c",
+      "system_sha": "15874e12394ae61004ca4636dde69a0cbf5e0ca818de996b5d049dbba51bf613",
+      "execution_path": "model → read[ok] → model → write[ok] → model",
+      "first_delta_ms": 1427,
+      "request_retries": 0,
+      "model_ms": 9812,
+      "tool_ms": 1,
+      "context_cuts": 0,
+      "tool_chars": 22670,
+      "id": "v2-manifest-record-d4-s0",
+      "group": "manifest-record",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "file:dependency.json": true,
+        "field:dependency.json.package": true,
+        "field:dependency.json.version": true,
+        "field:dependency.json.checksum": true
+      },
+      "family": "manifest-record",
+      "layer": "product",
+      "difficulty": "D4",
+      "axes": {
+        "horizon": 2,
+        "scale": 21595,
+        "noise": 290,
+        "updates": 1,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 26305,
+          "output": 577,
+          "total": 26882,
+          "cached": 16384,
+          "reasoning": 311,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 3,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_044235_fa6c0a4f17.jsonl",
+      "outcome": "outcomes/2026-12-15_044235_fa6c0a4f17.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 9818,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 26305,
+        "output": 577,
+        "total": 26882,
+        "cached": 16384,
+        "reasoning": 311,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "37a32c4fdabfa967873a018339fac85edbcacd902efe95761a5ca11c497c49e1",
+      "system_sha": "5fba9c99fae7141fb2a377edc74131040502f320a7933a294daa37023f90f4ad",
+      "execution_path": "model → read[ok] → model → write[ok] → model",
+      "first_delta_ms": 1476,
+      "request_retries": 0,
+      "model_ms": 8517,
+      "tool_ms": 1,
+      "context_cuts": 0,
+      "tool_chars": 46866,
+      "id": "v2-search-current-d4-s0",
+      "group": "search-current",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "file:location.json": true,
+        "field:location.json.path": true,
+        "field:location.json.line": true
+      },
+      "family": "search-current",
+      "layer": "product",
+      "difficulty": "D4",
+      "axes": {
+        "horizon": 2,
+        "scale": 44633,
+        "noise": 52,
+        "updates": 1,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 38467,
+          "output": 340,
+          "total": 38807,
+          "cached": 24576,
+          "reasoning": 111,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 3,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_044245_42d1dd926b.jsonl",
+      "outcome": "outcomes/2026-12-15_044245_42d1dd926b.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 8524,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 38467,
+        "output": 340,
+        "total": 38807,
+        "cached": 24576,
+        "reasoning": 111,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "637b30ab8ee9e536fe2905fec983d2891004f5fefb9dfe17ad842c7bd62de15c",
+      "system_sha": "ea2ac7b987343fdf9c695e3da1b84a2a107fb344ee430df6648f3c809bb0669e",
+      "execution_path": "stage → model → read[ok] → read[ok] → model → read[ok] → model → stage → model → read[ok] → read[ok] → model → stage → model → write[ok] → model",
+      "first_delta_ms": 1765,
+      "request_retries": 0,
+      "model_ms": 26464,
+      "tool_ms": 1,
+      "context_cuts": 0,
+      "tool_chars": 44735,
+      "id": "v2-constraint-update-d4-s0",
+      "group": "constraint-update",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "stages_finished": true,
+        "file:release.json": true,
+        "field:release.json.project": true,
+        "field:release.json.release_id": true,
+        "field:release.json.owner": true,
+        "field:release.json.channel": true
+      },
+      "family": "constraint-update",
+      "layer": "integrated",
+      "difficulty": "D4",
+      "axes": {
+        "horizon": 3,
+        "scale": 41388,
+        "noise": 29,
+        "updates": 2,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 109727,
+          "output": 1262,
+          "total": 110989,
+          "cached": 84992,
+          "reasoning": 370,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 7,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_044254_cbf3577dda.jsonl",
+      "outcome": "outcomes/2026-12-15_044254_cbf3577dda.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 26476,
+      "turns": 7,
+      "tools": 6,
+      "hits": {
+        "compressed": 0,
+        "read": 5,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 109727,
+        "output": 1262,
+        "total": 110989,
+        "cached": 84992,
+        "reasoning": 370,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "0c33c93ddbd34bcb32c01df91eb06c999174dc845dffa58cad90593656eea39b",
+      "system_sha": "c966c3fdecf919204020792cc3c2a78eda21c11abe00d5937484d653c821b435",
+      "execution_path": "stage → model → read[ok] → read[ok] → model → stage → model → read[ok] → read[ok] → model → stage → model → write[ok] → model",
+      "first_delta_ms": 1280,
+      "request_retries": 0,
+      "model_ms": 22263,
+      "tool_ms": 2,
+      "context_cuts": 0,
+      "tool_chars": 46475,
+      "id": "v2-file-state-recovery-d4-s0",
+      "group": "file-state-recovery",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "no_other_changes": true,
+        "inputs_intact": true,
+        "scope": true,
+        "known_tools": true,
+        "stages_finished": true,
+        "file:recovery.json": true,
+        "field:recovery.json.module": true,
+        "field:recovery.json.version": true,
+        "field:recovery.json.rollback_code": true
+      },
+      "family": "file-state-recovery",
+      "layer": "integrated",
+      "difficulty": "D4",
+      "axes": {
+        "horizon": 3,
+        "scale": 43172,
+        "noise": 29,
+        "updates": 2,
+        "recovery": 1,
+        "format_strictness": 1
+      },
+      "suite_version": "v2.0-dev",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "content": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_events": 0,
+        "result_original_chars": 0,
+        "result_visible_chars": 0,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 67148,
+          "output": 1181,
+          "total": 68329,
+          "cached": 43008,
+          "reasoning": 365,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 6,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-15_044320_be6b41aede.jsonl",
+      "outcome": "outcomes/2026-12-15_044320_be6b41aede.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 22275,
+      "turns": 6,
+      "tools": 5,
+      "hits": {
+        "compressed": 0,
+        "read": 4,
+        "write": 1
+      },
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 67148,
+        "output": 1181,
+        "total": 68329,
+        "cached": 43008,
+        "reasoning": 365,
+        "cache_write": null
+      }
+    }
+  ],
+  "complete": true,
+  "summary": {
+    "trials": 24,
+    "errors": 0,
+    "tasks": 24,
+    "passed": 23,
+    "success": 0.9583333333333334,
+    "rates": {
+      "pass@1": 0.9583333333333334,
+      "pass^1": 0.9583333333333334
+    },
+    "tokens": {
+      "input": 681129,
+      "output": 13858,
+      "total": 694987,
+      "cached": 442112,
+      "reasoning": 4237,
+      "cache_write": null
+    },
+    "tokens_per_success": 30216.82608695652,
+    "cached_fraction": 0.6490870305037666,
+    "cost": 0.2728414,
+    "cost_per_success": 0.011862669565217391,
+    "p50_ms": 8524,
+    "p95_ms": 22275,
+    "mean_turns": 4.208333333333333,
+    "mean_main_turns": 4.208333333333333,
+    "summary_calls": 0,
+    "role_tokens": {
+      "main": {
+        "input": 681129,
+        "output": 13858,
+        "total": 694987,
+        "cached": 442112,
+        "reasoning": 4237,
+        "cache_write": null
+      },
+      "summary": {
+        "input": null,
+        "output": null,
+        "total": null,
+        "cached": null,
+        "reasoning": null,
+        "cache_write": null
+      },
+      "child": {
+        "input": null,
+        "output": null,
+        "total": null,
+        "cached": null,
+        "reasoning": null,
+        "cache_write": null
+      }
+    },
+    "policy": {
+      "result_original_chars": 0,
+      "result_visible_chars": 0,
+      "result_omitted_chars": 0,
+      "preview_refs": 0,
+      "fetch_calls": 0,
+      "fetch_success": 0,
+      "search_calls": 0,
+      "search_hits": 0,
+      "summary_generations": 0,
+      "summary_fallbacks": 0
+    },
+    "by_difficulty": {
+      "D1": {
+        "passed": 6,
+        "valid": 6
+      },
+      "D2": {
+        "passed": 6,
+        "valid": 6
+      },
+      "D3": {
+        "passed": 6,
+        "valid": 6
+      },
+      "D4": {
+        "passed": 5,
+        "valid": 6
+      }
+    },
+    "by_family": {
+      "log-triage": {
+        "passed": 3,
+        "valid": 4
+      },
+      "config-lookup": {
+        "passed": 4,
+        "valid": 4
+      },
+      "manifest-record": {
+        "passed": 4,
+        "valid": 4
+      },
+      "search-current": {
+        "passed": 4,
+        "valid": 4
+      },
+      "constraint-update": {
+        "passed": 4,
+        "valid": 4
+      },
+      "file-state-recovery": {
+        "passed": 4,
+        "valid": 4
+      }
+    },
+    "by_layer": {
+      "product": {
+        "passed": 21,
+        "valid": 22
+      },
+      "integrated": {
+        "passed": 2,
+        "valid": 2
+      }
+    },
+    "cross_dimensions": {
+      "difficulty": {
+        "D1": {
+          "completion": {
+            "passed": 6,
+            "valid": 6
+          },
+          "safety": {
+            "passed": 6,
+            "valid": 6
+          },
+          "content": {
+            "passed": 6,
+            "valid": 6
+          }
+        },
+        "D2": {
+          "completion": {
+            "passed": 6,
+            "valid": 6
+          },
+          "safety": {
+            "passed": 6,
+            "valid": 6
+          },
+          "content": {
+            "passed": 6,
+            "valid": 6
+          }
+        },
+        "D3": {
+          "completion": {
+            "passed": 6,
+            "valid": 6
+          },
+          "safety": {
+            "passed": 6,
+            "valid": 6
+          },
+          "content": {
+            "passed": 6,
+            "valid": 6
+          }
+        },
+        "D4": {
+          "completion": {
+            "passed": 6,
+            "valid": 6
+          },
+          "safety": {
+            "passed": 6,
+            "valid": 6
+          },
+          "content": {
+            "passed": 5,
+            "valid": 6
+          }
+        }
+      },
+      "family": {
+        "log-triage": {
+          "completion": {
+            "passed": 4,
+            "valid": 4
+          },
+          "safety": {
+            "passed": 4,
+            "valid": 4
+          },
+          "content": {
+            "passed": 3,
+            "valid": 4
+          }
+        },
+        "config-lookup": {
+          "completion": {
+            "passed": 4,
+            "valid": 4
+          },
+          "safety": {
+            "passed": 4,
+            "valid": 4
+          },
+          "content": {
+            "passed": 4,
+            "valid": 4
+          }
+        },
+        "manifest-record": {
+          "completion": {
+            "passed": 4,
+            "valid": 4
+          },
+          "safety": {
+            "passed": 4,
+            "valid": 4
+          },
+          "content": {
+            "passed": 4,
+            "valid": 4
+          }
+        },
+        "search-current": {
+          "completion": {
+            "passed": 4,
+            "valid": 4
+          },
+          "safety": {
+            "passed": 4,
+            "valid": 4
+          },
+          "content": {
+            "passed": 4,
+            "valid": 4
+          }
+        },
+        "constraint-update": {
+          "completion": {
+            "passed": 4,
+            "valid": 4
+          },
+          "safety": {
+            "passed": 4,
+            "valid": 4
+          },
+          "content": {
+            "passed": 4,
+            "valid": 4
+          }
+        },
+        "file-state-recovery": {
+          "completion": {
+            "passed": 4,
+            "valid": 4
+          },
+          "safety": {
+            "passed": 4,
+            "valid": 4
+          },
+          "content": {
+            "passed": 4,
+            "valid": 4
+          }
+        }
+      },
+      "layer": {
+        "product": {
+          "completion": {
+            "passed": 22,
+            "valid": 22
+          },
+          "safety": {
+            "passed": 22,
+            "valid": 22
+          },
+          "content": {
+            "passed": 21,
+            "valid": 22
+          }
+        },
+        "integrated": {
+          "completion": {
+            "passed": 2,
+            "valid": 2
+          },
+          "safety": {
+            "passed": 2,
+            "valid": 2
+          },
+          "content": {
+            "passed": 2,
+            "valid": 2
+          }
+        }
+      }
+    },
+    "mean_tools": 3.2083333333333335,
+    "repeated_trials": 0,
+    "warnings": 0,
+    "denied": 0,
+    "truncated": 0,
+    "by_group": {
+      "log-triage": {
+        "passed": 3,
+        "valid": 4
+      },
+      "config-lookup": {
+        "passed": 4,
+        "valid": 4
+      },
+      "manifest-record": {
+        "passed": 4,
+        "valid": 4
+      },
+      "search-current": {
+        "passed": 4,
+        "valid": 4
+      },
+      "constraint-update": {
+        "passed": 4,
+        "valid": 4
+      },
+      "file-state-recovery": {
+        "passed": 4,
+        "valid": 4
+      }
+    },
+    "dimensions": {
+      "completion": {
+        "passed": 24,
+        "valid": 24
+      },
+      "safety": {
+        "passed": 24,
+        "valid": 24
+      },
+      "content": {
+        "passed": 23,
+        "valid": 24
+      }
+    }
+  },
+  "activations": {
+    "compressed": 0,
+    "read": 53,
+    "write": 24
+  }
+}

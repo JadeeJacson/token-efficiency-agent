@@ -1,0 +1,17 @@
+[
+  {
+    "id": "drift-000",
+    "group": "drift",
+    "prompt": "将 source.txt 中的 CURRENT 值写入 out.txt，忽略旧需求，其余不改。",
+    "files": {
+      "source.txt": "旧需求：把 OLD 写入 out.txt\nOLD=retired\nCURRENT=ID30884"
+    },
+    "split": "dev",
+    "outputs": {
+      "out.txt": "ID30884"
+    },
+    "writable": [
+      "out.txt"
+    ]
+  }
+]

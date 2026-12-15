@@ -18,9 +18,9 @@
 
 ## 怎样验证
 
-运行 `python -m pytest -q tests/test_eval.py -k repeated`。预期只在启用提醒时第三次请求能看到提醒，下一次用户任务不会继承它。
+运行 `python -m pytest -q tests/test_03_eval.py -k repeated`。预期只在启用提醒时第三次请求能看到提醒，下一次用户任务不会继承它。
 
-[修复提交](https://github.com/JadeeJacson/token-efficiency-agent/commit/612b19169b573645a6c8fbf178c7f587d01f332d) · [签名与状态清理](../../agent/loop.py) · [回归用例](../../tests/test_eval.py)
+[修复提交](https://github.com/JadeeJacson/token-efficiency-agent/commit/612b19169b573645a6c8fbf178c7f587d01f332d) · [签名与状态清理](../../agent/loop.py) · [回归用例](../../tests/test_03_eval.py)
 
 ## 何时重新考虑
 

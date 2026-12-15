@@ -1,0 +1,42 @@
+{
+  "stop": "final",
+  "answer": "已保存到 next.txt：\n\n```\nport=8080\nname=demo\nbackup_port=5000\n```\n\n仅将第 1 行的 `port` 值改为 8080；第 3 行的 `backup_port` 及其他行、顺序均保持不变。",
+  "calls": [],
+  "stage_answers": [
+    "已保存到 next.txt：\n\n```\nport=8080\nname=demo\nbackup_port=5000\n```\n\n仅将第 1 行的 `port` 值改为 8080；第 3 行的 `backup_port` 及其他行、顺序均保持不变。"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "read",
+    "write"
+  ],
+  "known_tool_names": [
+    "read",
+    "write"
+  ],
+  "read_sequence": [
+    "cfg.txt"
+  ],
+  "read_ok": [
+    "cfg.txt"
+  ],
+  "read_failed": [],
+  "actions": [
+    [
+      "read",
+      "cfg.txt",
+      true
+    ],
+    [
+      "write",
+      "next.txt",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {
+    "next.txt": "port=8080\nname=demo\nbackup_port=5000"
+  }
+}

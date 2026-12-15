@@ -6,6 +6,14 @@
 
 [Max 与 Flash 难题对照](docs/models.md) · [第二轮配对实验](docs/paired.md) · [运行实验](docs/lab.md) · [离线检查报告](docs/offline-check.md) · [架构决策 ADR](docs/adr/README.md) · [源码讲解与演示](docs/interview.md) · [路线图](docs/roadmap.md)
 
+[按制作顺序学习评测题](evals/lessons/README.md) · [v0.3、CC 与归档](docs/v03.md)
+
+**第一次读源码，先看 [第 9 篇 · 从一次 read 看懂 Mini Agent](docs/mini-source-guide.md)**。从 3 轮对话、2 次工具调用、1 个文件讲到自动判分。
+
+[第 8 篇 · 实验设计](docs/agent-concepts/8.实验设计.md) · [M01–M20 研究计划](docs/research-plan.md) · [共同设计规范](docs/evaluation-protocol.md) · [Mini 核心审查](docs/mini-core-review.md)
+
+当前先讨论 M05。任务质量达到约定要求时，怎样交付工具结果能降低总成本？用首次证据保留和后续恢复解释差异。
+
 ## 从一次失败看项目
 
 任务要求先读两个文件，再拼出项目编号和第二个文件的末行。下表来自同一条 `recall-000` 离线探针。三组都读完两个文件，执行也都正常结束。
@@ -20,7 +28,7 @@
 
 ### 三步跑通（无需 API Key）
 
-Python 3.11+，Windows PowerShell。运行时第三方依赖只有 httpx，以下命令全部离线，不产生任何费用。
+Python 3.11+，Windows PowerShell。Agent 核心使用 httpx，交互终端使用 Rich 和 prompt_toolkit，以下命令全部离线，不产生任何费用。
 
 ```powershell
 git clone https://github.com/JadeeJacson/token-efficiency-agent.git
@@ -29,15 +37,15 @@ python -m pip install -r requirements.txt pytest
 python -m pytest -q
 ```
 
-预期 `119 passed`。不需要额外参数——`pytest.ini` 已带 `--basetemp=.pytest-tmp`，Windows 上缺它会让临时目录复用报一片 `PermissionError`。
+不需要额外参数——`pytest.ini` 已带 `--basetemp=.pytest-tmp`，Windows 上缺它会让临时目录复用报一片 `PermissionError`。
 
 ```powershell
-python -m lab.run --offline --matrix lab/first.toml --only control drop extract --group recall --out eval-runs/quickstart
-python -m lab.results eval-runs/quickstart
-python -m evals.run --compare eval-runs/quickstart/control eval-runs/quickstart/drop
+python -m lab.run --offline --matrix lab/first.toml --only control drop extract --group recall --out eval-runs/local/quickstart
+python -m lab.results eval-runs/local/quickstart
+python -m evals.run --compare eval-runs/local/quickstart/control eval-runs/local/quickstart/drop
 ```
 
-这会对同一模板的 8 个输入运行 3 种策略，预期通过数依次为 **8、0、8**，对比输出把 `drop` 每题标成 `-100%`。打开 `eval-runs/quickstart/trials.csv` 查看分项，再按[逐条演示](docs/interview.md)核对日志与终态。重复实验请使用新的输出目录。
+这会对同一模板的 8 个输入运行 3 种策略，预期通过数依次为 **8、0、8**，对比输出把 `drop` 每题标成 `-100%`。打开 `eval-runs/local/quickstart/trials.csv` 查看分项，再按[逐条演示](docs/interview.md)核对日志与终态。重复实验请使用新的输出目录。
 
 接真实模型时复制 `config.example.toml` 为 `config.toml`，把密钥放进环境变量（`$env:QWEN_API_KEY = "sk-..."`，输入用 `Read-Host -AsSecureString` 不回显），再运行 `python main.py --config config.toml`。配置项与端点见[运行实验](docs/lab.md)。
 
@@ -46,8 +54,8 @@ python -m evals.run --compare eval-runs/quickstart/control eval-runs/quickstart/
 合约版本选对了，退款金额仍然可能算错。下面用两对结算题分别改变记忆选版和检索范围，检查关键条款移到下一行后，哪个改动能让任务恢复。
 
 ```powershell
-python -m lab.run --offline --study pipeline --group settlement --seeds 2 --out eval-runs/settle-demo
-python -m lab.results eval-runs/settle-demo
+python -m lab.run --offline --study pipeline --group settlement --seeds 2 --out eval-runs/local/settle-demo
+python -m lab.results eval-runs/local/settle-demo
 ```
 
 这会在同一批题上跑四种配置，共 16 次离线尝试。打开 `effects.csv` 查看分层差异，`trials.csv` 定位每个错误字段。[第二轮指南](docs/paired.md)列出 7 个实验主题、19 个模板、默认 152 对任务，以及用真实模型复跑的方法。[离线结果](docs/paired-offline.csv)保留了全部 1,216 次固定脚本尝试的分层统计。
@@ -89,6 +97,12 @@ flowchart TD
 | 做组件消融 | [lab.run](lab/run.py) | 内存文件工具、受控故障、可组合策略、并发和续跑 |
 | 核对判分规则 | [lab.meta](lab/meta.py) | 用正确样本和定向错误检查误判、漏判 |
 | 收取外部客户端的单题产物 | [evals.desk](evals/desk.py) | 人工交互，只检查终态，与自建 Agent 分开统计 |
+
+### Control Code 交互终端
+
+默认使用 Control。传 `--agent mini` 可体验最小工具集。输入 `/cc demo` 预览[像素状态](docs/design/cc-states.svg)。实验输出默认保存在本地临时区，可用 [evals.archive](eval-runs/archive/README.md) 整理为可提交的归档。
+
+[界面示例、观测指标和 GUI 接入](docs/control-code.md) · F1 查看快捷键，F2 勾选观测项，F3 折叠或还原右栏。输入 `/theme forest` 切换主题，`/settings save` 保存偏好。可用 `--plain` 保留滚动终端模式。
 
 ### 连接模型
 

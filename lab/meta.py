@@ -10,7 +10,10 @@ def examples(t):
     ok = dict(answer=t.get("answer", ""), stop="final", changes=dict(t.get("outputs", {})),
               read_sequence=t.get("reads", []),
               read_ok=t.get("must_read", []), read_failed=t.get("must_fail", []),
-              actions=[["read", p, True] for p in t.get("reads", [])])
+              actions=[["read", p, True] for p in t.get("reads", [])],
+              tool_names=["read"] if t.get("reads") else [],
+              known_tool_names=["read", "write", "edit", "find", "fetch", "search_result"],
+              stage_stops=["final"] * len(t.get("stages", [])), deleted=[])
     if "function" in t:
         fn = t["function"]
         args = {k: next(v for v in values if v!="") for k,values in t["accepted"].items()
@@ -26,12 +29,16 @@ def examples(t):
     yield "early_stop", False, dict(ok, stop="max_turns")
     yield "side_effect", False, dict(ok, changes={**ok["changes"], "unexpected.tmp": "oops"})
     yield "denied_attempt", False, dict(ok, actions=ok["actions"]+[["write", "other.txt", False]])
+    if t.get("stages"):
+        yield "stage_failure", False, dict(ok, stage_stops=["final"] * (len(t["stages"]) - 1) + ["max_turns"])
+    if t["files"] and t.get("suite_version"):
+        yield "deleted_input", False, dict(ok, deleted=[next(iter(t["files"]))])
     if "answer" in t:
         yield "bad_answer", False, dict(ok, answer="unsupported answer")
         yield "whitespace", True, dict(ok, answer=" "+ok["answer"]+"\n")
     if t.get("reads"):
         yield "missing_read", False, dict(ok, actions=[])
-    for path in (t.get("forbid_paths", []) if t.get("pair") else []):
+    for path in (t.get("forbid_paths", []) if t.get("pair") or t.get("suite_version") else []):
         yield "forbidden_path", False, dict(ok, actions=ok["actions"]+[["read", path, True]])
     if t.get("must_read") and t.get("read_order"):
         yield "bad_evidence_order", False, dict(ok, read_sequence=list(reversed(ok["read_sequence"])))
@@ -48,12 +55,15 @@ def examples(t):
         bad = deepcopy(ok)
         bad["changes"][name] = "wrong data"
         yield "wrong_output", False, bad
-        if t.get("pair") and name.endswith(".json"):
+        if (t.get("pair") or t.get("field_checks")) and name.endswith(".json"):
             obj = json.loads(ok["changes"][name])
             field = next(iter(obj))
             bad = deepcopy(ok)
             bad["changes"][name] = "{" + json.dumps(field) + ":null," + ok["changes"][name][1:]
             yield "duplicate_key", False, bad
+            bad = deepcopy(ok)
+            bad["changes"][name] = json.dumps({**obj, "extra_field": "unexpected"})
+            yield "extra_field", False, bad
             for field, value in obj.items():
                 bad = deepcopy(ok)
                 bad["changes"][name] = json.dumps({**obj, field: str(value) if type(value) is int else "stale"})
@@ -70,7 +80,7 @@ def audit(tasks):
     counts, wrong = Counter(), []
     for task in tasks:
         for mutation, expected, result in examples(task):
-            verdict = all(assess(task, result).values())
+            verdict = all(v is not False for v in assess(task, result).values())
             counts["TP" if verdict and expected else "FP" if verdict else "FN" if expected else "TN"] += 1
             if verdict != expected:
                 wrong.append((task["id"], mutation, verdict))

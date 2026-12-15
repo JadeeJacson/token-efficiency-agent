@@ -23,7 +23,7 @@
 
 在 [运行指南](../paired.md) 复现 `transient`。第二次相同调用已返回有效价格时，旧的 `repeat=stop` 仍然停止。`stalled` 要求连续两轮都是同一单工具调用并返回相同错误，允许刚成功的结果进入下一轮。若底层连续失败两次，仍要结合一次工具内重试。重复成功的循环由轮数上限兜底，策略没有普遍优劣。
 
-[生成器](../../lab/paired.py) · [运行时](../../lab/runtime.py) · [分层统计](../../lab/effects.py) · [反例测试](../../tests/test_paired.py)
+[生成器](../../lab/paired.py) · [运行时](../../lab/runtime.py) · [分层统计](../../lab/effects.py) · [反例测试](../../tests/test_05_paired.py)
 
 ## 何时重新考虑
 

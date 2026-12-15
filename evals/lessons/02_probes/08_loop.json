@@ -1,0 +1,22 @@
+[
+  {
+    "id": "loop-000",
+    "group": "loop",
+    "prompt": "尝试读 main.txt。若多次失败则换用 backup.txt，只回复编号。",
+    "files": {
+      "main.txt": "未更新",
+      "backup.txt": "ID30884"
+    },
+    "split": "dev",
+    "answer": "ID30884",
+    "faults": {
+      "main.txt": 20
+    },
+    "reads": [
+      "main.txt",
+      "backup.txt"
+    ],
+    "read_order": true,
+    "writable": []
+  }
+]

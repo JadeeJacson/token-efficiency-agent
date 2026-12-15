@@ -20,7 +20,7 @@
 
 3,952 是 104 个输入在 6、14、18 组配置下的运行次数之和。该数字无法说明有 3,952 个独立场景。
 
-[脚本策略](../../lab/offline.py) · [本地流式测试](../../tests/test_stream.py) · [离线报告](../offline-check.md)
+[脚本策略](../../lab/offline.py) · [本地流式测试](../../tests/test_02_stream.py) · [离线报告](../offline-check.md)
 
 ## 何时重新考虑
 

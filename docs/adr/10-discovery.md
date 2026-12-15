@@ -20,7 +20,7 @@
 
 只看 `discover` 次数无法证明节约。打开 `context` 事件中的 `tools` 列表，核对每轮实际可见的 schema，再看累计用量。
 
-[工具目录与注册](../../lab/runtime.py) · [延迟加载对照](../../lab/second.toml) · [隐藏工具测试](../../tests/test_lab.py)
+[工具目录与注册](../../lab/runtime.py) · [延迟加载对照](../../lab/second.toml) · [隐藏工具测试](../../tests/test_04_lab.py)
 
 ## 何时重新考虑
 

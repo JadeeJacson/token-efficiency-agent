@@ -14,4 +14,4 @@ __init__.py 的作用：让 Python 把 agent/ 目录识别为一个「包」（p
 import agent.model 才合法。文件可以为空，这里顺便放个版本号。
 """
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"

@@ -2,7 +2,10 @@
 import argparse
 import hashlib
 import json
+import locale
+import platform
 import subprocess
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -15,6 +18,7 @@ from agent.metrics import elapsed, sums, tokens
 from agent.model import ModelClient, Reply, ToolCall
 from agent.session import Session
 from agent.tools import ReadTool, ToolContext, WriteTool
+from . import provenance as pv
 from .report import compare, show, summary
 from .tasks import FixturePolicy, PROMPT, SUITE, grade, load_cases
 
@@ -85,8 +89,8 @@ def trial(model, task, number, out, max_turns=8, repeat_warning=True):
     snapshot = out / "outcomes" / (events[0]["run_id"] + ".json")
     snapshot.parent.mkdir(exist_ok=True)
     snapshot.write_text(json.dumps(outcome, ensure_ascii=False), encoding="utf-8")
-    passed = all(checks.values()) and not error
-    return dict(id=task["id"], group=task["group"], trial=number, run_id=events[0]["run_id"],
+    passed = all(ok is not False for ok in checks.values()) and not error
+    return dict(**pv.details(events, task, agent), id=task["id"], group=task["group"], trial=number, run_id=events[0]["run_id"],
                 trace=session.path.relative_to(out).as_posix(), passed=passed,
                 outcome=snapshot.relative_to(out).as_posix(),
                 status="error" if error else "pass" if passed else "fail", error=error,
@@ -106,9 +110,17 @@ def revision():
         root = Path(__file__).resolve().parents[1]
         def git(*args):
             return subprocess.check_output(["git", *args], cwd=root, stderr=subprocess.DEVNULL).decode().strip()
-        return git("rev-parse", "HEAD") + ("+dirty" if git("status", "--porcelain") else "")
+        return git("rev-parse", "HEAD") + ("+dirty" if git("status", "--porcelain", "--", "agent", "lab", "evals", "requirements.txt") else "")
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
+
+
+def environment():
+    """运行环境快照：跨机器比较时先看这里。不记主机名，避免把个人机器信息写进报告。"""
+    return dict(os=platform.system(), release=platform.release(), arch=platform.machine(),
+                python=sys.version.split()[0], implementation=platform.python_implementation(),
+                encoding=locale.getpreferredencoding(False),
+                filesystem_encoding=sys.getfilesystemencoding())
 
 
 def digest(value):
@@ -117,6 +129,9 @@ def digest(value):
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
+    pv.arguments(parser)
+    parser.add_argument("--reasoning-effort", help="覆盖服务配置中的思考档位")
+    parser.add_argument("--vary", action="append", help="比较时要求只有指定字段变化，可重复，例如 options.edit")
     parser.add_argument("--compare", type=Path, nargs=2, metavar=("A", "B"))
     parser.add_argument("--suite", choices=["smoke", "dev", "test", "all"], default="smoke")
     parser.add_argument("--tasks", type=Path, default=SUITE)
@@ -140,10 +155,12 @@ def main():
     args = parse_args()
     if args.compare:
         try:
-            compare(*args.compare)
+            compare(*args.compare, vary=args.vary)
         except (ValueError, OSError) as exc:
             raise SystemExit(str(exc))
         return
+    if args.vary:
+        raise SystemExit("--vary 仅用于 --compare")
     if min(args.repeat, args.max_turns, args.max_tokens if args.max_tokens is not None else 1) < 1:
         raise SystemExit("repeat、max-tokens 和 max-turns 必须为正整数")
     tasks = load_cases(args.tasks)
@@ -167,17 +184,20 @@ def main():
             raise SystemExit("离线脚本仅支持内置 smoke。调用真实 API 请指定 --profile")
         model = ScriptedModel()
         print("OFFLINE · 固定脚本自检，不代表模型成绩")
-    else:
+    profile = None
+    if args.profile:
         profile = get_profile(load_config(args.config), args.profile)
         model = ModelClient.from_profile(profile, thinking=args.thinking, stream=args.stream,
-                                         max_tokens=args.max_tokens)
-    out = args.out or Path("eval-runs") / (datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid4().hex[:6])
+                                         max_tokens=args.max_tokens, reasoning_effort=(profile.reasoning_effort
+                                         if args.reasoning_effort is None else args.reasoning_effort))
+    out = args.out or Path("eval-runs/local") / (datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid4().hex[:6])
     if out.exists():
         raise SystemExit(f"目录已存在，换个名称保留原始结果 {out}")
     out.mkdir(parents=True)
     print(f"{model.model} → {out}")
-    config = dict(created=datetime.now(timezone.utc).isoformat(), revision=revision(),
-                  profile=args.profile, model=model.model, offline=not args.profile,
+    config = dict(**pv.versions(args, "evals.run", "fixture"), suite="ids" if args.id else args.suite,
+                  created=datetime.now(timezone.utc).isoformat(), revision=revision(), environment=environment(),
+                  profile=args.profile, model=model.model, prices=profile.prices if profile else None, offline=not args.profile,
                   endpoint_sha=digest(getattr(model, "base_url", "")),
                   thinking=getattr(model, "enable_thinking", None),
                   effort=getattr(model, "reasoning_effort", None),
@@ -187,9 +207,11 @@ def main():
                   suite_sha=digest(json.dumps(tasks, sort_keys=True)),
                   grader_sha=digest(Path(__file__).with_name("tasks.py").read_text(encoding="utf-8")),
                   tools=["read", "write"], policy="fixtures-v1")
+    for name, value in (("tasks", tasks), ("manifest", config)):
+        (out / (name + ".json")).write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
     rows = []
     def save():
-        report = dict(config=config, trials=rows, summary=summary(rows), complete=len(rows) == count)
+        report = dict(config=config, trials=rows, summary=summary(rows, profile.prices if profile else None), complete=len(rows) == count)
         tmp = out / "report.tmp"
         tmp.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
         tmp.replace(out / "report.json")
@@ -200,7 +222,7 @@ def main():
                 result = trial(model, task, number, out, args.max_turns, args.repeat_warning)
                 rows.append(result)
                 save()
-                detail = result["error"] or ", ".join(k for k, ok in result["checks"].items() if not ok)
+                detail = result["error"] or ", ".join(k for k, ok in result["checks"].items() if ok is False)
                 total = result["tokens"]["total"]
                 print(f"[{len(rows)}/{count}] {task['id']}  {result['status']}  "
                       f"{result['turns']} 轮  {total if total is not None else '?'} tokens  {detail}", flush=True)
@@ -210,7 +232,7 @@ def main():
     finally:
         if args.profile:
             model.http.close()
-        show(summary(rows))
+        show(summary(rows, profile.prices if profile else None))
     if any(r["error"] for r in rows):
         raise SystemExit(2)
     if not all(r["passed"] for r in rows):

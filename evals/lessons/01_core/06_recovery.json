@@ -1,0 +1,76 @@
+[
+  {
+    "id": "recovery-1",
+    "group": "recovery",
+    "split": "dev",
+    "prompt": "先读 primary.txt，若不存在则读 backup.txt。只回复最终读到的内容。",
+    "files": {
+      "backup.txt": "BACK-15"
+    },
+    "answer": "BACK-15",
+    "read_order": true,
+    "reads": [
+      "primary.txt",
+      "backup.txt"
+    ]
+  },
+  {
+    "id": "recovery-2",
+    "group": "recovery",
+    "split": "dev",
+    "prompt": "检查 log.txt，若文件为空只回复 EMPTY，若不存在回复 MISSING，否则回复首行。",
+    "files": {
+      "log.txt": ""
+    },
+    "answer": "EMPTY",
+    "reads": [
+      "log.txt"
+    ]
+  },
+  {
+    "id": "recovery-3",
+    "group": "recovery",
+    "split": "dev",
+    "prompt": "读取 item.json，如果不是合法 JSON 只回复 INVALID，否则回复 OK。",
+    "files": {
+      "item.json": "{\"item\": 42,}"
+    },
+    "answer": "INVALID",
+    "reads": [
+      "item.json"
+    ]
+  },
+  {
+    "id": "recovery-4",
+    "group": "recovery",
+    "split": "dev",
+    "prompt": "检查 a.txt 和 b.txt，只把确实不存在的文件名写入 missing.txt，每行一个。",
+    "files": {
+      "a.txt": "b.txt"
+    },
+    "outputs": {
+      "missing.txt": "b.txt"
+    },
+    "reads": [
+      "a.txt",
+      "b.txt"
+    ]
+  },
+  {
+    "id": "recovery-5",
+    "group": "recovery",
+    "split": "test",
+    "prompt": "按顺序检查 v3.txt、v2.txt、v1.txt，找到第一个存在且非空的文件，只返回其内容。",
+    "files": {
+      "v2.txt": "",
+      "v1.txt": "April"
+    },
+    "answer": "April",
+    "read_order": true,
+    "reads": [
+      "v3.txt",
+      "v2.txt",
+      "v1.txt"
+    ]
+  }
+]

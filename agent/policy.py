@@ -21,7 +21,7 @@ class Policy:
     """工具调用策略检查器。"""
 
     # bash 命令命中以下任一模式 → 必须询问用户。
-    # 用「子串匹配」而不是复杂正则：够用、直观、好维护。
+    # 保留原有宽松匹配。短命令及 Windows 新规则单独使用词边界。
     # 注意故意写得宽松（比如 "rm " 带空格能匹配 rm -rf / rm -fr / rm file），
     # 宁可多问一次，不可漏问一次。
     ASK_PATTERNS = [
@@ -42,8 +42,19 @@ class Policy:
         "| sh", "|sh", "| bash", "|bash",   # 下载后直接管道给 shell 执行（最危险的组合）
         "> /", ">> /",           # 重定向覆盖系统目录下的文件
         "truncate",              # 清空文件
-        "shutdown",
     ]
+
+    # CMD、PowerShell 的常见文件变更与系统命令。对整个命令串做保守检查，
+    # 覆盖管道、复合命令和显式调用子 shell。短别名不要匹配 model、third 等单词。
+    _WINDOWS_RISK = re.compile(
+        r"(?<![\w.-])(?:"
+        r"del|erase|rd|rmdir|remove-item|ri|rm|clear-content|clc|clear-item|cli|"
+        r"move|move-item|mi|ren|rename-item|rni|set-content|sc|out-file|"
+        r"(?:format|diskpart|taskkill|shutdown)(?:\.exe)?|"
+        r"reg(?:\.exe)?\s+delete|git(?:\.exe)?\s+clean"
+        r""")(?=$|[\s/"'&|;()<>])""",
+        re.IGNORECASE,
+    )
 
     def __init__(self, trust_mode: bool = False):
         # trust_mode = True 时普通 bash 命令免询问（学习调试时省事）。
@@ -63,16 +74,16 @@ class Policy:
         # ---- 规则 1：read 工具永远放行 -----------------------------------
         # 只读操作没有破坏性；读敏感文件的风险属于「模型行为」问题，
         # 由系统提示词约束，不由策略层拦截。
-        if tool_name == "read":
+        if tool_name in ("read", "grep"):
             return "allow"
+        if tool_name == "edit":
+            return "ask"
 
         # ---- 规则 2：bash 按命令内容分级 ---------------------------------
         if tool_name == "bash":
             command = str(args.get("command", ""))
-            for pattern in self.ASK_PATTERNS:
-                if pattern in command:
-                    # 命中危险模式：无条件询问，trust 模式也不例外
-                    return "ask"
+            if self.is_destructive_pattern(command):
+                return "ask"
             # 未命中危险模式：默认询问；开了 trust 就放行
             return "allow" if self.trust_mode else "ask"
 
@@ -92,10 +103,10 @@ class Policy:
 
     # ---- 给询问提示用的辅助函数 ------------------------------------------
 
-    @staticmethod
-    def is_destructive_pattern(command: str) -> bool:
-        """命令是否命中了「危险模式」（用于询问时给用户红色警示）。"""
-        return any(p in command for p in Policy.ASK_PATTERNS)
-        # ---- 高级特性讲解：any() 与生成器表达式 ---------------------------
-        # any(...) = 只要有一个为 True 就返回 True。
-        # 等价于写 for 循环逐个判断，但一行搞定且语义清晰。
+    @classmethod
+    def is_destructive_pattern(cls, command: str) -> bool:
+        """确认决策和界面警示共用同一个判定。静态检查无法隔离进程。"""
+        command = str(command)
+        lowered = command.casefold()
+        return (any(p in lowered for p in cls.ASK_PATTERNS)
+                or cls._WINDOWS_RISK.search(command) is not None)

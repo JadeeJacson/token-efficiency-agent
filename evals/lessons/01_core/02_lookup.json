@@ -1,0 +1,53 @@
+[
+  {
+    "id": "lookup-1",
+    "group": "lookup",
+    "split": "dev",
+    "prompt": "读取 tag.txt，只回复其中的版本号。",
+    "files": {
+      "tag.txt": "version=v1.7.3"
+    },
+    "answer": "v1.7.3",
+    "smoke": true
+  },
+  {
+    "id": "lookup-2",
+    "group": "lookup",
+    "split": "dev",
+    "prompt": "读取 jobs.csv，按原顺序回复状态为 fail 的编号，用英文逗号连接，无其他文字。",
+    "files": {
+      "jobs.csv": "id,status\nx1,fail\nx2,pass\nx3,fail"
+    },
+    "answer": "x1,x3"
+  },
+  {
+    "id": "lookup-3",
+    "group": "lookup",
+    "split": "dev",
+    "prompt": "从 plan.txt 读取最后一次指定的班次，只回复班次名。",
+    "files": {
+      "plan.txt": "班次=夜班\n地点=北门\n班次=中班"
+    },
+    "answer": "中班"
+  },
+  {
+    "id": "lookup-4",
+    "group": "lookup",
+    "split": "dev",
+    "prompt": "读取 note.txt，只回复第二个非空行，保留内部空格。",
+    "files": {
+      "note.txt": "\nfirst\n\nred  fox\nthird"
+    },
+    "answer": "red  fox"
+  },
+  {
+    "id": "lookup-5",
+    "group": "lookup",
+    "split": "test",
+    "prompt": "读取 jobs.json，只输出 id 为 17 的对象的 name 值。",
+    "files": {
+      "jobs.json": "[{\"id\":117,\"name\":\"A\"},{\"id\":17,\"name\":\"芒果\"}]"
+    },
+    "answer": "芒果"
+  }
+]

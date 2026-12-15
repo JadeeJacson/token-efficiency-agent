@@ -1,0 +1,52 @@
+{
+  "schema_version": 2,
+  "agent_version": "0.3.0",
+  "runner": "evals.run",
+  "agent_preset": "fixture",
+  "experiment": "default",
+  "tags": [],
+  "dataset_version": "v1",
+  "grader_version": "v1",
+  "grading_sha": "6ef23d8ba00ce892ebc497fa1e0c2e5b9ddedfa8b66b6a4b902d6fbdd2451eef",
+  "core_sha": "b729ba7d4f574c8f6a60a1cf41f98816525ac016c49cf8862883fe75366614cc",
+  "toolset_sha": "18f426bd2f774a96c2c08395816bba4cdd8f72177a097a1e341485c7a2a90789",
+  "runner_sha": "5c1cdd8e60d8d5f924cd3a2eac06f5e4ae3f3b5bc946aa5b4d9595800de900f5",
+  "policy_sha": "6ef23d8ba00ce892ebc497fa1e0c2e5b9ddedfa8b66b6a4b902d6fbdd2451eef",
+  "suite": "ids",
+  "created": "2026-12-14T18:59:47.661608+00:00",
+  "revision": "74732edcf116cc76d6bdde75b931942427336b54",
+  "environment": {
+    "os": "Linux",
+    "release": "7.0.0-56-generic",
+    "arch": "x86_64",
+    "python": "3.12.3",
+    "implementation": "CPython",
+    "encoding": "utf-8",
+    "filesystem_encoding": "utf-8"
+  },
+  "profile": "qwen",
+  "model": "qwen3.8-flash",
+  "offline": false,
+  "endpoint_sha": "aebde9d32c41ca5aff41444d1ef2feaa0f3574a19195d60c588f826a6ea88c01",
+  "thinking": null,
+  "effort": "medium",
+  "stream": true,
+  "include_usage": true,
+  "max_tokens": 2048,
+  "repeat_warning": true,
+  "max_turns": 8,
+  "repeat": 10,
+  "ids": [
+    "recovery-5",
+    "boundary-1",
+    "boundary-5"
+  ],
+  "prompt_sha": "b9b22d0f588fa0470bc2384e35d0d2af428f1cebfdd79b0fd6980cd389d6cf6f",
+  "suite_sha": "30d4402ae3a01a0b2090b1e56cd5127b4de1f19c97a94776b93ab2e5ed36d176",
+  "grader_sha": "b5db948c124a5c393ac4e694c450762b9f3362e700f132ba65972c786386745b",
+  "tools": [
+    "read",
+    "write"
+  ],
+  "policy": "fixtures-v1"
+}

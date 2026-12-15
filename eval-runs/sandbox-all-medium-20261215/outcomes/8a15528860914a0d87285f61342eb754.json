@@ -1,0 +1,1 @@
+{"answer": "third", "actions": [["read", "note.txt", true]], "stop": "final", "tool_names": ["read"], "changed": {}, "deleted": []}

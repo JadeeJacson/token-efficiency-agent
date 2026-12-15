@@ -1,0 +1,70 @@
+# 评测集 v2 第一期对照臂。工具结果臂与上下文臂分开解读，不合成总分。
+[variants.result-full]
+truncate = "none"
+limit = 20000
+
+[variants.result-head]
+truncate = "head"
+limit = 1600
+
+[variants.result-tail]
+truncate = "tail"
+limit = 1600
+
+[variants.result-head-tail]
+truncate = "both"
+limit = 1600
+head_percent = 50
+
+[variants.preview-ref]
+result = "preview_ref"
+limit = 1600
+
+[variants.preview-ref-search]
+result = "preview_ref_search"
+limit = 1600
+
+[variants.context-full]
+compression = "none"
+truncate = "none"
+limit = 20000
+turns = 12
+
+[variants.context-clear]
+compression = "clear"
+budget = 4000
+trigger = "threshold"
+truncate = "none"
+limit = 20000
+turns = 12
+
+[variants.context-extract]
+compression = "extract"
+budget = 4000
+truncate = "none"
+limit = 20000
+turns = 12
+
+[variants.summary]
+compression = "summary"
+budget = 4000
+trigger = "threshold"
+truncate = "none"
+limit = 20000
+turns = 12
+
+[variants.summary-ref]
+compression = "summary_ref"
+budget = 4000
+trigger = "threshold"
+truncate = "none"
+limit = 20000
+turns = 12
+
+[variants.summary-provenance]
+compression = "summary_provenance"
+budget = 4000
+trigger = "threshold"
+truncate = "none"
+limit = 20000
+turns = 12

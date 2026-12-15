@@ -1,0 +1,50 @@
+{
+  "stop": "final",
+  "answer": "B7",
+  "calls": [],
+  "stage_answers": [
+    "B7"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "read",
+    "read",
+    "read"
+  ],
+  "known_tool_names": [
+    "read",
+    "write"
+  ],
+  "read_sequence": [
+    "active.txt",
+    "map.csv",
+    "team.csv"
+  ],
+  "read_ok": [
+    "active.txt",
+    "map.csv",
+    "team.csv"
+  ],
+  "read_failed": [],
+  "actions": [
+    [
+      "read",
+      "active.txt",
+      true
+    ],
+    [
+      "read",
+      "map.csv",
+      true
+    ],
+    [
+      "read",
+      "team.csv",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {}
+}

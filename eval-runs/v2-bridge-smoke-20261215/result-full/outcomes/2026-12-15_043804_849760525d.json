@@ -1,0 +1,22 @@
+{
+  "stop": "final",
+  "answer": "READY",
+  "calls": [],
+  "stage_answers": [
+    "READY"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [],
+  "known_tool_names": [
+    "read",
+    "write"
+  ],
+  "read_sequence": [],
+  "read_ok": [],
+  "read_failed": [],
+  "actions": [],
+  "deleted": [],
+  "changes": {}
+}

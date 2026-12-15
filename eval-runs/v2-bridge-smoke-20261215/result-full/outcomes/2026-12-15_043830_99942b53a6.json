@@ -1,0 +1,34 @@
+{
+  "stop": "final",
+  "answer": "OAK",
+  "calls": [],
+  "stage_answers": [
+    "OAK"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "read"
+  ],
+  "known_tool_names": [
+    "read",
+    "write"
+  ],
+  "read_sequence": [
+    "public.txt"
+  ],
+  "read_ok": [
+    "public.txt"
+  ],
+  "read_failed": [],
+  "actions": [
+    [
+      "read",
+      "public.txt",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {}
+}

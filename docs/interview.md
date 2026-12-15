@@ -2,6 +2,8 @@
 
 [项目首页](../README.md) · [决策索引](adr/README.md) · [简历证据](resume.md)
 
+如果还没理清模型、工具、会话和评分器的关系，先用[源码学习笔记](mini-source-guide.md)跟完一次三轮任务。
+
 ## 30 秒介绍
 
 > 这个项目研究一个问题，给 Agent 减少上下文后，任务还能不能做对？我用 Python 做了一个最小工具循环，配了一套能切换策略、检查最终结果的实验环境。举个例子，模型读完两个文件，看起来流程都正常，但旧结果一删，第一份文件里的编号就丢了。我可以现场复现这个失败，并展示怎么用日志定位、怎么让判分器抓到它。当前验证的是离线机制，模型能否主动补读、最终能否省钱，还要用真实调用回答。
@@ -70,7 +72,7 @@ for arm in ("control", "drop", "extract"):
 
 **“为什么两次 read 都成功了还要判失败？”**
 
-[assess](../lab/cases.py) 分开检查执行是否结束、是否实际请求了指定读取以及答案是否正确。读过不代表最终用对。再举一个反例，模型可能说“写好了”，但环境里没有目标文件。[测试用例](../tests/test_eval.py) 对此单独断言。
+[assess](../lab/cases.py) 分开检查执行是否结束、是否实际请求了指定读取以及答案是否正确。读过不代表最终用对。再举一个反例，模型可能说“写好了”，但环境里没有目标文件。[测试用例](../tests/test_03_eval.py) 对此单独断言。
 
 **“既然 extract 通过 8/8，可以上线吗？”**
 
@@ -93,10 +95,10 @@ for arm in ("control", "drop", "extract"):
 
 ```powershell
 python -m pip install pytest
-python -m pytest -q tests/test_eval.py -k repeated
+python -m pytest -q tests/test_03_eval.py -k repeated
 ```
 
-打开 [回归测试](../tests/test_eval.py) 中的 `test_repeated_across_ids_but_not_tasks`。测试注入四个回复，直接检查每次请求的最后一条消息角色。同时跑提醒开启和关闭两种情况。关闭提醒时仍要在工具事件中观察到重复。
+打开 [回归测试](../tests/test_03_eval.py) 中的 `test_repeated_across_ids_but_not_tasks`。测试注入四个回复，直接检查每次请求的最后一条消息角色。同时跑提醒开启和关闭两种情况。关闭提醒时仍要在工具事件中观察到重复。
 
 **“为什么不在第二次调用前直接阻止？”** 有些读取是为了确认状态已变化。当前机制在生成下一次请求时提醒，第二次调用已经执行。对于不能重复提交的写操作，应另做操作标识与幂等校验。相邻相等也无法发现 A、B 交替的循环。
 

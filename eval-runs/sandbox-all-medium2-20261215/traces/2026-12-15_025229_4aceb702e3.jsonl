@@ -1,0 +1,5 @@
+{"t": "meta", "event": "start", "preset": "Agent", "at": "2026-12-14T18:52:29.799278+00:00", "model": "qwen3.8-flash", "max_turns": 8, "max_tokens": 2048, "stream": true, "thinking": null, "repeat_warning": true, "tools": ["read", "write"], "run_id": "e31507dd79254fc7a1f243811fc8fba2"}
+{"t": "user", "msg": {"role": "user", "content": "不调用任何工具。只回复 READY。"}, "run_id": "e31507dd79254fc7a1f243811fc8fba2"}
+{"t": "meta", "event": "model", "model": "qwen3.8-flash", "turn": 1, "returned_model": "qwen3.8-flash", "finish": "stop", "usage": {"prompt_tokens": 665, "completion_tokens": 21, "total_tokens": 686, "prompt_tokens_details": {"cached_tokens": 0, "text_tokens": 665}, "completion_tokens_details": {"text_tokens": 3, "reasoning_tokens": 17}}, "ms": 2599, "context_cut": 0, "first_delta_ms": 2320, "attempts": 1, "warning": false, "run_id": "e31507dd79254fc7a1f243811fc8fba2"}
+{"t": "assistant", "msg": {"role": "assistant", "content": "READY"}, "run_id": "e31507dd79254fc7a1f243811fc8fba2"}
+{"t": "meta", "event": "end", "reason": "final", "ms": 2600, "run_id": "e31507dd79254fc7a1f243811fc8fba2"}

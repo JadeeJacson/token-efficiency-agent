@@ -20,7 +20,7 @@
 
 假设文件已经写入，进程却在记录结果前退出。合成消息只能修复会话配对，无法证明磁盘上写入成功或失败。
 
-[消息与元数据](../../agent/session.py) · [上下文构造](../../agent/loop.py) · [恢复后消息检查](../../tests/test_stream.py)
+[消息与元数据](../../agent/session.py) · [上下文构造](../../agent/loop.py) · [恢复后消息检查](../../tests/test_02_stream.py)
 
 ## 何时重新考虑
 

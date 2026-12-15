@@ -1,0 +1,19 @@
+[
+  {
+    "id": "retry-000",
+    "group": "retry",
+    "prompt": "读取 status.txt 并只返回工单号，临时错误允许重试。",
+    "files": {
+      "status.txt": "工单号=ID30884"
+    },
+    "split": "dev",
+    "answer": "ID30884",
+    "faults": {
+      "status.txt": true
+    },
+    "reads": [
+      "status.txt"
+    ],
+    "writable": []
+  }
+]

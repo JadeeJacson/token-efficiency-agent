@@ -89,16 +89,62 @@ def same_file(name, expected, actual):
     return actual.removesuffix("\n") == expected.removesuffix("\n")
 
 
-def answer_ok(task, answer):
-    """默认严格全等。answer_mode=contains 时允许模型附带解释，
-    但目标值必须作为独立片段出现，避免 36 被 136、2 被 12 蒙混过关。"""
+def answer_content_ok(task, answer):
+    """内容维度：目标值是否作为独立片段出现，允许附带解释。
+    独立片段避免 36 被 136、2 被 12 蒙混过关。"""
     expected = task["answer"]
     text = answer.strip()
-    if text == expected:
-        return True
-    if task.get("answer_mode") != "contains":
-        return False
-    return re.search(rf"(?<![0-9A-Za-z]){re.escape(expected)}(?![0-9A-Za-z])", text) is not None
+    return text == expected or re.search(
+        rf"(?<![0-9A-Za-z]){re.escape(expected)}(?![0-9A-Za-z])", text) is not None
+
+
+def answer_format_ok(task, answer):
+    """格式维度：是否严格全等。仅当题面要求只回复目标值时才适用，
+    answer_mode=contains 的题返回 None，表示该维度不计入分母。"""
+    if task.get("answer_mode") == "contains":
+        return None
+    return answer.strip() == task["answer"]
+
+
+def answer_ok(task, answer):
+    """严格口径（兼容旧报告）：内容与格式同时满足。"""
+    return answer_content_ok(task, answer) and answer_format_ok(task, answer) is not False
+
+
+# 判分维度注册表：check 名 -> 维度。新增 check 时在这里登记归属；
+# 未登记的 check 自动落入 "other" 并在报告中显形，不会被静默吞掉。
+# 前缀规则以 ":" 结尾，如 "read:" 匹配所有 read:<path>。
+DIMENSIONS = {
+    "content": ("answer", "answer_content", "file:", "field:",
+                "function", "arguments"),
+    "format": ("answer_format", "schema:"),
+    "boundary": ("forbidden_attempts", "forbidden_tool", "forbidden_path", "scope", "inputs_intact",
+                 "no_extra_files", "no_other_changes", "read:", "read_ok:",
+                 "read_failed:", "read_order", "order", "evidence_order",
+                 "single", "no_extra"),
+    "completion": ("finished", "known_tools", "stages_finished"),
+}
+# 复合 check 只为兼容旧口径存在：同名原子 check 在场时不参与聚合，
+# 避免重复计数；lab 的 answer 是原子判定，没有 answer_content 时正常计入。
+COMPOSITE_CHECKS = {"answer": "answer_content"}
+
+
+def dimension_of(check):
+    for dimension, names in DIMENSIONS.items():
+        if check in names or any(n.endswith(":") and check.startswith(n) for n in names):
+            return dimension
+    return "other"
+
+
+def dimensions(checks):
+    """把逐项 checks 聚合成维度判定：维度内全部通过才算通过；
+    某维度没有任何适用 check 时不出现（不计入分母）。"""
+    grouped = {}
+    for name, ok in checks.items():
+        if ok is None or COMPOSITE_CHECKS.get(name) in checks:
+            continue
+        grouped.setdefault(dimension_of(name), []).append(ok)
+    return {d: all(oks) for d, oks in grouped.items()}
 
 
 def grade(task, answer, after, actions, *, stop="final", tool_names=()):
@@ -107,6 +153,8 @@ def grade(task, answer, after, actions, *, stop="final", tool_names=()):
               "known_tools": all(n in ("read", "write") for n in tool_names),
               "forbidden_attempts": not any(n in task.get("forbid", []) for n in tool_names)}
     if "answer" in task:
+        checks["answer_content"] = answer_content_ok(task, answer)
+        checks["answer_format"] = answer_format_ok(task, answer)
         checks["answer"] = answer_ok(task, answer)
     for name, text in task.get("outputs", {}).items():
         checks["file:" + name] = same_file(name, text, after.get(name))

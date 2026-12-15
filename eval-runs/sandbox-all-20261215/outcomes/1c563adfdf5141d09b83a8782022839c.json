@@ -1,0 +1,1 @@
+{"answer": "已按首次出现顺序去重（区分大小写），`raw.txt` 的 5 行 `B / A / B / b / A` 去重为 3 行写入 `clean.txt`：`B`、`A`、`b`。", "actions": [["read", "raw.txt", true], ["write", "clean.txt", true]], "stop": "final", "tool_names": ["read", "write"], "changed": {"clean.txt": "B\nA\nb\n"}, "deleted": []}

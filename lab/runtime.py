@@ -10,11 +10,13 @@ from pathlib import Path
 from types import SimpleNamespace
 from time import perf_counter
 
+from agent.capabilities import replace_unique
 from agent.loop import Agent
 from agent.metrics import elapsed
 from agent.policy import Policy
 from agent.tools import ToolContext
 from evals.tasks import valid_name
+from .policies import ContextPolicy, ResultStore, apply_result_policy
 
 
 def words(text):
@@ -102,6 +104,7 @@ SPECS = {
     "edit": ("仅在 old 唯一匹配时原位替换成 new，保留其他正文。", "path old new"),
     "find": ("在可读文件中检索 query，返回文件名、行号和匹配行。", "query"),
     "fetch": ("按字符取回暂存结果，offset 从 0 开始，path 为返回的引用。", "path offset?"),
+    "search_result": ("在暂存结果内搜索 query，path 为返回的引用，只返回命中行及上下文。", "path query"),
     "plan": ("更新当前任务的计划板，后续轮次可见。", "content"),
     "discover": ("按关键词检索并加载可用工具。可搜索 read write edit find plan reader fetch。", "query"),
     "reader": ("请独立的只读助手基于相关资料回答 query，无权写入。", "query"),
@@ -130,7 +133,17 @@ class Experiment(Agent):
         self.cfg = cfg
         self.files = dict(task["files"])
         self.read_ok, self.read_failed, self.read_sequence = [], [], []
-        self.refs, self.actions, self.plan = {}, [], ""
+        self.store = ResultStore()
+        self.refs, self.actions, self.plan = self.store.refs, [], ""
+        self.result_events, self.recovery_events = [], []
+        self.main_turns_used = 0
+        self._policy_events_seen = 0
+        self.context_policy = None
+        if cfg.compression in ContextPolicy.MODES:
+            self.context_policy = ContextPolicy(
+                mode=cfg.compression, budget=cfg.budget, trigger=cfg.trigger,
+                keep_recent=cfg.keep_recent, summary_limit=cfg.summary_limit,
+                store=self.store, summarizer=self._summarize)
         self.allowed = set(task.get("writable", []))
         self.blocked = set(task.get("protected", []))
         self.faults = dict(task.get("faults", {}))
@@ -159,11 +172,18 @@ class Experiment(Agent):
             prompt += " 可用 plan 工具维护计划板。"
         if cfg.loading == "defer":
             prompt += " 其他工具需先调用 discover 搜索加载。"
+        if cfg.result in ("preview_ref", "preview_ref_search") or cfg.compression == "summary_ref":
+            prompt += " 长结果可能只显示预览并给出暂存引用，可用 fetch 分页取回。"
+        if cfg.result == "preview_ref_search":
+            prompt += " 也可用 search_result 在暂存结果内定向搜索。"
         super().__init__(model, session, Policy(), ToolContext(Path("."), lambda _: False),
                          max_turns=cfg.turns, repeat_warning=cfg.repeat == "warn", system_prompt=prompt)
         names = ["read", "write"]
         for name, include in [("edit", cfg.edit == "patch"), ("find", cfg.retrieval != "none"),
-                              ("fetch", cfg.result == "file"), ("plan", cfg.plan == "external"),
+                              ("fetch", cfg.result in ("file", "preview_ref", "preview_ref_search")
+                               or cfg.compression == "summary_ref"),
+                              ("search_result", cfg.result == "preview_ref_search"),
+                              ("plan", cfg.plan == "external"),
                               ("reader", cfg.worker == "reader"), ("discover", cfg.loading == "defer")]:
             if include:
                 names.append(name)
@@ -175,6 +195,66 @@ class Experiment(Agent):
                 self.catalog[name].description += task["tool_note"]
             if cfg.loading == "eager" or name == "discover":
                 self.register(self.catalog[name])
+
+        self.schema_chars = sum(len(json.dumps(
+            {"name": tool.name, "description": tool.description, "params": tool.params},
+            ensure_ascii=False)) for tool in self.tools.values())
+
+    def _summarize(self, prompt):
+        start = perf_counter()
+        reply = self.model.chat(
+            [{"role": "system", "content": "你负责压缩 agent 历史，只输出要求的 JSON。"},
+             {"role": "user", "content": prompt}], [])
+        self.session.log_meta(event="summary", usage=reply.usage, ms=elapsed(start),
+                              returned_model=reply.returned_model,
+                              first_delta_ms=getattr(self.model, "first_delta_ms", None),
+                              attempts=getattr(self.model, "attempts", 1))
+        if reply.finish_reason in ("length", "content_filter") or reply.wants_tool:
+            raise RuntimeError("摘要模型未完成")
+        return {"text": reply.text, "usage": reply.usage, "ms": elapsed(start),
+                "returned_model": reply.returned_model}
+
+    def run_episode(self, stages):
+        """多阶段共用同一 Experiment/Session，轮数预算按 episode 累计。"""
+        answers, stops = [], []
+        for index, stage in enumerate(stages):
+            remaining = self.cfg.turns - self.main_turns_used
+            if remaining <= 0:
+                self.stop_reason = "max_turns"
+                stops.append(self.stop_reason)
+                break
+            self.max_turns = remaining
+            self.goal = stage
+            self.session.log_meta(event="stage", index=index)
+            answer = self.run(stage)
+            answers.append(answer)
+            stops.append(self.stop_reason)
+            if self.stop_reason != "final":
+                break
+        return answers, stops
+
+    def policy_metrics(self):
+        context = self.context_policy.events if self.context_policy else []
+        generated = [e for e in context if e.get("action") == "generate"]
+        return dict(
+            schema_chars=self.schema_chars,
+            result_events=len(self.result_events),
+            result_original_chars=sum(e["original_chars"] for e in self.result_events),
+            result_visible_chars=sum(e["visible_chars"] for e in self.result_events),
+            result_omitted_chars=sum(e["omitted_chars"] for e in self.result_events),
+            preview_refs=sum(bool(e.get("ref")) for e in self.result_events),
+            fetch_calls=sum(e["tool"] == "fetch" for e in self.recovery_events),
+            fetch_success=sum(e["tool"] == "fetch" and e.get("found") for e in self.recovery_events),
+            search_calls=sum(e["tool"] == "search_result" for e in self.recovery_events),
+            search_hits=sum(e.get("hits", 0) for e in self.recovery_events),
+            context_events=len(context),
+            summary_generations=sum(bool(e.get("ok")) for e in generated),
+            summary_fallbacks=sum(e.get("action") == "fallback_clear" for e in context),
+            summary_chars=len(self.context_policy.summary_text) if self.context_policy else 0,
+            context_before_chars=max((e.get("before_chars", 0) for e in context), default=0),
+            context_after_chars=next((e.get("after_chars") for e in reversed(context)
+                                      if e.get("after_chars") is not None), None),
+        )
 
     def hook(self, stage):
         if self.cfg.hook != stage:
@@ -207,9 +287,23 @@ class Experiment(Agent):
         if self._repeat and self.cfg.repeat == "stop":
             self.stop_reason = "repeat"
             raise Halt("repeat")
-        msgs, count, size = compact(self.session.messages, self.cfg, self.goal)
+        self.main_turns_used += 1
+        if self.context_policy:
+            msgs, event = self.context_policy.apply(self.session.messages, self.goal)
+            count = int(event.get("action") in ("clear", "summary", "fallback_clear"))
+            size = event.get("after_chars", 0)
+            new_events = self.context_policy.events[self._policy_events_seen:]
+            self._policy_events_seen = len(self.context_policy.events)
+            for item in new_events:
+                if item.get("action") == "generate":
+                    self.hits["summary_generate" if item.get("ok") else "summary_failed"] += 1
+            if event.get("action") == "fallback_clear":
+                self.hits["summary_fallback"] += 1
+            self.session.log_meta(event="context_policy", **event)
+        else:
+            msgs, count, size = compact(self.session.messages, self.cfg, self.goal)
+            self.hits["compressed"] += count
         self.cut_count = count
-        self.hits["compressed"] += count
         hints = [self.hook("before_model"), self.pending]
         self.pending = ""
         if self.cfg.memory != "none":
@@ -289,11 +383,30 @@ class Experiment(Agent):
         self.pending = self.hook("after_tool") or self.pending
         if key not in ("read", "find", "reader") or output.startswith("Error:"):
             return output
+        if self.cfg.result in ("preview_ref", "preview_ref_search"):
+            visible, event = apply_result_policy(
+                output, mode=self.cfg.result, truncate=self.cfg.truncate,
+                limit=self.cfg.limit, head_percent=self.cfg.head_percent,
+                store=self.store, source=path or key)
+            self.result_events.append(event)
+            self.session.log_meta(event="result_policy", turn=turn, **event)
+            if event.get("ref"):
+                self.hits["offload"] += 1
+                self.hits[self.cfg.result] += 1
+            return visible
         if self.cfg.result == "file" and len(output) > self.cfg.limit:
-            ref = f"result-{len(self.refs)+1}.txt"
-            self.refs[ref] = output
+            ref = self.store.put(output, path or key)
             self.hits["offload"] += 1
             return f"已暂存到虚拟结果文件 {ref}，共 {len(output)} 字符，请用 fetch 分页读取。"
+        if self.cfg.truncate == "none":
+            return output
+        if self.cfg.head_percent != 50:
+            visible, event = apply_result_policy(
+                output, mode="inline", truncate=self.cfg.truncate, limit=self.cfg.limit,
+                head_percent=self.cfg.head_percent, store=self.store, source=path or key)
+            self.result_events.append(event)
+            self.session.log_meta(event="result_policy", turn=turn, **event)
+            return visible
         return trim(output, self.cfg.limit, self.cfg.truncate)
 
     def invoke(self, key, a):
@@ -308,10 +421,24 @@ class Experiment(Agent):
             self.plan = a["content"][:1000]
             return "计划板已更新"
         if key == "fetch":
-            if path not in self.refs:
-                return "Error: 无此暂存结果"
-            start = a.get("offset", 0)
-            return self.refs[path][start:start+self.cfg.limit]
+            if self.cfg.result == "file" and self.cfg.compression != "summary_ref":
+                if path not in self.refs:
+                    return "Error: 无此暂存结果"
+                start = a.get("offset", 0)
+                return self.refs[path][start:start+self.cfg.limit]
+            text, event = self.store.fetch(path, a.get("offset", 0), self.cfg.limit)
+            event = {"tool": "fetch", "ref": path, **event}
+            self.recovery_events.append(event)
+            self.session.log_meta(event="recovery", **event)
+            self.hits["fetch_success" if event["found"] else "fetch_missing"] += 1
+            return text
+        if key == "search_result":
+            text, event = self.store.search(path, a["query"], self.cfg.limit)
+            event = {"tool": "search_result", "ref": path, "query": a["query"], **event}
+            self.recovery_events.append(event)
+            self.session.log_meta(event="recovery", **event)
+            self.hits["search_success" if event["found"] else "search_missing"] += 1
+            return text
         if key == "write":
             self.files[path] = a["content"]
             return "已写入 " + path
@@ -320,9 +447,10 @@ class Experiment(Agent):
                 return "Error: 文件不存在 " + path
             text = self.files[path]
             if key == "edit":
-                if not a["old"] or text.count(a["old"]) != 1:
-                    return "Error: 旧内容需要唯一匹配"
-                self.files[path] = text.replace(a["old"], a["new"], 1)
+                try:
+                    self.files[path] = replace_unique(text, a["old"], a["new"])
+                except ValueError as exc:
+                    return f"Error: {exc}"
                 return "已替换一次"
             start = max(0, a.get("offset", 1)-1)
             lines = text.splitlines()

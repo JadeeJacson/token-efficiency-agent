@@ -20,7 +20,7 @@
 
 区分一次被拒绝的写入、一次实际发生的误写和一次成功完成的只读任务。分别核对操作记录、终态与判分规则。
 
-[基础策略](../../agent/policy.py) · [确认路径](../../agent/loop.py) · [受限文件策略](../../evals/tasks.py) · [实验权限测试](../../tests/test_lab.py)
+[基础策略](../../agent/policy.py) · [确认路径](../../agent/loop.py) · [受限文件策略](../../evals/tasks.py) · [实验权限测试](../../tests/test_04_lab.py)
 
 ## 何时重新考虑
 

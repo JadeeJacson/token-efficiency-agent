@@ -97,6 +97,16 @@ class Agent:
 
     # ---- 主入口：处理用户的一句话 -----------------------------------------
 
+    def _meta(self, **event):
+        """先写原始日志，再把同一事件交给可选观察者。"""
+        self.session.log_meta(**event)
+        observe = getattr(self.ui, "observe", None)
+        if observe:
+            observe(event)
+
+    def _cancelled(self):
+        return getattr(self.ui, "cancelled", False) is True
+
     def run(self, user_text: str) -> str:
         """一次用户输入对应一个 run。meta 只用于观测，不加入模型上下文。"""
         self.session.run_id = uuid4().hex
@@ -104,7 +114,7 @@ class Agent:
         self._repeat = False
         self.stop_reason = "error"
         start = perf_counter()
-        self.session.log_meta(event="start", at=datetime.now(timezone.utc).isoformat(),
+        self._meta(event="start", preset=getattr(self, "preset", type(self).__name__), at=datetime.now(timezone.utc).isoformat(),
                               model=self.model.model, max_turns=self.max_turns,
                               max_tokens=getattr(self.model, "max_tokens", None),
                               stream=getattr(self.model, "stream", None),
@@ -116,26 +126,31 @@ class Agent:
             self.stop_reason = "interrupted"
             raise
         finally:
-            self.session.log_meta(event="end", reason=self.stop_reason, ms=elapsed(start))
+            self._meta(event="end", reason=self.stop_reason, ms=elapsed(start))
             self.session.run_id = None
 
     def _run(self, user_text):
         self.session.log_user(user_text)
         for turn in range(1, self.max_turns + 1):
+            if self._cancelled():
+                raise KeyboardInterrupt
             messages = self._build_messages()
             schema = tools_to_api_format(list(self.tools.values()))
+            snapshot = getattr(self.ui, "context_start", None)
+            if snapshot:
+                snapshot(messages, schema, self.cut_count, MAX_CONTEXT_CHARS)
             if self.ui:
                 self.ui.turn_start(turn)
             start = perf_counter()
             try:
                 reply = self.model.chat(messages, schema)
             except (Exception, KeyboardInterrupt) as exc:
-                self.session.log_meta(event="model_error", turn=turn, ms=elapsed(start),
+                self._meta(event="model_error", turn=turn, ms=elapsed(start),
                                       attempts=getattr(self.model, "attempts", 1),
                                       error=type(exc).__name__)
                 raise
             duration = elapsed(start)
-            self.session.log_meta(event="model", model=self.model.model, turn=turn,
+            self._meta(event="model", model=self.model.model, turn=turn,
                                   returned_model=reply.returned_model, finish=reply.finish_reason,
                                   usage=reply.usage, ms=duration, context_cut=self.cut_count,
                                   first_delta_ms=getattr(self.model, "first_delta_ms", None),
@@ -144,6 +159,8 @@ class Agent:
             if self.ui:
                 self.ui.turn_end(reply.usage, duration)
 
+            if self._cancelled():
+                raise KeyboardInterrupt
             if reply.finish_reason in ("length", "content_filter"):
                 self.stop_reason = reply.finish_reason
                 notice = f"[模型提前结束 ({self.stop_reason})，本轮工具未执行]"
@@ -161,7 +178,9 @@ class Agent:
             self.session.log_assistant(reply.text, self._raw_tool_calls(reply))
             for tc in reply.tool_calls:
                 start = perf_counter()
-                result = self._execute(tc, turn)
+                # 已记录的 tool_calls 要逐一配对，即使用户中途取消。
+                result = ("[用户按取消，未执行此工具。]" if self._cancelled()
+                          else self._execute(tc, turn))
                 self.session.log_tool(tc.id, result)
                 if result.startswith("[用户拒绝") or result.startswith("[策略拒绝"):
                     status = "denied"
@@ -171,12 +190,15 @@ class Agent:
                     status = "error"
                 else:
                     status = "ok"
-                self.session.log_meta(event="tool", turn=turn, call_id=tc.id,
+                self._meta(event="tool", turn=turn, call_id=tc.id,
                                       name=tc.name, status=status, chars=len(result),
                                       truncated="...[中间省略 " in result,
                                       repeated=self._repeat, ms=elapsed(start))
                 if self.ui:
                     self.ui.tool_result(tc.name, result)
+
+            if self._cancelled():
+                raise KeyboardInterrupt
 
         self.stop_reason = "max_turns"
         giveup = f"[已达到最大轮数 {self.max_turns}，循环强制停止。]"
@@ -211,16 +233,19 @@ class Agent:
 
         # ---- 情况 C：安全闸门 --------------------------------------------
         verdict = self.policy.check(tc.name, tc.arguments, self.ctx.cwd)
-        self.session.log_meta(event="policy", turn=turn, call_id=tc.id,
+        self._meta(event="policy", turn=turn, call_id=tc.id,
                               policy=type(self.policy).__name__, decision=verdict)
         if verdict == "deny":
             return "[策略拒绝了此操作，请遵守任务范围。]"
         if verdict == "ask":
             question = self._format_confirm(tc)
+            preview = getattr(self.ui, "preview_write", None)
+            if tc.name == "write" and preview:
+                preview(self.ctx.cwd, tc.arguments)
             if self.ui:
                 self.ui.ask_start(tc.name, question)
             approved = self.ctx.confirm(question)
-            self.session.log_meta(event="confirmation", turn=turn, call_id=tc.id,
+            self._meta(event="confirmation", turn=turn, call_id=tc.id,
                                   approved=approved)
             if not approved:
                 # 拒绝【不中断循环】：作为观察值还给模型，它会换方案或停下解释
@@ -232,6 +257,8 @@ class Agent:
         if self.ui:
             self.ui.tool_start(tc.name, summary)
 
+        if self._cancelled():
+            return "[用户按取消，未执行此工具。]"
         try:
             result = tool.run(tc.arguments, self.ctx)
         except KeyboardInterrupt:
@@ -259,8 +286,11 @@ class Agent:
 
     # ---- 内部：构造发给模型的消息列表（含上下文裁剪）----------------------
 
+    def _extra_context(self):
+        return []
+
     def _build_messages(self) -> list[dict]:
-        msgs = [self._system_msg] + self.session.messages
+        msgs = [self._system_msg, *self._extra_context(), *self.session.messages]
 
         self.cut_count = 0
         if self._repeat and self.repeat_warning:
@@ -319,7 +349,7 @@ class Agent:
         """工具调用的一行摘要（终端里灰色显示用）。"""
         if tc.name == "bash":
             return str(tc.arguments.get("command", ""))[:80]
-        if tc.name in ("read", "write"):
+        if tc.name in ("read", "write", "edit"):
             return str(tc.arguments.get("path", ""))[:80]
         return json.dumps(tc.arguments, ensure_ascii=False)[:80]
 

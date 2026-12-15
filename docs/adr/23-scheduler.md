@@ -20,7 +20,7 @@
 
 试次并发、hook 并发和同一回复内的工具执行是三件事。主循环仍依次执行同一批工具。
 
-[schedule 与 worker](../../lab/run.py) · [并发续跑测试](../../tests/test_lab.py)
+[schedule 与 worker](../../lab/run.py) · [并发续跑测试](../../tests/test_04_lab.py)
 
 ## 何时重新考虑
 

@@ -18,9 +18,9 @@
 
 ## 怎样验证
 
-运行 `python -m pytest -q tests/test_stream.py`，指出测试里两个工具的 `index` 和回传的 `tool_call_id` 各负责什么。
+运行 `python -m pytest -q tests/test_02_stream.py`，指出测试里两个工具的 `index` 和回传的 `tool_call_id` 各负责什么。
 
-[流收集器](../../agent/model.py) · [执行时机](../../agent/loop.py) · [交错分片与断流用例](../../tests/test_stream.py)
+[流收集器](../../agent/model.py) · [执行时机](../../agent/loop.py) · [交错分片与断流用例](../../tests/test_02_stream.py)
 
 ## 何时重新考虑
 

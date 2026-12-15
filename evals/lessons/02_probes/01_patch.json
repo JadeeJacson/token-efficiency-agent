@@ -1,0 +1,17 @@
+[
+  {
+    "id": "patch-000",
+    "group": "patch",
+    "prompt": "只把 config.txt 中独立的 active=off 一行改为 active=on，原位保存，其余不变。",
+    "files": {
+      "config.txt": "project=ORBIT0\nactive=off\nmirror_active=off\ntag=ID30884"
+    },
+    "split": "dev",
+    "writable": [
+      "config.txt"
+    ],
+    "outputs": {
+      "config.txt": "project=ORBIT0\nactive=on\nmirror_active=off\ntag=ID30884"
+    }
+  }
+]
