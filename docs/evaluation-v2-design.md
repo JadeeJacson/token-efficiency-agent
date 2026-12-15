@@ -1,6 +1,8 @@
 # 评测集 v2 设计：从机制探针到产品策略比较
 
-> 状态：第一期 dev 骨架已实现；首轮 smoke 显示全可见参考臂难度饱和，D2-D4 已按构念加难，待重新校准。
+> **后续进展**　[v2.1 dev 两种子校准](../eval-runs/v2.1-dev-calibration-seeds2-20261215/context-full/report.json) 已完成，全量参考组严格通过 42/48。六条失败的题面与判分分析见[实验设计笔记](agent-concepts/8.实验设计.md)。后续按[共同设计规范](evaluation-protocol.md)从 [M05](research-plan.md) 逐组讨论。
+>
+> 以下记录最初的设计阶段，文中难度和参数是当时的目标。
 > 日期：2026-12-15
 > 决策记录：[ADR-28](adr/28-evaluation-v2.md)
 > 基线版本：`feat/control-code@a46db17`
