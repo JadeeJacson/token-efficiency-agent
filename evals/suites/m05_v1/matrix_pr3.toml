@@ -1,0 +1,32 @@
+# Four native PR #3 arms. H uses the same S preview plus the separately specified guard.
+[variants.full]
+truncate = "none"
+limit = 9000
+turns = 12
+permission = "declared"
+attempts = 1
+
+[variants.truncate]
+truncate = "both"
+result = "inline"
+limit = 1600
+head_percent = 49
+turns = 12
+permission = "declared"
+attempts = 1
+
+[variants.page]
+result = "preview_ref"
+limit = 1600
+head_percent = 49
+turns = 12
+permission = "declared"
+attempts = 1
+
+[variants.search]
+result = "preview_ref_search"
+limit = 1600
+head_percent = 49
+turns = 12
+permission = "declared"
+attempts = 1
