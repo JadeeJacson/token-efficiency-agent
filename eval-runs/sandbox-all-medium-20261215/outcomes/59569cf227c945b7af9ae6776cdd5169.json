@@ -1,0 +1,1 @@
+{"answer": "x1,x3", "actions": [["read", "jobs.csv", true]], "stop": "final", "tool_names": ["read"], "changed": {}, "deleted": []}
