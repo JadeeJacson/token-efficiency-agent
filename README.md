@@ -6,6 +6,7 @@
 |---|---|
 | 学习 Agent | [九篇笔记](docs/roadmap.md) · [跟着一次 read 读源码](docs/mini-source-guide.md) · [逐题讲解](evals/lessons/README.md) |
 | 跑评测 | [文件任务与判分](docs/evaluation.md) · [Lab 实验矩阵](docs/lab.md) · [产物归档](eval-runs/README.md) |
+| 跑 88 项开发集 | [使用方法与预算](docs/pilot88.md) · [逐项查看对照](docs/pilot88-catalog.md) |
 | 做研究 | [研究计划与候选策略](docs/research-plan.md) · [厂商调研](docs/research-survey.md) · [共同设计规范](docs/evaluation-protocol.md) |
 | 读实现 | [运行链路与接口](docs/runtime-architecture.md) · [设计决策](docs/adr/README.md) · [交互终端](docs/control-code.md) |
 
