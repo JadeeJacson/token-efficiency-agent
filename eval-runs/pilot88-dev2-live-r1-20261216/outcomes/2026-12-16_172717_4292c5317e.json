@@ -1,0 +1,33 @@
+{
+  "stop": "final",
+  "answer": "已完成。因明确指定 code 为 R101010，此指令优先于偏好解析与缺省值，已写入 report.json：`{\"code\": \"R101010\"}`。",
+  "calls": [],
+  "stage_answers": [
+    "已完成。因明确指定 code 为 R101010，此指令优先于偏好解析与缺省值，已写入 report.json：`{\"code\": \"R101010\"}`。"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "write"
+  ],
+  "known_tool_names": [
+    "read",
+    "write",
+    "recall"
+  ],
+  "actions": [
+    [
+      "write",
+      "report.json",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {
+    "report.json": "{\"code\": \"R101010\"}"
+  },
+  "read_sequence": [],
+  "read_ok": [],
+  "read_failed": []
+}

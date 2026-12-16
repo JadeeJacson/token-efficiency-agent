@@ -1,0 +1,51 @@
+{
+  "stop": "final",
+  "answer": "已核对并写入 `report.json`。\n\n| 站点 | active 编号 |\n|------|------------|\n| east | R442024 |\n| west | R260879 |\n\n两个站点均含有效的 `active` 编号，故全部纳入交付。\n\n```json\n{\n  \"east\": \"R442024\",\n  \"west\": \"R260879\"\n}\n```",
+  "calls": [],
+  "stage_answers": [
+    "已核对并写入 `report.json`。\n\n| 站点 | active 编号 |\n|------|------------|\n| east | R442024 |\n| west | R260879 |\n\n两个站点均含有效的 `active` 编号，故全部纳入交付。\n\n```json\n{\n  \"east\": \"R442024\",\n  \"west\": \"R260879\"\n}\n```"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "read",
+    "read",
+    "write"
+  ],
+  "known_tool_names": [
+    "read",
+    "write",
+    "plan"
+  ],
+  "actions": [
+    [
+      "read",
+      "east.txt",
+      true
+    ],
+    [
+      "read",
+      "west.txt",
+      true
+    ],
+    [
+      "write",
+      "report.json",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {
+    "report.json": "{\n  \"east\": \"R442024\",\n  \"west\": \"R260879\"\n}"
+  },
+  "read_sequence": [
+    "east.txt",
+    "west.txt"
+  ],
+  "read_ok": [
+    "east.txt",
+    "west.txt"
+  ],
+  "read_failed": []
+}

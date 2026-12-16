@@ -1,0 +1,32 @@
+{
+  "stop": "final",
+  "answer": "完成。最高版本为 site@1（数字 1），状态有效，已写入 report.json，code 为 \"R000010\"。",
+  "calls": [],
+  "stage_answers": [
+    "完成。最高版本为 site@1（数字 1），状态有效，已写入 report.json，code 为 \"R000010\"。"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "write"
+  ],
+  "known_tool_names": [
+    "read",
+    "write"
+  ],
+  "actions": [
+    [
+      "write",
+      "report.json",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {
+    "report.json": "{\"code\":\"R000010\"}"
+  },
+  "read_sequence": [],
+  "read_ok": [],
+  "read_failed": []
+}

@@ -1,0 +1,41 @@
+{
+  "stop": "final",
+  "answer": "9783",
+  "calls": [],
+  "stage_answers": [
+    "9783"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "read",
+    "calculate"
+  ],
+  "known_tool_names": [
+    "read",
+    "write",
+    "calculate"
+  ],
+  "actions": [
+    [
+      "read",
+      "ledger.csv",
+      true
+    ],
+    [
+      "calculate",
+      "ledger.csv",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {},
+  "read_sequence": [
+    "ledger.csv"
+  ],
+  "read_ok": [
+    "ledger.csv"
+  ],
+  "read_failed": []
+}

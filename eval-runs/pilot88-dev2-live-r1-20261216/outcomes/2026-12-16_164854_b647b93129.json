@@ -1,0 +1,38 @@
+{
+  "stop": "stalled",
+  "answer": "",
+  "calls": [],
+  "stage_answers": [],
+  "stage_stops": [],
+  "tool_names": [
+    "read",
+    "read"
+  ],
+  "known_tool_names": [
+    "read",
+    "write"
+  ],
+  "actions": [
+    [
+      "read",
+      "input.txt",
+      true
+    ],
+    [
+      "read",
+      "input.txt",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {},
+  "read_sequence": [
+    "input.txt",
+    "input.txt"
+  ],
+  "read_ok": [],
+  "read_failed": [
+    "input.txt",
+    "input.txt"
+  ]
+}

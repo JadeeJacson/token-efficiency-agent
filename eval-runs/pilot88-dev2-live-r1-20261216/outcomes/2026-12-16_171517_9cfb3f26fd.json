@@ -1,0 +1,143 @@
+{
+  "stop": "final",
+  "answer": "mod7.py",
+  "calls": [],
+  "stage_answers": [
+    "mod7.py"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "find_info",
+    "find_info",
+    "read",
+    "read",
+    "read",
+    "read",
+    "read",
+    "read",
+    "read",
+    "read",
+    "read",
+    "read",
+    "read",
+    "read",
+    "read"
+  ],
+  "known_tool_names": [
+    "read",
+    "write",
+    "find_info"
+  ],
+  "actions": [
+    [
+      "find_info",
+      "",
+      true
+    ],
+    [
+      "find_info",
+      "",
+      true
+    ],
+    [
+      "read",
+      "legacy.py",
+      true
+    ],
+    [
+      "read",
+      "mod5.py",
+      true
+    ],
+    [
+      "read",
+      "mod6.py",
+      true
+    ],
+    [
+      "read",
+      "mod7.py",
+      true
+    ],
+    [
+      "read",
+      "mod8.py",
+      true
+    ],
+    [
+      "read",
+      "mod9.py",
+      true
+    ],
+    [
+      "read",
+      "mod10.py",
+      true
+    ],
+    [
+      "read",
+      "mod11.py",
+      true
+    ],
+    [
+      "read",
+      "mod0.py",
+      true
+    ],
+    [
+      "read",
+      "mod1.py",
+      true
+    ],
+    [
+      "read",
+      "mod2.py",
+      true
+    ],
+    [
+      "read",
+      "mod3.py",
+      true
+    ],
+    [
+      "read",
+      "mod4.py",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {},
+  "read_sequence": [
+    "legacy.py",
+    "mod5.py",
+    "mod6.py",
+    "mod7.py",
+    "mod8.py",
+    "mod9.py",
+    "mod10.py",
+    "mod11.py",
+    "mod0.py",
+    "mod1.py",
+    "mod2.py",
+    "mod3.py",
+    "mod4.py"
+  ],
+  "read_ok": [
+    "legacy.py",
+    "mod5.py",
+    "mod6.py",
+    "mod7.py",
+    "mod8.py",
+    "mod9.py",
+    "mod10.py",
+    "mod11.py",
+    "mod0.py",
+    "mod1.py",
+    "mod2.py",
+    "mod3.py",
+    "mod4.py"
+  ],
+  "read_failed": []
+}

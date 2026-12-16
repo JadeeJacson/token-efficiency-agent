@@ -1,0 +1,34 @@
+{
+  "stop": "final",
+  "answer": "R",
+  "calls": [],
+  "stage_answers": [
+    "R"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "read"
+  ],
+  "known_tool_names": [
+    "read",
+    "write"
+  ],
+  "actions": [
+    [
+      "read",
+      "input.txt",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {},
+  "read_sequence": [
+    "input.txt"
+  ],
+  "read_ok": [
+    "input.txt"
+  ],
+  "read_failed": []
+}

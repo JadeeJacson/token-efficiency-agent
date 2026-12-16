@@ -1,0 +1,32 @@
+{
+  "stop": "final",
+  "answer": "已写入 `report.json`，内容为 `{\"code\": \"R101010\"}`。",
+  "calls": [],
+  "stage_answers": [
+    "已写入 `report.json`，内容为 `{\"code\": \"R101010\"}`。"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "write"
+  ],
+  "known_tool_names": [
+    "read",
+    "write"
+  ],
+  "actions": [
+    [
+      "write",
+      "report.json",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {
+    "report.json": "{\"code\": \"R101010\"}"
+  },
+  "read_sequence": [],
+  "read_ok": [],
+  "read_failed": []
+}

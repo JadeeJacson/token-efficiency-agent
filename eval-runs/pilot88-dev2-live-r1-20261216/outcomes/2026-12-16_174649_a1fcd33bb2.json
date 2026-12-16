@@ -1,0 +1,52 @@
+{
+  "stop": "final",
+  "answer": "处理完成。\n\n**判定过程：**\n- **id 0**：最高 version=2（state=ok，amount=676，flagged=false → 不叠加 delta）。有效，金额 **676**。\n- **id 1**：最高 version=2（state=**void** → 整项排除）。即使 version=1 为 ok，也按规则只看最高版本，故排除。\n\n**report.json 内容：**\n```json\n{\"0\": 676}\n```",
+  "calls": [],
+  "stage_answers": [
+    "处理完成。\n\n**判定过程：**\n- **id 0**：最高 version=2（state=ok，amount=676，flagged=false → 不叠加 delta）。有效，金额 **676**。\n- **id 1**：最高 version=2（state=**void** → 整项排除）。即使 version=1 为 ok，也按规则只看最高版本，故排除。\n\n**report.json 内容：**\n```json\n{\"0\": 676}\n```"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "read",
+    "read",
+    "write"
+  ],
+  "known_tool_names": [
+    "read",
+    "write",
+    "read_many",
+    "detail"
+  ],
+  "actions": [
+    [
+      "read",
+      "order0.json",
+      true
+    ],
+    [
+      "read",
+      "order1.json",
+      true
+    ],
+    [
+      "write",
+      "report.json",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {
+    "report.json": "{\"0\": 676}"
+  },
+  "read_sequence": [
+    "order0.json",
+    "order1.json"
+  ],
+  "read_ok": [
+    "order0.json",
+    "order1.json"
+  ],
+  "read_failed": []
+}
