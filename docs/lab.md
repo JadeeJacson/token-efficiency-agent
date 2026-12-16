@@ -1,6 +1,6 @@
 # Agent 实验室 · Windows 快速上手
 
-同一个 Agent.run，六个阶段预设，两个 TOML 矩阵。保留老版 evals.run 作为独立基线。lab 使用内存文件和新提示词，不能把它的 base 与 v0.2 文件工具的分数直接相减。
+同一个 Agent.run，六个阶段预设，两个 TOML 矩阵。文件评测与 Lab 共用[单题执行、结果交付和过程核验](runtime-architecture.md)。lab 使用内存文件和新提示词，不能把它的 base 与 v0.2 文件工具的分数直接相减。
 
 跑过基础实验后，进入[配对实验](paired.md)。通过 `--study` 选择两项策略，自动切换到 paired 题集，按题型计算单项变化和交互项。指定 `--study`、`--matrix`、`--preset` 三者中的一个即可。
 

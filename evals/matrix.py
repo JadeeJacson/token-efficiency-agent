@@ -109,7 +109,7 @@ def main(argv=None):
         if args.grader_version == "v1":
             args.grader_version = "v2"
     if args.suite == "core" and args.grader_version == "v1":
-        args.grader_version = "v1-process-1"
+        args.grader_version = "v1-process-2"
     if args.study and args.suite != "paired":
         p.error("--study 只能用于 paired")
     if args.suite == "paired" and args.limit and args.limit % 2:

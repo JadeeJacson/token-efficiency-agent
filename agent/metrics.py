@@ -36,6 +36,25 @@ def sums(rows):
             for key in tokens({})}
 
 
+def prior_observations(history, messages):
+    """按上一批调用次序记录原样进入本次请求的观察。允许末尾追加提示，不复制正文。"""
+    def last_batch(items):
+        end = len(items)
+        while end and items[end-1]["role"] == "system":
+            end -= 1
+        start = end
+        while start and items[start-1]["role"] == "tool":
+            start -= 1
+        return items[start:end]
+
+    sent, original = last_batch(messages), last_batch(history)
+    if len(original) != len(sent):
+        return []
+    return [before["tool_call_id"] if before["tool_call_id"] == after["tool_call_id"]
+            and before["content"] and after["content"].startswith(before["content"]) else None
+            for before, after in zip(original, sent)]
+
+
 def request_sizes(messages, schema):
     """与上下文软预算同口径。按请求顺序保留每次出现，跨轮复用 ID 也不合并。"""
     def size(obj):

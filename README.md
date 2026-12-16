@@ -10,7 +10,7 @@
 
 **第一次读源码，先看 [第 9 篇 · 从一次 read 看懂 Mini Agent](docs/mini-source-guide.md)**。从 3 轮对话、2 次工具调用、1 个文件讲到自动判分。
 
-[第 8 篇 · 实验设计](docs/agent-concepts/8.实验设计.md) · [技术调研与源码](docs/research-survey.md) · [四模块研究计划](docs/research-plan.md) · [共同设计规范](docs/evaluation-protocol.md) · [Mini 核心审查](docs/mini-core-review.md)
+[第 8 篇 · 实验设计](docs/agent-concepts/8.实验设计.md) · [技术调研与源码](docs/research-survey.md) · [四模块研究计划](docs/research-plan.md) · [策略接口与运行链路](docs/runtime-architecture.md) · [共同设计规范](docs/evaluation-protocol.md) · [Mini 核心审查](docs/mini-core-review.md)
 
 研究从可验收的真实任务出发，联动考察工具与证据、上下文与状态、决策与执行。先核对最终产物和允许的变化，再比较整次任务的费用与耗时。调研重点包括 Claude Code、Codex 和 MiniMax Code。
 
@@ -74,7 +74,7 @@ python -m lab.models --study agent --only flash max max-compress --group portfol
 
 - 日常修改后运行 `python -m pytest -q`。首次安装或改动命令入口时，额外跑一次 `python -m evals.run --offline`。根目录三个批跑脚本默认不调用模型，显式加 `-Live` 才可能计费。
 - [V1 原件](evals/suites/legacy/v1/tasks.jsonl)冻结供复核。[V2.1-dev](evals/suites/v2_1_dev.py)保留为开发草稿。用 `python -m evals.run matrix --suite v2 --seeds 1` 预览题量，不发请求。9 道 bridge 单独统计。
-- [策略实现](lab/policies.py)决定模型能看到什么，[实验配置](lab/v2.toml)指定比较哪些策略。旧命令 `python -m lab.run` 仍可用。模型单轮对照、配对研究和历史探针保留在 lab，按需运行。
+- [共享结果交付](agent/delivery.py)处理预览与取回，[Lab 上下文策略](lab/policies.py)处理历史，[实验配置](lab/v2.toml)指定比较哪些策略。旧命令 `python -m lab.run` 仍可用。模型单轮对照、配对研究和历史探针保留在 lab，按需运行。
 - [评测产物](eval-runs/README.md)分实测、离线和历史批次。以 [transform-1 的判分例子](docs/evaluation.md#过程和结果分开看)理解终态与过程的区别。
 
 ## 系统结构
@@ -97,6 +97,8 @@ flowchart TD
 ```
 
 图中展示多轮文件任务。BFCL 改编题只收集一次工具预测，不执行外部函数。两种环境共用[单题执行](evals/engine.py)、[判分](evals/tasks.py)和[汇总](evals/report.py)。工作区、系统提示和可用工具不同，比较策略时应固定环境。
+
+Mini 和 Control 保持默认行为。交互入口或文件评测加 `--read-delivery preview_ref --output-chars 256` 可启用读取预览和本次任务内的 `fetch`。引用随任务结束失效。[架构说明](docs/runtime-architecture.md)列出与 Lab 的差异、回执和复核方法。
 
 | 想做什么 | 入口 | 适用范围 |
 |---|---|---|

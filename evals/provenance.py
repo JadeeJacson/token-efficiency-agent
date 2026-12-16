@@ -47,7 +47,7 @@ def sources(*paths):
     return fingerprint({p: (ROOT / p).read_text(encoding="utf-8") for p in paths})
 
 
-GRADING = ("evals/tasks.py", "evals/engine.py", "evals/suites/v2_1_dev.py")
+GRADING = ("agent/metrics.py", "evals/tasks.py", "evals/engine.py", "evals/suites/v2_1_dev.py")
 
 
 def grader_sha():
@@ -59,7 +59,7 @@ def versions(args, runner, preset):
     runner_files = ["evals/engine.py", "evals/run.py", "evals/report.py", "evals/provenance.py"]
     if runner.startswith("lab."):
         runner_files += ["evals/matrix.py", runner.replace(".", "/") + ".py"]
-    toolset = ["agent/tools.py"]
+    toolset = ["agent/tools.py", "agent/delivery.py", "agent/policy.py"]
     if runner.startswith("lab."):
         grading.append("lab/cases.py")
         toolset += ["lab/runtime.py", "lab/policies.py", "agent/capabilities.py"]
@@ -108,7 +108,7 @@ def flat_versions(cfg):
     names = (*BOUNDARIES, "agent_version", "experiment", "agent_preset", "revision", "core_sha",
              "toolset_sha", "runner_sha", "policy_sha", "suite_sha", "grader_sha", "implementation_sha",
              "endpoint_sha", "order_seed", "seeds", "suite", "study", "max_tokens", "thinking", "stream",
-             "effort", "workers", "model", "offline", "mode")
+             "effort", "workers", "model", "offline", "mode", "read_delivery")
     return {**{k: cfg.get(k) for k in names}, "tags": " | ".join(cfg.get("tags", [])),
             **{"env_" + k: v for k, v in cfg.get("environment", {}).items()}}
 

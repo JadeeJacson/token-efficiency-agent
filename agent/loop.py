@@ -26,12 +26,13 @@ from datetime import datetime, timezone
 from time import perf_counter
 from uuid import uuid4
 
-from .metrics import elapsed, request_sizes
+from .metrics import elapsed, prior_observations, request_sizes
 
 from .model import ModelClient, Reply, ToolCall, tools_to_api_format
 from .policy import Policy
 from .session import Session
-from .tools import Tool, ToolContext, truncate
+from .delivery import ResultStore, read_policy
+from .tools import FetchTool, Tool, ToolContext, truncate
 
 # 单次 run() 允许的最大「模型调用轮数」。
 # 为什么必须有：模型可能陷入「失败→重试→又失败」的死循环，
@@ -78,6 +79,7 @@ class Agent:
         system_prompt=SYSTEM_PROMPT,
         context_chars=MAX_CONTEXT_CHARS,
         keep_recent=6,
+        read_delivery="legacy",
     ):
         for name, value, minimum in (("context_chars", context_chars, 1), ("keep_recent", keep_recent, 0)):
             if type(value) is not int or value < minimum:
@@ -91,6 +93,8 @@ class Agent:
         self.model = model
         self.session = session
         self.policy = policy
+        self.read_policy = read_policy(read_delivery, ctx.output_chars)
+        self._read_store = None
         self.ctx = ctx
         self.tools: dict[str, Tool] = {}  # 由 register() 填充
 
@@ -103,6 +107,8 @@ class Agent:
 
         # 上下文裁剪用的基准：系统提示永远第一条、永不裁剪
         self._system_msg = {"role": "system", "content": system_prompt}
+        if self.read_policy:
+            self.register(FetchTool())
 
     def register(self, tool: Tool):
         """注册一个工具。"""
@@ -125,7 +131,8 @@ class Agent:
             self.session.log_meta(event="ui_error", callback=name, error=type(exc).__name__)
 
     def _limits(self):
-        return dict(context_chars=self.context_chars, keep_recent=self.keep_recent,
+        return dict(read_delivery=self.read_policy.mode if self.read_policy else "legacy",
+                    context_chars=self.context_chars, keep_recent=self.keep_recent,
                     output_chars=self.ctx.output_chars, timeout=self.ctx.timeout)
 
     def _cancelled(self):
@@ -134,13 +141,15 @@ class Agent:
     def run(self, user_text: str) -> str:
         """一次用户输入对应一个 run。meta 只用于观测，不加入模型上下文。"""
         self.session.run_id = uuid4().hex
+        if self.read_policy:
+            self._read_store = ResultStore(self.session.run_id)
         self._last_signature = None
         self._repeat = False
         self.stop_reason = "error"
         start = perf_counter()
         try:
             self._meta(event="start", preset=getattr(self, "preset", type(self).__name__),
-                       at=datetime.now(timezone.utc).isoformat(), trace_version=2, limits=self._limits(),
+                       at=datetime.now(timezone.utc).isoformat(), trace_version=3, limits=self._limits(),
                        model=self.model.model, max_turns=self.max_turns,
                        max_tokens=getattr(self.model, "max_tokens", None),
                        stream=getattr(self.model, "stream", None),
@@ -155,6 +164,7 @@ class Agent:
                 if not self.session.write_failed:
                     self._meta(event="end", reason=self.stop_reason, ms=elapsed(start))
         finally:
+            self._read_store = None
             self.session.run_id = None
 
     def _run(self, user_text):
@@ -169,6 +179,7 @@ class Agent:
             if self._cancelled():
                 raise KeyboardInterrupt
             sizes = request_sizes(messages, schema)
+            sizes["prior_observations"] = prior_observations(self.session.messages, messages)
             start = perf_counter()
             try:
                 reply = self.model.chat(messages, schema)
@@ -307,6 +318,8 @@ class Agent:
         if self._cancelled():
             return "[用户按取消，未执行此工具。]"
         ctx = replace(self.ctx)
+        if self.read_policy and tc.name in ("read", "fetch"):
+            ctx.read_policy, ctx.result_store = self.read_policy, self._read_store
         try:
             result = tool.run(tc.arguments, ctx)
         except Exception as e:
@@ -318,6 +331,8 @@ class Agent:
             result = f"Error: 工具内部异常: {type(e).__name__}: {e}"
 
         else:
+            if ctx.recovery is not None:
+                self._meta(event="recovery", turn=turn, call_id=tc.id, **ctx.recovery)
             if ctx.delivery is not None:
                 self._meta(event="result_policy", turn=turn, call_id=tc.id, name=tc.name,
                            **ctx.delivery)

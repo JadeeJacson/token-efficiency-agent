@@ -20,7 +20,8 @@ def regrade(task, data):
     for name in data["deleted"]:
         files.pop(name, None)
     return grade(task, data["answer"], files, list(map(tuple, data["actions"])),
-                 stop=data["stop"], tool_names=data["tool_names"], evidence=data.get("evidence", ()))
+                 stop=data["stop"], tool_names=data["tool_names"], evidence=data.get("evidence", ()),
+                 read_delivery=data.get("read_delivery", "legacy"))
 
 
 def render_trace(raw):

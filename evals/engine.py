@@ -14,7 +14,7 @@ from agent.tools import MAX_OUTPUT_CHARS, ReadTool, ToolContext, WriteTool
 from lab.runtime import Experiment, Halt
 from . import provenance as pv
 from .report import summary
-from .tasks import FixturePolicy, PROMPT, assess
+from .tasks import FixturePolicy, assess, fixture_prompt, fixture_tools
 from .suites.v2_1_dev import dimensions as v2_dimensions
 
 
@@ -58,9 +58,10 @@ def workspace(model, session, task, cfg, limits):
         root = Path(tmp)
         for name, text in task["files"].items():
             (root / name).write_text(text, encoding="utf-8")
-        policy = FixturePolicy(task["files"])
+        mode = limits.get("read_delivery", "legacy")
+        policy = FixturePolicy(task["files"], mode)
         ctx = ToolContext(root, lambda _: False, output_chars=limits.pop("output_chars", MAX_OUTPUT_CHARS))
-        agent = Agent(model, session, policy, ctx, system_prompt=PROMPT, **limits)
+        agent = Agent(model, session, policy, ctx, system_prompt=fixture_prompt(mode), **limits)
         agent.register(FixtureRead())
         agent.register(FixtureWrite())
         files = {}
@@ -71,32 +72,78 @@ def workspace(model, session, task, cfg, limits):
 
 
 def evidence(records, actions):
-    """按策略检查的实际次序关联结果。请求序号跨阶段递增，工具 ID 可以复用。"""
-    steps = []
-    pending = None
-    batch = 0
+    """v3 用回执确认上批工具文本进入请求。旧轨迹保留原行号判定。"""
+    steps, awaiting, origins = [], [], {}
     actions = iter(actions)
+    pending = None
+    batch = position = 0
+    receipts = False
     for event in records:
         kind = event.get("event")
-        if kind == "model":
-            batch += 1
+        if kind in ("start", "end", "stage", "model"):
+            if kind == "start":
+                # 真实工作区每个 run 独立。Lab 可在同一 trial 的多个阶段间保留引用。
+                if "read_delivery" in event.get("limits", {}):
+                    origins.clear()
+                receipts = event.get("trace_version", 1) >= 3
+            if kind == "model":
+                batch += 1
+                sent = event.get("request", {}).get("prior_observations", [])
+                for index, expected, step in awaiting:
+                    step["ok"] = index < len(sent) and sent[index] == expected
+            awaiting.clear()
+            position = 0
             pending = None
         elif kind == "policy":
             pending = next(actions, None)
-            call_id = event["call_id"]
-            content = ""
+            call_id, content, delivery = event["call_id"], "", {}
+        elif pending and kind in ("result_policy", "recovery") and event["call_id"] == call_id:
+            delivery = event
         elif pending and event.get("t") == "tool" and event["msg"]["tool_call_id"] == call_id:
             content = event["msg"]["content"]
-        elif pending and kind == "tool":
+        elif kind == "tool":
+            # 未知工具没有 policy 事件，仍占据请求中的一个观察位置。
+            index = position
+            position += 1
+            if not pending:
+                continue
             tool, path, allowed = pending
-            ok = allowed and event["call_id"] == call_id and event["status"] == "ok"
-            # 两种 read 都用行号加制表符。空页、仅页脚、错误或仅暂存提示不作数据。
-            if tool == "read":
-                ok = ok and bool(re.search(r"(?m)^\d+\t", content))
-            if tool in ("read", "write", "edit"):
-                steps.append(dict(tool=tool, path=path, batch=batch, ok=ok))
             pending = None
+            ok = allowed and event["call_id"] == call_id and event["status"] == "ok"
+            if tool in ("write", "edit"):
+                steps.append(dict(tool=tool, path=path, batch=batch, ok=ok))
+            elif not receipts and tool == "read":
+                steps.append(dict(tool=tool, path=path, batch=batch,
+                                  ok=ok and bool(re.search(r"(?m)^\d+\t", content))))
+            elif receipts and tool in ("read", "fetch"):
+                ref = delivery.get("ref")
+                if tool == "read":
+                    if ok and ref and delivery.get("source") == path:
+                        origins[ref] = path
+                else:
+                    if not ref or ref != path or ref not in origins or delivery.get("source") != origins[ref]:
+                        continue
+                    path = origins[ref]
+                step = dict(tool="read", path=path, batch=batch, ok=False, via=tool)
+                steps.append(step)
+                expected = delivery.get("accounted_chars", delivery.get("delivered_chars"))
+                if ok and call_id and content and delivery.get("read_data") and len(content) == expected:
+                    awaiting.append((index, call_id, step))
     return steps
+
+
+def fixture_metrics(records):
+    """文件评测只统计读取及恢复，写入确认不占读取交付量。"""
+    results = [e for e in records if e.get("event") == "result_policy" and e["name"] == "read"]
+    tools = [e for e in records if e.get("event") == "tool" and e["name"] in ("read", "fetch")]
+    totals = {"result_" + key: sum(e[key] for e in results)
+              for key in ("original_chars", "retained_chars", "metadata_chars", "visible_chars", "omitted_chars")}
+    return dict(**totals, result_metrics_version=2, result_events=len(results),
+                preview_refs=sum(bool(e.get("ref")) for e in results),
+                delivered_chars=sum(e["chars"] for e in tools),
+                fetch_calls=sum(e["name"] == "fetch" for e in tools),
+                fetch_success=sum(e.get("event") == "recovery" and e.get("tool") == "fetch"
+                                  and e.get("found", False) for e in records))
 
 
 def run_trial(model, task, number, folder, *, cfg=None, **limits):
@@ -140,11 +187,12 @@ def run_trial(model, task, number, folder, *, cfg=None, **limits):
     calls = [e for e in records if e.get("event") in ("model", "child", "summary")]
     main_calls = [e for e in records if e.get("event") == "model"]
     tools = [e for e in records if e.get("event") == "tool"]
-    known = list(agent.tool_names) if not fixture and agent else []
+    mode = limits.get("read_delivery", "legacy")
+    known = fixture_tools(mode) if fixture else (list(agent.tool_names) if agent else [])
     result = dict(stop=stop, answer=answer, calls=predictions,
                   stage_answers=stage_answers, stage_stops=stage_stops,
                   tool_names=[e["name"] for e in tools],
-                  known_tool_names=["read", "write"] if fixture else known,
+                  known_tool_names=known,
                   actions=actions, deleted=sorted(task["files"].keys() - files.keys()),
                   changes={k: v for k, v in files.items() if task["files"].get(k) != v})
     if not fixture and agent:
@@ -155,6 +203,7 @@ def run_trial(model, task, number, folder, *, cfg=None, **limits):
     if fixture:
         # 保留旧文件报告的字段名，历史复核程序仍可读取。
         result["changed"] = result.pop("changes")
+        result["read_delivery"] = mode
     passed = all(ok is not False for ok in checks.values()) and error is None
     snapshot = folder / "outcomes" / session.path.name.replace(".jsonl", ".json")
     snapshot.parent.mkdir(exist_ok=True)
@@ -162,13 +211,14 @@ def run_trial(model, task, number, folder, *, cfg=None, **limits):
     role_events = {"main": main_calls,
                    "summary": [e for e in calls if e["event"] == "summary"],
                    "child": [e for e in calls if e["event"] == "child"]}
+    policy = fixture_metrics(records) if fixture else (agent.policy_metrics() if agent else {})
     return dict(**pv.details(records, task, agent), run_id=records[0].get("run_id"),
                 id=task["id"], group=task["group"], trial=number, checks=checks,
                 family=task.get("family"), layer=task.get("layer"),
                 difficulty=task.get("difficulty"), axes=task.get("axes"),
                 suite_version=task.get("suite_version"),
                 dimensions=v2_dimensions(checks) if task.get("suite_version") else None,
-                policy=agent.policy_metrics() if not fixture and agent else {},
+                policy=policy,
                 role_tokens={role: sums([tokens(e["usage"]) for e in events])
                              for role, events in role_events.items()},
                 main_turns=len(main_calls), summary_calls=len(role_events["summary"]),

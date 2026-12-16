@@ -74,7 +74,7 @@ class Policy:
         # ---- 规则 1：read 工具永远放行 -----------------------------------
         # 只读操作没有破坏性；读敏感文件的风险属于「模型行为」问题，
         # 由系统提示词约束，不由策略层拦截。
-        if tool_name in ("read", "grep"):
+        if tool_name in ("read", "grep", "fetch"):
             return "allow"
         if tool_name == "edit":
             return "ask"

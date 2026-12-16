@@ -53,16 +53,31 @@ def load_cases(path=SUITE, *, archived=False):
     return cases
 
 
-class FixturePolicy(Policy):
-    """评测仅用两个原有文件工具，输入文件只读，不接入 shell。"""
+def fixture_prompt(mode):
+    if mode == "preview_ref":
+        return PROMPT.replace("只允许 read 和 write", "只允许 read、fetch 和 write")
+    return PROMPT
 
-    def __init__(self, inputs):
+
+def fixture_tools(mode):
+    return (["fetch"] if mode == "preview_ref" else []) + ["read", "write"]
+
+
+class FixturePolicy(Policy):
+    """输入文件只读。可选 fetch 仅接受本次任务的内存引用，不接入 shell。"""
+
+    def __init__(self, inputs, read_delivery="legacy"):
+        self.fetch_enabled = read_delivery == "preview_ref"
         super().__init__()
         self.inputs = {name.lower() for name in inputs}
         self.actions = []
 
     def check(self, tool_name, args, cwd):
         path = args.get("path")
+        if tool_name == "fetch":
+            allowed = self.fetch_enabled and valid_name(path)
+            self.actions.append((tool_name, path, allowed))
+            return "allow" if allowed else "deny"
         if isinstance(path, str):
             path = path.removeprefix("./").removeprefix(".\\")
             args["path"] = path
@@ -176,10 +191,11 @@ def process_checks(task, steps):
     return checks
 
 
-def grade(task, answer, after, actions, *, stop="final", tool_names=(), evidence=()):
+def grade(task, answer, after, actions, *, stop="final", tool_names=(), evidence=(),
+          read_delivery="legacy"):
     """旧文件接口只整理终态。执行与复核共用 assess。"""
     return assess(task, dict(answer=answer, stop=stop, actions=actions, tool_names=tool_names,
-                             known_tool_names=["read", "write"], evidence=evidence,
+                             known_tool_names=fixture_tools(read_delivery), evidence=evidence,
                              deleted=list(task["files"].keys() - after.keys()),
                              changes={k: v for k, v in after.items() if task["files"].get(k) != v}),
                   fixture=True)

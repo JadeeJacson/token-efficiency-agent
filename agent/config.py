@@ -176,5 +176,7 @@ def add_budget_arguments(parser):
     parser.add_argument("--context-chars", type=int, default=MAX_CONTEXT_CHARS,
                         help="消息 JSON 字符软预算，不含工具定义")
     parser.add_argument("--keep-recent", type=int, default=6, help="保护最近几条消息，可填 0")
+    parser.add_argument("--read-delivery", choices=("legacy", "preview_ref"), default="legacy",
+                        help="read 使用原策略或限长预览加本次任务内 fetch，预览模式要求预算至少 192 字符")
     parser.add_argument("--output-chars", type=int, default=MAX_OUTPUT_CHARS,
-                        help="单次读取、搜索或命令输出的正文字符上限，省略标记另计")
+                        help="单次读取、搜索或命令输出的正文字符上限，preview_ref 的 read 和 fetch 包含说明")

@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 from agent.config import add_budget_arguments, get_profile, load_config
+from agent.delivery import read_policy
 from agent.model import ModelClient
 from agent.policy import Policy
 from agent.session import Session
@@ -65,6 +66,10 @@ def parse_args():
     args = parser.parse_args()
     if min(args.context_chars, args.output_chars) < 1 or args.keep_recent < 0:
         parser.error("字符预算必须为正，keep-recent 不能为负")
+    try:
+        read_policy(args.read_delivery, args.output_chars)
+    except ValueError as exc:
+        parser.error(str(exc))
     if args.agent == "mini" and args.memory:
         parser.error("mini 不加载项目记忆")
     if args.context_window is not None and args.context_window <= 0:
@@ -81,6 +86,7 @@ def build_agent(profile, args, session, ui):
     ctx = ToolContext(cwd=Path(args.cwd).resolve(), confirm=confirm, timeout=args.timeout,
                       output_chars=args.output_chars)
     return workspace(model, session, Policy(trust_mode=args.trust), ctx, ui, preset=args.agent,
+                     read_delivery=args.read_delivery,
                      edit=args.edit, search=args.search, memory=args.memory,
                      context_chars=args.context_chars, keep_recent=args.keep_recent)
 

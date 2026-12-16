@@ -8,6 +8,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from agent.config import add_budget_arguments, get_profile, load_config
+from agent.delivery import read_policy
 from agent.loop import MAX_CONTEXT_CHARS
 from agent.model import ModelClient, Reply, ToolCall
 from agent.tools import MAX_OUTPUT_CHARS
@@ -15,7 +16,7 @@ from . import provenance as pv
 from .provenance import environment, revision
 from .report import compare, show
 from .engine import atomic, run_trial, save_report
-from .tasks import PROMPT, SUITE, load_cases
+from .tasks import SUITE, fixture_prompt, fixture_tools, load_cases
 
 
 class ScriptedModel:
@@ -39,9 +40,11 @@ class ScriptedModel:
 
 
 def trial(model, task, number, out, max_turns=8, repeat_warning=True, *,
-          context_chars=MAX_CONTEXT_CHARS, keep_recent=6, output_chars=MAX_OUTPUT_CHARS):
+          context_chars=MAX_CONTEXT_CHARS, keep_recent=6, output_chars=MAX_OUTPUT_CHARS,
+          read_delivery="legacy"):
     return run_trial(model, task, number, out, max_turns=max_turns, repeat_warning=repeat_warning,
-                     context_chars=context_chars, keep_recent=keep_recent, output_chars=output_chars)
+                     context_chars=context_chars, keep_recent=keep_recent, output_chars=output_chars,
+                     read_delivery=read_delivery)
 
 
 def digest(value):
@@ -79,7 +82,7 @@ def main():
         return matrix_main(sys.argv[2:])
     args = parse_args()
     if args.grader_version == "v1":
-        args.grader_version = "v1-process-1"
+        args.grader_version = "v1-process-2"
     if args.compare:
         try:
             compare(*args.compare, vary=args.vary)
@@ -92,7 +95,12 @@ def main():
         raise SystemExit("repeat、max-tokens 和 max-turns 必须为正整数")
     if min(args.context_chars, args.output_chars) < 1 or args.keep_recent < 0:
         raise SystemExit("字符预算必须为正，keep-recent 不能为负")
-    limits = dict(context_chars=args.context_chars, keep_recent=args.keep_recent, output_chars=args.output_chars)
+    try:
+        read_policy(args.read_delivery, args.output_chars)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
+    limits = dict(context_chars=args.context_chars, keep_recent=args.keep_recent,
+                  output_chars=args.output_chars, read_delivery=args.read_delivery)
     tasks = load_cases(args.tasks)
     if args.id:
         tasks = [t for t in tasks if t["id"] in args.id]
@@ -133,10 +141,10 @@ def main():
                   effort=getattr(model, "reasoning_effort", None),
                   stream=getattr(model, "stream", None), include_usage=getattr(model, "include_usage", None),
                   max_tokens=args.max_tokens, repeat_warning=args.repeat_warning, max_turns=args.max_turns, repeat=args.repeat,
-                  ids=[t["id"] for t in tasks], prompt_sha=digest(PROMPT),
+                  ids=[t["id"] for t in tasks], prompt_sha=digest(fixture_prompt(args.read_delivery)),
                   suite_sha=digest(json.dumps(tasks, sort_keys=True)),
                   grader_sha=pv.grader_sha(),
-                  tools=["read", "write"], policy="fixtures-v1")
+                  tools=fixture_tools(args.read_delivery), policy="fixtures-v1")
     for name, value in (("tasks", tasks), ("manifest", config)):
         atomic(out / (name + ".json"), value)
     rows = []

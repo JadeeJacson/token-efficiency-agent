@@ -99,7 +99,7 @@ MiniMax Code 源码固定于 `MiniMax-AI/minimax-code@787f87a`。另一个项目
 | 现有入口 | 核对结果 | 研究前要分清的差别 |
 |---|---|---|
 | [lab/runtime.py](../lab/runtime.py) 与 [lab/options.py](../lab/options.py) | 延迟模式先暴露 discover，找到工具后执行 register。已有关键词和稀疏向量路线 | 动态注册可能改变请求的工具定义。要比较目录稳定性，需先观察实际请求。现有 vector 采用词项权重，不能标成神经向量检索 |
-| [lab/policies.py](../lab/policies.py) 与 [agent/session.py](../agent/session.py) | 实验中的 ResultStore 保存单次尝试的原文。会话保存交付文本，恢复时不重新执行工具 | 暂存引用不保证跨进程恢复。分别检查首次交付、后续请求及恢复后可访问内容 |
+| [agent/delivery.py](../agent/delivery.py) 与 [agent/session.py](../agent/session.py) | 第三阶段将 ResultStore 提取为共享实现，按一次运行或实验尝试保存原始结果。会话保存交付文本，恢复时不重新执行工具 | 暂存引用不保证跨进程恢复。分别检查首次交付、后续请求及恢复后可访问内容 |
 | [lab/paired.py](../lab/paired.py) 与 [配对实验](paired.md) | 已有两因素四组合和输入难度配对。例如 settlement 将版本选择和相邻条款取回分开 | 设计可以复用。固定脚本成功只说明某条路径可行，模型仍可能主动补读或漏调工具 |
 | [evals/engine.py](../evals/engine.py) 与 [evals/tasks.py](../evals/tasks.py) | 运行器保存轨迹和产物，区分主模型、摘要和子任务用量，由 assess 核对任务 | 先对齐付费请求和终态，再比较策略。若只测主线程，可能把开销转移当成节省 |
 | [模型实验手册](models.md) | 已有思考档、辅助模型与前缀顺序的实验入口 | 单轮决策实验不能直接代替完整工具循环。仅在任务与协议可比时跨模型复核 |
@@ -114,7 +114,7 @@ MiniMax Code 源码固定于 `MiniMax-AI/minimax-code@787f87a`。另一个项目
 | [简单截断](../eval-runs/m05-v1-live-pilot-20261216/truncate/report.json) | 2/6 | 34 | 64,484 | 0.03828 元 |
 | [搜索加兜底](../eval-runs/m05-v1-live-pilot-20261216/hybrid/report.json) | 5/6 | 27 | 56,622 | 0.03574 元 |
 
-[语义转述题的轨迹](../eval-runs/m05-v1-live-pilot-20261216/hybrid/traces/2026-12-16_033336_c251445125.jsonl)中，第一次搜索已返回事故编号，模型又取回全文，最后只在回复中给出答案。[产物记录](../eval-runs/m05-v1-live-pilot-20261216/hybrid/outcomes/2026-12-16_033336_c251445125.json)显示没有写文件。另有 read 工具说明允许分页、实验策略拒绝分页的冲突。先修正比较条件，再讨论模型是否不会停止。这个样本支持分开测证据、决策与交付，无法证明哪一种策略普遍更优。
+[语义转述题的轨迹](../eval-runs/m05-v1-live-pilot-20261216/hybrid/traces/2026-12-16_033336_c251445125.jsonl)中，第一次搜索已返回事故编号，模型又取回全文，最后只在回复中给出答案。[产物记录](../eval-runs/m05-v1-live-pilot-20261216/hybrid/outcomes/2026-12-16_033336_c251445125.json)显示没有写文件。另有 read 工具说明允许分页、实验策略拒绝分页的冲突。[第三阶段](runtime-architecture.md)已修正该配置的工具声明，旧试跑不重判。这个样本支持分开测证据、决策与交付，无法证明哪一种策略普遍更优。
 
 ## 调研结论
 

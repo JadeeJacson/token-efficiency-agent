@@ -16,7 +16,8 @@ from agent.metrics import delivery_sizes, elapsed
 from agent.policy import Policy
 from agent.tools import ToolContext
 from evals.tasks import valid_name
-from .policies import PREVIEW_MODES, ContextPolicy, ResultStore, apply_result_policy
+from agent.delivery import PREVIEW_MODES, ResultPolicy, ResultStore, ToolResult
+from .policies import ContextPolicy
 
 
 def words(text):
@@ -113,6 +114,8 @@ SPECS = {
 
 def spec(name, exposed, cfg):
     desc, fields = SPECS[name]
+    if name == "read" and cfg.delivery_cap:
+        desc, fields = "整读文件，结果按本组交付策略呈现，不支持分页。", "path"
     props, required = {}, []
     for field in fields.split():
         key = field.rstrip("?")
@@ -134,6 +137,8 @@ class Experiment(Agent):
         self.files = dict(task["files"])
         self.read_ok, self.read_failed, self.read_sequence = [], [], []
         self.store = ResultStore()
+        self.result_policy = ResultPolicy(cfg.result, cfg.limit, cfg.truncate, cfg.head_percent,
+                                          stable_preview=bool(cfg.delivery_cap))
         self.refs, self.actions, self.plan = self.store.refs, [], ""
         self.result_events, self.recovery_events = [], []
         # M05 交付守卫状态：累计交付字符、恢复工具尝试次数与拒绝记录。
@@ -434,7 +439,11 @@ class Experiment(Agent):
                 self.session.log_meta(event="recovery", **event)
             return self._account("[策略拒绝] 工具不可用或超出授权范围", key, tc, turn)
         schema = self.catalog[key].params
-        if not set(schema["required"]).issubset(args) or args.keys() - schema["properties"].keys():
+        # 不向模型声明禁用参数。旧调用仍由下方分页守卫明确记账。
+        unknown = args.keys() - schema["properties"].keys()
+        if self.delivery_cap and key == "read":
+            unknown -= {"offset", "limit"}
+        if not set(schema["required"]).issubset(args) or unknown:
             return self._account("Error: 请检查必填字段与未知字段", key, tc, turn)
         for field, value in args.items():
             if field in ("offset", "limit"):
@@ -499,19 +508,25 @@ class Experiment(Agent):
             return self._account(output, key, tc, turn)
         visible, event = self._deliver(output, path or key)
         event.update(turn=turn, call_id=tc.id, name=tc.name)
+        actual = self._account(visible, key, tc, turn)
+        event["accounted_chars"] = len(actual)
+        if key == "read":
+            # 空文件和越界页由 invoke 区分。累计预算再次裁掉内容时保守不认定。
+            has_rows = bool(self.files[path] and output)
+            event["read_data"] = bool(has_rows and event["retained_chars"] and actual == visible)
+            if has_rows and event["ref"]:
+                self.store.note_read(event["ref"], len(output))
         self.result_events.append(event)
         self.session.log_meta(event="result_policy", **event)
-        return self._account(visible, key, tc, turn)
+        return actual
 
     def _deliver(self, output, source):
         """各路径统一记账，保留旧版 50% 截断将省略标记算在预算外的行为。"""
         cfg = self.cfg
         preview = cfg.result in PREVIEW_MODES
         if preview or (cfg.result == "inline" and cfg.truncate != "none" and cfg.head_percent != 50):
-            visible, event = apply_result_policy(
-                output, mode=cfg.result, truncate=cfg.truncate, limit=cfg.limit,
-                head_percent=cfg.head_percent, store=self.store, source=source,
-                stable_preview=bool(self.delivery_cap))
+            delivered = self.result_policy.deliver(ToolResult(output, source), self.store)
+            visible, event = delivered.text, delivered.metrics
             if event.get("ref"):
                 self.hits["offload"] += 1
                 self.hits[cfg.result] += 1
@@ -557,6 +572,8 @@ class Experiment(Agent):
             else:
                 text, event = self.store.fetch(path, a.get("offset", 0), limit)
             attempt = self.search_attempts if key == "search_result" else self.fetch_attempts
+            if key == "fetch":
+                event.update(self.store.read_observation(path, event))
             event.update(tool=key, ref=path, turn=turn, call_id=call_id,
                          attempt=attempt, char_limit=limit)
             self.recovery_events.append(event)
