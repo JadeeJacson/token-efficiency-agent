@@ -61,15 +61,48 @@ python -m evals.pilot --offline --out eval-runs/local/audit-dev2
 
 [配置示例](../config.example.toml)的 context_windows 是显示用参数。[模型目录](https://help.aliyun.com/zh/model-studio/text-generation-model/)列出的 1M 是上下文容量。每次实验还要核对实际模型、地域和端点限制。只有发送到该模型的请求才有服务端实际 Token 口径，不能把文件字符数、仓库总量、累计用量和单次峰值等同起来。
 
-### 下一轮建议，尚未加入默认计划
+## 4 R2 和 R3 运行
 
-先用现有小题诊断机制。再选能区分策略的代表性任务，按下表一次扩一个变量。规模为待校准的候选档位。
+从仓库根目录运行 Python 3.11+。沿用 [R1 的环境配置](pilot88.md#1准备环境) 和现有 profile。新命令 `evals.scale` 调用 `evals.engine.run_trial`、Pilot 和 Lab。单次试验最多 8 轮主请求、64 个动作，摘要按历史块另计，默认每次最多输出 2048 Token。单条 API 失败不自动重试。运行前可预览题量，脚本回放不需要密钥。
 
-| 实验 | 固定项与变化 | 主要判断 |
-|---|---|---|
-| M04、M05 大文件编辑 | 同一处改动、相同重复段结构，文件 10、100、1000 KiB，目标分布在头、中、尾 | 读取上限、编辑误定位、非目标改动、补查和生成截断分开统计。保留同输出预算工程对照，另在可完整生成的尺寸做格式对照 |
-| M07、M20 多层代码仓库 | 同一调用链和改动，增加无关模块、同名函数与目录深度。候选为 20、200、2000 个文件和 1、3、6 层 | 先只测定位，再做多文件修改和独立回归。另建可控目录工作区，保留旧题单层路径约束。记录发现、读取、跨文件遗漏及通过成本 |
-| M08、M09、M10、M16 长上下文 | 同一证据与干扰分布，按模型实际输入分 8k、32k、128k、256k，筛选后再上 512k 与接近有效上限的档位 | 用固定历史回放测保留和压缩漂移，另用自然执行看触发率。按主模型峰值、总消耗、缓存、首个失败点和端到端质量分组 |
-| M01、M20 输出预算 | 固定输入，在有生成瓶颈的代表题上对比 2048、8192、16384 的输出上限 | 区分模型能力、输出不足和轮数不足。整文件重写若必然超长，标记为预算不可行，不能解释成编辑定位能力差 |
+```powershell
+python -m pip install -r requirements.txt
+python -m evals.scale --round r2
+python -m evals.scale --round r3
+python -m evals.scale --round r2 --offline --out eval-runs/local/check-r2
+python -m evals.scale --round r3 --offline --out eval-runs/local/check-r3
+```
 
-靠近窗口上限前，先对完整请求做匹配模型的计数或保守估计，留出工具定义、输出和后续一轮工具回执空间。以实际 usage 校准。先做少量分档试跑，确认单请求与全批预算后再扩大。现有 max-requests 只限制调用次数，cost-cny 只是事后分析，均无法替代 Token 或费用硬上限。
+| 组 | R2 试次 | R3 试次 | 改变的内容 |
+|---|---:|---:|---|
+| state | 27 | 55 | R2 用不变、真实更新、工具同文三情形 × 1/8/32K × 三臂。R3 用更新、撤销、过期重放 × 8/32/128K，加 32K 生产代号在头尾两题，五臂 |
+| code、log | 24 | 54 | R2 分别在 1/4/16/64K 中部找单一值。R3 用 4/16/64K 和头中尾，增加第二处事实，三臂 |
+| orders | 12 | 48 | R2 同四档，10% 例外。R3 固定 10 个有效 id，加历史与作废行，按 4/16/64K 和 0/10/50/100% 例外做四臂比较 |
+| regression | 12 | 0 | M09.04、M20.01 各两道原题，两组各三臂。重新检查证据，不回写 R1 |
+| batch | 6 | 15 | 每文件独立。R2 用 2、5 份 1K 记录。R3 再加 10 份 1K、5 份 4K 与 5 份 16K，三臂 |
+| repo | 4 | 12 | 定位与两文件修改各两臂。R2 为 20 文件 1 层。R3 加 200 文件 1 层和 3 层 |
+| joint | 0 | 8 | 16K 历史加 16K 订单，两种例外比例，状态与字段回查 2×2 |
+| 合计 | **85** | **192** | 分别 29、54 个输入。单次运行最多 748、1665 次请求，实际以账本为准 |
+
+**尺度口径**　K 指 1024 个原始材料计数单位。默认 mixed-proxy-v1 按中英文、数字与标点估算，不保证等于服务商 Token。可先安装 `python -m pip install tokenizers`，各次命令统一加 `--tokenizer D:\model\tokenizer.json`，使用本地匹配分词器，禁用其截断和补齐。仅按完整行填充，记录目标 k、raw_tokens、max_file_tokens、history_tokens、raw_bytes、分词器指纹。对照相同原始材料，另看服务实际 peak_input、summary_peak、各角色用量、缓存和累计消耗。不要按压缩后峰值重新分组。
+
+**API 分批**　先核实 profile 对应端点、模型、密钥环境变量、窗口和价格。以下仅示范一个服务端总窗口确认为 1,000,000 Token 的环境，元与 Token 上限为本地实验预算示例，各目录独立累计。使用自己的实际窗口与预算。如果有分档价格，须填写覆盖所测档位的保守单价，成本结果按该价格表计算。先跑第一条真实命令，核对后再逐批执行。
+
+```powershell
+$common = @('--live','--profile','flash38','--window','1000000','--job-tokens','3000000','--job-cny','3')
+python -m evals.scale --round r2 --quick @common --max-requests 172 --max-total-tokens 3000000 --max-cny 3 --out eval-runs/local/r2-first
+```
+
+首批每组首题，共 20 个试次。查看实际模型、主与摘要用量、错误、工具是否触发和费用。服务异常、日志缺失、窗口拦截、状态错判或未触发原因不明时，先检查轨迹。首批通过检查后，下面第一条仅跑剩余 65 次，第二条为完整默认 R3。若中途改了代码或数据，换目录并单独报告。
+
+```powershell
+python -m evals.scale --round r2 --after-quick @common --max-requests 576 --max-total-tokens 6000000 --max-cny 6 --out eval-runs/local/r2-rest
+python -m evals.scale --round r3 @common --max-requests 1665 --max-total-tokens 20000000 --max-cny 20 --out eval-runs/local/r3
+```
+
+- 可加 `--groups state orders` 只测指定方向。`--min-k`、`--max-k` 按原始目标档筛选，带上限时不含无 K 标注的回归和目录题。`--quick` 与 `--after-quick` 须保持相同筛选。固定实例种子 1，策略顺序种子 42。用 `--seed` 改变实例，`--repeat` 轮换同一实例的策略顺序。先单次筛查，出现反转再对整个配对组重复。
+- `--round r3 --extended` **只跑额外 83 个试次**，包括 256/512K 历史、256K 代码与日志、2000 文件 3/6 层，以及约 10/100/1000 KiB 的源码局部编辑。先离线检查。`--max-tokens 8192` 或 `16384` 仅用于核实输出瓶颈，单独开目录。
+- 服务端实际强制上限填入 `--window`。发送前用消息和工具定义的 UTF-8 字节数加模板余量、输出上限、下一轮预留 `--headroom` 做保守检查，可能提前拦截原本能放入的请求。标记 window_blocked，单列排除。每次预占一整个窗口的 Token，金额按窗口输入加最大输出预留。收到有效 usage 后按较高输入价和实际输出结算预算，报告费用另按缓存折扣计算。缺缓存数时费用留空。路由或用量异常保留预占，连续两次请求错误停止。上限依赖真实窗口和正确单价，不替代服务端账单或限额。
+- 续跑在原命令加 `--resume`，可提高累计预算。已落盘行不重复请求，未完成试次从头再跑。中断前消耗仍计入预算，相关试次排除配对。内容、模式、模型配置、输出上限、窗口或实现指纹不匹配会拒绝续跑。强制终止后若保留 .running，确认没有同目录进程再解除占用。
+- 每个目录只需分享 **review.zip**，含清单、汇总、CSV 和逐行指标。题目、原始请求与回答、完整轨迹和账本留在本地。report.json 中 complete 仅代表行数齐全。核对 all_measured、invalid、excluded_pairs、budget 中的 unknown、missing_requests 和 unassigned。退出码 2 表示需复核。脚本仅验收消息可达性与工作区，不计模型胜率。
+- 先逐题看 pass_delta 和失败轨迹。按相同规模、位置、比例与任务比较 token_delta、cost_delta、request_delta、ms_delta，差值均为候选减 full。每成功一次摊销包含同组可判分失败。服务异常和缺失账目单列。批量组同时看 batch_offered、batch_calls、item_reads、parallel_reads，后者是同轮发出多个普通读的轮数。joint 的四臂交互与每组反例见[研究计划](research-plan.md)。不把开发集的单次胜负当作产品默认值。
