@@ -16,9 +16,15 @@ class Counter:
         self.encoder = None
         if path:
             from tokenizers import Tokenizer
-            self.encoder = Tokenizer.from_file(str(path))
-            self.encoder.no_truncation()
-            self.encoder.no_padding()
+            config = Tokenizer.from_file(str(path))
+            if hasattr(config, "compile"):
+                # tokenizers 1.x 先修改配置，再编译编码器。
+                config.truncation = config.padding = None
+                self.encoder = config.compile()
+            else:
+                config.no_truncation()
+                config.no_padding()
+                self.encoder = config
             self.name = "tokenizer-" + hashlib.sha256(path.read_bytes()).hexdigest()
 
     def __call__(self, text):

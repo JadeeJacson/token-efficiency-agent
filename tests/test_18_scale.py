@@ -272,3 +272,16 @@ def test_summary_can_lose_currency(tmp_path, monkeypatch):
     row = read(next((root / "rows").glob("*.json")))
     assert not row["state_literal"] and not row["visible_before_write"]
     assert row["status"] == "script_error"
+
+
+def test_optional_local_tokenizer(tmp_path):
+    tok = pytest.importorskip("tokenizers")
+    encoder = tok.Tokenizer(tok.models.WordLevel({"[UNK]": 0}, unk_token="[UNK]"))
+    encoder.pre_tokenizer = tok.pre_tokenizers.Whitespace()
+    path = tmp_path / "tokenizer.json"
+    encoder.save(str(path))
+    counter = Counter(path)
+    assert counter("one two three") == 3
+    example = materialize(next(iter(specs("r2"))), 1, counter)
+    assert 900 < example["scale"]["raw_tokens"] < 1150
+    assert example["scale"]["counter"].startswith("tokenizer-")
