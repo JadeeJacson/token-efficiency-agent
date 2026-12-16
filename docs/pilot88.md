@@ -1,24 +1,18 @@
 # Pilot88 第一轮运行指南
 
-基于 token-efficiency-agent 的 46aace9，按审阅稿 v0.2 保留 M01–M20 的 88 个编号。开发集版本为 `pilot88-dev.1`。适合先找容易失败的任务、无效的策略和昂贵的调用，再决定哪些点值得扩题。样本很少，未设独立留出集，不能据此宣布某种策略更优。
+基于 token-efficiency-agent 的 46aace9，按审阅稿 v0.2 保留 M01–M20 的 88 个编号。开发集版本为 `pilot88-dev.2`。适合先找容易失败的任务、无效的策略和昂贵的调用，再决定哪些点值得扩题。样本很少，未设独立留出集，不能据此宣布某种策略更优。
 
 ## 1　准备环境
 
-解压独立包后进入有 `config.example.toml` 的目录，或在已应用补丁的仓库根目录运行。两种方式选一种。独立包只带本实验需要的依赖和源码，不含完整仓库、历史成绩或交互终端。Windows 建议用短路径，如 `D:\pilot`，Python 3.11 或更高版本。
-
-如果选择补丁，在干净的仓库中执行。示例假设补丁放在仓库的上一级目录。
-
-```powershell
-git apply --check ..\Pilot88-v1.patch
-git apply ..\Pilot88-v1.patch
-```
+从包含本次修改的 Git 分支进入仓库根目录。Windows 建议用短路径，如 `D:\agent`，Python 3.11 或更高版本。检查[题面审计、调用路径与规模建议](pilot88-audit.md)。旧版开发集的结果可保留，不能跨版本续跑或合并统计。
 
 先查运行计划和离线结果，不会请求 API。
 
 ```powershell
 python -m pip install -r requirements.txt
 python -m evals.pilot --strong-profile max38
-python -m unittest discover -s tests -p test_16_pilot.py
+python -m evals.pilot.audit --seed 1
+python -m unittest discover -s tests -p "test_1?_pilot*.py"
 python -m evals.pilot --offline --out eval-runs/local/pilot-check
 ```
 
@@ -37,7 +31,7 @@ python -m evals.pilot --live --config config.example.toml --profile flash38 --po
 **首轮全点安排**。只有在可用额度足够时运行。示例是不启用显式缓存、使用两个模型的配置。
 
 ```powershell
-python -m evals.pilot --live --config config.example.toml --profile flash38 --strong-profile max38 --max-requests 3046 --out eval-runs/local/pilot-r1
+python -m evals.pilot --live --config config.example.toml --profile flash38 --strong-profile max38 --max-requests 3046 --out eval-runs/local/pilot-dev2-r1
 ```
 
 | 情形 | 实时模型试次 | 实时请求保守上界 | 另行处理 |
@@ -66,7 +60,7 @@ python -m evals.pilot --live --config config.example.toml --profile flash38 --po
 - 配置样例未给 max38 的单价。费用只在返回模型可核对、基础价格与用量齐全时估算。显式缓存或缓存写入未计价时留空。按本地合同把每百万 Token 的 input、cached、output 记录在自己配置的对应 prices 节中。未调用试次、缺失成本、零命中与零次通过是不同状态。
 
 ```powershell
-python -m evals.pilot --collect .\batch-return.jsonl --out eval-runs/local/pilot-r1
+python -m evals.pilot --collect .\batch-return.jsonl --out eval-runs/local/pilot-dev2-r1
 ```
 
 可核对服务文档中的[上下文缓存](https://help.aliyun.com/zh/model-studio/context-cache)和[批量推理接口](https://help.aliyun.com/zh/model-studio/batch-interfaces-compatible-with-openai)。

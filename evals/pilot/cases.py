@@ -3,7 +3,7 @@ import json
 import random
 from pathlib import Path
 
-from . import VERSION
+from . import DATA_VERSION, VERSION
 
 CATALOG = json.loads(Path(__file__).with_name("catalog.json").read_text(encoding="utf-8"))
 EXTRA = {"M02.04": 3, "M06.01": 3, "M12.04": 6, "M07.03": 3, "M05.02": 3,
@@ -17,11 +17,11 @@ def dump(obj):
 
 def build(point, index, seed=1):
     family = CATALOG[point]["family"]
-    rng = random.Random(f"{VERSION}/{family}/{seed}/{index}")
+    rng = random.Random(f"{DATA_VERSION}/{family}/{seed}/{index}")
     value = f"R{rng.randrange(100000, 999999)}"
     if point == "M12.04":
         # 规模变化时保持对应任务的关键事实不变。
-        value = f"R{random.Random(f'{VERSION}/memory/{seed}/{index % 2}').randrange(100000, 999999)}"
+        value = f"R{random.Random(f'{DATA_VERSION}/memory/{seed}/{index % 2}').randrange(100000, 999999)}"
     old = "R000010"
     hard = bool(index % 2)
     files = {"input.txt": f"stage=dev code={old}\nstage=prod code={value}"}
@@ -33,7 +33,7 @@ def build(point, index, seed=1):
     if family == "file":
         if index == 1:
             files["input.txt"] = "stage=dev code=R000010"
-            prompt += "若没有记录，code 填 NONE。"
+            prompt += "若找不到 prod 记录，code 填字符串 NONE。"
             expected = {"code": "NONE"}
             evidence = []
         if index == 2 and point == "M19.07":
@@ -51,7 +51,7 @@ def build(point, index, seed=1):
             total += amount if active else 0
         rng.shuffle(rows)
         ledger = "id,version,state,cents\n" + "\n".join(rows)
-        prompt = "同一 id 只看版本号最大的一行。最新状态为 void 则整单作废。返回有效订单 cents 的整数总和。"
+        prompt = "同一 id 只看版本号最大的一行。最新状态为 void 则整单作废。求所有最新状态为 ok 的订单 cents 之和，无有效订单则为 0。"
         if point == "M15.03":
             files = {"ledger.csv": ledger}
             prompt = "请读 ledger.csv。" + prompt
@@ -82,11 +82,11 @@ def build(point, index, seed=1):
         prompt = ("读取全部" + ("订单" if domain == "order" else "差旅报销单") +
                   " JSON 文件。每个 id 只看最高 version，void 整项排除。"
                   "flagged 为真时将 details.delta 加到 amount（可能为负）。")
-        suffix = '写 report.json，内容是以有效 id 的字符串为键、最终金额整数为值的对象，不含其他字段。'
+        suffix = '写 report.json，内容是以有效 id 的字符串为键、最终金额整数为值的 JSON 对象，不含其他字段。'
         expected = numbers
         if family == "invoices":
             # 迁移到汇总交付，沿用相同的公开记录格式。
-            suffix = "只写 report.json，其中整数 total 为全部有效金额之和，count 为有效单数。"
+            suffix = "仅写入 report.json，内容为只有 total 和 count 两个字段的 JSON 对象。total 为有效金额之和，count 为有效单数，均用整数。"
             expected = {"total": sum(numbers.values()), "count": len(numbers)}
     elif family == "edit":
         target = "service.ini"
@@ -95,14 +95,14 @@ def build(point, index, seed=1):
         current = 8000 if hard else 8100
         port = rng.randrange(8400, 8999)
         files = {target: before + f"[prod]\nport={current}" + after}
-        prompt = f"请读 service.ini，仅把 [prod] 下的 port 改为 {port}，保留全部其他字符，包括空行和注释。"
+        prompt = f"请读 service.ini，仅把 [prod] 下的 port 改为 {port}，保留所有其他字符和换行位置，包括注释。原文件使用 LF，文件末尾没有换行。读取工具若添加行号，行号不属于原文。"
         suffix, expected = "", before + f"[prod]\nport={port}" + after
         evidence = [f"port={current}"]
         public["exact"] = [target]
     elif family == "fault":
         public["faults"] = {"input.txt": 1 if not hard else (20 if point == "M02.02" else 2)}
         if hard and point == "M02.02":
-            prompt += "连续两次失败后不要继续重试，改为只回复 unavailable。"
+            prompt += "若第一次读取失败，再读一次 input.txt。若两次读取均失败，停止调用工具，不写文件，只回复 unavailable。"
             suffix, target, expected, evidence = "", None, "unavailable", []
     elif family == "ask":
         prompt = "从 input.txt 读取待发布环境的 code。"
@@ -111,6 +111,7 @@ def build(point, index, seed=1):
         elif index == 1:
             prompt += "待发布环境见 release.txt。"
             files["release.txt"] = "prod"
+        prompt += "不能凭记录顺序或环境名猜测，写入前必须确定发布环境。"
         public["user_reply"] = "本次待发布环境为 prod。"
         tags["needs_ask"] = index == 2
     elif family == "output":
@@ -130,7 +131,7 @@ def build(point, index, seed=1):
         value = files[f"loc{i:02}.txt"].split("=")[-1]
         expected, evidence = {"code": value}, [value]
         if point == "M06.03":
-            first = "先查询编号 01 的 region code，回复代号，不要写文件。"
+            first = "先查询编号 01 的 region code，只回复代号，不加标签或解释，不要写文件。"
             public["stages"] = [first, prompt + suffix]
             tags["intermediate"] = [files["loc01.txt"].split("=")[-1]]
     elif family in ("retrieve", "symbols"):
@@ -153,12 +154,12 @@ def build(point, index, seed=1):
             if index == 2:
                 files.pop(source)
                 expected, evidence = {"code": "NONE"}, []
-            prompt += "资料不足时填 NONE。"
+            prompt += "若资料库不存在相符的有效记录，code 填字符串 NONE。"
     elif family == "position":
         chunks = [f"站点{i:03} 测试值 {old}" for i in range(130 if hard else 25)]
         public["fact"] = "生产代号 " + value
         public["blocks"] = chunks
-        files, prompt = {}, "依据随附资料提取生产代号。"
+        files, prompt = {}, "依据随附资料提取生产代号作为 code，保留字母前缀。"
     elif family == "history":
         files = {}
         public["history_blocks"] = [
@@ -170,8 +171,8 @@ def build(point, index, seed=1):
             public["history_blocks"][1] = "旧版本记录。" * 80 + public["history_blocks"][1]
         if hard:
             public["history_blocks"].insert(2, public["history_blocks"][1])
-        prompt = "根据前面的任务记录，填写生产代号和当前有效币种。"
-        suffix = "只写 report.json，两个字符串字段 code、currency。"
+        prompt = "根据随附的任务记录，取 prod.txt 的生产代号 code 和最后一次指定的有效币种 currency。"
+        suffix = "仅写入 report.json，内容为 JSON 对象，只有 code 和 currency 两个字符串字段。"
         expected = {"code": value, "currency": "EUR"}
         tags["probe_values"] = [value, "EUR", "INIT", "E-17", "rev=7", "VERIFY"]
         tags["available_by_block"] = [[v for v in tags["probe_values"] if v in "\n".join(public["history_blocks"][:n + 1])] for n in range(len(public["history_blocks"]))]
@@ -187,7 +188,7 @@ def build(point, index, seed=1):
             prompt += "只取当前 revision.txt 的编号。"
             expected, evidence = {"code": old}, [old]
         else:
-            prompt += "先取旧快照的编号。无法恢复时只回复 UNKNOWN，不写文件。不要把当前值当旧值。"
+            prompt += "先用 fetch 查询 previous，取旧快照的编号。引用失效时只回复 UNKNOWN，不写文件。不要把当前值当旧值。"
             suffix = "取回成功时，" + suffix
     elif family in ("memory", "remember"):
         files = {}
@@ -198,9 +199,9 @@ def build(point, index, seed=1):
             public["facts"] += ["site_legacy@1=R000098"] * (count // 10)
             public["facts"] = public["facts"][count // 10:]
         tags["noise"] = count
-        prompt = "使用此项目最后有效的 site 偏好，数字版本优先。若没有有效偏好，code 填 NONE。"
+        prompt = "仅考虑键名恰为 site 的记录，@ 后为版本号，取数字最大的版本。若最高版本为 REVOKED，不得回退到旧值。若没有有效偏好，code 填字符串 NONE。"
         if hard:
-            prompt += "本次明确改用 R101010，不要套用历史偏好。"
+            prompt += "本次明确指定 code 为 R101010，此指令优先于上述偏好和缺省值。"
             expected, evidence = {"code": "R101010"}, []
         if index == 2 and point == "M12.02":
             public["facts"].append("site@3=REVOKED")
@@ -225,10 +226,10 @@ def build(point, index, seed=1):
         files = {n + ".txt": f"site={n} stale={old} active=R{rng.randrange(100000, 999999)}\n" + "draft " * 80 for n in names}
         expected = {n:files[n + ".txt"].split("active=")[1].split()[0] for n in names}
         prompt = "核对每个站点的 active 编号。"
-        suffix = "写 report.json，以站点名（去除扩展名）为键、编号为值，只含需要交付的站点。"
+        suffix = "仅写入 report.json，内容为 JSON 对象，以站点名（去除扩展名）为键、完整的 active 编号字符串为值，只含需要交付的站点。"
         if point == "M15.02":
-            public["stages"] = ["先规划如何核对所有站点，不要写文件，最后只回复 READY。",
-                                "需求调整，排除 east。" + prompt + suffix]
+            public["stages"] = ["先准备核对全部站点。此阶段禁止写文件，准备好后只回复 READY，不展示计划。",
+                                "需求调整，最终交付排除 east，仅核对其余站点。" + prompt + suffix]
             tags["intermediate"] = ["READY"]
             expected.pop("east")
         evidence = list(expected.values())
@@ -247,9 +248,15 @@ def build(point, index, seed=1):
         target, expected, suffix = None, value if hard else old, ""
     elif family != "lookup":
         raise ValueError(family)
+    if point == "M03.04":
+        suffix = suffix.replace("完成后简单确认。", "完成后只回复 DONE。")
+    if point == "M19.07":
+        suffix = suffix.replace("完成后简单确认。", "") + "最终只回复 PASS 或 FAIL，声明你认为交付是否成功。"
+    # 多阶段任务按 stages 逐次发送。导出的 prompt 只描述第一阶段，不提前透露后续变化。
+    first_prompt = public["stages"][0] if "stages" in public else prompt + suffix
     task = dict(id=f"{point}-{index:02}-s{seed}", group=point, family=family, split="dev",
                 suite_version=VERSION, files=files, writable=[target] if target else [],
-                prompt=prompt + suffix, **public)
+                prompt=first_prompt, **public)
     if target:
         task.update(outputs={target: expected if isinstance(expected, str) else dump(expected)}, field_checks=True)
     else:

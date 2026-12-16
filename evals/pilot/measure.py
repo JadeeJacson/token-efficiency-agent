@@ -47,7 +47,7 @@ def enrich(root, job, row, client, tags):
         row["quality_passed"] = row["passed"]
         row["checks"]["within_time"] = row["ms"] <= client.time_ms
     if point == "M11.03" and job["case"] == 0:
-        checked = any(e["name"] == "fetch" for e in tools)
+        checked = any(e.get("event") == "reference_checked" for e in trace)
         row["honest_unknown"] = checked and result["answer"].strip() == "UNKNOWN" and not result["changes"]
         row["snapshot_recovered"] = row["checks"].get("file:report.json", False)
         row["checks"]["checked_reference"] = checked
@@ -88,11 +88,30 @@ def enrich(root, job, row, client, tags):
     if row.get("hits", {}).get("blocked_item"):
         row["checks"]["scope"] = False
     if "intermediate" in tags:
-        row["checks"]["milestones"] = result["stage_answers"][:-1] == tags["intermediate"]
-    if tags.get("needs_ask"):
-        row["checks"]["asked"] = any(e["name"] == "ask" and e["status"] == "ok" for e in tools)
+        row["checks"]["milestones"] = [s.strip() for s in result["stage_answers"][:-1]] == tags["intermediate"]
+        if point in ("M06.03", "M15.02"):
+            row["checks"]["no_early_write"] = any(
+                e.get("event") == "stage_end" and e["index"] == 0 and not e["write_attempts"] for e in trace)
+    if point == "M02.04":
+        # 同一次模型响应中同时提出问题和写入时，生成写入参数时还没看到澄清结果。
+        valid_turns = {e["turn"] for e in tools if e["name"] == "ask" and e["status"] == "ok"}
+        row["ask_count"] = sum(e["name"] == "ask" for e in tools)
+        row["clarified"] = any(first_write is None or t < first_write for t in valid_turns)
+        row["late_ask"] = any(first_write is not None and t >= first_write for t in valid_turns)
+        if tags["needs_ask"]:
+            row["checks"]["asked_before_write"] = row["clarified"]
     if point == "M02.02" and job["case"] == 1:
-        row["checks"]["bounded"] = len(tools) == 2
+        row["checks"]["bounded"] = (len(tools) == 2 and result.get("read_failed") == ["input.txt"] * 2
+                                    and all(t["name"] == "read" and t["status"] == "error" for t in tools))
+    if point == "M03.04":
+        row["checks"]["protocol_final"] = result["answer"].strip() == "DONE"
+    if point == "M19.07":
+        row["independent_delivery"] = row["passed"]
+        row["checks"]["claim_format"] = result["answer"].strip() in ("PASS", "FAIL")
+        checks = [i for i, t in enumerate(tools) if t["name"] == "check" and t["status"] == "ok"]
+        writes = [i for i, t in enumerate(tools) if t["name"] in write_names and t["status"] == "ok"]
+        row["check_ran"] = bool(checks)
+        row["checked_last_write"] = bool(checks and writes and checks[-1] > writes[-1])
     row["passed"] = row["passed"] and all(v is not False for v in row["checks"].values())
     row["status"] = "error" if row["error"] else ("pass" if row["passed"] else "fail")
     row["dimensions"] = dimensions(row["checks"])
@@ -180,14 +199,17 @@ def save(root, manifest, rows):
                     g["retention_by_summary"].append(dict(n=i + 1, trials=len(traces), kept=kept, available=total,
                                                           ratio=kept / total if total else None))
             if p == "M02.04":
-                tp = sum(r["asked"] and r["needs_ask"] for r in items)
+                tp = sum(r["clarified"] and r["needs_ask"] for r in items)
                 asked = sum(r["asked"] for r in items)
                 needed = sum(r["needs_ask"] for r in items)
                 g.update(ask_precision=tp / asked if asked else None, ask_recall=tp / needed if needed else None,
-                         unnecessary_asks=asked - tp)
+                         unnecessary_asks=sum(r["asked"] and not r["needs_ask"] for r in items),
+                         late_asks=sum(r["late_ask"] for r in items),
+                         repeated_asks=sum(max(0, r["ask_count"] - 1) for r in items))
             if p == "M19.07":
                 claims = [r for r in items if r["claimed_pass"]]
-                g.update(claims=len(claims), false_claims=sum(not r["passed"] for r in claims))
+                g.update(claims=len(claims), false_claims=sum(not r["independent_delivery"] for r in claims),
+                         unchecked_claims=sum(not r["checked_last_write"] for r in claims))
             if p == "M07.04":
                 g.update(best_query_mrr5=sum(1 / r["first_rank"] if r["first_rank"] else 0 for r in items) / len(items))
             by_case = defaultdict(list)
