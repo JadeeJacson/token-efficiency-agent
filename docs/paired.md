@@ -1,4 +1,4 @@
-# 第二轮实验指南
+# 配对实验与四格对照
 
 **推荐第一题用 `settlement`。** 合约版本决定计费规则，计费规则决定退款后的结算金额。旧合约也能找到有效条款，单看工具是否成功，几乎分辨不出哪一步走错了。
 
@@ -9,9 +9,9 @@
 在仓库根目录打开 PowerShell。第一条命令只预览。第二条使用固定脚本，2 个种子 × 2 侧 × 4 个配置，共 16 次尝试。
 
 ```powershell
-python -m lab.run --study pipeline --group settlement --seeds 2
-python -m lab.run --study pipeline --group settlement --seeds 2 --offline --out eval-runs/settle-demo
-python -m lab.results eval-runs/settle-demo
+python -m evals.run matrix --study pipeline --group settlement --seeds 2
+python -m evals.run matrix --study pipeline --group settlement --seeds 2 --offline --out eval-runs/local/settle-demo
+python -m lab.results eval-runs/local/settle-demo
 ```
 
 打开 `effects.csv`，看 `layout=next` 且 `side=stress` 的一行。再打开 `trials.csv`，筛选 `settlement-0001-stress`，核对 `hit_superseded`、`hit_neighbors`、`failures` 和工具轮数。原始资料在同目录 `tasks.json`。每组 `report.json` 的 `trace`、`outcome` 字段指向该组的原始轨迹和终态。
@@ -46,30 +46,9 @@ python -m lab.results eval-runs/settle-demo
 - `window` 在 find 的 TF-IDF 命中行后追加同文件下一行，并去重，总数上限仍为八行。上下文更完整，也可能挤掉排名靠后的命中。`hit_neighbors` 统计追加次数。`file` 只会暂存过长的**已有**结果，不能找回检索遗漏的行。
 - `stalled` 仅在连续两轮同一个单工具调用、参数一致且返回完全相同的错误时停止。重复成功仍受总轮数约束。`retry` 只对模拟读取故障额外尝试一次，独立于 HTTP 重试。
 
-## 批量复现与真实模型
+## 配对与复核
 
-```powershell
-python -m lab.meta --suite paired
-foreach ($study in 'context','editing','memory','search','recovery','workflow','pipeline') {
-    $dir = "eval-runs/paired-$study"
-    python -m lab.run --offline --study $study --workers 4 --out $dir
-    if ($LASTEXITCODE -ne 0) { break }
-    python -m lab.results $dir
-    if ($LASTEXITCODE -ne 0) { break }
-}
-```
-
-**真实模型先试一组。** 将 `local` 换成自己已配置且支持工具调用的模型配置名。先做小样，确认工具格式、返回用量和成本。下面是 16 次任务尝试，最多 224 次模型调用，HTTP 重试另计。按[配置说明](lab.md)接入，密钥留在本机。离线和真实模型分目录。
-
-```powershell
-python -m lab.run --study pipeline --group settlement --seeds 2 --profile local --workers 1 --minutes 15 --out eval-runs/settle-real
-python -m lab.results eval-runs/settle-real
-```
-
-- 默认 19 个模板 × 8 个种子 × 2 侧，共 304 题。`--seeds 32` 扩到 1,216 题，仍只有 19 种模板。`--repeat 3` 表示同一道题做三次。`--limit` 必须为偶数。`--only control a` 可预跑部分配置，只有四组齐全才生成效果表。
-- `--split dev` 用于开发，`--split test` 每四个种子保留一个，默认 228/76 题。同一对永不跨集。测试至少设 4 个种子。留出的是参数实例，模板和规则公开，不能视为盲测新业务。
-- `--set turns=10` 可统一覆盖其他参数。`--study` 禁止覆盖两条实验轴。要自定义更多组合，可用 `--suite paired --group lookup subtotal --matrix lab/first.toml --only control extract`，按普通矩阵导出明细。自定配置需检查工具和记忆是否足以解题。
-- 续跑用**原命令加 `--resume`**。没有完成的报告先看 `trials.csv`，解决请求错误后再算效果。不要把旧实验目录用于新代码。输入快照、代码、配置和版本都进入续跑校验。
+七个主题共 19 个模板。按每模板 8 个种子、每个种子两侧计算，共 304 题。每四个种子留一个 test 实例，同一对永不跨集。用 `--only control a` 可预跑部分配置，四组齐全才可分析交互。调度、在线配置与续跑见[矩阵手册](lab.md)。
 
 ## 怎样读报告
 
@@ -85,20 +64,6 @@ python -m lab.results eval-runs/settle-real
 | interaction_pp | ab − a − b + control。正值表示联合增量大于两个单独增量之和。成功率有上限，负值也可能来自两项能各自解同一题 |
 | improved / regressed | ab 相对 control 的逐题平均成功率上升或下降题数。分母为 pairs，重复尝试不会被当作新题 |
 
-## 已运行的离线基线
+## 历史基线
 
-2026-12-13，8 个种子，4 个并发工作线程，每题每配置运行一次。合计 1,216 次尝试，运行错误 0，终态复核分歧 0。下表每格为通过数，含干净侧与挑战侧。[逐层 CSV](paired-offline.csv) 合并了七份效果表。
-
-| 主题 | 每组题数 | control | a | b | ab |
-|---|---:|---:|---:|---:|---:|
-| context | 48 | 24 | 48 | 48 | 48 |
-| editing | 32 | 32 | 32 | 32 | 32 |
-| memory | 48 | 24 | 48 | 36 | 48 |
-| search | 48 | 24 | 48 | 24 | 48 |
-| recovery | 32 | 24 | 28 | 28 | 32 |
-| workflow | 48 | 48 | 48 | 48 | 48 |
-| pipeline | 48 | 12 | 24 | 24 | 48 |
-
-编辑题都通过，仍能看到路径差异。固定脚本在 eager 下，重写平均 7 轮，局部编辑平均 4 轮。外置计划在 workflow 多用一轮，脚本本来就按固定顺序执行，无法衡量模型是否更少漏步骤。
-
-[判分器自检](../lab/meta.py) 另构造 416 条应通过样本和 2,964 条应拒绝样本，共 3,380 条，未发现分歧。它覆盖了设计好的反例，未做真实人工盲审。以上数字均为离线机制检查，不能用作模型能力排名、显著性结论或节省 Token 的证据。
+2026-12-13 完成 1,216 次固定脚本尝试，运行错误与复核分歧均为零。固定脚本只验证可见性与执行路径。参见[逐层结果](paired-offline.csv)和[原始分组表与复现命令](https://github.com/JadeeJacson/token-efficiency-agent/blob/0a7a0e44e17f02f7960a2349a2775178aa2e9d75/docs/paired.md)。
