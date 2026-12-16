@@ -1,0 +1,21 @@
+{
+  "key": "M03.02-00-s1/1/mechanism",
+  "point": "M03.02",
+  "case": 0,
+  "task_id": "M03.02-00-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "read 参数 {\"path\":\"ok.txt\"}",
+  "observed": [
+    true,
+    true
+  ],
+  "expected": [
+    true,
+    true
+  ],
+  "passed": true,
+  "ms": 1,
+  "status": "verified"
+}

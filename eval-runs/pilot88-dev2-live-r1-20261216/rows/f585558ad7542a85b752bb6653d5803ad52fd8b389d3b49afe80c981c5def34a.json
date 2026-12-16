@@ -1,0 +1,15 @@
+{
+  "key": "M18.04-00-s1/1/mechanism",
+  "point": "M18.04",
+  "case": 0,
+  "task_id": "M18.04-00-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "独立进程",
+  "observed": "|False",
+  "expected": "|False",
+  "passed": true,
+  "ms": 43,
+  "status": "verified"
+}

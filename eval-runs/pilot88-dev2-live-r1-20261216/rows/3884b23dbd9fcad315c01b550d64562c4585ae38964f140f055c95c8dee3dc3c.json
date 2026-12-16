@@ -1,0 +1,15 @@
+{
+  "key": "M19.01-01-s1/1/mechanism",
+  "point": "M19.01",
+  "case": 1,
+  "task_id": "M19.01-01-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "错误值",
+  "observed": "content",
+  "expected": "content",
+  "passed": true,
+  "ms": 0,
+  "status": "verified"
+}

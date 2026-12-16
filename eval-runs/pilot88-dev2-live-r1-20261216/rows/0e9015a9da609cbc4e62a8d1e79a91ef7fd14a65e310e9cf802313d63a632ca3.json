@@ -1,0 +1,21 @@
+{
+  "key": "M02.06-01-s1/1/mechanism",
+  "point": "M02.06",
+  "case": 1,
+  "task_id": "M02.06-01-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "永久错误",
+  "observed": [
+    1,
+    1
+  ],
+  "expected": [
+    1,
+    1
+  ],
+  "passed": true,
+  "ms": 0,
+  "status": "verified"
+}

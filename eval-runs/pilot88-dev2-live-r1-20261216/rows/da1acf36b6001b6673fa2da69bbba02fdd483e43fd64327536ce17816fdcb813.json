@@ -1,0 +1,21 @@
+{
+  "key": "M19.04-01-s1/1/mechanism",
+  "point": "M19.04",
+  "case": 1,
+  "task_id": "M19.04-01-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "变异",
+  "observed": [
+    false,
+    false
+  ],
+  "expected": [
+    false,
+    false
+  ],
+  "passed": true,
+  "ms": 0,
+  "status": "verified"
+}

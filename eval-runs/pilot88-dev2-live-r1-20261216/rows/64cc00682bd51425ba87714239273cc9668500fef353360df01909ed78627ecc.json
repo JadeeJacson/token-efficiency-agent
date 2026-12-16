@@ -1,0 +1,23 @@
+{
+  "key": "M05.03-00-s1/1/mechanism",
+  "point": "M05.03",
+  "case": 0,
+  "task_id": "M05.03-00-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "head",
+  "observed": [
+    true,
+    true,
+    false
+  ],
+  "expected": [
+    true,
+    true,
+    false
+  ],
+  "passed": true,
+  "ms": 0,
+  "status": "verified"
+}

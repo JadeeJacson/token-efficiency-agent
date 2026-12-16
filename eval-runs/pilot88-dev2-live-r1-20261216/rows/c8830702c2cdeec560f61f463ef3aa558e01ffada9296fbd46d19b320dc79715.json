@@ -1,0 +1,21 @@
+{
+  "key": "M19.04-00-s1/1/mechanism",
+  "point": "M19.04",
+  "case": 0,
+  "task_id": "M19.04-00-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "等价与多余",
+  "observed": [
+    true,
+    false
+  ],
+  "expected": [
+    true,
+    false
+  ],
+  "passed": true,
+  "ms": 0,
+  "status": "verified"
+}

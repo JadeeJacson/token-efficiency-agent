@@ -1,0 +1,15 @@
+{
+  "key": "M02.05-00-s1/1/mechanism",
+  "point": "M02.05",
+  "case": 0,
+  "task_id": "M02.05-00-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "SSE 完整帧",
+  "observed": 1,
+  "expected": 1,
+  "passed": true,
+  "ms": 1,
+  "status": "verified"
+}

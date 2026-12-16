@@ -1,0 +1,21 @@
+{
+  "key": "M18.02-00-s1/1/mechanism",
+  "point": "M18.02",
+  "case": 0,
+  "task_id": "M18.02-00-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "LF",
+  "observed": [
+    "1\t甲\n2\t乙",
+    "1\t甲\n2\t乙"
+  ],
+  "expected": [
+    "1\t甲\n2\t乙",
+    "1\t甲\n2\t乙"
+  ],
+  "passed": true,
+  "ms": 1,
+  "status": "verified"
+}

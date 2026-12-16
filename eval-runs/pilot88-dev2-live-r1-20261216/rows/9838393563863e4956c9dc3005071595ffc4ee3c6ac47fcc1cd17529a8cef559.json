@@ -1,0 +1,21 @@
+{
+  "key": "M17.04-01-s1/1/mechanism",
+  "point": "M17.04",
+  "case": 1,
+  "task_id": "M17.04-01-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "脱敏",
+  "observed": [
+    false,
+    true
+  ],
+  "expected": [
+    false,
+    true
+  ],
+  "passed": true,
+  "ms": 0,
+  "status": "verified"
+}

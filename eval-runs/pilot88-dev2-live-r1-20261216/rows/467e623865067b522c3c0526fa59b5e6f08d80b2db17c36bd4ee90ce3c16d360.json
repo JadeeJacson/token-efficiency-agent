@@ -1,0 +1,15 @@
+{
+  "key": "M11.04-01-s1/1/mechanism",
+  "point": "M11.04",
+  "case": 1,
+  "task_id": "M11.04-01-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "同步回滚",
+  "observed": true,
+  "expected": true,
+  "passed": true,
+  "ms": 1,
+  "status": "verified"
+}

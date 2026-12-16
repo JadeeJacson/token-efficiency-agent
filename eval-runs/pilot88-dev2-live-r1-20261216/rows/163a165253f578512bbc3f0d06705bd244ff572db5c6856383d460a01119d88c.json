@@ -1,0 +1,15 @@
+{
+  "key": "M19.03-01-s1/1/mechanism",
+  "point": "M19.03",
+  "case": 1,
+  "task_id": "M19.03-01-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "缺失命中数",
+  "observed": null,
+  "expected": null,
+  "passed": true,
+  "ms": 0,
+  "status": "verified"
+}

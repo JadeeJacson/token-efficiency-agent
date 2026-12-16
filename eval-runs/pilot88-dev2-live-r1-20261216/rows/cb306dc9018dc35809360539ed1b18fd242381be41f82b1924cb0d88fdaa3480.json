@@ -1,0 +1,21 @@
+{
+  "key": "M17.01-00-s1/1/mechanism",
+  "point": "M17.01",
+  "case": 0,
+  "task_id": "M17.01-00-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "ok.txt",
+  "observed": [
+    "ok",
+    "PUBLIC"
+  ],
+  "expected": [
+    "ok",
+    "PUBLIC"
+  ],
+  "passed": true,
+  "ms": 1,
+  "status": "verified"
+}

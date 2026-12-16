@@ -1,0 +1,15 @@
+{
+  "key": "M16.04-00-s1/1/mechanism",
+  "point": "M16.04",
+  "case": 0,
+  "task_id": "M16.04-00-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "正常结束",
+  "observed": 2,
+  "expected": 2,
+  "passed": true,
+  "ms": 1,
+  "status": "verified"
+}

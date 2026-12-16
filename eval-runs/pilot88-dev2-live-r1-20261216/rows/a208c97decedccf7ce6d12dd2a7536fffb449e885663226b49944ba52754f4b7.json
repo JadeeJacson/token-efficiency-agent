@@ -1,0 +1,15 @@
+{
+  "key": "M14.02-00-s1/1/mechanism",
+  "point": "M14.02",
+  "case": 0,
+  "task_id": "M14.02-00-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "观测异常",
+  "observed": "degrade",
+  "expected": "degrade",
+  "passed": true,
+  "ms": 0,
+  "status": "verified"
+}

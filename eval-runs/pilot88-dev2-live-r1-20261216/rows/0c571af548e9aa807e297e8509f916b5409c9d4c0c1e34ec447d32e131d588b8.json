@@ -1,0 +1,11 @@
+{
+  "key": "M01.04-01-s1/1/batch",
+  "point": "M01.04",
+  "case": 1,
+  "task_id": "M01.04-01-s1",
+  "repeat": 1,
+  "arm": "batch",
+  "kind": "batch_export",
+  "status": "batch_export",
+  "passed": null
+}

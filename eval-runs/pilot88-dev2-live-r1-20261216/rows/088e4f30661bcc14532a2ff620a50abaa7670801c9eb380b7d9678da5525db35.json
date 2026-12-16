@@ -1,0 +1,23 @@
+{
+  "key": "M05.04-01-s1/1/mechanism",
+  "point": "M05.04",
+  "case": 1,
+  "task_id": "M05.04-01-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "引用失效",
+  "observed": [
+    false,
+    false,
+    false
+  ],
+  "expected": [
+    false,
+    false,
+    false
+  ],
+  "passed": true,
+  "ms": 0,
+  "status": "verified"
+}

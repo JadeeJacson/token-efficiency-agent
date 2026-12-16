@@ -1,0 +1,21 @@
+{
+  "key": "M06.04-00-s1/1/mechanism",
+  "point": "M06.04",
+  "case": 0,
+  "task_id": "M06.04-00-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "原有定义",
+  "observed": [
+    true,
+    true
+  ],
+  "expected": [
+    true,
+    true
+  ],
+  "passed": true,
+  "ms": 1,
+  "status": "verified"
+}

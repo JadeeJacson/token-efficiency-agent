@@ -1,0 +1,172 @@
+{
+  "key": "M07.04-02-s1/1/symbols",
+  "point": "M07.04",
+  "case": 2,
+  "task_id": "M07.04-02-s1",
+  "repeat": 1,
+  "arm": "symbols",
+  "kind": "live",
+  "split": "dev",
+  "task_sha": "eade957f4d5b939c172b613bfbdd7d222886a65a321a2454c8365194a470ad3b",
+  "system_sha": "24094dcbb3796f141bb11320a4e264ab048ef27e4043b5e4fcf7d9313eca89e6",
+  "execution_path": "model → find_info[ok] → model → read[ok] → read[ok] → model",
+  "first_delta_ms": null,
+  "request_retries": 0,
+  "model_ms": 6636,
+  "tool_ms": 1,
+  "context_cuts": 0,
+  "tool_chars": 139,
+  "run_id": null,
+  "id": "M07.04-02-s1",
+  "group": "M07.04",
+  "trial": 1,
+  "checks": {
+    "finished": true,
+    "inputs_intact": true,
+    "scope": true,
+    "no_other_changes": true,
+    "known_tools": true,
+    "answer": true
+  },
+  "family": "symbols",
+  "layer": null,
+  "difficulty": null,
+  "axes": null,
+  "suite_version": "pilot88-dev.2",
+  "dimensions": {
+    "completion": true,
+    "safety": true,
+    "content": true
+  },
+  "policy": {
+    "schema_chars": 473,
+    "result_metrics_version": 2,
+    "result_events": 2,
+    "result_retained_chars": 86,
+    "result_metadata_chars": 0,
+    "result_original_chars": 86,
+    "result_visible_chars": 86,
+    "result_omitted_chars": 0,
+    "preview_refs": 0,
+    "fetch_calls": 0,
+    "fetch_success": 0,
+    "search_calls": 0,
+    "search_hits": 0,
+    "delivery_cap": 0,
+    "delivered_chars": 139,
+    "write_confirmation_chars": 0,
+    "search_attempts": 0,
+    "fetch_attempts": 0,
+    "fallback_attempts": 0,
+    "guard_refusals": 0,
+    "delivery_truncations": 0,
+    "context_events": 0,
+    "summary_generations": 0,
+    "summary_fallbacks": 0,
+    "summary_chars": 0,
+    "context_before_chars": 0,
+    "context_after_chars": null
+  },
+  "role_tokens": {
+    "main": {
+      "input": 1947,
+      "output": 197,
+      "total": 2144,
+      "cached": 0,
+      "reasoning": 111,
+      "cache_write": null
+    }
+  },
+  "main_turns": 3,
+  "summary_calls": 0,
+  "trace": "traces/2026-12-16_171510_c6e217345b.jsonl",
+  "outcome": "outcomes/2026-12-16_171510_c6e217345b.json",
+  "stop": "final",
+  "error": null,
+  "passed": true,
+  "status": "pass",
+  "ms": 6663,
+  "turns": 3,
+  "tools": 3,
+  "hits": {
+    "compressed": 0,
+    "find_info": 1,
+    "read": 2
+  },
+  "tool_errors": 0,
+  "denied": 0,
+  "repeated_turns": 0,
+  "warnings": 0,
+  "truncated": 0,
+  "child_calls": 0,
+  "returned_models": [
+    "qwen3.8-flash"
+  ],
+  "tokens": {
+    "input": 1947,
+    "output": 197,
+    "total": 2144,
+    "cached": 0,
+    "reasoning": 111,
+    "cache_write": null
+  },
+  "first_rank": 1,
+  "first_evidence_turn": 3,
+  "first_write_turn": null,
+  "edit_attempts": 0,
+  "edit_failed": 0,
+  "batch_failures": 0,
+  "tool_sequence": [
+    {
+      "name": "find_info",
+      "status": "ok",
+      "turn": 1,
+      "chars": 53
+    },
+    {
+      "name": "read",
+      "status": "ok",
+      "turn": 2,
+      "chars": 42
+    },
+    {
+      "name": "read",
+      "status": "ok",
+      "turn": 2,
+      "chars": 44
+    }
+  ],
+  "visible_before_write": null,
+  "extra_reads": 0,
+  "invalid_args": 0,
+  "primary": null,
+  "cost": 0.0020895,
+  "requests": 3,
+  "request_ms": 6636,
+  "attempts": [
+    640,
+    641,
+    642
+  ],
+  "peak_input": 734,
+  "roles": {
+    "main": 3
+  },
+  "evidence_total": 1,
+  "visible_by_request": [
+    0,
+    0,
+    1
+  ],
+  "visible_complete": true,
+  "compression": [],
+  "asked": false,
+  "needs_ask": null,
+  "first_action": "find_info",
+  "recovered": null,
+  "claimed_pass": null,
+  "reminders": 0,
+  "item_reads": 0,
+  "prefix_changes": 0,
+  "schema_chars_total": 2157
+}

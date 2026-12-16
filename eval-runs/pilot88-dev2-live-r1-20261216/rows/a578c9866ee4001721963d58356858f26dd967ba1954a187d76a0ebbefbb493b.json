@@ -1,0 +1,15 @@
+{
+  "key": "M14.02-01-s1/1/mechanism",
+  "point": "M14.02",
+  "case": 1,
+  "task_id": "M14.02-01-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "关键检查",
+  "observed": "pause",
+  "expected": "pause",
+  "passed": true,
+  "ms": 0,
+  "status": "verified"
+}
