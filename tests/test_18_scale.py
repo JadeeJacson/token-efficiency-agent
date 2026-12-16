@@ -23,12 +23,12 @@ def args(root, *flags):
 
 
 def test_matrix():
-    for stage, count, size in (("r2", 29, 85), ("r3", 54, 192)):
+    for stage, count, size in (("r2", 29, 85), ("r3", 72, 266)):
         cases = list(specs(stage))
         assert len({s.name for s in cases}) == len(cases) == count
         assert sum(len(s.arms) for s in cases) == size
         assert all(s.arms[0] == "full" for s in cases)
-    assert sum(len(s.arms) for s in set(specs("r3", True)) - set(specs("r3"))) == 83
+    assert sum(len(s.arms) for s in set(specs("r3", True)) - set(specs("r3"))) == 77
     jobs, tasks = plan(args(".", "--quick", "--groups", "code", "--repeat", "3"))
     assert len(jobs) == 9 and len(tasks) == 1
     assert len({j["arm"] for j in jobs[::3]}) == 3
@@ -138,11 +138,12 @@ def live(tmp_path, monkeypatch):
         if reply.tool_calls:
             msg["tool_calls"] = [dict(id=c.id, type="function", function=dict(name=c.name, arguments=dump(c.arguments)))
                                  for c in reply.tool_calls]
-        usage = {} if send.missing else dict(prompt_tokens=100, completion_tokens=10,
-                                              prompt_tokens_details=dict(cached_tokens=20))
+        usage = {} if send.missing else dict(prompt_tokens=send.size, completion_tokens=10,
+                                              prompt_tokens_details=dict(cached_tokens=send.cached))
         return httpx.Response(200, json=dict(model="mock", usage=usage,
             choices=[dict(message=msg, finish_reason="tool_calls" if reply.tool_calls else "stop")]))
     send.fail = send.missing = False
+    send.size, send.cached = 100, 20
     factory = httpx.Client
     monkeypatch.setattr(httpx, "Client", lambda **kw: factory(transport=httpx.MockTransport(send), **kw))
 
@@ -285,3 +286,40 @@ def test_optional_local_tokenizer(tmp_path):
     example = materialize(next(iter(specs("r2"))), 1, counter)
     assert 900 < example["scale"]["raw_tokens"] < 1150
     assert example["scale"]["counter"].startswith("tokenizer-")
+
+
+def test_r3_first_and_reused_cache_are_separate(live):
+    root, _, requests, run = live
+    assert run("--round", "r3", "--groups", "cache", "--window", "100000",
+               "--max-total-tokens", "400000") == 0
+    report = read(root / "report.json")
+    assert report["all_measured"] and len(report["reuse_curve"]) == 4
+    data = [read(p) for p in (root / "rows").glob("*.json")]
+    assert all(r["first_cached"] == 20 and r["reuse_cached"] == (r["main_turns"]-1)*20 for r in data)
+    assert all(r["no_discount_cost"] > r["cost"] for r in data)
+    assert all(r["passed"] and r["checks"]["no_early_tools"] for r in data)
+    assert next(r for r in data if r["arm"] == "cache_aware")["cache_action"] == "retain"
+    assert all(r["max_tokens"] == 8192 for r in requests)
+    prefixes = {}
+    for line in (root / "requests.jsonl").read_text(encoding="utf8").splitlines():
+        call = json.loads(line)
+        prefixes.setdefault(call["job"], set()).add(call["messages"][0]["content"].splitlines()[0])
+    assert len(set.union(*prefixes.values())) == len(data) and all(len(v) == 1 for v in prefixes.values())
+
+
+@pytest.mark.parametrize("cached,decision,count", [(0, "summarize", 3), (32000, "retain", 0)])
+def test_r3_cache_switch_is_executed(live, cached, decision, count):
+    root, send, requests, run = live
+    send.size, send.cached = 32000, cached
+    assert run("--round", "r3", "--groups", "cache", "--window", "200000",
+               "--max-total-tokens", "3000000", "--max-cny", "5") == 0
+    rows = [read(p) for p in (root / "rows").glob("*.json")]
+    row = next(r for r in rows if r["arm"] == "cache_aware")
+    assert row["cache_action"] == decision
+    assert row["summary_calls"] == count
+    assert row["passed"] and row["state_correct"]
+    assert row["forecast"]["previous_cached"] == cached and row["forecast"]["remaining"] == 3
+    receipts = [json.loads(s) for s in (root / "requests.jsonl").read_text(encoding="utf8").splitlines()]
+    roles = [r["role"] for r in receipts if r["job"] == row["key"]]
+    assert roles == ["main"] * 2 + ["summary"] * count + ["main"] * 3
+    assert len(receipts) == len(requests)

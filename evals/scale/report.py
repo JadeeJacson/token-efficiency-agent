@@ -50,6 +50,48 @@ def visible_fields(messages, required):
     return result
 
 
+def read_receipts(messages, files):
+    """核对模型已收到的读回执。同轮写入前没有回执，不能由参数或目录清单替代。"""
+    seen = set()
+    batch = iter(())
+    for m in messages:
+        if m["role"] == "assistant":
+            batch = iter(m.get("tool_calls") or ())
+        elif m["role"] == "tool":
+            action = next(batch, None)
+            if not action or m["tool_call_id"] != action["id"] or action["function"]["name"] != "read":
+                continue
+            args = json.loads(action["function"]["arguments"])
+            path = args.get("path")
+            if isinstance(path, str) and path in files and m["content"] == files[path]:
+                seen.add(path)
+    return seen
+
+
+def accounting(model):
+    """首轮可能已命中，不代称冷缓存。无缓存重算只改变输入价。"""
+    calls = model.calls
+    main = [c for c in calls if c["role"] == "main"]
+    aux = [c for c in calls if c["role"] == "summary"]
+    def total(items, key):
+        return complete_sum(tokens(c["usage"])[key] for c in items) if items else None
+    prices = model.profile("main").prices if model.profiles else None
+    tin, tout = total(calls, "input"), total(calls, "output")
+    unpriced = None
+    if prices and tin is not None and tout is not None:
+        unpriced = (tin*prices["input"] + tout*prices["output"])/1e6
+    return dict(first_cached=total(main[:1], "cached"), first_input=total(main[:1], "input"),
+                reuse_cached=total(main[1:], "cached"), reuse_input=total(main[1:], "input"),
+                main_cost=complete_sum(c["cost"] for c in main),
+                summary_cost=complete_sum(c["cost"] for c in aux) if aux else 0,
+                no_discount_cost=unpriced)
+
+
+def gap(candidate, base, key):
+    a, b = candidate.get(key), base.get(key)
+    return a - b if None not in (a, b) else None
+
+
 def assess_run(root, job, record, trial, model):
     row = enrich(root, job, trial, model, record["tags"])
     calls = [x for x in model.calls if x["role"] == "main" and not x.get("error")]
@@ -65,6 +107,20 @@ def assess_run(root, job, record, trial, model):
         checks["edit_scope"] = all(p in task["outputs"] for n, p, _ in out["actions"] if n == "replace_text")
         row["edit_attempts"] = hits.get("replace_text", 0)
         row["edit_failed"] = sum(t["name"] == "replace_text" and t["status"] != "ok" for t in tools)
+    first = next((i for i, names in enumerate(requested, 1)
+                  if {"write", "replace_text"}.intersection(names)), None)
+    if "required_reads" in record["tags"]:
+        seen = read_receipts(calls[first-1]["messages"], task["files"]) if first else set()
+        required_reads = set(record["tags"]["required_reads"])
+        checks["read_before_edit"] = required_reads <= seen
+        row["required_reads_seen"] = len(seen & required_reads)
+        if not checks["read_before_edit"] and row["passed"]:
+            row["primary"] = "receipt_missing"
+    if job["point"] == "cache":
+        checkpoints = len(task["stages"]) - 1
+        checks["no_early_tools"] = len(requested) >= checkpoints and not any(requested[:checkpoints])
+        if not checks["no_early_tools"] and row["passed"]:
+            row["primary"] = "early_tool"
     row["passed"] = row["passed"] and all(v is not False for v in checks.values())
     if row["error"] == "window_preflight":
         row.update(status="window_blocked", primary="window_preflight", passed=None)
@@ -75,14 +131,12 @@ def assess_run(root, job, record, trial, model):
     if job["kind"] == "script":
         row.update(status="replayed" if row["passed"] else "script_error", passed=None)
 
-    first = next((i for i, names in enumerate(requested, 1)
-                  if {"write", "replace_text"}.intersection(names)), None)
     # 排除题面、模型回显和写后才取得的信息。每次只看实际收到的快照。
     evidence, required = (record["tags"][k] for k in ("evidence", "required_fields"))
     snapshots = []
     for c in calls:
-        text = "\\n".join(str(m["content"]).removeprefix(task["prompt"]) if m["role"] == "user"
-                         else str(m["content"]) for m in c["messages"] if m["role"] in ("user", "tool"))
+        text = "\n".join(str(m["content"]).removeprefix(task["prompt"]) if m["role"] == "user" and i == 1
+                         else str(m["content"]) for i, m in enumerate(c["messages"]) if i == 1 or m["role"] == "tool")
         snapshots.append((text, [e in text for e in evidence] + visible_fields(c["messages"], required)))
     n = len(evidence) + len(required)
     row["visible_by_request"] = [sum(flags) for _, flags in snapshots]
@@ -97,12 +151,16 @@ def assess_run(root, job, record, trial, model):
         # 字面可见、权威来源保留、实际交付分开判断。新旧值同时出现不表示取对。
         current = json.loads(task["outputs"]["report.json"])["currency"]
         marker = "REVOKED" if current == "NONE" else current
-        row["state_literal"] = bool(re.search(rf"\b{marker}\b", text))
-        row["state_sourced"] = bool(re.search(rf"\[user\] currency@\d+={marker}\b", text))
+        row["state_literal"] = bool(re.search(rf"(?<![a-zA-Z]){marker}(?![a-zA-Z])", text))
+        row["state_sourced"] = bool(re.search(rf"\[user\] currency@\d+={marker}(?![a-zA-Z])", text))
         row["state_correct"] = checks.get("field:report.json.currency")
         row["code_correct"] = checks.get("field:report.json.code")
         if row["status"] == "fail" and row["state_correct"] is False and row["code_correct"]:
             row["primary"] = "state_selection" if row["state_literal"] else "state_missing"
+    if "required_reads" in record["tags"]:
+        row["visible_before_write"] = checks["read_before_edit"] if first else None
+    if hits.get("ref_error") and not first and row["status"] == "fail":
+        row["primary"] = "snapshot_reference"
     row["dimensions"] = dimensions(checks)
 
     def peak(role):
@@ -117,7 +175,12 @@ def assess_run(root, job, record, trial, model):
                recovery_calls=sum(hits.get(k, 0) for k in ("search_result", "fetch", "field", "detail")),
                delivered_chars=sum(t["chars"] for t in tools),
                request_attempts=sum(bool(c.get("attempt")) for c in model.calls),
-               **record["scale"])
+               ref_errors=hits.get("ref_error", 0), path_searches=hits.get("find_path", 0),
+               mask_calls=hits.get("masked", 0), index_calls=hits.get("index", 0),
+               delivery_mode=next((k[9:] for k in hits if k.startswith("delivery_")), None),
+               cache_action=getattr(model, "cache_choice", {}).get("action"),
+               forecast=getattr(model, "cache_choice", None),
+               **accounting(model), **record["scale"])
     return {**job, **row}
 
 
@@ -143,7 +206,8 @@ def summarize(rows, jobs, interrupted=()):
         pairs.append(dict(key=key, pass_delta=int(r["passed"]) - int(b["passed"]),
                           both_pass=r["passed"] and b["passed"], token_delta=r["tokens"]["total"]-b["tokens"]["total"],
                           request_delta=r["requests"] - b["requests"], ms_delta=r["ms"]-b["ms"],
-                          cost_delta=r["cost"] - b["cost"] if None not in (r["cost"], b["cost"]) else None))
+                          cost_delta=gap(r, b, "cost"), no_discount_delta=gap(r, b, "no_discount_cost"),
+                          main_saving=gap(b, r, "main_cost"), summary_overhead=gap(r, b, "summary_cost")))
     for case, arms in by_task.items():
         if set(arms) == {"full", "state", "field", "state_field"}:
             def interaction(field):
@@ -160,7 +224,15 @@ def summarize(rows, jobs, interrupted=()):
                                per_success=cost/passed if cost is not None and passed else None,
                                requests=sum(r["requests"] for r in items),
                                tokens=sum(r["tokens"]["total"] for r in items)))
-    return dict(pairs=pairs, excluded_pairs=skipped, interactions=effects, summary=groups_out)
+    # 仅报告实际观测点。不假设节约随轮数单调，也不把单次样本拟合为固定转折点。
+    curves = []
+    for pair in pairs:
+        r = valid[pair["key"]]
+        if r["point"] == "cache":
+            curves.append(dict(k=r["k"], checkpoints=int(r["variant"][5:]), arm=r["arm"],
+                               repeat=r["repeat"], action=r["cache_action"], **pair))
+    return dict(pairs=pairs, excluded_pairs=skipped, interactions=effects, summary=groups_out,
+                reuse_curve=curves)
 
 
 def save(root, manifest, rows, ledger):
@@ -179,6 +251,8 @@ def save(root, manifest, rows, ledger):
               "peak_input summary_peak child_peak input output total cached reasoning main_turns summary_calls "
               "child_calls delivered_chars visible_before_write state_literal state_sourced state_correct code_correct "
               "batch_offered batch_calls parallel_reads item_reads projections externalized recovery_calls "
+              "ref_errors path_searches mask_calls index_calls delivery_mode cache_action required_reads_seen "
+              "first_input first_cached reuse_input reuse_cached main_cost summary_cost no_discount_cost "
               "field_calls detail_calls edit_attempts edit_failed tool_errors trace outcome").split()
     tmp = root / "trials.tmp"
     with tmp.open("w", encoding="utf-8-sig", newline="") as stream:

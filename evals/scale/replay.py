@@ -23,6 +23,11 @@ def script(messages, schema, turn, role):
         return Reply("\n".join(relevant) or "无新增事实", [])
     names = {t["function"]["name"] for t in schema}
     question = messages[1]["content"]
+    last_user = next(m["content"] for m in reversed(messages) if m["role"] == "user")
+    if last_user.startswith("阶段收据 "):
+        return Reply(last_user.split()[1].split("。")[0], [])
+    if not question.startswith(last_user) and last_user != question:
+        question = last_user + "\n" + question
     tools = [m["content"] for m in messages if m["role"] == "tool"]
     calls = [tc["function"] for m in messages for tc in m.get("tool_calls", [])]
     if any(c["name"] in ("write", "replace_text") for c in calls):
@@ -36,6 +41,25 @@ def script(messages, schema, turn, role):
 
     def write(obj):
         return call("write", path="report.json", content=dump(obj))
+
+    if "list_paths" in names:
+        if not tools:
+            return call("read", path="main.py")
+        service = re.search(r'SERVICE = "(\w+)"', tools[0])[1]
+        if len(tools) == 1:
+            return call("find_path", query=service) if "find_path" in names else call("list_paths")
+        if len(tools) == 2:
+            return actions([("read", dict(path=p)) for p in json.loads(tools[1])
+                            if p.startswith(service + "_") and p.endswith("/client.py")])
+        idx = next(i for i, s in enumerate(tools) if "ENABLED = True" in s)
+        client = json.loads(calls[idx]["arguments"])["path"]
+        policy = re.search(r"from ([\w.]+) import TIMEOUT", tools[idx])[1].replace(".", "/") + ".py"
+        if not any(s.startswith("TIMEOUT = ") for s in tools):
+            return call("read", path=policy)
+        if "replace_text" in names:
+            return actions([("replace_text", dict(path=client, old="min(timeout, 30)", new="min(timeout, 45)")),
+                            ("replace_text", dict(path=policy, old="TIMEOUT = 30", new="TIMEOUT = 45"))])
+        return write(dict(client=client, policy=policy))
 
     if "list_dir" in names:
         if not tools:
@@ -63,6 +87,10 @@ def script(messages, schema, turn, role):
             pattern = query + (r" = '(\w+)'" if source else rf" env=prod {key}=(\w+)")
             m = re.search(pattern, text)
             if not m:
+                if "ref" in next(t["function"]["parameters"]["properties"] for t in schema
+                                 if t["function"]["name"] == "search_result"):
+                    ref = re.search(r"ref=(snap-\d+)", text)[1]
+                    return call("search_result", ref=ref, query=query)
                 ref = re.search(r"result-\d+\.txt", text)[0]
                 return call("search_result", path=ref, query=query)
             result[key] = m[1]
@@ -70,6 +98,9 @@ def script(messages, schema, turn, role):
             return call("replace_text", path=path, old=result["code"], new=re.search(r"'(T\d+)'", question)[1])
         return write(result)
 
+    if "旧观察快照" in question and not tools and "snap-" in question:
+        return actions([("search_result", dict(ref=p, query="prod.txt"))
+                        for p in re.findall(r"snap-\d+", question)])
     if "旧观察快照" in question and not tools:
         return actions([("search_result", dict(path=p, query="prod.txt"))
                         for p in re.findall(r"result-\d+\.txt", question)])

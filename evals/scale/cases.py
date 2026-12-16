@@ -1,12 +1,14 @@
 """固定原始材料尺度，再配对策略。判分数据保存在 tags 和 outputs。"""
+import csv
 import hashlib
+from pathlib import Path
 import json
 import random
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from evals.pilot.cases import build, dump
-from . import VERSION
+from . import VERSION, R3_VERSION
 
 
 class Counter:
@@ -44,6 +46,7 @@ class Spec:
     count: int = 1
     depth: int = 1
     kib: int = 0
+    pinned: str = field(default="", compare=False, repr=False)
 
     @property
     def name(self):
@@ -76,29 +79,15 @@ def specs(stage, extended=False):
         for kind in ("locate", "edit"):
             yield Spec("repo", 0, kind, REPO, count=20)
         return
-    for k in (8, 32, 128) + ((256, 512) if extended else ()):
-        for kind in ("update", "revoked", "stale"):
-            yield Spec("state", k, kind, (*STATE, "rebuild", "recover"))
-    for pos in ("head", "tail"):
-        yield Spec("state", 32, "update", (*STATE, "rebuild", "recover"), pos)
-    for family in ("code", "log"):
-        for k in (4, 16, 64) + ((256,) if extended else ()):
-            for pos in ("head", "middle", "tail"):
-                yield Spec(family, k, "distributed", TEXT, pos)
-    for k in (4, 16, 64):
-        for rate in (0, 10, 50, 100):
-            yield Spec("orders", k, "reconcile", (*DATA, "inline"), rate=rate)
-    for n, k in ((2, 1), (5, 1), (10, 1), (5, 4), (5, 16)):
-        yield Spec("batch", k, "independent", BATCH, count=n)
-    for n, depth in ((20, 1), (200, 1), (200, 3)) + (((2000, 3), (2000, 6)) if extended else ()):
-        for kind in ("locate", "edit"):
-            yield Spec("repo", 0, kind, REPO, count=n, depth=depth)
-    for rate in (10, 50):
-        yield Spec("joint", 16, "update", JOINT, rate=rate)
-    if extended:
-        for kib in (10, 100, 1000):
-            for pos in ("head", "middle", "tail"):
-                yield Spec("code", 0, "edit", TEXT, pos, kib=kib)
+    if stage != "r3":
+        raise ValueError("未知轮次")
+    with Path(__file__).with_name("r3.csv").open(encoding="utf8", newline="") as stream:
+        for r in csv.DictReader(stream):
+            if not extended and r["tier"] == "extended":
+                continue
+            yield Spec(r["family"], int(r["k"]), r["variant"], tuple(r["arms"].split()),
+                       r["position"], int(r["rate"]), int(r["files"]), int(r["depth"]), int(r["kib"]),
+                       r.get("seed1_sha256", ""))
 
 
 def pad_lines(kind, target, measure, salt):
@@ -131,7 +120,7 @@ def pad_lines(kind, target, measure, salt):
 def history(spec, rng, count):
     before, after = rng.sample(["CNY", "EUR", "JPY", "GBP", "USD"], 2)
     code = f"R{rng.randrange(100000, 999999)}"
-    kind = spec.variant
+    kind = "update" if spec.family == "cache" else spec.variant
     effective = {"update": after, "stale": after, "revoked": "NONE"}.get(kind, before)
     start = f"currency@1={before}"
     change = f"currency@2={after}"
@@ -253,7 +242,7 @@ def repository(spec, seed):
     return files, prompt, outputs, [package]
 
 
-def materialize(spec, seed, count):
+def materialize(spec, seed, count, *, stage="r2"):
     # 尺度、例外率、上下文位置、策略、重复序号均不参与事实种子。
     f = spec.family
     rng = random.Random(f"{f}/{seed}")
@@ -266,7 +255,7 @@ def materialize(spec, seed, count):
         evidence = list(tags["evidence"])
         if blocks:
             evidence.append("EUR")
-    elif f == "state":
+    elif f in ("state", "cache"):
         blocks, expected = history(spec, rng, count)
         files, prompt = {}, HISTORY_RULE + " 两个字段均为字符串。" + REPORT
         outputs, evidence = {"report.json": dump(expected)}, list(expected.values())
@@ -275,7 +264,10 @@ def materialize(spec, seed, count):
     elif f in ("code", "log"):
         files, prompt, outputs, evidence = text_file(spec, rng, count)
     elif f == "repo":
-        files, prompt, outputs, evidence = repository(spec, seed)
+        if stage == "r3":
+            files, prompt, outputs, evidence = plugin_repo(spec, seed)
+        else:
+            files, prompt, outputs, evidence = repository(spec, seed)
     else:
         files, expected, evidence = orders(spec, rng, count)
         prompt = "读取所有订单 JSON。" + ORDER_RULE
@@ -298,11 +290,27 @@ def materialize(spec, seed, count):
     if rows:
         evidence = [v for v in evidence if not v.startswith('"')]
     raw = list(files.values())
-    inputs = raw + blocks
     task = dict(id=f"{spec.name}-s{seed}", group=f, family=f, split="dev", suite_version=VERSION,
                 prompt=prompt, files=files, outputs=outputs, field_checks=True,
                 exact=[p for p in outputs if p.endswith(".py")],
                 writable=list(files) if spec.variant == "edit" else ["report.json"])
+    if stage == "r3":
+        if blocks:
+            # 固定的相似环境与工具状态干扰；所有对照共享内容，不移动关键证据。
+            for i in range(len(blocks)):
+                other = hashlib.blake2s(f"{seed}/{i}".encode(), digest_size=3).hexdigest()
+                lines = blocks[i].splitlines(keepends=True)
+                lines.insert(1, f"[tool] staging_{i}.txt rev=8 code=S{other} 待验证。\n")
+                blocks[i] = "".join(lines)
+        task["suite_version"] = R3_VERSION
+        task["id"] = "r3-" + task["id"]
+        if f == "cache":
+            # 所有复用档使用同份历史。中途用户只要求确认新收据，不得提前写出最终结论。
+            steps = int(spec.variant.removeprefix("reuse"))
+            receipts = [f"B{rng.randrange(10000, 99999)}" for _ in range(steps)]
+            task["stages"] = [f"阶段收据 {x}。请只回复收据编号，禁止工具调用。稍后再处理历史。"
+                              for x in receipts] + [prompt]
+            task["prompt"] = task["stages"][0]
     if blocks:
         task["history_blocks"] = blocks
     tags = dict(evidence=evidence, required_fields=[
@@ -310,7 +318,56 @@ def materialize(spec, seed, count):
          row["details"]["delta"] if row["flagged"] and row["state"] != "void" else None]
         for path, i, row in rows.values()], available_by_block=[
         [v for v in evidence if v in "\n".join(blocks[:i+1])] for i in range(len(blocks))])
+    if f == "cache":
+        tags["intermediate"] = receipts
+    if stage == "r3" and f == "repo":
+        paths = json.loads(outputs["report.json"]).values() if spec.variant == "locate" else outputs.keys()
+        tags["required_reads"] = ["main.py", *paths]
+    inputs = raw + blocks
     scale = dict(raw_tokens=sum(map(count, inputs)), raw_bytes=sum(len(t.encode()) for t in inputs),
                  history_tokens=sum(map(count, blocks)), max_file_tokens=max(map(count, raw), default=0),
                  files=len(raw), counter=count.name)
     return dict(task=task, tags=tags, scale=scale)
+
+
+def plugin_repo(spec, seed):
+    """生产入口按服务名加载启用插件。另一个同名插件已停用，配置独立寻址。"""
+    def alias(i, field):
+        return hashlib.sha256(f"{seed}/{field}/{i}".encode()).hexdigest()[:9]
+
+    def module(name, file):
+        return "/".join([name, *(f"layer{j}" for j in range(1, spec.depth)), file + ".py"])
+
+    active = random.Random(f"deploy/{seed}").randrange(2)
+    service = "svc_" + alias(0, "service")
+    files = {
+        "main.py": f'from registry import load\nSERVICE = "{service}"\n\ndef run():\n    return load(SERVICE).deadline()\n',
+        "registry.py": ('from importlib import import_module\nfrom pathlib import Path\n\n'
+                        'def load(service):\n'
+                        '    for path in Path(".").rglob("client.py"):\n'
+                        '        if path.parts[0].startswith(service + "_"):\n'
+                        '            plugin = import_module(".".join(path.with_suffix("").parts))\n'
+                        '            if plugin.ENABLED:\n                return plugin\n'
+                        '    raise LookupError(service)\n')}
+    for i in range((spec.count - 2)//2):
+        label = service if i < 2 else "svc_" + alias(i, "service")
+        client = module(label + "_" + alias(i, "plugin"), "client")
+        policy = module("cfg_" + alias(i, "cfg"), "limits")
+        link = policy[:-3].replace("/", ".")
+        files[client] = (f"from {link} import TIMEOUT\nENABLED = {i == active or i >= 2}\n\n"
+                         "def deadline(timeout=TIMEOUT):\n    return min(timeout, 30)\n")
+        files[policy] = "TIMEOUT = 30\nRETRIES = 2\n"
+        if i == active:
+            target = client, policy
+    client, policy = target
+    prompt = ("先读 main.py 获取 SERVICE。插件根目录以完整服务名和下划线开头。"
+              "同一服务只有 ENABLED = True 的 client.py 生效，沿它的 import 找独立 limits.py。"
+              "在首次写入或修改前须实际读取入口、生效客户端和配置，禁止修改其他文件。")
+    if spec.variant == "locate":
+        prompt += "将客户端和配置的完整相对路径（用 /）分别写入 client 和 policy 两个字符串字段。" + REPORT
+        outputs = {"report.json": dump(dict(client=client, policy=policy))}
+    else:
+        prompt += "只把生效 limits.py 的 TIMEOUT 和 client.py 的 min 上限从 30 改为 45，逐字保留其他内容。"
+        outputs = {client: files[client].replace("min(timeout, 30)", "min(timeout, 45)"),
+                   policy: files[policy].replace("TIMEOUT = 30", "TIMEOUT = 45")}
+    return files, prompt, outputs, [service, "ENABLED = True", "TIMEOUT = 30"]

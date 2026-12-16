@@ -84,6 +84,9 @@ class ScalePilot(Pilot):
             # 旧模拟历史没有角色元数据。仅识别原题声明的约束句，不给普通工具启用此规则。
             blocks = [re.sub(r"(?:当前)?约束 currency=([A-Z]+)", rf"\n[user] currency@{i+1}=\1\n", b)
                       for i, b in enumerate(blocks)]
+        return self.summarize_observations(blocks)
+
+    def summarize_observations(self, blocks):
         state, data = split_state(blocks)
         self._meta(event="state_snapshot", entries=len(state.splitlines()), chars=len(state))
         if self.arm == "recover":
@@ -100,22 +103,7 @@ class ScalePilot(Pilot):
     def render(self, path):
         raw = self.files[path]
         if self.arm in ("project", "field", "state_field", "inline"):
-            try:
-                text, rows = project(raw)
-                if not rows:
-                    raise ValueError
-                if self.arm == "inline":
-                    items = json.loads(text)
-                    for r in items:
-                        if r["flagged"]:
-                            r["details"] = {"delta": rows[r["row"]]["details"]["delta"]}
-                    text = dump(items)
-                self.details[path] = rows
-                self.hits["projection"] += 1
-                return text
-            except (KeyError, TypeError, ValueError):
-                self.hits["raw_fallback"] += 1
-                return raw
+            return self.project_result(path, raw, inline=self.arm == "inline")
         if self.point != "repo" and self.arm in ("preview", "indexed") and len(raw) > PAGE:
             self.hits["externalized"] += 1
             if self.arm == "indexed":
@@ -128,6 +116,24 @@ class ScalePilot(Pilot):
             self.result_events.append(delivery.metrics)
             return delivery.text
         return raw
+
+    def project_result(self, path, raw, *, inline):
+        try:
+            text, rows = project(raw)
+            if not rows:
+                raise ValueError
+            if inline:
+                items = json.loads(text)
+                for r in items:
+                    if r["flagged"]:
+                        r["details"] = {"delta": rows[r["row"]]["details"]["delta"]}
+                text = dump(items)
+            self.details[path] = rows
+            self.hits["projection"] += 1
+            return text
+        except (KeyError, TypeError, ValueError):
+            self.hits["raw_fallback"] += 1
+            return raw
 
     def custom(self, key, args, call_id):
         path = args.get("path", "")

@@ -2,6 +2,7 @@
 import json
 import math
 import time
+import secrets
 from collections import defaultdict
 from dataclasses import asdict
 from decimal import Decimal, ROUND_CEILING
@@ -129,6 +130,11 @@ class ScaleClient(Client):
                                    schema_sha=fingerprint(schema), system_sha=fingerprint(messages[0]),
                                    response=asdict(reply), cost=None, returned=None))
             return reply
+        # R3 每试次使用独立的稳定批号，减少相邻合成题的前缀串用。试次内不轮换。
+        if hasattr(self, "counter"):
+            if not hasattr(self, "prefix_id"):
+                self.prefix_id = secrets.token_hex(12)
+            messages = [dict(messages[0], content=f"会话 {self.prefix_id}\n" + messages[0]["content"]), *messages[1:]]
         # messages 包含历史、引用与工具回执。额外留模板和后续回执空间。
         request = dump([messages, schema])
         ledger = self.quota

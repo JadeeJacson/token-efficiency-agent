@@ -5,7 +5,7 @@ import random
 import sys
 import time
 from collections import Counter as Tally
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 
 from agent.config import get_profile, load_config
@@ -14,11 +14,12 @@ from evals.pilot.__main__ import pack
 from evals.pilot.measure import read
 from evals.pilot.runtime import options
 from evals.provenance import ROOT, environment, fingerprint, revision, sources
-from . import VERSION
+from . import VERSION, R3_VERSION
 from .budget import Ledger, ScaleClient
 from .cases import Counter, materialize, specs
 from .report import assess_run, save
 from .runtime import ScalePilot
+from .r3 import R3Pilot
 
 
 def parser():
@@ -27,7 +28,8 @@ def parser():
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--offline", action="store_true")
     mode.add_argument("--live", action="store_true")
-    p.add_argument("--groups", nargs="+", choices="state code log orders batch repo regression joint".split())
+    mode.add_argument("--export", action="store_true", help="仅生成题面、初始材料、参考解与运行清单")
+    p.add_argument("--groups", nargs="+", choices="state cache code log orders batch repo regression joint".split())
     p.add_argument("--extended", action="store_true", help="R3 仅增量扩展档")
     subset = p.add_mutually_exclusive_group()
     subset.add_argument("--after-quick", action="store_true", help="跳过同一筛选下每组首个输入")
@@ -42,7 +44,7 @@ def parser():
     p.add_argument("--resume", action="store_true")
     p.add_argument("--config", type=Path, default=Path("config.toml"))
     p.add_argument("--profile", default="flash38")
-    p.add_argument("--max-tokens", type=int, default=2048, help="单次最大输出")
+    p.add_argument("--max-tokens", type=int, help="单次最大输出，R2 默认 2048，R3 默认 8192")
     p.add_argument("--headroom", type=int, default=2048, help="预留下一轮回执")
     p.add_argument("--window", type=int, help="服务实际强制执行的总 Token 窗口上界")
     p.add_argument("--max-requests", type=int)
@@ -55,6 +57,8 @@ def parser():
 
 
 def plan(args):
+    if args.max_tokens is None:
+        args.max_tokens = 8192 if args.round == "r3" else 2048
     if min(args.repeat, args.max_tokens, args.stop_errors) < 1 or args.repeat > 100 or args.headroom < 0:
         raise ValueError("检查生成上限、预留、重复数（1–100）和错误阈值")
     if args.extended and args.round != "r3":
@@ -73,20 +77,25 @@ def plan(args):
         seen.add(spec.family)
         if (args.quick and not first) or (args.after_quick and first):
             continue
-        item = materialize(spec, args.seed, count)
+        item = materialize(spec, args.seed, count, stage=args.round)
         task_id = item["task"]["id"]
+        if task_id in tasks or len(spec.arms) != len(set(spec.arms)) or spec.arms[0] != "full":
+            raise ValueError("重复任务或策略组异常 " + task_id)
+        if args.round == "r3" and args.seed == 1 and not args.tokenizer and fingerprint(item) != spec.pinned:
+            raise ValueError("默认评测材料与 r3.csv 指纹不符 " + task_id)
         tasks[task_id] = item
         axes = asdict(spec)
+        axes.pop("pinned")
         arms = list(axes.pop("arms"))
         point = axes.pop("family")
         random.Random(f"{args.order_seed}/{task_id}").shuffle(arms)
         for repeat in range(1, args.repeat+1):
             for arm in arms:
                 aux = len(item["task"].get("history_blocks", [])) if arm in (
-                    "state", "state_field", "rebuild", "incremental") else 0
+                    "state", "state_field", "cache_aware", "incremental") else 0
                 jobs.append(dict(key=f"{task_id}/{repeat}/{arm}", task_id=task_id, repeat=repeat, arm=arm,
                                  point=point, case=i, kind="live" if args.live else "script",
-                                 bound=options(point, arm).turns + aux, **axes))
+                                 bound=options(point, arm).turns + aux + len(item["task"].get("stages", [])[:-1]), **axes))
             arms = arms[1:] + arms[:1]
     if not jobs:
         raise ValueError("没有选中题目，请检查组别与档位")
@@ -110,12 +119,14 @@ def validate_limits(a):
 def main(a):
     if a.resume and not a.out:
         raise ValueError("--resume 需指定 --out")
-    limits = validate_limits(a) if a.live else {}
+    if a.export and a.resume:
+        raise ValueError("题库导出需使用新目录")
     jobs, tasks = plan(a)
+    limits = validate_limits(a) if a.live else {}
     bound = sum(j["bound"] for j in jobs)
     print(f"{a.round} {len(tasks)} 个输入，{len(jobs)} 次试验，请求上界 {bound}，输出上限 {a.max_tokens}")
     print(dict(Tally(j["point"] for j in jobs)), "原始材料计数", next(iter(tasks.values()))["scale"]["counter"])
-    if not (a.live or a.offline):
+    if not (a.live or a.offline or a.export):
         print("仅预览。--offline 无需密钥，--live 需指定窗口和累计预算。")
         return 0
     profiles, description = {}, {}
@@ -125,8 +136,9 @@ def main(a):
         description = dict(name=p.name, model=p.model, prices=p.prices, effort=p.reasoning_effort,
                            thinking=p.enable_thinking, endpoint_sha=fingerprint(p.base_url))
     code = sources(*[path.relative_to(ROOT).as_posix() for d in ("agent", "lab", "evals")
-                     for path in sorted((ROOT / d).rglob("*.py"))], "evals/pilot/catalog.json")
-    manifest = dict(version=VERSION, stage=a.round, mode="live" if a.live else "offline",
+                     for path in sorted((ROOT / d).rglob("*.py"))], "evals/pilot/catalog.json", "evals/scale/r3.csv")
+    version = R3_VERSION if a.round == "r3" else VERSION
+    manifest = dict(version=version, stage=a.round, mode="live" if a.live else "export" if a.export else "offline",
                     seed=a.seed, order_seed=a.order_seed, implementation=code, suite_sha=fingerprint(tasks),
                     profile=description, jobs=jobs, max_tokens=a.max_tokens, window=a.window, headroom=a.headroom)
     root = a.out or Path("eval-runs/local") / time.strftime(f"scale-{a.round}-%Y%m%d-%H%M%S")
@@ -139,6 +151,8 @@ def main(a):
         atomic(root / "manifest.json", dict(manifest, environment=environment(), revision=revision()))
         atomic(root / "tasks.json", tasks)
     print(root, flush=True)
+    if a.export:
+        return 0
     # 独占同一输出目录，防止两个启动器分别消耗同一笔预算。
     lock = root / ".running"
     lock.touch(exist_ok=False)
@@ -165,13 +179,19 @@ def execute(a, root, profiles, manifest, tasks, limits):
             rows.append(row)
         else:
             pending.append((job, path))
+    counter = Counter(a.tokenizer)
     errors = 0
     try:
         for j, path in pending:
             record = tasks[j["task_id"]]
             model = ScaleClient(j, profiles, ledger, root, a.max_tokens)
-            trial = run_trial(model, record["task"], j["repeat"], root,
-                              cfg=options(j["point"], j["arm"]), factory=ScalePilot)
+            cfg = options(j["point"], j["arm"])
+            if a.round == "r3":
+                model.counter = counter
+                if j["point"] == "cache":
+                    cfg = replace(cfg, turns=cfg.turns + len(record["task"]["stages"]) - 1)
+            trial = run_trial(model, record["task"], j["repeat"], root, cfg=cfg,
+                              factory=R3Pilot if a.round == "r3" else ScalePilot)
             if ledger and ledger.stop:
                 print("已暂停", ledger.stop, "已发送的部分保留在 ledger 和 requests.jsonl。")
                 break
