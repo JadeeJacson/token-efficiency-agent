@@ -1,0 +1,4 @@
+{
+  "log": {"mode": "preview", "limit": 3072},
+  "code": {"mode": "indexed", "limit": 3072}
+}
