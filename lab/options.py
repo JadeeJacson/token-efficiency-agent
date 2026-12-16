@@ -10,6 +10,9 @@ class Options:
     truncate: str = "both"
     limit: int = 1600
     head_percent: int = 50
+    # 单个 trial 累计交付给模型的工具文本字符上限；0 表示不启用（历史实验口径）。
+    # M05 正式组固定为 9000，见 docs/m05-evaluation-v1.md。
+    delivery_cap: int = 0
     namespace: str = "flat"
     loading: str = "eager"
     discovery: str = "keyword"
@@ -34,7 +37,8 @@ class Options:
     attempts: int = 2
 
 
-CHOICES = dict(description="full brief", edit="rewrite patch", result="inline file preview_ref preview_ref_search",
+CHOICES = dict(description="full brief", edit="rewrite patch",
+               result="inline file preview_ref preview_ref_search preview_ref_search_only preview_ref_hybrid",
                truncate="none head tail both", namespace="flat scoped", loading="eager defer",
                discovery="keyword vector", retrieval="none grep vector window", layout="prefix suffix",
                compression="none drop extract linked clear summary summary_ref summary_provenance", trigger="threshold rewrite", memory="none session persistent relevant latest",
@@ -42,7 +46,8 @@ CHOICES = dict(description="full brief", edit="rewrite patch", result="inline fi
                plan="off prompt external", worker="off reader", permission="workspace declared",
                interrupt="continue stop", recovery="observe retry", repeat="off warn stop stalled")
 LIMITS = {"memory_k": (1, 100), "turns": (1, 64), "attempts": (1, 5), "budget": (64, 500000), "limit": (64, 50000),
-          "head_percent": (0, 100), "keep_recent": (0, 64), "summary_limit": (256, 20000)}
+          "head_percent": (0, 100), "keep_recent": (0, 64), "summary_limit": (256, 20000),
+          "delivery_cap": (0, 500000)}
 
 BASE = Options()
 TOOLS = replace(BASE, edit="patch", retrieval="grep")

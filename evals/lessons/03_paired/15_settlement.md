@@ -2,7 +2,7 @@
 
 检查最新合约与跨行条款对结算结果的影响。
 
-[查看源题](../../../lab/paired.py) · [查看判分](../../../lab/cases.py)
+[查看源题](../../../lab/paired.py) · [查看判分](../../tasks.py)
 
 ```powershell
 python -m evals.lessons

@@ -4,7 +4,7 @@
 
 对照预览引用和可搜索引用两组，检查 search_calls、search_hits 与实际取回内容。
 
-[生成器](../../../lab/v2.py) · [判分](../../../lab/cases.py) · [策略](../../../lab/policies.py)
+[生成器](../../suites/v2_1_dev.py) · [判分](../../tasks.py) · [策略](../../../lab/policies.py)
 
 ```powershell
 python -m evals.lessons

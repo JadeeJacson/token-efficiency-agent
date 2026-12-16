@@ -15,9 +15,12 @@ tools.py —— 工具定义：agent 的「手和脚」
 """
 
 import subprocess  # 标准库：执行外部命令（bash）
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
+
+from .delivery import ResultPolicy, ResultStore, ToolResult
+from .metrics import delivery_sizes
 
 # 单条工具输出的最大字符数。超过就「砍中间、留头尾」。
 # 为什么必须有这个：模型上下文窗口有限，一条 100KB 的命令输出
@@ -40,12 +43,31 @@ class ToolContext:
     confirm: Callable[[str], bool]         # 问用户 y/n 的函数，由 CLI 注入
     timeout: int = 60                      # bash 命令超时秒数
 
+    output_chars: int = MAX_OUTPUT_CHARS
+    delivery: dict | None = field(default=None, init=False, repr=False)
+    read_policy: ResultPolicy | None = field(default=None, repr=False)
+    result_store: ResultStore | None = field(default=None, repr=False)
+    recovery: dict | None = field(default=None, init=False, repr=False)
+
     # ---- 高级特性讲解：Callable[[str], bool] ------------------------------
     # 类型注解里的 Callable 描述「一个函数长什么样」：
     # Callable[[参数类型们], 返回类型]。
     # Callable[[str], bool] = 接收一个字符串、返回布尔值的函数。
     # 这里 confirm 字段存的不是调用结果，而是【函数本身】——
     # Python 里函数是「一等公民」，可以像变量一样赋值、传参。
+
+    def __post_init__(self):
+        if type(self.output_chars) is not int or self.output_chars < 1:
+            raise ValueError("output_chars 需要正整数")
+
+    def deliver(self, text: str, *, exit_code=None) -> str:
+        """只记录本次调用的大小和原生执行信号。保持工具字符串返回协议。"""
+        result = truncate(text, self.output_chars)
+        retained = min(len(text), self.output_chars)
+        self.delivery = dict(mode="inline", limit=self.output_chars, exit_code=exit_code,
+                             status="ok" if exit_code in (None, 0) else "error",
+                             **delivery_sizes(len(text), retained, len(result)))
+        return result
 
 
 # ---- 截断函数：所有工具输出共用 -----------------------------------------
@@ -173,7 +195,7 @@ class BashTool(Tool):
         if stderr:
             parts.append(f"[stderr]\n{stderr}")
         parts.append(f"[exit code: {result.returncode}]")
-        return truncate("\n".join(parts))
+        return ctx.deliver("\n".join(parts), exit_code=result.returncode)
 
 
 # ---- 工具二：read（读文本文件）-------------------------------------------
@@ -234,7 +256,43 @@ class ReadTool(Tool):
         total = len(lines)
         end = offset - 1 + len(selected)
         footer = f"\n[显示第 {offset}-{end} 行 / 共 {total} 行]"
-        return truncate(numbered + footer)
+        raw = numbered + footer
+        if ctx.read_policy is None:
+            visible = ctx.deliver(raw)
+            # 极小的默认预算可能只留下行号或页脚。
+            head = len(raw) if len(raw) <= ctx.output_chars else ctx.output_chars * 2 // 3
+            ctx.delivery["read_data"] = bool(selected and head > len(str(offset)) + 1)
+        else:
+            # 在默认截断之前交付。引用只指向本次 read 的页，不扩大读取范围。
+            if ctx.result_store is None:
+                return "Error: 当前任务没有暂存环境"
+            delivered = ctx.read_policy.deliver(ToolResult(raw, args["path"]), ctx.result_store)
+            ctx.delivery = delivered.metrics
+            visible = delivered.text
+            if ctx.delivery["ref"]:
+                ctx.result_store.note_read(ctx.delivery["ref"], len(numbered))
+            ctx.delivery["read_data"] = bool(selected and ctx.delivery["retained_chars"])
+        return visible
+
+
+class FetchTool(Tool):
+    """只读当前 run 的内存快照，绝不打开 path 对应的磁盘文件。"""
+    name = "fetch"
+    description = "从本次任务的 read 预览引用分页取回原结果。path 填引用，offset 为从 0 起的字符位置。"
+    params = {"type": "object", "required": ["path"], "additionalProperties": False,
+              "properties": {"path": {"type": "string"}, "offset": {"type": "integer", "minimum": 0}}}
+
+    def run(self, args, ctx):
+        ref, offset = args.get("path"), args.get("offset", 0)
+        if (not isinstance(ref, str) or type(offset) is not int or offset < 0
+                or args.keys() - {"path", "offset"}):
+            return "Error: fetch 需要引用和非负整数 offset"
+        if ctx.result_store is None:
+            return "Error: 当前任务没有暂存结果"
+        text, info = ctx.result_store.fetch(ref, offset, ctx.output_chars)
+        ctx.recovery = dict(info, tool=self.name, ref=ref, char_limit=ctx.output_chars,
+                            **ctx.result_store.read_observation(ref, info))
+        return text
 
 
 # ---- 工具三：write（写文件）----------------------------------------------

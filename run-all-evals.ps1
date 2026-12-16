@@ -1,10 +1,11 @@
 ﻿# run-all-evals.ps1 —— 在已设好 QWEN_API_KEY 的终端里一次跑完全部评测
 #
+# 默认仅在本地检查或预览。显式传 -Live 才会请求模型，可能计费。
 # 用法（在仓库根目录，或任意目录直接调用）：
-#   .\run-all-evals.ps1                    # 全量：免费自检 + 真实模型
+#   .\run-all-evals.ps1 -Live                    # 全量：免费自检 + 真实模型
 #   .\run-all-evals.ps1 -FreeOnly          # 只跑不花钱的部分
-#   .\run-all-evals.ps1 -Minutes 120 -Workers 4
-#   .\run-all-evals.ps1 -OnlyEval          # 只跑 evals.run 的 40 题
+#   .\run-all-evals.ps1 -Live -Minutes 120 -Workers 4
+#   .\run-all-evals.ps1 -Live -OnlyEval          # 只跑 evals.run 的 40 题
 #
 # 关键点：
 # - 不会清除你已设置的环境变量；若未设置才会提示输入。
@@ -21,10 +22,14 @@ param(
     [int]$MaxTurns      = 8,
     [int]$ResumeTries   = 3,
     [string]$Tag        = (Get-Date -Format 'yyyyMMdd-HHmmss'),
+    [switch]$Live,
     [switch]$FreeOnly,
     [switch]$OnlyEval,
     [switch]$SkipPublic
 )
+
+if ($Live -and $FreeOnly) { throw '-Live 与 -FreeOnly 不能混用' }
+if (-not $Live) { $FreeOnly = $true }
 
 $ErrorActionPreference = 'Continue'
 Set-Location $PSScriptRoot
@@ -91,6 +96,11 @@ if (-not $FreeOnly) {
 # ---- 1. 免费自检 ----------------------------------------------------------
 
 Invoke-Py @('-m', 'pytest', '-q', '--basetemp=.pytest-tmp') '开发测试（不花钱）'
+if ($script:LastCode -ne 0) { exit $script:LastCode }
+if ($FreeOnly) {
+    Write-Host '离线回归完成。需要单独冒烟时运行 python -m evals.run --offline。'
+    exit 0
+}
 Invoke-Py @('-m', 'evals.run', '--offline') '固定脚本冒烟自检（不花钱）'
 Invoke-Py @('-m', 'lab.meta') '判分器元评测（不花钱）'
 
@@ -102,14 +112,9 @@ if (-not $SkipPublic) {
     }
 }
 
-if ($FreeOnly) {
-    Write-Host "`n-FreeOnly：已跳过所有调用模型的评测。" -ForegroundColor Green
-    exit 0
-}
-
 # ---- 2. evals.run 40 题 ---------------------------------------------------
 
-$allDir = "eval-runs/all-$Tag"
+$allDir = "eval-runs/v1-live-all-$Tag"
 Invoke-Py @('-m', 'evals.run', '--profile', $Profile, '--suite', 'all',
             '--max-turns', "$MaxTurns", '--max-tokens', "$MaxTokens", '--out', $allDir) `
           "evals.run 全 40 题 -> $allDir"
@@ -122,8 +127,8 @@ if ($OnlyEval) {
 
 # ---- 3. lab 六阶段预设 ----------------------------------------------------
 
-$stagesDir = "eval-runs/stages-$Tag"
-Invoke-LabRun @('-m', 'lab.run', '--profile', $Profile,
+$stagesDir = "eval-runs/probes-live-stages-$Tag"
+Invoke-LabRun @('-m', 'evals.run', 'matrix', '--profile', $Profile,
                 '--preset', 'base', 'tools', 'context', 'guarded', 'research', 'team',
                 '--workers', "$Workers", '--minutes', "$Minutes", '--max-tokens', "$MaxTokens",
                 '--out', $stagesDir) `
@@ -131,16 +136,16 @@ Invoke-LabRun @('-m', 'lab.run', '--profile', $Profile,
 
 # ---- 4. lab 第一组消融 ----------------------------------------------------
 
-$firstDir = "eval-runs/first-$Tag"
-Invoke-LabRun @('-m', 'lab.run', '--profile', $Profile, '--matrix', 'lab/first.toml',
+$firstDir = "eval-runs/probes-live-first-$Tag"
+Invoke-LabRun @('-m', 'evals.run', 'matrix', '--profile', $Profile, '--matrix', 'lab/first.toml',
                 '--workers', "$Workers", '--minutes', "$Minutes", '--max-tokens', "$MaxTokens",
                 '--out', $firstDir) `
               "lab 第一组消融（104 题 x 14 配置）-> $firstDir" $firstDir
 
 # ---- 5. lab 第二组消融 ----------------------------------------------------
 
-$secondDir = "eval-runs/second-$Tag"
-Invoke-LabRun @('-m', 'lab.run', '--profile', $Profile, '--matrix', 'lab/second.toml',
+$secondDir = "eval-runs/probes-live-second-$Tag"
+Invoke-LabRun @('-m', 'evals.run', 'matrix', '--profile', $Profile, '--matrix', 'lab/second.toml',
                 '--workers', "$Workers", '--minutes', "$Minutes", '--max-tokens', "$MaxTokens",
                 '--out', $secondDir) `
               "lab 第二组消融（104 题 x 18 配置）-> $secondDir" $secondDir

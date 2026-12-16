@@ -2,7 +2,7 @@
 import json
 import os
 from .capabilities import EditTool, GrepTool, ProjectMemory
-from .loop import Agent, SYSTEM_PROMPT
+from .loop import Agent, MAX_CONTEXT_CHARS, SYSTEM_PROMPT
 from .tools import BashTool, ReadTool, WriteTool
 
 
@@ -24,9 +24,14 @@ class ControlAgent(Agent):
         return super()._format_confirm(tc)
 
 
-def workspace(model, session, policy, ctx, ui=None, *, preset="control", edit=True, search=True, memory=False):
+def workspace(model, session, policy, ctx, ui=None, *, preset="control", edit=True, search=True, memory=False,
+              context_chars=MAX_CONTEXT_CHARS, keep_recent=6, read_delivery="legacy"):
     if preset not in ("mini", "control"):
         raise ValueError("未知 Agent 预设")
+    limits = dict(context_chars=context_chars, keep_recent=keep_recent, read_delivery=read_delivery)
+    prompt = SYSTEM_PROMPT
+    if read_delivery == "preview_ref":
+        prompt += "\n- fetch: 分页取回本次任务 read 暂存的原始结果。下一次用户输入后引用失效。"
     shell = BashTool()
     if os.name == "nt":
         # 只改交互入口的工具说明。保留 bash 协议名及实验环境的 schema。
@@ -39,13 +44,13 @@ def workspace(model, session, policy, ctx, ui=None, *, preset="control", edit=Tr
     if preset == "mini":
         if memory:
             raise ValueError("mini 不加载项目记忆")
-        agent = Agent(model, session, policy, ctx, ui)
+        agent = Agent(model, session, policy, ctx, ui, system_prompt=prompt, **limits)
         agent.preset = preset
     else:
         extra = ([EditTool()] if edit else []) + ([GrepTool()] if search else [])
         tools.extend(extra)
-        prompt = SYSTEM_PROMPT + "".join(f"\n- {tool.name}: {tool.description}" for tool in extra)
-        agent = ControlAgent(model, session, policy, ctx, ui, system_prompt=prompt)
+        prompt += "".join(f"\n- {tool.name}: {tool.description}" for tool in extra)
+        agent = ControlAgent(model, session, policy, ctx, ui, system_prompt=prompt, **limits)
         agent.memory = ProjectMemory(session.dir, ctx.cwd, memory)
     for tool in tools:
         agent.register(tool)

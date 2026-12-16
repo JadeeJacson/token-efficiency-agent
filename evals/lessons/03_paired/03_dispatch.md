@@ -2,7 +2,7 @@
 
 检查路由结果是否保留第一份文件的关键信息。
 
-[查看源题](../../../lab/paired.py) · [查看判分](../../../lab/cases.py)
+[查看源题](../../../lab/paired.py) · [查看判分](../../tasks.py)
 
 ```powershell
 python -m evals.lessons

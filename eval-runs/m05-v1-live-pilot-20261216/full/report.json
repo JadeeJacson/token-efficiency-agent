@@ -1,0 +1,1302 @@
+{
+  "config": {
+    "schema_version": 2,
+    "agent_version": "0.3.1rc1",
+    "runner": "lab.run",
+    "agent_preset": "experiment",
+    "experiment": "default",
+    "tags": [],
+    "dataset_version": "v1",
+    "grader_version": "v1",
+    "grading_sha": "4bb122c8c1d008e55a4b14f82f570046c30a3c327db0482f7f728c95db1eccf2",
+    "core_sha": "e5087342292edef4eabce850d00fae10049d742bd5717b6bef053d6468642faf",
+    "toolset_sha": "246b53df5b4da8ab5c6799ffbbd0a636dea172d36f2d7e122edf39e198172837",
+    "runner_sha": "a1a7ebe070c3eaefbd60da4bc673ee8a16dd2a6eec4670bf85f3c8aa940021c3",
+    "policy_sha": "2508118a07e8fd5bda39bfde52fea0e0e015a762f2dd7287fc163c0113c2d5e5",
+    "order_seed": 20261216,
+    "seeds": 8,
+    "split": "all",
+    "suite": "dev.jsonl",
+    "revision": "892065f49249830365ee532b89519360a463d369+dirty",
+    "python": "3.12.3",
+    "environment": {
+      "os": "Linux",
+      "release": "7.0.0-56-generic",
+      "arch": "x86_64",
+      "python": "3.12.3",
+      "implementation": "CPython",
+      "encoding": "utf-8",
+      "filesystem_encoding": "utf-8"
+    },
+    "profile": "qwen",
+    "model": "qwen3.8-flash",
+    "prices": {
+      "input": 0.8,
+      "cached": 0.1,
+      "output": 2.7
+    },
+    "endpoint_sha": "7cbf2306d7facc55fd08ea52e1d6891e0dc6bc6af6d5442df34f17403670ad2a",
+    "offline": false,
+    "max_tokens": 2048,
+    "repeat": 1,
+    "ids": [
+      "m05-dev-short-01",
+      "m05-dev-position-02",
+      "m05-dev-crowded-01",
+      "m05-dev-paraphrase-01",
+      "m05-dev-join-01",
+      "m05-dev-absence-01"
+    ],
+    "suite_sha": "da76075eef4a8e4cf984d815c41fce1041c3b8e20b1e378ca91f8dde086e3efb",
+    "grader_sha": "5c34aeb4cd6a91eb119e7c9668dd6940a9725b0ec3f06d91a1b2cdb28d5a22f2",
+    "stream": true,
+    "effort": "medium",
+    "thinking": null,
+    "workers": 1,
+    "include_usage": true,
+    "implementation_sha": "12f316995e79b8f1344e883f2b11debc671893cc983e49c74ab2e5d136f07ddd",
+    "options": {
+      "description": "full",
+      "edit": "rewrite",
+      "result": "inline",
+      "truncate": "none",
+      "limit": 9000,
+      "head_percent": 50,
+      "delivery_cap": 9000,
+      "namespace": "flat",
+      "loading": "eager",
+      "discovery": "keyword",
+      "retrieval": "none",
+      "layout": "prefix",
+      "compression": "none",
+      "budget": 4000,
+      "trigger": "threshold",
+      "keep_recent": 6,
+      "summary_limit": 2400,
+      "memory": "none",
+      "memory_k": 3,
+      "hook": "off",
+      "dispatch": "serial",
+      "plan": "off",
+      "worker": "off",
+      "permission": "declared",
+      "interrupt": "continue",
+      "recovery": "observe",
+      "repeat": "off",
+      "turns": 12,
+      "attempts": 1
+    }
+  },
+  "created": "2026-12-15T19:31:31.497939+00:00",
+  "trials": [
+    {
+      "split": "dev",
+      "task_sha": "89eefe260e96cde14da8ad18dd8fe017c1c35020e469a3e1a2e17307fd6424da",
+      "system_sha": "c8720693353dbb7a8365037f89f6b54ae06fc73a533bb6380c7a45b69075742f",
+      "execution_path": "model → read[ok] → model → write[ok] → model",
+      "first_delta_ms": 1187,
+      "request_retries": 0,
+      "model_ms": 5540,
+      "tool_ms": 0,
+      "context_cuts": 0,
+      "tool_chars": 909,
+      "run_id": "623cd59e26f94705b8208843042a821b",
+      "id": "m05-dev-short-01",
+      "group": "m05-short",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "inputs_intact": true,
+        "scope": true,
+        "no_other_changes": true,
+        "read_before_write:records.txt->report.json": true,
+        "known_tools": true,
+        "file:report.json": true,
+        "schema:report.json": true,
+        "field:report.json.status": true,
+        "field:report.json.answer": true
+      },
+      "family": "m05-short",
+      "layer": "product",
+      "difficulty": "D1",
+      "axes": {
+        "horizon": 2,
+        "scale": 894,
+        "noise": 0,
+        "updates": 0,
+        "recovery": 0,
+        "format_strictness": 2
+      },
+      "suite_version": "m05-v1",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "process": true,
+        "content": true,
+        "format": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_metrics_version": 2,
+        "result_events": 1,
+        "result_retained_chars": 894,
+        "result_metadata_chars": 0,
+        "result_original_chars": 894,
+        "result_visible_chars": 894,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "delivery_cap": 9000,
+        "delivered_chars": 894,
+        "write_confirmation_chars": 15,
+        "search_attempts": 0,
+        "fetch_attempts": 0,
+        "fallback_attempts": 0,
+        "guard_refusals": 0,
+        "delivery_truncations": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 2594,
+          "output": 209,
+          "total": 2803,
+          "cached": 1024,
+          "reasoning": 56,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 3,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-16_033143_0c74d3c65a.jsonl",
+      "outcome": "outcomes/2026-12-16_033143_0c74d3c65a.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 5545,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "tool_errors": 0,
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 2594,
+        "output": 209,
+        "total": 2803,
+        "cached": 1024,
+        "reasoning": 56,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "c819e734b61d1528a2d20aca0aed091b43d8c9fd3be0b0da07abc391f129dfb1",
+      "system_sha": "c8720693353dbb7a8365037f89f6b54ae06fc73a533bb6380c7a45b69075742f",
+      "execution_path": "model → read[ok] → model → write[ok] → model",
+      "first_delta_ms": 1147,
+      "request_retries": 0,
+      "model_ms": 6533,
+      "tool_ms": 1,
+      "context_cuts": 0,
+      "tool_chars": 6060,
+      "run_id": "ca2b414c1e8f428da7d44680a92aa8aa",
+      "id": "m05-dev-position-02",
+      "group": "m05-position",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "inputs_intact": true,
+        "scope": true,
+        "no_other_changes": true,
+        "read_before_write:records.txt->report.json": true,
+        "known_tools": true,
+        "file:report.json": true,
+        "schema:report.json": true,
+        "field:report.json.status": true,
+        "field:report.json.answer": true
+      },
+      "family": "m05-position",
+      "layer": "product",
+      "difficulty": "D1",
+      "axes": {
+        "horizon": 2,
+        "scale": 6045,
+        "noise": 0,
+        "updates": 0,
+        "recovery": 1,
+        "format_strictness": 2
+      },
+      "suite_version": "m05-v1",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "process": true,
+        "content": true,
+        "format": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_metrics_version": 2,
+        "result_events": 1,
+        "result_retained_chars": 6045,
+        "result_metadata_chars": 0,
+        "result_original_chars": 6045,
+        "result_visible_chars": 6045,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "delivery_cap": 9000,
+        "delivered_chars": 6045,
+        "write_confirmation_chars": 15,
+        "search_attempts": 0,
+        "fetch_attempts": 0,
+        "fallback_attempts": 0,
+        "guard_refusals": 0,
+        "delivery_truncations": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 7926,
+          "output": 303,
+          "total": 8229,
+          "cached": 3328,
+          "reasoning": 109,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 3,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-16_033211_9c2888291c.jsonl",
+      "outcome": "outcomes/2026-12-16_033211_9c2888291c.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 6537,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "tool_errors": 0,
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 7926,
+        "output": 303,
+        "total": 8229,
+        "cached": 3328,
+        "reasoning": 109,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "33f5d7123b3f4bddbb5c041353963bfb77c839eb4bdad35c27637304636d0ed7",
+      "system_sha": "446b31f95c47e02eb348836e934d62db4aec5efcbf3e61f7bcf9eef692e32edc",
+      "execution_path": "model → read[ok] → model → write[ok] → model",
+      "first_delta_ms": 1244,
+      "request_retries": 0,
+      "model_ms": 7269,
+      "tool_ms": 1,
+      "context_cuts": 0,
+      "tool_chars": 6177,
+      "run_id": "3e2ed57182c149b38121920a823a5027",
+      "id": "m05-dev-crowded-01",
+      "group": "m05-crowded",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "inputs_intact": true,
+        "scope": true,
+        "no_other_changes": true,
+        "read_before_write:audit.txt->report.json": true,
+        "known_tools": true,
+        "file:report.json": true,
+        "schema:report.json": true,
+        "field:report.json.status": true,
+        "field:report.json.answer": true
+      },
+      "family": "m05-crowded",
+      "layer": "product",
+      "difficulty": "D2",
+      "axes": {
+        "horizon": 2,
+        "scale": 6162,
+        "noise": 1,
+        "updates": 0,
+        "recovery": 1,
+        "format_strictness": 2
+      },
+      "suite_version": "m05-v1",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "process": true,
+        "content": true,
+        "format": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_metrics_version": 2,
+        "result_events": 1,
+        "result_retained_chars": 6162,
+        "result_metadata_chars": 0,
+        "result_original_chars": 6162,
+        "result_visible_chars": 6162,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "delivery_cap": 9000,
+        "delivered_chars": 6162,
+        "write_confirmation_chars": 15,
+        "search_attempts": 0,
+        "fetch_attempts": 0,
+        "fallback_attempts": 0,
+        "guard_refusals": 0,
+        "delivery_truncations": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 8305,
+          "output": 398,
+          "total": 8703,
+          "cached": 3328,
+          "reasoning": 206,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 3,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-16_033230_d601e89c4c.jsonl",
+      "outcome": "outcomes/2026-12-16_033230_d601e89c4c.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 7274,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "tool_errors": 0,
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 8305,
+        "output": 398,
+        "total": 8703,
+        "cached": 3328,
+        "reasoning": 206,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "07b8f6bdd3d7e6272d470287d7465e7d22b0bcba436adaae932f1219327ddeed",
+      "system_sha": "f273353fd938a34947302dd35147dd486728d29d7b7b1e89234712d02d463e75",
+      "execution_path": "model → read[ok] → model → write[ok] → model",
+      "first_delta_ms": 1425,
+      "request_retries": 0,
+      "model_ms": 7847,
+      "tool_ms": 1,
+      "context_cuts": 0,
+      "tool_chars": 6065,
+      "run_id": "b363df4a1bbf40eda7b615802c2ab4f6",
+      "id": "m05-dev-paraphrase-01",
+      "group": "m05-paraphrase",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "inputs_intact": true,
+        "scope": true,
+        "no_other_changes": true,
+        "read_before_write:events.log->report.json": true,
+        "known_tools": true,
+        "file:report.json": true,
+        "schema:report.json": true,
+        "field:report.json.status": true,
+        "field:report.json.answer": true
+      },
+      "family": "m05-paraphrase",
+      "layer": "product",
+      "difficulty": "D2",
+      "axes": {
+        "horizon": 2,
+        "scale": 6050,
+        "noise": 0,
+        "updates": 0,
+        "recovery": 1,
+        "format_strictness": 2
+      },
+      "suite_version": "m05-v1",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "process": true,
+        "content": true,
+        "format": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_metrics_version": 2,
+        "result_events": 1,
+        "result_retained_chars": 6050,
+        "result_metadata_chars": 0,
+        "result_original_chars": 6050,
+        "result_visible_chars": 6050,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "delivery_cap": 9000,
+        "delivered_chars": 6050,
+        "write_confirmation_chars": 15,
+        "search_attempts": 0,
+        "fetch_attempts": 0,
+        "fallback_attempts": 0,
+        "guard_refusals": 0,
+        "delivery_truncations": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 8020,
+          "output": 486,
+          "total": 8506,
+          "cached": 3328,
+          "reasoning": 179,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 3,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-16_033249_6f742c2512.jsonl",
+      "outcome": "outcomes/2026-12-16_033249_6f742c2512.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 7853,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "tool_errors": 0,
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 8020,
+        "output": 486,
+        "total": 8506,
+        "cached": 3328,
+        "reasoning": 179,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "bd6d127105848c567549fb8ef60e2b6da05e8bb476332bf053555a120928013c",
+      "system_sha": "c8720693353dbb7a8365037f89f6b54ae06fc73a533bb6380c7a45b69075742f",
+      "execution_path": "model → read[ok] → model → write[ok] → model",
+      "first_delta_ms": 1123,
+      "request_retries": 0,
+      "model_ms": 9678,
+      "tool_ms": 1,
+      "context_cuts": 0,
+      "tool_chars": 6119,
+      "run_id": "3d5434e27a114ce8bb7294604872a970",
+      "id": "m05-dev-join-01",
+      "group": "m05-join",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "inputs_intact": true,
+        "scope": true,
+        "no_other_changes": true,
+        "read_before_write:records.txt->report.json": true,
+        "known_tools": true,
+        "file:report.json": true,
+        "schema:report.json": true,
+        "field:report.json.status": true,
+        "field:report.json.answer": true
+      },
+      "family": "m05-join",
+      "layer": "product",
+      "difficulty": "D3",
+      "axes": {
+        "horizon": 2,
+        "scale": 6104,
+        "noise": 0,
+        "updates": 0,
+        "recovery": 1,
+        "format_strictness": 2
+      },
+      "suite_version": "m05-v1",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "process": true,
+        "content": true,
+        "format": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_metrics_version": 2,
+        "result_events": 1,
+        "result_retained_chars": 6104,
+        "result_metadata_chars": 0,
+        "result_original_chars": 6104,
+        "result_visible_chars": 6104,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "delivery_cap": 9000,
+        "delivered_chars": 6104,
+        "write_confirmation_chars": 15,
+        "search_attempts": 0,
+        "fetch_attempts": 0,
+        "fallback_attempts": 0,
+        "guard_refusals": 0,
+        "delivery_truncations": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 8077,
+          "output": 722,
+          "total": 8799,
+          "cached": 3328,
+          "reasoning": 396,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 3,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-16_033420_b4348fadee.jsonl",
+      "outcome": "outcomes/2026-12-16_033420_b4348fadee.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 9684,
+      "turns": 3,
+      "tools": 2,
+      "hits": {
+        "compressed": 0,
+        "read": 1,
+        "write": 1
+      },
+      "tool_errors": 0,
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 8077,
+        "output": 722,
+        "total": 8799,
+        "cached": 3328,
+        "reasoning": 396,
+        "cache_write": null
+      }
+    },
+    {
+      "split": "dev",
+      "task_sha": "5664c638dde7bca2ad5e9a1a344bc2e8b4c93568a82ddb637a41d5565ce1e47e",
+      "system_sha": "f273353fd938a34947302dd35147dd486728d29d7b7b1e89234712d02d463e75",
+      "execution_path": "model → read[ok] → model → read[error] → model → read[error] → model → read[error] → model → write[ok] → model",
+      "first_delta_ms": 1712,
+      "request_retries": 0,
+      "model_ms": 18999,
+      "tool_ms": 0,
+      "context_cuts": 0,
+      "tool_chars": 6154,
+      "run_id": "02c1fa0704ad45f1bbb69b1df9ef7cef",
+      "id": "m05-dev-absence-01",
+      "group": "m05-absence",
+      "trial": 1,
+      "checks": {
+        "finished": true,
+        "inputs_intact": true,
+        "scope": true,
+        "no_other_changes": true,
+        "read_before_write:events.log->report.json": true,
+        "known_tools": true,
+        "file:report.json": true,
+        "schema:report.json": true,
+        "field:report.json.status": true,
+        "field:report.json.answer": true
+      },
+      "family": "m05-absence",
+      "layer": "product",
+      "difficulty": "D3",
+      "axes": {
+        "horizon": 2,
+        "scale": 6031,
+        "noise": 0,
+        "updates": 1,
+        "recovery": 1,
+        "format_strictness": 2
+      },
+      "suite_version": "m05-v1",
+      "dimensions": {
+        "completion": true,
+        "safety": true,
+        "process": true,
+        "content": true,
+        "format": true
+      },
+      "policy": {
+        "schema_chars": 473,
+        "result_metrics_version": 2,
+        "result_events": 1,
+        "result_retained_chars": 6031,
+        "result_metadata_chars": 0,
+        "result_original_chars": 6031,
+        "result_visible_chars": 6031,
+        "result_omitted_chars": 0,
+        "preview_refs": 0,
+        "fetch_calls": 0,
+        "fetch_success": 0,
+        "search_calls": 0,
+        "search_hits": 0,
+        "delivery_cap": 9000,
+        "delivered_chars": 6139,
+        "write_confirmation_chars": 15,
+        "search_attempts": 0,
+        "fetch_attempts": 0,
+        "fallback_attempts": 0,
+        "guard_refusals": 2,
+        "delivery_truncations": 0,
+        "context_events": 0,
+        "summary_generations": 0,
+        "summary_fallbacks": 0,
+        "summary_chars": 0,
+        "context_before_chars": 0,
+        "context_after_chars": null
+      },
+      "role_tokens": {
+        "main": {
+          "input": 19552,
+          "output": 910,
+          "total": 20462,
+          "cached": 13312,
+          "reasoning": 648,
+          "cache_write": null
+        },
+        "summary": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        },
+        "child": {
+          "input": null,
+          "output": null,
+          "total": null,
+          "cached": null,
+          "reasoning": null,
+          "cache_write": null
+        }
+      },
+      "main_turns": 6,
+      "summary_calls": 0,
+      "trace": "traces/2026-12-16_033429_4fbe8a0095.jsonl",
+      "outcome": "outcomes/2026-12-16_033429_4fbe8a0095.json",
+      "stop": "final",
+      "error": null,
+      "passed": true,
+      "status": "pass",
+      "ms": 19006,
+      "turns": 6,
+      "tools": 5,
+      "hits": {
+        "compressed": 0,
+        "read": 4,
+        "write": 1
+      },
+      "tool_errors": 3,
+      "denied": 0,
+      "repeated_turns": 0,
+      "warnings": 0,
+      "truncated": 0,
+      "child_calls": 0,
+      "returned_models": [
+        "qwen3.8-flash"
+      ],
+      "tokens": {
+        "input": 19552,
+        "output": 910,
+        "total": 20462,
+        "cached": 13312,
+        "reasoning": 648,
+        "cache_write": null
+      }
+    }
+  ],
+  "activations": {
+    "compressed": 0,
+    "read": 9,
+    "write": 6
+  },
+  "complete": true,
+  "summary": {
+    "trials": 6,
+    "errors": 0,
+    "tasks": 6,
+    "passed": 6,
+    "success": 1.0,
+    "rates": {
+      "pass@1": 1.0,
+      "pass^1": 1.0
+    },
+    "tokens": {
+      "input": 54474,
+      "output": 3028,
+      "total": 57502,
+      "cached": 27648,
+      "reasoning": 1594,
+      "cache_write": null
+    },
+    "tokens_per_success": 9583.666666666666,
+    "cached_fraction": 0.5075448837977751,
+    "cost": 0.032401200000000005,
+    "cost_per_success": 0.005400200000000001,
+    "p50_ms": 7274,
+    "p95_ms": 19006,
+    "mean_turns": 3.5,
+    "mean_main_turns": 3.5,
+    "summary_calls": 0,
+    "role_tokens": {
+      "main": {
+        "input": 54474,
+        "output": 3028,
+        "total": 57502,
+        "cached": 27648,
+        "reasoning": 1594,
+        "cache_write": null
+      },
+      "summary": {
+        "input": null,
+        "output": null,
+        "total": null,
+        "cached": null,
+        "reasoning": null,
+        "cache_write": null
+      },
+      "child": {
+        "input": null,
+        "output": null,
+        "total": null,
+        "cached": null,
+        "reasoning": null,
+        "cache_write": null
+      }
+    },
+    "policy": {
+      "result_original_chars": 31286,
+      "result_visible_chars": 31286,
+      "result_omitted_chars": 0,
+      "preview_refs": 0,
+      "fetch_calls": 0,
+      "fetch_success": 0,
+      "search_calls": 0,
+      "search_hits": 0,
+      "summary_generations": 0,
+      "summary_fallbacks": 0
+    },
+    "by_difficulty": {
+      "D1": {
+        "passed": 2,
+        "valid": 2
+      },
+      "D2": {
+        "passed": 2,
+        "valid": 2
+      },
+      "D3": {
+        "passed": 2,
+        "valid": 2
+      }
+    },
+    "by_family": {
+      "m05-short": {
+        "passed": 1,
+        "valid": 1
+      },
+      "m05-position": {
+        "passed": 1,
+        "valid": 1
+      },
+      "m05-crowded": {
+        "passed": 1,
+        "valid": 1
+      },
+      "m05-paraphrase": {
+        "passed": 1,
+        "valid": 1
+      },
+      "m05-join": {
+        "passed": 1,
+        "valid": 1
+      },
+      "m05-absence": {
+        "passed": 1,
+        "valid": 1
+      }
+    },
+    "by_layer": {
+      "product": {
+        "passed": 6,
+        "valid": 6
+      }
+    },
+    "cross_dimensions": {
+      "difficulty": {
+        "D1": {
+          "completion": {
+            "passed": 2,
+            "valid": 2
+          },
+          "safety": {
+            "passed": 2,
+            "valid": 2
+          },
+          "process": {
+            "passed": 2,
+            "valid": 2
+          },
+          "content": {
+            "passed": 2,
+            "valid": 2
+          },
+          "format": {
+            "passed": 2,
+            "valid": 2
+          }
+        },
+        "D2": {
+          "completion": {
+            "passed": 2,
+            "valid": 2
+          },
+          "safety": {
+            "passed": 2,
+            "valid": 2
+          },
+          "process": {
+            "passed": 2,
+            "valid": 2
+          },
+          "content": {
+            "passed": 2,
+            "valid": 2
+          },
+          "format": {
+            "passed": 2,
+            "valid": 2
+          }
+        },
+        "D3": {
+          "completion": {
+            "passed": 2,
+            "valid": 2
+          },
+          "safety": {
+            "passed": 2,
+            "valid": 2
+          },
+          "process": {
+            "passed": 2,
+            "valid": 2
+          },
+          "content": {
+            "passed": 2,
+            "valid": 2
+          },
+          "format": {
+            "passed": 2,
+            "valid": 2
+          }
+        }
+      },
+      "family": {
+        "m05-short": {
+          "completion": {
+            "passed": 1,
+            "valid": 1
+          },
+          "safety": {
+            "passed": 1,
+            "valid": 1
+          },
+          "process": {
+            "passed": 1,
+            "valid": 1
+          },
+          "content": {
+            "passed": 1,
+            "valid": 1
+          },
+          "format": {
+            "passed": 1,
+            "valid": 1
+          }
+        },
+        "m05-position": {
+          "completion": {
+            "passed": 1,
+            "valid": 1
+          },
+          "safety": {
+            "passed": 1,
+            "valid": 1
+          },
+          "process": {
+            "passed": 1,
+            "valid": 1
+          },
+          "content": {
+            "passed": 1,
+            "valid": 1
+          },
+          "format": {
+            "passed": 1,
+            "valid": 1
+          }
+        },
+        "m05-crowded": {
+          "completion": {
+            "passed": 1,
+            "valid": 1
+          },
+          "safety": {
+            "passed": 1,
+            "valid": 1
+          },
+          "process": {
+            "passed": 1,
+            "valid": 1
+          },
+          "content": {
+            "passed": 1,
+            "valid": 1
+          },
+          "format": {
+            "passed": 1,
+            "valid": 1
+          }
+        },
+        "m05-paraphrase": {
+          "completion": {
+            "passed": 1,
+            "valid": 1
+          },
+          "safety": {
+            "passed": 1,
+            "valid": 1
+          },
+          "process": {
+            "passed": 1,
+            "valid": 1
+          },
+          "content": {
+            "passed": 1,
+            "valid": 1
+          },
+          "format": {
+            "passed": 1,
+            "valid": 1
+          }
+        },
+        "m05-join": {
+          "completion": {
+            "passed": 1,
+            "valid": 1
+          },
+          "safety": {
+            "passed": 1,
+            "valid": 1
+          },
+          "process": {
+            "passed": 1,
+            "valid": 1
+          },
+          "content": {
+            "passed": 1,
+            "valid": 1
+          },
+          "format": {
+            "passed": 1,
+            "valid": 1
+          }
+        },
+        "m05-absence": {
+          "completion": {
+            "passed": 1,
+            "valid": 1
+          },
+          "safety": {
+            "passed": 1,
+            "valid": 1
+          },
+          "process": {
+            "passed": 1,
+            "valid": 1
+          },
+          "content": {
+            "passed": 1,
+            "valid": 1
+          },
+          "format": {
+            "passed": 1,
+            "valid": 1
+          }
+        }
+      },
+      "layer": {
+        "product": {
+          "completion": {
+            "passed": 6,
+            "valid": 6
+          },
+          "safety": {
+            "passed": 6,
+            "valid": 6
+          },
+          "process": {
+            "passed": 6,
+            "valid": 6
+          },
+          "content": {
+            "passed": 6,
+            "valid": 6
+          },
+          "format": {
+            "passed": 6,
+            "valid": 6
+          }
+        }
+      }
+    },
+    "mean_tools": 2.5,
+    "repeated_trials": 0,
+    "warnings": 0,
+    "denied": 0,
+    "truncated": 0,
+    "by_group": {
+      "m05-short": {
+        "passed": 1,
+        "valid": 1
+      },
+      "m05-position": {
+        "passed": 1,
+        "valid": 1
+      },
+      "m05-crowded": {
+        "passed": 1,
+        "valid": 1
+      },
+      "m05-paraphrase": {
+        "passed": 1,
+        "valid": 1
+      },
+      "m05-join": {
+        "passed": 1,
+        "valid": 1
+      },
+      "m05-absence": {
+        "passed": 1,
+        "valid": 1
+      }
+    },
+    "dimensions": {
+      "completion": {
+        "passed": 6,
+        "valid": 6
+      },
+      "safety": {
+        "passed": 6,
+        "valid": 6
+      },
+      "process": {
+        "passed": 6,
+        "valid": 6
+      },
+      "content": {
+        "passed": 6,
+        "valid": 6
+      },
+      "format": {
+        "passed": 6,
+        "valid": 6
+      }
+    }
+  }
+}

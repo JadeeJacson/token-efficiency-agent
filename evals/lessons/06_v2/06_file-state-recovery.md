@@ -4,7 +4,7 @@
 
 对照摘要和带引用摘要。检查原文取回能否补齐旧信息，同时保留最新版本。
 
-[生成器](../../../lab/v2.py) · [判分](../../../lab/cases.py) · [策略](../../../lab/policies.py)
+[生成器](../../suites/v2_1_dev.py) · [判分](../../tasks.py) · [策略](../../../lab/policies.py)
 
 ```powershell
 python -m evals.lessons

@@ -2,7 +2,7 @@
 
 检查跨文件查找和结果保留形式。
 
-[查看源题](../../../lab/paired.py) · [查看判分](../../../lab/cases.py)
+[查看源题](../../../lab/paired.py) · [查看判分](../../tasks.py)
 
 ```powershell
 python -m evals.lessons

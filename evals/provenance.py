@@ -1,6 +1,10 @@
 """Version boundaries and per-trial observations shared by all runners."""
 import hashlib
 import json
+import locale
+import platform
+import subprocess
+import sys
 from pathlib import Path
 
 from agent import __version__
@@ -8,6 +12,24 @@ from agent.metrics import cost
 
 ROOT = Path(__file__).resolve().parents[1]
 BOUNDARIES = ("schema_version", "runner", "dataset_version", "grader_version", "grading_sha")
+
+
+def revision():
+    try:
+        root = Path(__file__).resolve().parents[1]
+        def git(*args):
+            return subprocess.check_output(["git", *args], cwd=root, stderr=subprocess.DEVNULL).decode().strip()
+        return git("rev-parse", "HEAD") + ("+dirty" if git("status", "--porcelain", "--", "agent", "lab", "evals", "requirements.txt") else "")
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
+def environment():
+    """运行环境快照：跨机器比较时先看这里。不记主机名，避免把个人机器信息写进报告。"""
+    return dict(os=platform.system(), release=platform.release(), arch=platform.machine(),
+                python=sys.version.split()[0], implementation=platform.python_implementation(),
+                encoding=locale.getpreferredencoding(False),
+                filesystem_encoding=sys.getfilesystemencoding())
 
 
 def arguments(parser):
@@ -25,11 +47,21 @@ def sources(*paths):
     return fingerprint({p: (ROOT / p).read_text(encoding="utf-8") for p in paths})
 
 
+GRADING = ("agent/metrics.py", "evals/tasks.py", "evals/engine.py", "evals/suites/v2_1_dev.py")
+
+
+def grader_sha():
+    return sources(*GRADING)
+
+
 def versions(args, runner, preset):
-    grading = ["evals/tasks.py"]
-    toolset = ["agent/tools.py"]
+    grading = list(GRADING)
+    runner_files = ["evals/engine.py", "evals/run.py", "evals/report.py", "evals/provenance.py"]
     if runner.startswith("lab."):
-        grading += ["lab/cases.py", "lab/v2.py"]
+        runner_files += ["evals/matrix.py", runner.replace(".", "/") + ".py"]
+    toolset = ["agent/tools.py", "agent/delivery.py", "agent/policy.py"]
+    if runner.startswith("lab."):
+        grading.append("lab/cases.py")
         toolset += ["lab/runtime.py", "lab/policies.py", "agent/capabilities.py"]
     if runner == "lab.models":
         grading += ["lab/decision.py", "lab/model_score.py"]
@@ -37,7 +69,7 @@ def versions(args, runner, preset):
                 experiment=args.experiment, tags=args.tag, dataset_version=args.dataset_version,
                 grader_version=args.grader_version, grading_sha=sources(*grading),
                 core_sha=sources("agent/loop.py", "agent/model.py", "agent/session.py", "agent/metrics.py"),
-                toolset_sha=sources(*toolset), runner_sha=sources(runner.replace(".", "/") + ".py"),
+                toolset_sha=sources(*toolset), runner_sha=sources(*runner_files),
                 policy_sha=sources("evals/tasks.py" if runner == "evals.run" else "lab/runtime.py"))
 
 
@@ -76,7 +108,7 @@ def flat_versions(cfg):
     names = (*BOUNDARIES, "agent_version", "experiment", "agent_preset", "revision", "core_sha",
              "toolset_sha", "runner_sha", "policy_sha", "suite_sha", "grader_sha", "implementation_sha",
              "endpoint_sha", "order_seed", "seeds", "suite", "study", "max_tokens", "thinking", "stream",
-             "effort", "workers", "model", "offline", "mode")
+             "effort", "workers", "model", "offline", "mode", "read_delivery")
     return {**{k: cfg.get(k) for k in names}, "tags": " | ".join(cfg.get("tags", [])),
             **{"env_" + k: v for k, v in cfg.get("environment", {}).items()}}
 

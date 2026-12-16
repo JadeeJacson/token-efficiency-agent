@@ -20,7 +20,8 @@ def regrade(task, data):
     for name in data["deleted"]:
         files.pop(name, None)
     return grade(task, data["answer"], files, list(map(tuple, data["actions"])),
-                 stop=data["stop"], tool_names=data["tool_names"])
+                 stop=data["stop"], tool_names=data["tool_names"], evidence=data.get("evidence", ()),
+                 read_delivery=data.get("read_delivery", "legacy"))
 
 
 def render_trace(raw):
@@ -53,7 +54,7 @@ def main():
     if args.regrade:
         snapshot = args.folder / "tasks.json"
         original = (json.loads(read_artifact(args.folder, "tasks.json"))
-                    if args.tasks is None and snapshot.exists() else load_cases(args.tasks or SUITE))
+                    if args.tasks is None and snapshot.exists() else load_cases(args.tasks or SUITE, archived=True))
         cases = {t["id"]: t for t in original}
         selected = [cases[k] for k in config["ids"]]
         if digest(json.dumps(selected, sort_keys=True)) != config["suite_sha"]:

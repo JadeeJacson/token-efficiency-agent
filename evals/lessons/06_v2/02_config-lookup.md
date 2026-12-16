@@ -4,7 +4,7 @@
 
 对照保留全文和仅保留头尾的轨迹，检查决定优先级的证据是否可见。
 
-[生成器](../../../lab/v2.py) · [判分](../../../lab/cases.py) · [策略](../../../lab/policies.py)
+[生成器](../../suites/v2_1_dev.py) · [判分](../../tasks.py) · [策略](../../../lab/policies.py)
 
 ```powershell
 python -m evals.lessons

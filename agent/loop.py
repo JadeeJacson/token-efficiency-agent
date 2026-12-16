@@ -20,16 +20,19 @@ loop.py —— Agent 主循环：整个项目的心脏
 """
 
 import json
+from copy import deepcopy
+from dataclasses import replace
 from datetime import datetime, timezone
 from time import perf_counter
 from uuid import uuid4
 
-from .metrics import elapsed
+from .metrics import elapsed, prior_observations, request_sizes
 
 from .model import ModelClient, Reply, ToolCall, tools_to_api_format
 from .policy import Policy
 from .session import Session
-from .tools import Tool, ToolContext, truncate
+from .delivery import ResultStore, read_policy
+from .tools import FetchTool, Tool, ToolContext, truncate
 
 # 单次 run() 允许的最大「模型调用轮数」。
 # 为什么必须有：模型可能陷入「失败→重试→又失败」的死循环，
@@ -56,6 +59,10 @@ SYSTEM_PROMPT = """\
 5. 完成任务后用一两句话总结你做了什么。回答使用用户的语言。"""
 
 
+class ApprovalCancelled(KeyboardInterrupt):
+    """审批中断时工具尚未启动，与运行中被中断区分。"""
+
+
 class Agent:
     """把模型、工具、策略、会话组装成一个能干活的 agent。"""
 
@@ -70,7 +77,15 @@ class Agent:
         max_turns=MAX_TURNS,
         repeat_warning=True,
         system_prompt=SYSTEM_PROMPT,
+        context_chars=MAX_CONTEXT_CHARS,
+        keep_recent=6,
+        read_delivery="legacy",
     ):
+        for name, value, minimum in (("context_chars", context_chars, 1), ("keep_recent", keep_recent, 0)):
+            if type(value) is not int or value < minimum:
+                raise ValueError(f"{name} 需要不小于 {minimum} 的整数")
+        self.context_chars = context_chars
+        self.keep_recent = keep_recent
         self.max_turns = max_turns
         self.repeat_warning = repeat_warning
         self._repeat = False
@@ -78,6 +93,8 @@ class Agent:
         self.model = model
         self.session = session
         self.policy = policy
+        self.read_policy = read_policy(read_delivery, ctx.output_chars)
+        self._read_store = None
         self.ctx = ctx
         self.tools: dict[str, Tool] = {}  # 由 register() 填充
 
@@ -90,6 +107,8 @@ class Agent:
 
         # 上下文裁剪用的基准：系统提示永远第一条、永不裁剪
         self._system_msg = {"role": "system", "content": system_prompt}
+        if self.read_policy:
+            self.register(FetchTool())
 
     def register(self, tool: Tool):
         """注册一个工具。"""
@@ -100,9 +119,21 @@ class Agent:
     def _meta(self, **event):
         """先写原始日志，再把同一事件交给可选观察者。"""
         self.session.log_meta(**event)
-        observe = getattr(self.ui, "observe", None)
-        if observe:
-            observe(event)
+        self._display("observe", event)
+
+    def _display(self, name, *args):
+        """仅用于可选展示。审批、确认、取消和日志写入不从这里走。"""
+        try:
+            callback = getattr(self.ui, name, None)
+            if callback:
+                callback(*deepcopy(args))
+        except Exception as exc:
+            self.session.log_meta(event="ui_error", callback=name, error=type(exc).__name__)
+
+    def _limits(self):
+        return dict(read_delivery=self.read_policy.mode if self.read_policy else "legacy",
+                    context_chars=self.context_chars, keep_recent=self.keep_recent,
+                    output_chars=self.ctx.output_chars, timeout=self.ctx.timeout)
 
     def _cancelled(self):
         return getattr(self.ui, "cancelled", False) is True
@@ -110,23 +141,30 @@ class Agent:
     def run(self, user_text: str) -> str:
         """一次用户输入对应一个 run。meta 只用于观测，不加入模型上下文。"""
         self.session.run_id = uuid4().hex
+        if self.read_policy:
+            self._read_store = ResultStore(self.session.run_id)
         self._last_signature = None
         self._repeat = False
         self.stop_reason = "error"
         start = perf_counter()
-        self._meta(event="start", preset=getattr(self, "preset", type(self).__name__), at=datetime.now(timezone.utc).isoformat(),
-                              model=self.model.model, max_turns=self.max_turns,
-                              max_tokens=getattr(self.model, "max_tokens", None),
-                              stream=getattr(self.model, "stream", None),
-                              thinking=getattr(self.model, "enable_thinking", None),
-                              repeat_warning=self.repeat_warning, tools=list(self.tools))
         try:
-            return self._run(user_text)
-        except KeyboardInterrupt:
-            self.stop_reason = "interrupted"
-            raise
+            self._meta(event="start", preset=getattr(self, "preset", type(self).__name__),
+                       at=datetime.now(timezone.utc).isoformat(), trace_version=3, limits=self._limits(),
+                       model=self.model.model, max_turns=self.max_turns,
+                       max_tokens=getattr(self.model, "max_tokens", None),
+                       stream=getattr(self.model, "stream", None),
+                       thinking=getattr(self.model, "enable_thinking", None),
+                       repeat_warning=self.repeat_warning, tools=list(self.tools))
+            try:
+                return self._run(user_text)
+            except KeyboardInterrupt:
+                self.stop_reason = "interrupted"
+                raise
+            finally:
+                if not self.session.write_failed:
+                    self._meta(event="end", reason=self.stop_reason, ms=elapsed(start))
         finally:
-            self._meta(event="end", reason=self.stop_reason, ms=elapsed(start))
+            self._read_store = None
             self.session.run_id = None
 
     def _run(self, user_text):
@@ -136,28 +174,28 @@ class Agent:
                 raise KeyboardInterrupt
             messages = self._build_messages()
             schema = tools_to_api_format(list(self.tools.values()))
-            snapshot = getattr(self.ui, "context_start", None)
-            if snapshot:
-                snapshot(messages, schema, self.cut_count, MAX_CONTEXT_CHARS)
-            if self.ui:
-                self.ui.turn_start(turn)
+            self._display("context_start", messages, schema, self.cut_count, self.context_chars)
+            self._display("turn_start", turn)
+            if self._cancelled():
+                raise KeyboardInterrupt
+            sizes = request_sizes(messages, schema)
+            sizes["prior_observations"] = prior_observations(self.session.messages, messages)
             start = perf_counter()
             try:
                 reply = self.model.chat(messages, schema)
             except (Exception, KeyboardInterrupt) as exc:
-                self._meta(event="model_error", turn=turn, ms=elapsed(start),
+                self._meta(event="model_error", turn=turn, request=sizes, ms=elapsed(start),
                                       attempts=getattr(self.model, "attempts", 1),
                                       error=type(exc).__name__)
                 raise
             duration = elapsed(start)
-            self._meta(event="model", model=self.model.model, turn=turn,
+            self._meta(event="model", model=self.model.model, turn=turn, request=sizes,
                                   returned_model=reply.returned_model, finish=reply.finish_reason,
                                   usage=reply.usage, ms=duration, context_cut=self.cut_count,
                                   first_delta_ms=getattr(self.model, "first_delta_ms", None),
                                   attempts=getattr(self.model, "attempts", 1),
                                   warning=self._repeat and self.repeat_warning)
-            if self.ui:
-                self.ui.turn_end(reply.usage, duration)
+            self._display("turn_end", reply.usage, duration)
 
             if self._cancelled():
                 raise KeyboardInterrupt
@@ -176,29 +214,12 @@ class Agent:
             self._repeat = sig == self._last_signature
             self._last_signature = sig
             self.session.log_assistant(reply.text, self._raw_tool_calls(reply))
-            for tc in reply.tool_calls:
-                start = perf_counter()
-                # 已记录的 tool_calls 要逐一配对，即使用户中途取消。
-                result = ("[用户按取消，未执行此工具。]" if self._cancelled()
-                          else self._execute(tc, turn))
-                self.session.log_tool(tc.id, result)
-                if result.startswith("[用户拒绝") or result.startswith("[策略拒绝"):
-                    status = "denied"
-                elif result.startswith("[用户按"):
-                    status = "interrupted"
-                elif result.startswith("Error:") or (tc.name == "bash" and not result.endswith("[exit code: 0]")):
-                    status = "error"
-                else:
-                    status = "ok"
-                self._meta(event="tool", turn=turn, call_id=tc.id,
-                                      name=tc.name, status=status, chars=len(result),
-                                      truncated="...[中间省略 " in result,
-                                      repeated=self._repeat, ms=elapsed(start))
-                if self.ui:
-                    self.ui.tool_result(tc.name, result)
-
-            if self._cancelled():
-                raise KeyboardInterrupt
+            try:
+                self._run_tools(reply.tool_calls, turn)
+            except (Exception, KeyboardInterrupt):
+                # 审批或记录失败后，即使同一进程继续使用会话也不能留下悬空调用。
+                self.session.repair_pairs()
+                raise
 
         self.stop_reason = "max_turns"
         giveup = f"[已达到最大轮数 {self.max_turns}，循环强制停止。]"
@@ -206,13 +227,46 @@ class Agent:
         return giveup
 
 
+    def _run_tools(self, calls, turn):
+        cancelled = False
+        for tc in calls:
+            start = perf_counter()
+            cancelled = cancelled or self._cancelled()
+            if cancelled:
+                result = "[用户按取消，未执行此工具。]"
+            else:
+                try:
+                    result = self._execute(tc, turn)
+                except ApprovalCancelled:
+                    cancelled = True
+                    result = "[用户按取消，未执行此工具。]"
+                except KeyboardInterrupt:
+                    cancelled = True
+                    result = "[用户按 Ctrl+C 取消了本次工具执行，结果未知。]"
+            self.session.log_tool(tc.id, result)
+            # 旧字段保留，结构化计量单独写 result_policy，供新旧口径核对。
+            if result.startswith(("[用户拒绝", "[策略拒绝")):
+                status = "denied"
+            elif result.startswith("[用户按"):
+                status = "interrupted"
+            elif result.startswith("Error:") or (tc.name == "bash" and not result.endswith("[exit code: 0]")):
+                status = "error"
+            else:
+                status = "ok"
+            self._meta(event="tool", turn=turn, call_id=tc.id, name=tc.name, status=status,
+                       chars=len(result), truncated="...[中间省略 " in result,
+                       repeated=self._repeat, ms=elapsed(start))
+            self._display("tool_result", tc.name, result)
+        if cancelled or self._cancelled():
+            raise KeyboardInterrupt
+
     # ---- 内部：执行单个工具调用（含安全闸门）-------------------------------
 
     def _execute(self, tc: ToolCall, turn: int) -> str:
         """
         对一个 ToolCall 做完整的处理链：
             查工具 → 过策略闸门（可能询问用户）→ 执行 → 处理异常 → 返回观察值
-        本方法【永不抛异常】（KeyboardInterrupt 除外），永远返回字符串。
+        工具错误返回字符串。审批与持久化异常向上传播，取消交给整批调用处理。
         """
         # ---- 情况 A：模型幻觉出一个不存在的工具名 -------------------------
         # 小模型常见故障。把可用工具列表告诉它，下一轮它就会用对。
@@ -237,34 +291,37 @@ class Agent:
                               policy=type(self.policy).__name__, decision=verdict)
         if verdict == "deny":
             return "[策略拒绝了此操作，请遵守任务范围。]"
+        if self._cancelled():
+            return "[用户按取消，未执行此工具。]"
         if verdict == "ask":
-            question = self._format_confirm(tc)
-            preview = getattr(self.ui, "preview_write", None)
-            if tc.name == "write" and preview:
-                preview(self.ctx.cwd, tc.arguments)
-            if self.ui:
-                self.ui.ask_start(tc.name, question)
-            approved = self.ctx.confirm(question)
+            try:
+                question = self._format_confirm(tc)
+                preview = getattr(self.ui, "preview_write", None)
+                if tc.name == "write" and preview:
+                    preview(self.ctx.cwd, tc.arguments)
+                if self.ui:
+                    self.ui.ask_start(tc.name, question)
+                approved = self.ctx.confirm(question)
+            except KeyboardInterrupt as exc:
+                raise ApprovalCancelled from exc
             self._meta(event="confirmation", turn=turn, call_id=tc.id,
                                   approved=approved)
+            if self._cancelled():
+                return "[用户按取消，未执行此工具。]"
             if not approved:
                 # 拒绝【不中断循环】：作为观察值还给模型，它会换方案或停下解释
                 return "[用户拒绝了此操作。请换一种方式，或停下来向用户解释为什么需要它。]"
             # 用户同意 → 继续往下执行
 
         # ---- 情况 D：执行 -------------------------------------------------
-        summary = self._summarize(tc)
-        if self.ui:
-            self.ui.tool_start(tc.name, summary)
-
+        self._display("tool_start", tc.name, self._tool_label(tc))
         if self._cancelled():
             return "[用户按取消，未执行此工具。]"
+        ctx = replace(self.ctx)
+        if self.read_policy and tc.name in ("read", "fetch"):
+            ctx.read_policy, ctx.result_store = self.read_policy, self._read_store
         try:
-            result = tool.run(tc.arguments, self.ctx)
-        except KeyboardInterrupt:
-            # 用户在工具执行中按 Ctrl+C：取消本次调用，但循环继续。
-            # 语义上等价于「用户拒绝」——模型收到观察值后会调整。
-            result = "[用户按 Ctrl+C 取消了本次工具执行，结果未知。]"
+            result = tool.run(tc.arguments, ctx)
         except Exception as e:
             # ---- 兜底异常捕获：为什么这里敢用宽泛的 except Exception ------
             # 循环层是「最后防线」：工具内部的 bug 不应该炸掉整个会话。
@@ -273,6 +330,12 @@ class Agent:
             traceback.print_exc()
             result = f"Error: 工具内部异常: {type(e).__name__}: {e}"
 
+        else:
+            if ctx.recovery is not None:
+                self._meta(event="recovery", turn=turn, call_id=tc.id, **ctx.recovery)
+            if ctx.delivery is not None:
+                self._meta(event="result_policy", turn=turn, call_id=tc.id, name=tc.name,
+                           **ctx.delivery)
         return result
 
     # ---- 内部：重复检测 ---------------------------------------------------
@@ -300,15 +363,14 @@ class Agent:
             })
 
         # ---- 上下文裁剪：总量超预算时，从最老的消息开始「挖空」工具输出 ----
-        # 策略：保留 system（第 0 条）和最近 6 条消息不动，
+        # 策略：保留 system（第 0 条）和最近 keep_recent 条消息（默认 6），
         # 从旧到新把 role=tool 的消息内容替换成占位符，直到低于预算。
         # 为什么保留最近 6 条：当前任务的推理链就在最近几轮里，裁掉会失忆。
         total = sum(len(json.dumps(m, ensure_ascii=False)) for m in msgs)
-        if total > MAX_CONTEXT_CHARS:
-            keep_recent = 6
-            cuttable_end = len(msgs) - keep_recent
+        if total > self.context_chars:
+            cuttable_end = len(msgs) - self.keep_recent
             for i in range(1, max(1, cuttable_end)):
-                if total <= MAX_CONTEXT_CHARS:
+                if total <= self.context_chars:
                     break
                 m = msgs[i]
                 if m.get("role") == "tool" and len(m.get("content", "")) > 100:
@@ -345,7 +407,7 @@ class Agent:
         ]
 
     @staticmethod
-    def _summarize(tc: ToolCall) -> str:
+    def _tool_label(tc: ToolCall) -> str:
         """工具调用的一行摘要（终端里灰色显示用）。"""
         if tc.name == "bash":
             return str(tc.arguments.get("command", ""))[:80]

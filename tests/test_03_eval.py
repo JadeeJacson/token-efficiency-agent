@@ -53,7 +53,11 @@ def test_grader_complete_suite():
     for task in TASKS.values():
         actions = [("read", n, True) for n in task.get("reads", [])]
         correct = {**task["files"], **task.get("outputs", {})}
-        assert all(v is not False for v in grade(task, task.get("answer", ""), correct, actions).values())
+        evidence = [dict(tool="read", path=src, batch=1, ok=True)
+                    for inputs in task.get("read_before_write", {}).values() for src in inputs]
+        evidence += [dict(tool="write", path=dst, batch=2, ok=True) for dst in task.get("outputs", {})]
+        assert all(v is not False for v in grade(task, task.get("answer", ""), correct, actions,
+                                                evidence=evidence).values())
         assert not all(v is not False for v in grade(task, "已完成", task["files"], []).values())
         assert not all(v is not False for v in grade(task, task.get("answer", ""), {**correct, "extra.txt": ""}, actions).values())
     assert same_file("r.json", '{"a":1,"b":2}', '{"b": 2,"a": 1}')
@@ -142,6 +146,8 @@ def test_scripted_outcome_roundtrip(task_id, tmp_path):
     from evals.review import regrade
     task = TASKS[task_id]
     replies = [read(i, name) for i, name in enumerate(task.get("reads", []))]
+    for inputs in task.get("read_before_write", {}).values():
+        replies.extend(read(f"source-{i}", src) for i, src in enumerate(inputs))
     for i, (name, content) in enumerate(task.get("outputs", {}).items()):
         replies.append(Reply("", [ToolCall(f"w{i}", "write", {"path": name, "content": content})]))
     replies.append(Reply(task.get("answer", "ok"), []))
@@ -205,3 +211,47 @@ def test_summary_cost_uses_cache_weight():
     assert stats["cost_per_success"] == stats["cost"]
     # 未声明价格不折算
     assert summary([row])["cost"] is None
+
+
+@pytest.mark.parametrize("matrix", [False, True])
+def test_read_before_write_in_both_workspaces(tmp_path, matrix):
+    """相同的正确文件不能抵消缺失、过迟或无数据的读取。"""
+    from evals.review import regrade
+    from evals.matrix import trial as matrix_trial
+    from lab.cases import cases, assess
+    from lab.options import resolve
+
+    task = next(t for t in cases("core", 1) if t["id"] == "transform-1")
+    key = "read_before_write:nums.txt->sum.txt"
+    source = read("r", "nums.txt")
+    empty = Reply("", [ToolCall("r", "read", {"path": "nums.txt", "offset": 99})])
+    write = Reply("", [ToolCall("w", "write", {"path": "sum.txt", "content": "109"})])
+    both = Reply("", source.tool_calls + write.tool_calls)
+    examples = [([write], False), ([write, source], False), ([both], False),
+                ([empty, write], False), ([read("r", "other.txt"), write], False),
+                ([source, write], True)]
+    for i, (steps, expected) in enumerate(examples, 1):
+        model = Sequence(*steps, Reply("完成", []))
+        if matrix:
+            row = matrix_trial(model, task, resolve("base", {}), i, tmp_path)
+        else:
+            row = trial(model, task, i, tmp_path)
+        assert row["checks"]["file:sum.txt"] and row["error"] is None
+        assert row["checks"][key] is expected and row["passed"] is expected
+        saved = json.loads((tmp_path / row["outcome"]).read_text(encoding="utf-8"))
+        assert (assess if matrix else regrade)(task, saved) == row["checks"]
+
+
+def test_legacy_snapshot_has_no_invented_process_requirement():
+    from evals.review import regrade
+    from evals.tasks import SUITE
+    from evals.desk import prepare
+
+    old = next(t for t in load_cases(SUITE, archived=True)
+               if t["id"] == "transform-1")
+    data = dict(changed={"sum.txt": "109"}, deleted=[], answer="", stop="final",
+                actions=[["write", "sum.txt", True]], tool_names=["write"])
+    assert all(regrade(old, data).values())
+    assert not regrade(TASKS["transform-1"], data)["read_before_write:nums.txt->sum.txt"]
+    with pytest.raises(ValueError, match="轨迹"):
+        prepare(TASKS["transform-1"])

@@ -1,4 +1,4 @@
-"""v2 产品策略：工具结果形态与有状态上下文压缩。
+"""v2 产品策略：有状态上下文压缩。
 
 这里只放可离线验证的策略逻辑，不读任务真值。运行时负责把模型调用、
 工具注册和 trace 事件接进来，策略本身只处理可见文本与消息历史。
@@ -7,126 +7,13 @@ import hashlib
 import json
 import re
 
+# 保留历史导入路径。交付实现由真实工具和实验共用。
+from agent.delivery import PREVIEW_MODES, ResultStore, apply_result_policy, trim_budget
+
 
 SUMMARY_FIELDS = ("goal", "confirmed_facts", "key_ids", "file_state", "constraints",
                   "completed", "pending", "errors")
 PROVENANCE_STATUSES = {"confirmed", "superseded", "unresolved"}
-
-
-def _marker(omitted):
-    return f"\n...[中间省略 {omitted} 字符]...\n"
-
-
-def trim_budget(text, limit, mode="both", head_percent=50):
-    """按字符预算截断，省略标记也计入预算。"""
-    if limit < 1:
-        raise ValueError("limit 必须为正")
-    if len(text) <= limit or mode == "none":
-        return text
-    if mode not in ("head", "tail", "both"):
-        raise ValueError(f"未知截断方式 {mode}")
-    # 先按完整标记长度预留空间；省略数位数变化时再收紧一次，保证不超预算。
-    reserve = len(_marker(len(text)))
-    visible = max(0, limit - reserve)
-    if mode == "head":
-        head, tail = visible, 0
-    elif mode == "tail":
-        head, tail = 0, visible
-    else:
-        head = visible * max(0, min(100, head_percent)) // 100
-        tail = visible - head
-    omitted = len(text) - head - tail
-    out = text[:head] + _marker(omitted) + (text[-tail:] if tail else "")
-    if len(out) > limit:  # 标记比预留短时不会发生；保留硬上限语义
-        out = out[:limit]
-    return out
-
-
-class ResultStore:
-    """单个 trial 内的暂存结果。引用不跨 trial，原文不进入普通文件区。"""
-
-    def __init__(self):
-        self.refs = {}
-        self.sources = {}
-        self._next = 1
-
-    def put(self, text, source="tool-result"):
-        ref = f"result-{self._next}.txt"
-        self._next += 1
-        self.refs[ref] = text
-        self.sources[ref] = source
-        return ref
-
-    def fetch(self, ref, offset=0, limit=1600):
-        if ref not in self.refs:
-            return "Error: 无此暂存结果", {"found": False, "returned_chars": 0}
-        text = self.refs[ref]
-        start = max(0, min(offset, len(text)))
-        # header 也计入返回预算，避免恢复工具把省下的上下文又吃回去。
-        end = min(len(text), start + max(1, limit - 96))
-        header = f"[{ref} 字符 {start}-{end} / 共 {len(text)}"
-        header += f"，下一页 offset={end}]\n" if end < len(text) else "，已到末尾]\n"
-        body = text[start:end]
-        # 返回规模以正文计，header 是恢复协议成本，单独在事件里显形。
-        return header + body, {"found": True, "offset": start, "next_offset": end,
-                                "total_chars": len(text), "returned_chars": len(body),
-                                "header_chars": len(header)}
-
-    def search(self, ref, query, limit=1600, context_lines=1):
-        if ref not in self.refs:
-            return "Error: 无此暂存结果", {"found": False, "hits": 0, "returned_chars": 0}
-        if not query:
-            return "Error: query 不能为空", {"found": True, "hits": 0, "returned_chars": 0}
-        lines = self.refs[ref].splitlines()
-        needle = query.casefold()
-        matched = [i for i, line in enumerate(lines) if needle in line.casefold()]
-        chosen = []
-        seen = set()
-        for i in matched:
-            for j in range(max(0, i - context_lines), min(len(lines), i + context_lines + 1)):
-                if j not in seen:
-                    seen.add(j)
-                    chosen.append(j)
-        rendered = []
-        used = 0
-        limit = max(1, limit - 96)
-        for j in sorted(chosen):
-            row = f"{j + 1}\t{lines[j]}"
-            if rendered and used + len(row) + 1 > limit:
-                break
-            rendered.append(row)
-            used += len(row) + 1
-        header = f"[{ref} 搜索 {query!r}：{len(matched)} 处命中"
-        if len(rendered) < len(chosen):
-            header += "，结果已按预算截断"
-        header += "]\n"
-        body = "\n".join(rendered) if rendered else "无命中"
-        return header + body, {"found": True, "hits": len(matched),
-                                "returned_lines": len(rendered), "returned_chars": len(body),
-                                "header_chars": len(header),
-                                "truncated": len(rendered) < len(chosen)}
-
-
-def apply_result_policy(text, *, mode, truncate, limit, head_percent, store, source):
-    """把原始工具结果变成模型可见文本，并返回 manipulation-check 事件。"""
-    event = {"mode": mode, "truncate": truncate, "source": source,
-             "original_chars": len(text), "limit": limit, "ref": None}
-    if mode in ("preview_ref", "preview_ref_search") and len(text) > limit:
-        ref = store.put(text, source)
-        tool = "fetch 分页取回" if mode == "preview_ref" else "fetch 分页取回，或用 search_result 在暂存结果内搜索"
-        footer = f"\n[完整结果已暂存为 {ref}，共 {len(text)} 字符；可用 {tool}。]"
-        preview_limit = max(64, limit - len(footer))
-        preview = trim_budget(text, preview_limit, "both", head_percent)
-        visible = preview + footer
-        event.update(ref=ref, visible_chars=len(visible),
-                     omitted_chars=max(0, len(text) - preview_limit),
-                     visible_fraction=len(visible) / len(text) if text else 1.0)
-        return visible, event
-    visible = trim_budget(text, limit, truncate, head_percent) if mode == "inline" else text
-    event.update(visible_chars=len(visible),
-                 omitted_chars=max(0, len(text) - len(visible)) if truncate != "none" else 0,
-                 visible_fraction=len(visible) / len(text) if text else 1.0)
-    return visible, event
 
 
 def _message_chars(messages):

@@ -4,7 +4,7 @@
 
 检查 stage、summary 和写文件事件的顺序。把摘要调用的 token 算入总成本，再看最终文件有无使用过期值。
 
-[生成器](../../../lab/v2.py) · [判分](../../../lab/cases.py) · [策略](../../../lab/policies.py)
+[生成器](../../suites/v2_1_dev.py) · [判分](../../tasks.py) · [策略](../../../lab/policies.py)
 
 ```powershell
 python -m evals.lessons

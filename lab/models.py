@@ -9,7 +9,7 @@ from pathlib import Path
 
 from agent.config import Profile, get_profile, load_config
 from evals import provenance as pv
-from evals.run import environment, revision
+from evals.provenance import environment, revision
 from .cases import digest
 from .decision import EFFORTS, designs, run_one
 from .hard import GROUPS, make
@@ -63,7 +63,7 @@ def build(args):
                 seen.add(block)
     base = Path(__file__).resolve().parents[1]
     code = digest({f.relative_to(base).as_posix(): f.read_text(encoding="utf-8")
-                   for pkg in ("agent", "lab", "evals") for f in (base/pkg).glob("*.py")})
+                   for pkg in ("agent", "lab", "evals") for f in (base/pkg).rglob("*.py")})
     manifest = dict(**pv.versions(args, "lab.models", "experiment" if args.study == "agent" else "direct"),
                     order_seed=args.order_seed, seeds=args.seeds, split=args.split, repeat=args.repeat,
                     mode="batch" if args.batch else "live", study=args.study, revision=revision(),

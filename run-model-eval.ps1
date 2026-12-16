@@ -1,11 +1,12 @@
 ﻿# run-model-eval.ps1 —— 一键跑 Qwen 3.8 Max / Flash 的模型层实验（python -m lab.models）
 #
+# 默认仅在本地检查或预览。显式传 -Live 才会请求模型，可能计费。
 # 用法（在仓库根目录，或任意目录直接调用）：
-#   .\run-model-eval.ps1                      # 免费自检 + 预览 + 五个实验实时跑
+#   .\run-model-eval.ps1 -Live                      # 免费自检 + 预览 + 五个实验实时跑
 #   .\run-model-eval.ps1 -FreeOnly            # 只跑不花钱的部分（自检 + 预览）
-#   .\run-model-eval.ps1 -Only compare,thinking
-#   .\run-model-eval.ps1 -Tag 20261213-1      # 复用同一 Tag 会对已存在的目录加 --resume
-#   .\run-model-eval.ps1 -BaseUrl https://maas.qianwenaiapi.com/compatible-mode/v1
+#   .\run-model-eval.ps1 -Live -Only compare,thinking
+#   .\run-model-eval.ps1 -Live -Tag 20261213-1      # 复用同一 Tag 会对已存在的目录加 --resume
+#   .\run-model-eval.ps1 -Live -BaseUrl https://maas.qianwenaiapi.com/compatible-mode/v1
 #
 # 关键点：
 # - 默认端点是千问 MaaS；换端点用 -BaseUrl。
@@ -32,8 +33,12 @@ param(
     [int]$MaxTokens         = 32768,
     [string]$Tag            = (Get-Date -Format 'yyyyMMdd-HHmmss'),
     [string[]]$Only         = @(),
+    [switch]$Live,
     [switch]$FreeOnly
 )
+
+if ($Live -and $FreeOnly) { throw '-Live 与 -FreeOnly 不能混用' }
+if (-not $Live) { $FreeOnly = $true }
 
 $ErrorActionPreference = 'Continue'
 Set-Location $PSScriptRoot
@@ -121,7 +126,7 @@ if ($FreeOnly) {
 
 $dirs = @()
 foreach ($n in $names) {
-    $out = "eval-runs/model-$n-$Tag"
+    $out = "eval-runs/model-live-$n-$Tag"
     $runArgs = @('-m', 'lab.models', '--study', $n) + $Studies[$n] +
                @('--live', '--out', $out, '--config', $Config, '--flash', $Flash, '--max', $Max,
                  '--minutes', "$Minutes", '--max-tokens', "$MaxTokens")
@@ -168,4 +173,4 @@ foreach ($d in $dirs) {
         }
     }
 }
-Write-Host "结果在 eval-runs/model-*- $Tag 。要远程分析就 git add eval-runs 再推送。" -ForegroundColor DarkGray
+Write-Host "结果在 eval-runs/model-live-*-$Tag 。要远程分析就 git add eval-runs 再推送。" -ForegroundColor DarkGray
