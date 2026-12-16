@@ -15,7 +15,7 @@
 
 第一次读项目代码，建议从[第 9 篇的架构图和三轮数据流](mini-source-guide.md)开始，再按遇到的问题回查前八篇。
 
-[20 个研究模块](research-plan.md) · [共同设计规范](evaluation-protocol.md) · [Mini 核心审查](mini-core-review.md) · [实验记录模板](experiment-template.md)
+[四模块研究计划](research-plan.md) · [厂商技术调研](research-survey.md) · [共同设计规范](evaluation-protocol.md) · [Mini 核心审查](mini-core-review.md) · [实验记录模板](experiment-template.md)
 
 | 顺序 | 笔记 | 读完试着回答 |
 |---|---|---|
@@ -42,7 +42,9 @@
 | 预置事实写入 SQLite 再读取 | 用户交互产生的新事实如何筛选、更新和遗忘 |
 | 线程池、报告续跑、只读子请求 | 统一请求限流、取消、预算、外部副作用恢复 |
 
-## 每阶段只回答一个主要问题
+## 交互版的阶段目标
+
+下表按工程版本整理。研究优先级与组合实验以[当前研究计划](research-plan.md)为准，版本号不决定开题顺序。
 
 | 阶段 | 主要改动与预留开关 | 新增任务和验收 |
 |---|---|---|
