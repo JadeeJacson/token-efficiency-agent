@@ -6,6 +6,7 @@
 
 | 用途 | 代表批次 | 阅读方式 |
 |---|---|---|
+| R3.1 规模实验 | [97 个输入，343 次运行](scale-r3-live-20261217/) | 两个原始 ZIP，含 quick、rest、extended。严格判分与分项诊断并列 |
 | V1 真实文件任务 | [完整 40 题](sandbox-all-20261215/report.json) | 以原报告和当时的规则为准 |
 | V1 失败分析 | [三题重复运行](sandbox-unstable10-20261215/report.json) | 查看失败轨迹，单独报告 |
 | V2.1-dev 校准 | [48 个开发实例](v2.1-dev-calibration-seeds2-20261215/context-full/report.json) | 只用来发现问题，未作正式留验 |
