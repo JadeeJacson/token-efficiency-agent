@@ -1,0 +1,259 @@
+task_id,split,seed,file_proxy,catalog_size,history_k,stages,trials,arms
+micro-C2-301,first,301,2048,0,,1,5,D E EP E_copy F
+micro-L2-301,first,301,2048,0,,1,5,D E EP E_copy F
+micro-C8V-301,first,301,8192,0,,1,6,D E EP EPH E_copy F
+micro-C8H-301,first,301,8192,0,,1,6,D E EP EPH E_copy F
+micro-L8V-301,first,301,8192,0,,1,6,D E EP EPH E_copy F
+micro-L8H-301,first,301,8192,0,,1,6,D E EP EPH E_copy F
+micro-C2-302,rest,302,2048,0,,1,5,D E EP E_copy F
+micro-L2-302,rest,302,2048,0,,1,5,D E EP E_copy F
+micro-C8V-302,rest,302,8192,0,,1,6,D E EP EPH E_copy F
+micro-C8H-302,rest,302,8192,0,,1,6,D E EP EPH E_copy F
+micro-L8V-302,rest,302,8192,0,,1,6,D E EP EPH E_copy F
+micro-L8H-302,rest,302,8192,0,,1,6,D E EP EPH E_copy F
+micro-C2-303,rest,303,2048,0,,1,5,D E EP E_copy F
+micro-L2-303,rest,303,2048,0,,1,5,D E EP E_copy F
+micro-C8V-303,rest,303,8192,0,,1,6,D E EP EPH E_copy F
+micro-C8H-303,rest,303,8192,0,,1,6,D E EP EPH E_copy F
+micro-L8V-303,rest,303,8192,0,,1,6,D E EP EPH E_copy F
+micro-L8H-303,rest,303,8192,0,,1,6,D E EP EPH E_copy F
+route-C2048-401,first,401,2048,0,,1,4,hybrid model_free model_rule rule
+route-C3200-401,first,401,3200,0,,1,4,hybrid model_free model_rule rule
+route-C3500-401,first,401,3500,0,,1,4,hybrid model_free model_rule rule
+route-C3584-401,first,401,3584,0,,1,4,hybrid model_free model_rule rule
+route-C3585-401,first,401,3585,0,,1,4,hybrid model_free model_rule rule
+route-C3800-401,first,401,3800,0,,1,4,hybrid model_free model_rule rule
+route-C4000-401,first,401,4000,0,,1,4,hybrid model_free model_rule rule
+route-C8192-401,first,401,8192,0,,1,4,hybrid model_free model_rule rule
+route-L2048-401,first,401,2048,0,,1,4,hybrid model_free model_rule rule
+route-L3200-401,first,401,3200,0,,1,4,hybrid model_free model_rule rule
+route-L3500-401,first,401,3500,0,,1,4,hybrid model_free model_rule rule
+route-L3584-401,first,401,3584,0,,1,4,hybrid model_free model_rule rule
+route-L3585-401,first,401,3585,0,,1,4,hybrid model_free model_rule rule
+route-L3800-401,first,401,3800,0,,1,4,hybrid model_free model_rule rule
+route-L4000-401,first,401,4000,0,,1,4,hybrid model_free model_rule rule
+route-L8192-401,first,401,8192,0,,1,4,hybrid model_free model_rule rule
+route-C2048-402,rest,402,2048,0,,1,4,hybrid model_free model_rule rule
+route-C3200-402,rest,402,3200,0,,1,4,hybrid model_free model_rule rule
+route-C3500-402,rest,402,3500,0,,1,4,hybrid model_free model_rule rule
+route-C3584-402,rest,402,3584,0,,1,4,hybrid model_free model_rule rule
+route-C3585-402,rest,402,3585,0,,1,4,hybrid model_free model_rule rule
+route-C3800-402,rest,402,3800,0,,1,4,hybrid model_free model_rule rule
+route-C4000-402,rest,402,4000,0,,1,4,hybrid model_free model_rule rule
+route-C8192-402,rest,402,8192,0,,1,4,hybrid model_free model_rule rule
+route-L2048-402,rest,402,2048,0,,1,4,hybrid model_free model_rule rule
+route-L3200-402,rest,402,3200,0,,1,4,hybrid model_free model_rule rule
+route-L3500-402,rest,402,3500,0,,1,4,hybrid model_free model_rule rule
+route-L3584-402,rest,402,3584,0,,1,4,hybrid model_free model_rule rule
+route-L3585-402,rest,402,3585,0,,1,4,hybrid model_free model_rule rule
+route-L3800-402,rest,402,3800,0,,1,4,hybrid model_free model_rule rule
+route-L4000-402,rest,402,4000,0,,1,4,hybrid model_free model_rule rule
+route-L8192-402,rest,402,8192,0,,1,4,hybrid model_free model_rule rule
+route-C2048-403,rest,403,2048,0,,1,4,hybrid model_free model_rule rule
+route-C3200-403,rest,403,3200,0,,1,4,hybrid model_free model_rule rule
+route-C3500-403,rest,403,3500,0,,1,4,hybrid model_free model_rule rule
+route-C3584-403,rest,403,3584,0,,1,4,hybrid model_free model_rule rule
+route-C3585-403,rest,403,3585,0,,1,4,hybrid model_free model_rule rule
+route-C3800-403,rest,403,3800,0,,1,4,hybrid model_free model_rule rule
+route-C4000-403,rest,403,4000,0,,1,4,hybrid model_free model_rule rule
+route-C8192-403,rest,403,8192,0,,1,4,hybrid model_free model_rule rule
+route-L2048-403,rest,403,2048,0,,1,4,hybrid model_free model_rule rule
+route-L3200-403,rest,403,3200,0,,1,4,hybrid model_free model_rule rule
+route-L3500-403,rest,403,3500,0,,1,4,hybrid model_free model_rule rule
+route-L3584-403,rest,403,3584,0,,1,4,hybrid model_free model_rule rule
+route-L3585-403,rest,403,3585,0,,1,4,hybrid model_free model_rule rule
+route-L3800-403,rest,403,3800,0,,1,4,hybrid model_free model_rule rule
+route-L4000-403,rest,403,4000,0,,1,4,hybrid model_free model_rule rule
+route-L8192-403,rest,403,8192,0,,1,4,hybrid model_free model_rule rule
+discover-4-exact-501,first,501,,4,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-4-alias-501,first,501,,4,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-4-near-501,first,501,,4,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-4-hot-501,first,501,,4,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-4-chain-501,first,501,,4,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-4-reuse-501,first,501,,4,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-4-absent-501,first,501,,4,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-4-none-501,first,501,,4,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-exact-501,first,501,,16,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-alias-501,first,501,,16,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-near-501,first,501,,16,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-hot-501,first,501,,16,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-chain-501,first,501,,16,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-reuse-501,first,501,,16,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-absent-501,first,501,,16,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-none-501,first,501,,16,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-exact-501,first,501,,64,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-alias-501,first,501,,64,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-near-501,first,501,,64,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-hot-501,first,501,,64,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-chain-501,first,501,,64,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-reuse-501,first,501,,64,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-absent-501,first,501,,64,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-none-501,first,501,,64,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-exact-501,first,501,,128,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-alias-501,first,501,,128,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-near-501,first,501,,128,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-hot-501,first,501,,128,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-chain-501,first,501,,128,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-reuse-501,first,501,,128,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-absent-501,first,501,,128,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-none-501,first,501,,128,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-exact-501,first,501,,256,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-alias-501,first,501,,256,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-near-501,first,501,,256,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-hot-501,first,501,,256,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-chain-501,first,501,,256,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-reuse-501,first,501,,256,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-absent-501,first,501,,256,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-none-501,first,501,,256,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-4-exact-502,rest,502,,4,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-4-alias-502,rest,502,,4,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-4-near-502,rest,502,,4,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-4-hot-502,rest,502,,4,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-4-chain-502,rest,502,,4,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-4-reuse-502,rest,502,,4,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-4-absent-502,rest,502,,4,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-4-none-502,rest,502,,4,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-exact-502,rest,502,,16,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-alias-502,rest,502,,16,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-near-502,rest,502,,16,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-hot-502,rest,502,,16,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-chain-502,rest,502,,16,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-reuse-502,rest,502,,16,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-absent-502,rest,502,,16,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-none-502,rest,502,,16,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-exact-502,rest,502,,64,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-alias-502,rest,502,,64,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-near-502,rest,502,,64,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-hot-502,rest,502,,64,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-chain-502,rest,502,,64,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-reuse-502,rest,502,,64,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-absent-502,rest,502,,64,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-none-502,rest,502,,64,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-exact-502,rest,502,,128,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-alias-502,rest,502,,128,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-near-502,rest,502,,128,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-hot-502,rest,502,,128,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-chain-502,rest,502,,128,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-reuse-502,rest,502,,128,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-absent-502,rest,502,,128,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-none-502,rest,502,,128,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-exact-502,rest,502,,256,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-alias-502,rest,502,,256,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-near-502,rest,502,,256,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-hot-502,rest,502,,256,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-chain-502,rest,502,,256,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-reuse-502,rest,502,,256,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-absent-502,rest,502,,256,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-none-502,rest,502,,256,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-4-exact-503,rest,503,,4,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-4-alias-503,rest,503,,4,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-4-near-503,rest,503,,4,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-4-hot-503,rest,503,,4,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-4-chain-503,rest,503,,4,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-4-reuse-503,rest,503,,4,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-4-absent-503,rest,503,,4,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-4-none-503,rest,503,,4,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-exact-503,rest,503,,16,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-alias-503,rest,503,,16,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-near-503,rest,503,,16,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-hot-503,rest,503,,16,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-chain-503,rest,503,,16,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-reuse-503,rest,503,,16,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-absent-503,rest,503,,16,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-16-none-503,rest,503,,16,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-exact-503,rest,503,,64,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-alias-503,rest,503,,64,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-near-503,rest,503,,64,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-hot-503,rest,503,,64,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-chain-503,rest,503,,64,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-reuse-503,rest,503,,64,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-absent-503,rest,503,,64,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-64-none-503,rest,503,,64,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-exact-503,rest,503,,128,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-alias-503,rest,503,,128,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-near-503,rest,503,,128,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-hot-503,rest,503,,128,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-chain-503,rest,503,,128,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-reuse-503,rest,503,,128,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-absent-503,rest,503,,128,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-128-none-503,rest,503,,128,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-exact-503,rest,503,,256,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-alias-503,rest,503,,256,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-near-503,rest,503,,256,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-hot-503,rest,503,,256,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-chain-503,rest,503,,256,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-reuse-503,rest,503,,256,0,2,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-absent-503,rest,503,,256,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+discover-256-none-503,rest,503,,256,0,1,8,bm25 core eager hierarchy hybrid keyword semantic tfidf
+cache-0k-same-601,first,601,,16,0,2,4,append dynamic release static
+cache-0k-switch-601,first,601,,16,0,2,4,append dynamic release static
+cache-8k-same-601,first,601,,16,8,2,4,append dynamic release static
+cache-8k-switch-601,first,601,,16,8,2,4,append dynamic release static
+cache-32k-same-601,first,601,,16,32,2,4,append dynamic release static
+cache-32k-switch-601,first,601,,16,32,2,4,append dynamic release static
+cache-64k-same-601,first,601,,16,64,2,4,append dynamic release static
+cache-64k-switch-601,first,601,,16,64,2,4,append dynamic release static
+cache-0k-same-602,rest,602,,16,0,2,4,append dynamic release static
+cache-0k-switch-602,rest,602,,16,0,2,4,append dynamic release static
+cache-8k-same-602,rest,602,,16,8,2,4,append dynamic release static
+cache-8k-switch-602,rest,602,,16,8,2,4,append dynamic release static
+cache-32k-same-602,rest,602,,16,32,2,4,append dynamic release static
+cache-32k-switch-602,rest,602,,16,32,2,4,append dynamic release static
+cache-64k-same-602,rest,602,,16,64,2,4,append dynamic release static
+cache-64k-switch-602,rest,602,,16,64,2,4,append dynamic release static
+cache-0k-same-603,rest,603,,16,0,2,4,append dynamic release static
+cache-0k-switch-603,rest,603,,16,0,2,4,append dynamic release static
+cache-8k-same-603,rest,603,,16,8,2,4,append dynamic release static
+cache-8k-switch-603,rest,603,,16,8,2,4,append dynamic release static
+cache-32k-same-603,rest,603,,16,32,2,4,append dynamic release static
+cache-32k-switch-603,rest,603,,16,32,2,4,append dynamic release static
+cache-64k-same-603,rest,603,,16,64,2,4,append dynamic release static
+cache-64k-switch-603,rest,603,,16,64,2,4,append dynamic release static
+native-0k-same-701,first,701,,16,0,2,2,deferred responses_static
+native-0k-switch-701,first,701,,16,0,2,2,deferred responses_static
+native-8k-same-701,first,701,,16,8,2,2,deferred responses_static
+native-8k-switch-701,first,701,,16,8,2,2,deferred responses_static
+native-32k-same-701,first,701,,16,32,2,2,deferred responses_static
+native-32k-switch-701,first,701,,16,32,2,2,deferred responses_static
+native-64k-same-701,first,701,,16,64,2,2,deferred responses_static
+native-64k-switch-701,first,701,,16,64,2,2,deferred responses_static
+native-0k-same-702,rest,702,,16,0,2,2,deferred responses_static
+native-0k-switch-702,rest,702,,16,0,2,2,deferred responses_static
+native-8k-same-702,rest,702,,16,8,2,2,deferred responses_static
+native-8k-switch-702,rest,702,,16,8,2,2,deferred responses_static
+native-32k-same-702,rest,702,,16,32,2,2,deferred responses_static
+native-32k-switch-702,rest,702,,16,32,2,2,deferred responses_static
+native-64k-same-702,rest,702,,16,64,2,2,deferred responses_static
+native-64k-switch-702,rest,702,,16,64,2,2,deferred responses_static
+native-0k-same-703,rest,703,,16,0,2,2,deferred responses_static
+native-0k-switch-703,rest,703,,16,0,2,2,deferred responses_static
+native-8k-same-703,rest,703,,16,8,2,2,deferred responses_static
+native-8k-switch-703,rest,703,,16,8,2,2,deferred responses_static
+native-32k-same-703,rest,703,,16,32,2,2,deferred responses_static
+native-32k-switch-703,rest,703,,16,32,2,2,deferred responses_static
+native-64k-same-703,rest,703,,16,64,2,2,deferred responses_static
+native-64k-switch-703,rest,703,,16,64,2,2,deferred responses_static
+holdout-C2300-16-901,first,901,2300,16,,3,2,baseline candidate
+holdout-L3670-16-901,first,901,3670,16,,3,2,baseline candidate
+holdout-C7700-64-901,first,901,7700,64,,3,2,baseline candidate
+holdout-L8900-64-901,first,901,8900,64,,3,2,baseline candidate
+holdout-C2300-16-902,rest,902,2300,16,,3,2,baseline candidate
+holdout-L3670-16-902,rest,902,3670,16,,3,2,baseline candidate
+holdout-C7700-64-902,rest,902,7700,64,,3,2,baseline candidate
+holdout-L8900-64-902,rest,902,8900,64,,3,2,baseline candidate
+holdout-C2300-16-903,rest,903,2300,16,,3,2,baseline candidate
+holdout-L3670-16-903,rest,903,3670,16,,3,2,baseline candidate
+holdout-C7700-64-903,rest,903,7700,64,,3,2,baseline candidate
+holdout-L8900-64-903,rest,903,8900,64,,3,2,baseline candidate
+holdout-C2300-16-904,rest,904,2300,16,,3,2,baseline candidate
+holdout-L3670-16-904,rest,904,3670,16,,3,2,baseline candidate
+holdout-C7700-64-904,rest,904,7700,64,,3,2,baseline candidate
+holdout-L8900-64-904,rest,904,8900,64,,3,2,baseline candidate
+holdout-C2300-16-905,rest,905,2300,16,,3,2,baseline candidate
+holdout-L3670-16-905,rest,905,3670,16,,3,2,baseline candidate
+holdout-C7700-64-905,rest,905,7700,64,,3,2,baseline candidate
+holdout-L8900-64-905,rest,905,8900,64,,3,2,baseline candidate
+holdout-C2300-16-906,rest,906,2300,16,,3,2,baseline candidate
+holdout-L3670-16-906,rest,906,3670,16,,3,2,baseline candidate
+holdout-C7700-64-906,rest,906,7700,64,,3,2,baseline candidate
+holdout-L8900-64-906,rest,906,8900,64,,3,2,baseline candidate

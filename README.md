@@ -8,6 +8,7 @@
 | 跟一次运行 | [源码与失败案例](docs/r4-walkthrough.md) · [面试演示](docs/interview.md) · [项目经历](docs/resume.md) |
 | 学习 Agent | [九篇笔记](docs/roadmap.md) · [跟着一次 read 读源码](docs/mini-source-guide.md) · [逐题讲解](evals/lessons/README.md) |
 | 跑评测 | [文件任务与判分](docs/evaluation.md) · [Lab 实验矩阵](docs/lab.md) · [产物归档](eval-runs/README.md) |
+| 跑 R5A 工具与上下文评测 | [分批 API 命令](r5a/README.md) · [题目和策略](r5a/catalog.csv) · [判分与假设](docs/r5a-design.md) |
 | 跑 R4 分阶段评测 | [快速开始与上限](r4/README.md) · [完整题单](r4/catalog.csv) · [设计与决策规则](docs/r4-design.md) |
 | 跑 R2、R3 规模实验 | [R3 题库](evals/scale/r3.csv) · [分批运行、预算与复盘](docs/pilot88-audit.md#4-r2-和-r3-运行) · [策略和假设](docs/research-plan.md) |
 | 复盘 R3 实测 | [原始双包与复盘](eval-runs/scale-r3-live-20261217/) · [离线分项分析](analysis/r3_diagnostics.py) |
