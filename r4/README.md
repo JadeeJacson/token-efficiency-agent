@@ -52,11 +52,11 @@ python -m r4 orders --live --profile flash38 --window 1000000 --out eval-runs/lo
 python -m r4.audit eval-runs/local/r4-orders/review.zip --out eval-runs/local/r4-orders-analysis
 ```
 
-第三阶段在开发结果确定以后，按 [policy.example.json](policy.example.json) 结构将已选策略保存到 eval-runs/local/r4-frozen.json。mode 取 indexed 或 preview，limit 是非负计数阈值。示例只用于冒烟。实测必须显式传入文件，内容写入 manifest 并参与续跑核对。
+第三阶段使用已冻结的 [r4-frozen.json](r4-frozen.json)。按 mixed-proxy-v1 计数，不超过 3584 时交付全文，超过时日志用 indexed，源码用 preview。3584 是开发集 3K 与 4K 档之间的候选分界。留验只覆盖 2K 与 8K，无法确定最优分界。实测须显式传入配置，内容写入 manifest 并参与续跑核对。[policy.example.json](policy.example.json) 仅用于演示格式。
 
 ```powershell
-python -m r4 holdout --policy eval-runs/local/r4-frozen.json --offline --out eval-runs/local/r4-holdout-check
-python -m r4 holdout --policy eval-runs/local/r4-frozen.json --live --profile flash38 --window 1000000 --out eval-runs/local/r4-holdout
+python -m r4 holdout --policy r4/r4-frozen.json --offline --out eval-runs/local/r4-holdout-check
+python -m r4 holdout --policy r4/r4-frozen.json --live --profile flash38 --window 1000000 --out eval-runs/local/r4-holdout
 python -m r4.audit eval-runs/local/r4-holdout --out eval-runs/local/r4-holdout-analysis
 ```
 
