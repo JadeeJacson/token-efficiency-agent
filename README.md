@@ -4,6 +4,8 @@
 
 | 想做什么 | 从这里开始 |
 |---|---|
+| 看 R2–R4 实测 | [阶段研究报告](docs/r2-r4-report.md) · [R4 公开归档](eval-runs/scale-r4-live-20261217/) · [R5–R8 路线](docs/after-r4.md) |
+| 跟一次运行 | [源码与失败案例](docs/r4-walkthrough.md) · [面试演示](docs/interview.md) · [项目经历](docs/resume.md) |
 | 学习 Agent | [九篇笔记](docs/roadmap.md) · [跟着一次 read 读源码](docs/mini-source-guide.md) · [逐题讲解](evals/lessons/README.md) |
 | 跑评测 | [文件任务与判分](docs/evaluation.md) · [Lab 实验矩阵](docs/lab.md) · [产物归档](eval-runs/README.md) |
 | 跑 R4 分阶段评测 | [快速开始与上限](r4/README.md) · [完整题单](r4/catalog.csv) · [设计与决策规则](docs/r4-design.md) |

@@ -2,7 +2,7 @@
 
 [厂商调研](research-survey.md) · [运行架构](runtime-architecture.md) · [共同设计规范](evaluation-protocol.md) · [实验记录模板](experiment-template.md)
 
-**目标是降低交付合格任务的总成本。** 先验收产物、权限与副作用，再比较整次任务的调用、费用与延迟。R2、R3 已提供可运行的开发实验。默认策略仍需实测决定。
+**目标是降低交付合格任务的总成本。** 先验收产物、权限与副作用，再比较整次任务的调用、费用与延迟。R2–R4 已完成一轮开发与留验。[阶段报告](r2-r4-report.md) 记录证据和局限，[后续路线](after-r4.md) 将上下文与 Hooks、中断恢复、跨会话记忆、工具可信度分别安排到 R5–R8。尚未更换默认策略。
 
 ## 四个模块怎样配合
 
@@ -13,7 +13,11 @@
 | **上下文与状态** | 哪些内容反复发送，哪些可移出，什么时候恢复 | 稳定前缀、可恢复的旧观察、独立保存有效约束，区分会话恢复与长期记忆 | [MiniMax Code](research-survey.md#minimax-code)、[Codex](research-survey.md#codex)、[Claude Code](research-survey.md#claude-code)、[Qwen Code 与 Google ADK](research-survey.md#上下文与状态) |
 | **决策与执行** | 哪些工作交给模型，哪些可以合并，什么时候停 | 单体逐步调用、批量处理互相独立的读取、必要时委派有边界的子任务 | [MiniMax Code](research-survey.md#minimax-code)、[Claude Code](research-survey.md#claude-code)、[Codex](research-survey.md#codex)、[Anthropic 工具编排](research-survey.md#决策与执行) |
 
-## 当前实验 · R3
+## 已完成 · R4
+
+[分阶段设计](r4-design.md) · [源码走读](r4-walkthrough.md) · [冻结配置与复算](../eval-runs/scale-r4-live-20261217/)
+
+## 历史实验 · R3
 
 [运行与核账](pilot88-audit.md#4-r2-和-r3-运行) · [逐题规格与指纹](../evals/scale/r3.csv) · [材料与验收目标](../evals/scale/cases.py) · [实验策略](../evals/scale/r3.py)
 

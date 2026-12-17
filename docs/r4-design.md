@@ -1,6 +1,6 @@
 # R4.1 分阶段设计 · 哪些收益值得改变默认策略
 
-已实现并通过离线回放。依据 [R3 实测](../eval-runs/scale-r3-live-20261217/) 和[共同设计规范](evaluation-protocol.md)。[运行说明](../r4/README.md) · [逐题清单](../r4/catalog.csv)。未发出付费请求，未改 Mini 或 R2/R3 默认行为。以下门槛用于规划验证，尚未从重复试验估出噪声。
+已实现并通过离线回放。依据 [R3 实测](../eval-runs/scale-r3-live-20261217/) 和[共同设计规范](evaluation-protocol.md)。[运行说明](../r4/README.md) · [逐题清单](../r4/catalog.csv)。后续 API 实测已完成，详见[阶段研究报告](r2-r4-report.md)。本页保留运行前设计和工程门槛，未改 Mini 或 R2/R3 默认行为。
 
 ## 先做读取边界，第一批 270 次
 
