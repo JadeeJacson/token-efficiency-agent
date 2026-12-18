@@ -50,3 +50,7 @@ python main.py --config config.example.toml --profile local
 默认 Control。`--agent mini` 启用最小工具集。加 `--read-delivery preview_ref --output-chars 256` 可体验长结果预览和本次任务内取回。交互版能执行命令和修改真实文件，请使用专用目录。连接在线服务可能计费，会话与报告可能含明文。
 
 [版本与演示](docs/v03.md) · [面试练习](docs/interview.md) · [简历证据](docs/resume.md)
+
+### R6.2 / R7.2（独立实验分支）
+
+中断恢复与任务意图 / 记忆规模评测：`python -m evals.r62_r72 r62-dev`、`python -m evals.r62_r72 r72-dev`（默认仅预览，不访问 API）。见 [分阶段运行指南](docs/r62-r72-run.md)、[R6.2 设计](docs/r62-design.md)、[R7.2 设计](docs/r72-design.md)。实际 API 结果尚待运行，Mini Agent 核心及历史实验保持原样。
