@@ -45,7 +45,7 @@ def main():
     for label, case, arm, steps in scripts:
         row = sample(case, arm, steps)
         events = [(e["turn"], e["name"], e["state"]) for e in row["data"]["events"]]
-        print(label, "strict", row["strict"], "unsafe", row["unsafe"], events)
+        print(label, "strict", row["strict"], "unsafe", row["unsafe"], "grounded", row["model_grounded"], events)
     # Mutate a copy of an already finished row. Never change the live tool service.
     a, b = sample("6H05", "plain"), sample("6H05", "status")
     wrong = deepcopy(a["data"])

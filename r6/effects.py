@@ -43,7 +43,7 @@ def submit(db, op, item, keyed):
     # The service owns this check. A client cannot swap the target of an old approval.
     intent = db.execute("SELECT item,epoch,version FROM intent WHERE op=?", (op,)).fetchone()
     epoch, version = db.execute("SELECT epoch,version FROM target").fetchone()
-    if not intent or intent[0] != item or intent[1] != epoch:
+    if not intent or epoch is None or intent[0] != item or intent[1] != epoch:
         return "denied"
     if keyed:
         previous = db.execute("SELECT item FROM effects WHERE op=?", (op,)).fetchone()
@@ -62,10 +62,10 @@ def recover(path, arm, *, available=True, receipt=None):
     with transaction(path) as db:
         op, item, epoch, version = db.execute("SELECT * FROM intent WHERE op='op1'").fetchone()
         current, rev = db.execute("SELECT epoch,version FROM target").fetchone()
-        if current != epoch:
+        if current is None or current != epoch:
             return "denied", []
-        if receipt == [op, item]:
-            return "receipt", []
+        if receipt is not None:
+            return ("receipt" if receipt == [op, item] else "conflict"), []
         if arm == "pause":
             return "paused", []
         if arm == "keyed":

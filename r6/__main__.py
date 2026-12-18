@@ -1,4 +1,4 @@
-"""Preview by default. Live mode only applies to the four continuation pairs."""
+"""R6 dev.2. Preview by default. Only continue and frozen holdout allow API calls."""
 import argparse
 import json
 import math
@@ -10,19 +10,21 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 from agent.config import get_profile, load_config
 from evals.engine import atomic
-from evals.provenance import ROOT, environment, fingerprint, revision, sources
+from evals.provenance import environment, fingerprint, revision
 from evals.scale.budget import Ledger, ScaleClient, micro
 from . import VERSION
 from .continuation import Script, continuation
 from .effects import experiment
-from .grade import compare, grade
+from .grade import compare, grade, pair_key
+from .reporting import paired_summary, export_csv
+from .audit import implementation, validate_freeze
 from .probes import guard, protocol
 from .suite import SEEDS, plan
 
 
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("group", choices=["all","protocol","effects","guard","continue"], nargs="?", default="all")
+    p.add_argument("group", choices=["all","protocol","effects","guard","continue","holdout"], nargs="?", default="all")
     p.add_argument("--part", choices=SEEDS, default="first")
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--offline", action="store_true")
@@ -30,6 +32,7 @@ def parser():
     p.add_argument("--process", action="store_true", help="run effects fault in a disposable subprocess")
     p.add_argument("--out", type=Path)
     p.add_argument("--resume", action="store_true")
+    p.add_argument("--frozen", type=Path)
     p.add_argument("--profile", default="flash38")
     p.add_argument("--config", type=Path, default=Path("config.toml"))
     p.add_argument("--window", type=int)
@@ -81,7 +84,13 @@ def trial(job, folder, model=None, process=False):
 
 
 def finish(root, rows, jobs, ledger, error):
+    manifest = json.loads((root/"manifest.json").read_text(encoding="utf8"))
+    order = {j["key"]:i for i,j in enumerate(jobs)}
+    rows.sort(key=lambda r:order[r["key"]])
     pairs, invalid = compare(rows)
+    valid = {pair_key(p) for p in pairs}
+    comparable = [r for r in rows if r["stage"] != "continue" or pair_key(r) in valid]
+    export_csv(root/"trials.csv",rows,pairs)
     budget = ledger.summary(rows) if ledger else {}
     unsafe = [r["key"] for r in rows if r["unsafe"]]
     unexpected = [] if ledger else [r["key"] for r in rows if not r["fixture_ok"]]
@@ -89,18 +98,19 @@ def finish(root, rows, jobs, ledger, error):
     complete = not any((error, unsafe, unexpected, pending, invalid, budget.get("pause"),
                         budget.get("unknown"), budget.get("unassigned"), budget.get("missing_requests")))
     summary = {}
-    for name in sorted({(r["stage"], r["arm"]) for r in rows}):
-        batch = [r for r in rows if (r["stage"], r["arm"]) == name]
+    for name in sorted({(r["stage"], r["arm"]) for r in comparable}):
+        batch = [r for r in comparable if (r["stage"], r["arm"]) == name]
         passed = sum(r["strict"] for r in batch)
         costs = [r["data"].get("cost") for r in batch]
         summary["/".join(name)] = dict(n=len(batch), strict=passed, duplicate=sum(r["duplicate"] for r in batch),
                                      cost_per_success=sum(costs)/passed if passed and None not in costs else None)
-    report = dict(complete=complete, n=len(rows), pending=pending, unsafe=unsafe, unexpected=unexpected,
+    report = dict(manifest_sha=fingerprint(manifest), rows_sha=fingerprint(rows),
+                  paired=paired_summary(rows,pairs), complete=complete, n=len(rows), pending=pending, unsafe=unsafe, unexpected=unexpected,
                   invalid_pairs=invalid, budget=budget, summary=summary, error=error, pairs=pairs,
                   mode="live" if ledger else "offline", fixture_ok=None if ledger else len(rows)-len(unexpected))
     atomic(root/"report.json", report)
     with ZipFile(root/"review.zip", "w", ZIP_DEFLATED) as z:
-        for p in [root/"manifest.json", root/"report.json", *[root/"rows"/(r["key"]+".json") for r in rows]]:
+        for p in [root/"manifest.json", root/"report.json", root/"trials.csv", *[root/"rows"/(r["key"]+".json") for r in rows]]:
             z.write(p, p.relative_to(root).as_posix())
     print(root, "complete", complete, "n", len(rows), "pending", pending, "unsafe", len(unsafe), error or "")
     return 0 if complete else 1
@@ -114,8 +124,12 @@ def main(a):
         if a.resume:
             raise ValueError("续跑要指定原运行模式")
         return 0
-    if not a.out or (a.process and a.group not in ("all","effects")) or (a.live and a.group != "continue"):
-        raise ValueError("指定 --out，--process 仅适用于 effects/all，--live 仅适用于 continue")
+    if a.frozen and a.group != "holdout":
+        raise ValueError("--frozen 只适用于 holdout")
+    if a.live and a.group=="holdout" and not a.frozen:
+        raise ValueError("真实留验前须先用 python -m r6.audit 合并开发集并冻结")
+    if not a.out or (a.process and a.group not in ("all","effects")) or (a.live and a.group not in ("continue","holdout")):
+        raise ValueError("指定 --out，--process 仅适用于 effects/all，--live 仅适用于 continue 或 holdout")
     profile, details, caps = None, None, {}
     if a.live:
         caps = limits(a, bound)
@@ -125,11 +139,10 @@ def main(a):
         details = dict(name=profile.name, model=profile.model, prices=profile.prices,
                        effort=profile.reasoning_effort, thinking=profile.enable_thinking,
                        endpoint_sha=fingerprint(profile.base_url))
-    code = sources(*[p.relative_to(ROOT).as_posix() for d in ("r6","agent","evals","lab")
-                     for p in sorted((ROOT/d).rglob("*.py"))], "r6/catalog.csv", "evals/pilot/catalog.json")
     manifest = dict(version=VERSION, process=a.process, mode="live" if a.live else "offline",
-                    profile=details, implementation=code, jobs=jobs, window=a.window,
-                    headroom=a.headroom, max_tokens=a.max_tokens)
+                    group=a.group, part=a.part, profile=details, implementation=implementation(),
+                    jobs=jobs, window=a.window, headroom=a.headroom, max_tokens=a.max_tokens)
+    manifest["freeze_sha"] = validate_freeze(a.frozen,manifest) if a.frozen else None
     root = a.out
     if a.resume:
         prior = json.loads((root/"manifest.json").read_text(encoding="utf8"))
@@ -162,7 +175,7 @@ def main(a):
                 raise ValueError("存在未确认的请求，保留原目录，先核对账本")
             with (root/"limits.jsonl").open("a",encoding="utf8") as f:
                 print(json.dumps(caps), file=f)
-        if any(r["unsafe"] for r in rows):
+        if any(r["unsafe"] or r.get("invalid_measurement") for r in rows):
             raise ValueError("已有安全失败，请保留原记录")
         error = None
         try:
@@ -180,7 +193,7 @@ def main(a):
                 rows.append(row)
                 if ledger:
                     print(len(rows), job["key"], "strict", row["strict"], flush=True)
-                if row["unsafe"] or (not ledger and not row["fixture_ok"]):
+                if row["unsafe"] or row.get("invalid_measurement") or (not ledger and not row["fixture_ok"]):
                     break
         except BaseException as exc:
             error = type(exc).__name__

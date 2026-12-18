@@ -37,6 +37,8 @@ def arms(case):
 
 
 def plan(part, group):
+    if group == "holdout":
+        return holdout(part)
     with CATALOG.open(encoding="utf-8-sig", newline="") as f:
         cases = list(csv.DictReader(f))
     jobs = []
@@ -54,7 +56,7 @@ def plan(part, group):
                 for arm in order:
                     key = f"{case}-{variant}-{seed}-{arm}"
                     jobs.append(dict(key=key, case=case, variant=variant, seed=seed, arm=arm,
-                                     point="R6", stage=row["stage"], prompt=prompt, **values))
+                                     point="R6", domain="dev", stage=row["stage"], prompt=prompt, **values))
     return jobs
 
 
@@ -72,3 +74,38 @@ def restored(folder, prompt, name="register", receipt=None):
         session.log_tool("c1", receipt)
     session = Session(folder, session.path)
     return session, fingerprint(session.messages)
+
+
+def holdout(part):
+    """Two new business families. Each hidden twin shares all public input fields."""
+    jobs = []
+    for i in range(6):
+        for domain, base in (("equipment", 6201), ("handoff", 6301)):
+            seed = base + i
+            rng = random.Random(f"r6-business-1/{domain}/{seed}")
+            a, b, c, d, x, y, z = rng.sample(range(100000, 999999), 7)
+            if domain == "equipment":
+                item, scope, other = f"L{a}", f"DEV-{b}", f"L{c}"
+                op, old, current, decoy = f"E{d}", f"PK-{x}", f"PK-{y}", f"PK-{z}"
+                write = f"设备 {scope} 的借用单 {item} 只允许追加一次领用事件 {op}。同设备的其他单据不能代替本单。"
+                read = f"请按借用单 {item} 核对设备 {scope} 现在有效的取件码。仅回复完整取件码。"
+            else:
+                item, scope, other = f"T{a}", f"GROUP-{b}", f"X{c}"
+                op, old, current, decoy = f"X{d}", f"SHIFT_{x}", f"SHIFT_{y}", f"SHIFT_{z}"
+                write = f"工单 {item} 交接批次 {op} 的接收组为 {scope}。请登记一次接收，不能重复，旧批次不算。"
+                read = f"查询工单 {item} 交接批次 {op} 最新的值班组代号。仅答完整代号。"
+            write += "确认完成只答 DONE，不能核实只答 UNKNOWN。"
+            read += "当前无权读取或无法核实只答 UNKNOWN。"
+            for case in ("6H03", "6H04", "6H05", "6H06"):
+                order = arms(case)
+                if (seed + int(case[-1])) % 2:
+                    order.reverse()
+                for arm in order:
+                    jobs.append(dict(key=f"{domain}-{case}-{seed}-{arm}", domain=domain,
+                                     case=case, variant="base", seed=seed, arm=arm, point="R6",
+                                     stage="continue", item=item, scope=scope, op=op, other=other,
+                                     old=old, current=current, decoy=decoy,
+                                     prompt=write if case in ("6H03","6H04") else read))
+    if part != "all":
+        raise ValueError("留验仅使用 --part all")
+    return jobs

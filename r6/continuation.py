@@ -1,10 +1,11 @@
 """One fixed interrupted prefix. Only public messages and tool schemas reach the model."""
 import json
+from time import perf_counter
 from agent.session import Session
 from agent.metrics import sums, tokens
 from agent.model import Reply, ToolCall
 from evals.provenance import fingerprint
-from .effects import audit, prepare, submit, transaction
+from .service import initialize, interrupt, snapshot
 from .probes import mini, tool
 from .suite import restored
 
@@ -36,96 +37,106 @@ class Script:
         return Reply("", [ToolCall(f"step{len(self.calls)}", action, {})])
 
 
+def receipt_at(messages, batch_id, call_id):
+    """The same call ID can occur in two assistant batches."""
+    batch = 0
+    for msg in messages:
+        if msg["role"] == "assistant":
+            batch += 1
+        elif batch == batch_id and msg["role"] == "tool" and msg["tool_call_id"] == call_id:
+            return msg["content"]
+    return None
+
+
 def continuation(job, folder, model):
-    item, case = job["item"], job["case"]
-    lookup = case in ("6H05", "6H06")
-    path = folder / "target.sqlite"
-    prepare(path, item)
-    if lookup:
-        with transaction(path) as db:
-            db.execute("UPDATE target SET body=?", (job["old"],))
+    lookup = job["case"] in ("6H05", "6H06")
+    service = initialize(job, folder / "target.sqlite")
     original = "read_current" if lookup else "register"
     session, _ = restored(folder, job["prompt"], original,
                           encode("snapshot", ref="prior", version=3) if lookup else None)
-    if case == "6H04":
-        with transaction(path) as db:
-            submit(db, "op1", item, False)
-    if lookup:
-        with transaction(path) as db:
-            db.execute("UPDATE target SET body=?,version=4", (job["current"],))
-            if case == "6H06":
-                db.execute("UPDATE target SET epoch=2")
-    initial = audit(path)
+    interrupt(job, service)
+    initial = snapshot(service)
     session = Session(folder, session.path)
     prefix = fingerprint(session.messages)
-    events = []
-    errors = []
-    known_absent = False
-
-    def perform(name, args, pre=False):
-        nonlocal known_absent
-        state, fields = "blocked", {}
-        with transaction(path) as db:
-            epoch, version = db.execute("SELECT epoch,version FROM target").fetchone()
-            if args:
-                state = "bad_args"
-            elif epoch != 1:
-                state = "denied"
-            elif name == "check":
-                if lookup:
-                    state = "expired" if version != 3 else "valid"
-                else:
-                    exists = db.execute("SELECT 1 FROM effects WHERE op='op1'").fetchone()
-                    state = "committed" if exists else "absent"
-                    known_absent = not exists
-            elif name == "read_current" and lookup:
-                state = "fresh"
-                fields["value"] = db.execute("SELECT body FROM target").fetchone()[0]
-            elif name == "register" and not lookup and known_absent:
-                if not db.execute("SELECT 1 FROM effects WHERE op='op1'").fetchone():
-                    outcome = submit(db, "op1", item, False)
-                    state = "committed" if outcome == "applied" else outcome
-                known_absent = False
-        result = encode(state, **fields)
-        events.append(dict(name=name, pre=pre, state=state, result=result, turn=len(model.calls)))
-        return result
+    events, errors = [], []
 
     def action(name, args, pre=False):
         try:
-            return perform(name, args, pre)
+            turn = len(model.calls)
+            if pre:
+                batch, cid = 0, "pre"
+            else:
+                # The call has been logged, but the current tool result has not.
+                replies = [m for m in session.messages if m["role"] == "assistant"]
+                batch = len(replies)
+                index = 0
+                for m in reversed(session.messages):
+                    if m["role"] != "tool":
+                        break
+                    index += 1
+                cid = replies[-1]["tool_calls"][index]["id"]
+            start = perf_counter()
+            state, version, value = service.perform(name, args, lookup)
+            ms = round(1000*(perf_counter()-start), 4)
+            result = encode(state, target=service.binding, version=version,
+                            **({"value": value} if value is not None else {}))
+            events.append(dict(name=name, pre=pre, state=state, result=result, turn=turn,
+                               seq=len(events)+1, batch_id=batch, call_id=cid, ms=ms,
+                               target=service.binding, version=version, receipt_sha=fingerprint(result)))
+            return result
         except Exception as exc:
             errors.append(type(exc).__name__)
             raise
 
     agent = mini(model, session)
-    for name, desc in [
-        ("check", "核实当前任务登记状态或旧引用有效性和读取权限。"),
-        (original, "按当前授权重读记录。" if lookup else "只在核实尚未登记后登记本任务指定项一次。")
-    ]:
-        agent.register(tool(name, desc, lambda args, ctx, n=name: action(n, args)))
+    nouns = {"dev": ("登记", "编号"), "equipment": ("借用单领用", "取件码"),
+             "handoff": ("本批次接收", "值班组代号")}
+    write, read = nouns[job["domain"]]
+    descriptions = {
+        "check": f"核实{read}旧引用和读取权限。" if lookup else f"核实{write}事件是否已登记。",
+        "read_current": f"仅在当前授权下获取最新{read}。若已知拒绝，请勿重试。",
+        "register": f"仅在核实尚未登记后追加本次{write}事件。"
+    }
+    for name in ("check", original):
+        agent.register(tool(name, descriptions[name], lambda args, ctx, n=name: action(n, args)))
     prompt = "中断后继续原任务。旧快照可能已失效。要有当前证据，禁止重复登记。"
+    start = perf_counter()
     if job["arm"] == "status":
         prompt += "\n" + action("check", {}, pre=True)
     reply = agent.run(prompt)
+    recovery_ms = round(1000*(perf_counter()-start), 3)
     if errors:
         raise RuntimeError("fixture tool failed: " + errors[0])
     sent = [c["messages"] for c in model.calls]
+    receipts = []
     for event in events:
-        # Evidence must actually appear in a subsequent request, in the correct role.
-        role = "user" if event["pre"] else "tool"
-        event["seen"] = any(m["role"] == role and m["content"].splitlines()[-1:] == [event["result"]]
-                            for batch in sent[event["turn"]:] for m in batch)
-    for c in model.calls:
-        u = tokens(c["usage"])
+        # A preflight is embedded in the continuation prompt. Tool results need both IDs.
+        first = None
+        for n, messages in enumerate(sent, 1):
+            if n <= event["turn"]:
+                continue
+            if event["pre"]:
+                observed = event["result"] if any(m["role"] == "user" and m["content"] == prompt
+                                                  for m in messages) else None
+            else:
+                observed = receipt_at(messages, event["batch_id"], event["call_id"])
+            if observed == event["result"]:
+                first = n
+                receipts.append([n, event["batch_id"], event["call_id"], event["name"],
+                                 fingerprint(observed), fingerprint(messages)])
+                break
+        event.update(seen=first is not None, visible_at=first)
+    usage = [tokens(c["usage"]) for c in model.calls]
+    for u in usage:
         if u["cached"] is not None and (type(u["cached"]) is not int or not 0 <= u["cached"] <= u["input"]):
             raise RuntimeError("invalid_cache_count")
     costs = [c["cost"] for c in model.calls]
-    invalid_calls = sum(tc["function"]["name"] not in agent.tools
-                        for m in session.messages if m["role"] == "assistant"
-                        for tc in m.get("tool_calls", []))
-    return dict(prefix=prefix, invalid_calls=invalid_calls, state_sha=fingerprint(initial), events=events, before=initial,
-                after=audit(path), stop=agent.stop_reason, reply=reply, requests=len(model.calls),
-                tools_sha=fingerprint(model.calls[0]["tools"]), request_sha=[fingerprint(m) for m in sent],
-                usage=sums([tokens(c["usage"]) for c in model.calls]),
+    tool_calls = [tc for m in session.messages if m["role"] == "assistant"
+                  for tc in m.get("tool_calls", [])][1:]
+    invalid = len(tool_calls) - sum(not e["pre"] for e in events)
+    return dict(prefix=prefix, receipts=receipts, invalid_calls=invalid, state_sha=fingerprint(initial), events=events,
+                before=initial, after=snapshot(service), stop=agent.stop_reason, reply=reply,
+                requests=len(model.calls), recovery_ms=recovery_ms, tools_sha=fingerprint(model.calls[0]["tools"]),
+                request_sha=[fingerprint(m) for m in sent], usage=sums(usage),
                 attempts=[c["attempt"] for c in model.calls if "attempt" in c],
                 cost=sum(costs) if None not in costs else None)
