@@ -9,6 +9,7 @@
 | 学习 Agent | [九篇笔记](docs/roadmap.md) · [跟着一次 read 读源码](docs/mini-source-guide.md) · [逐题讲解](evals/lessons/README.md) |
 | 跑评测 | [文件任务与判分](docs/evaluation.md) · [Lab 实验矩阵](docs/lab.md) · [产物归档](eval-runs/README.md) |
 | 跑 R6 dev.2 中断恢复 | [Windows 分批运行、冻结与留验](r6/README.md) · [执行方案](docs/r6-plan.md) · [16 题](r6/catalog.csv) · [R6 / R7 设计](docs/r6-r7-design.md) |
+| 跑 R6.1 与 R7.1 | [Windows API 命令、冻结和续跑](docs/r61-r71-run.md) · [对照与题目设计](docs/r61-r71-design.md) |
 | 跑 R6.5 与 R7 | [Windows 接续与分包](docs/r65-r7-run.md) · [R6.5 恢复边界](r65/README.md) · [R7 跨会话记忆](r7/README.md) · [专项调研](docs/r6-r7-research.md) |
 | 跑 R5B.5 补救与组合验证 | [批量运行与验收](r5b5/README.md) · [独立题单](r5b5/catalog.csv) · [干预策略](r5b5/hooks.py) |
 | 跑 R5B 交付与 Hooks 评测 | [离线演示与分批运行](r5b/README.md) · [完整题面](r5b/catalog.csv) · [设计和判分](docs/r5b-design.md) |
