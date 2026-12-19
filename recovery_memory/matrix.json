@@ -1,0 +1,12 @@
+{
+  "version": "recovery-memory-pilot.1",
+  "materials": 12,
+  "trials": 36,
+  "requests_max": 288,
+  "arms": [
+    "A",
+    "B",
+    "C"
+  ],
+  "jobs_sha": "693fc7c5e956a7c9ee624f6c9706149a58e59db43319f89a3065a6e7189ec83a"
+}
