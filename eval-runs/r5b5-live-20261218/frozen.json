@@ -1,0 +1,6 @@
+{
+  "source": "isolated",
+  "gate": true,
+  "stop": "verified",
+  "evidence": "targeted"
+}

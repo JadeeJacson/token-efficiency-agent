@@ -6,6 +6,7 @@
 |---|---|
 | 看恢复与记忆实测 | [RM512 结题报告](docs/research/rm512-closeout.md) · [选型与边界](docs/adr/32-structured-memory.md) · [可复算明细](docs/research/evidence/rm512.csv) |
 | 跑新一轮工程评测 | [Runtime 工程评测 v1](runtime_bench/README.md) · [研究路线](docs/research/runtime-roadmap.md) |
+| 看 R5 实测 | [阶段报告与复算](docs/r5-report.md) · [R5A](eval-runs/r5a-live-20261217/) · [R5A.5](eval-runs/r5a5-live-20261218/) · [R5B](eval-runs/r5b-dev-20261218/) · [R5B.5](eval-runs/r5b5-live-20261218/) |
 | 看 R2–R4 实测 | [阶段研究报告](docs/r2-r4-report.md) · [R4 公开归档](eval-runs/scale-r4-live-20261217/) · [R5–R8 路线](docs/after-r4.md) |
 | 跟一次运行 | [源码与失败案例](docs/r4-walkthrough.md) · [面试演示](docs/interview.md) · [项目经历](docs/resume.md) |
 | 学习 Agent | [九篇笔记](docs/roadmap.md) · [跟着一次 read 读源码](docs/mini-source-guide.md) · [逐题讲解](evals/lessons/README.md) |

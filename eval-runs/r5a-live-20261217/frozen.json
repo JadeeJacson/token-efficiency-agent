@@ -1,0 +1,6 @@
+{
+  "router": "model_rule",
+  "load": "append",
+  "ranker": "hybrid",
+  "top_k": 3
+}
