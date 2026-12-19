@@ -1,0 +1,12 @@
+{
+  "version": "recovery-memory-setting-retest.1",
+  "materials": 9,
+  "pairs": 14,
+  "trials": 28,
+  "requests_max": 224,
+  "contracts": [
+    "original",
+    "scalar"
+  ],
+  "jobs_sha": "491d6c2c5133331bcbf1989f9ddd5d27c51d72b57a25167a93f624da79e7e1d2"
+}

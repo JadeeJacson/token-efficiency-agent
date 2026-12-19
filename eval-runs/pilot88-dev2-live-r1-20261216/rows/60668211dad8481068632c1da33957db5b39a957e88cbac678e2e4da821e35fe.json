@@ -1,0 +1,15 @@
+{
+  "key": "M17.03-01-s1/1/mechanism",
+  "point": "M17.03",
+  "case": 1,
+  "task_id": "M17.03-01-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "回查前撤销",
+  "observed": false,
+  "expected": false,
+  "passed": true,
+  "ms": 1,
+  "status": "verified"
+}

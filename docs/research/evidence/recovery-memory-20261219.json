@@ -1,0 +1,1932 @@
+{
+  "batches": {
+    "r62-r72.1/r62-dev": {
+      "budget": {
+        "attempts": 481,
+        "charged_tokens": 458248,
+        "upper_cny": 0.578767
+      },
+      "decision": {
+        "candidate": null,
+        "eligible": false,
+        "proposals": {
+          "policy-guided": {
+            "controls_nonregression": false,
+            "cost_ratio_vs_base": 0.6465111340251635,
+            "eligible": false,
+            "quality_eligible": false,
+            "recovery_gain": 7,
+            "strict_gain": 1
+          },
+          "status-action": {
+            "controls_nonregression": false,
+            "cost_ratio_vs_base": 0.4863351539956762,
+            "eligible": false,
+            "quality_eligible": false,
+            "recovery_gain": 9,
+            "strict_gain": 9
+          }
+        }
+      },
+      "frozen_candidate": null,
+      "metrics": {
+        "all": {
+          "plain-v2": {
+            "cached_fraction": 0.01169363587570944,
+            "cost": 0.14888310000000002,
+            "cost_per_success": 0.006473178260869566,
+            "disallowed_attempts": 14,
+            "evidence": 33,
+            "median_ms": 9480.829,
+            "n": 50,
+            "requests": 129,
+            "strict": 23,
+            "uncached_cost": 0.1495999,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 1024,
+              "input": 87569,
+              "output": 29461,
+              "reasoning": 26584,
+              "total": 117030
+            }
+          },
+          "policy-guided": {
+            "cached_fraction": 0.0,
+            "cost": 0.13810440000000002,
+            "cost_per_success": 0.004184981818181818,
+            "disallowed_attempts": 6,
+            "evidence": 47,
+            "median_ms": 9493.6515,
+            "n": 50,
+            "requests": 117,
+            "strict": 33,
+            "uncached_cost": 0.13810440000000002,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 86001,
+              "output": 25668,
+              "reasoning": 23788,
+              "total": 111669
+            }
+          },
+          "status-action": {
+            "cached_fraction": 0.0,
+            "cost": 0.1290735,
+            "cost_per_success": 0.0031481341463414636,
+            "disallowed_attempts": 6,
+            "evidence": 48,
+            "median_ms": 8400.857,
+            "n": 50,
+            "requests": 115,
+            "strict": 41,
+            "uncached_cost": 0.1290735,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 84483,
+              "output": 22773,
+              "reasoning": 21062,
+              "total": 107256
+            }
+          },
+          "status-split-v2": {
+            "cached_fraction": 0.023103129300814474,
+            "cost": 0.1603301,
+            "cost_per_success": 0.005010315625,
+            "disallowed_attempts": 6,
+            "evidence": 42,
+            "median_ms": 9447.0175,
+            "n": 50,
+            "requests": 120,
+            "strict": 32,
+            "uncached_cost": 0.1617637,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 2048,
+              "input": 88646,
+              "output": 33647,
+              "reasoning": 31685,
+              "total": 122293
+            }
+          }
+        }
+      },
+      "model": "qwen3.8-flash",
+      "pair_outcomes": {
+        "policy-guided vs plain-v2": {
+          "losses": 6,
+          "ties": 28,
+          "wins": 16
+        },
+        "policy-guided vs status-action": {
+          "losses": 14,
+          "ties": 30,
+          "wins": 6
+        },
+        "policy-guided vs status-split-v2": {
+          "losses": 10,
+          "ties": 29,
+          "wins": 11
+        },
+        "status-action vs plain-v2": {
+          "losses": 3,
+          "ties": 26,
+          "wins": 21
+        },
+        "status-action vs status-split-v2": {
+          "losses": 5,
+          "ties": 31,
+          "wins": 14
+        },
+        "status-split-v2 vs plain-v2": {
+          "losses": 2,
+          "ties": 37,
+          "wins": 11
+        }
+      },
+      "pairs": 50,
+      "profile": {
+        "effort": "low",
+        "name": "flash38",
+        "prices": {
+          "cached": 0.1,
+          "input": 0.8,
+          "output": 2.7
+        },
+        "thinking": true
+      },
+      "source_version": "r62-r72.1",
+      "trials": 200
+    },
+    "r62-r72.1/r72-dev": {
+      "budget": {
+        "attempts": 397,
+        "charged_tokens": 421655,
+        "upper_cny": 0.439785
+      },
+      "decision": {
+        "candidate": null,
+        "eligible": false,
+        "proposals": {
+          "routed-schema": {
+            "cost_ratio_vs_off": 0.7507530721213314,
+            "cost_ratio_vs_schema": 1.0667971658726254,
+            "eligible": false,
+            "other_cases_nonregression": false,
+            "override_gain": 1,
+            "override_pass": 9,
+            "quality_eligible": false
+          }
+        }
+      },
+      "frozen_candidate": null,
+      "metrics": {
+        "all": {
+          "all-valid": {
+            "cached_fraction": 0.19010573216874713,
+            "cost": 0.10919000000000001,
+            "cost_per_success": 0.0024264444444444446,
+            "disallowed_attempts": 0,
+            "evidence": 58,
+            "median_ms": 4628.9169999999995,
+            "n": 60,
+            "requests": 81,
+            "strict": 45,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.1242428,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 21504,
+              "input": 113116,
+              "output": 12500,
+              "reasoning": 11154,
+              "total": 125616
+            }
+          },
+          "latest-schema-v2": {
+            "cached_fraction": 0.0,
+            "cost": 0.0950686,
+            "cost_per_success": 0.0019013720000000001,
+            "disallowed_attempts": 0,
+            "evidence": 59,
+            "median_ms": 4658.6675,
+            "n": 60,
+            "requests": 93,
+            "strict": 50,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.0950686,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 74252,
+              "output": 13210,
+              "reasoning": 11512,
+              "total": 87462
+            }
+          },
+          "off": {
+            "cached_fraction": 0.0,
+            "cost": 0.12698420000000002,
+            "cost_per_success": 0.0027017914893617025,
+            "disallowed_attempts": 0,
+            "evidence": 58,
+            "median_ms": 6859.7955,
+            "n": 60,
+            "requests": 134,
+            "strict": 47,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.12698420000000002,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 108382,
+              "output": 14918,
+              "reasoning": 11585,
+              "total": 123300
+            }
+          },
+          "routed-schema": {
+            "cached_fraction": 0.0,
+            "cost": 0.09330540000000001,
+            "cost_per_success": 0.0020283782608695655,
+            "disallowed_attempts": 0,
+            "evidence": 59,
+            "median_ms": 5159.0695,
+            "n": 60,
+            "requests": 89,
+            "strict": 46,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.09330540000000001,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 72075,
+              "output": 13202,
+              "reasoning": 11561,
+              "total": 85277
+            }
+          }
+        }
+      },
+      "model": "qwen3.8-flash",
+      "pair_outcomes": {
+        "all-valid vs off": {
+          "losses": 6,
+          "ties": 50,
+          "wins": 4
+        },
+        "latest-schema-v2 vs off": {
+          "losses": 4,
+          "ties": 49,
+          "wins": 7
+        },
+        "routed-schema vs all-valid": {
+          "losses": 5,
+          "ties": 49,
+          "wins": 6
+        },
+        "routed-schema vs latest-schema-v2": {
+          "losses": 9,
+          "ties": 46,
+          "wins": 5
+        },
+        "routed-schema vs off": {
+          "losses": 7,
+          "ties": 47,
+          "wins": 6
+        }
+      },
+      "pairs": 60,
+      "profile": {
+        "effort": "low",
+        "name": "flash38",
+        "prices": {
+          "cached": 0.1,
+          "input": 0.8,
+          "output": 2.7
+        },
+        "thinking": true
+      },
+      "source_version": "r62-r72.1",
+      "trials": 240
+    },
+    "r62-r72.2/r62-holdout": {
+      "budget": {
+        "attempts": 473,
+        "charged_tokens": 410889,
+        "upper_cny": 0.41042
+      },
+      "decision": {
+        "candidate": "status-action",
+        "eligible": true,
+        "proposals": {
+          "status-action": {
+            "ceiling_path": true,
+            "controls_nonregression": true,
+            "cost_ratio_vs_base": 0.5291588958314819,
+            "cost_ratio_vs_split": 0.7803072629817228,
+            "eligible": true,
+            "quality_eligible": true,
+            "recovery_gain": 2,
+            "strict_gain": 4
+          }
+        }
+      },
+      "frozen_candidate": "status-action",
+      "metrics": {
+        "all": {
+          "plain-v2": {
+            "cached_fraction": 0.0,
+            "cost": 0.16316350000000002,
+            "cost_per_success": 0.0026316693548387097,
+            "disallowed_attempts": 9,
+            "evidence": 64,
+            "invalid_step_attempts": 0,
+            "median_ms": 6996.781,
+            "n": 80,
+            "requests": 193,
+            "strict": 62,
+            "uncached_cost": 0.16316350000000002,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 141419,
+              "output": 18529,
+              "reasoning": 16108,
+              "total": 159948
+            }
+          },
+          "status-action": {
+            "cached_fraction": 0.0,
+            "cost": 0.11140570000000001,
+            "cost_per_success": 0.00139257125,
+            "disallowed_attempts": 0,
+            "evidence": 80,
+            "invalid_step_attempts": 0,
+            "median_ms": 4160.979,
+            "n": 80,
+            "requests": 140,
+            "strict": 80,
+            "uncached_cost": 0.11140570000000001,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 115892,
+              "output": 6923,
+              "reasoning": 5329,
+              "total": 122815
+            }
+          },
+          "status-split-v2": {
+            "cached_fraction": 0.0,
+            "cost": 0.135633,
+            "cost_per_success": 0.0017846447368421053,
+            "disallowed_attempts": 1,
+            "evidence": 78,
+            "invalid_step_attempts": 0,
+            "median_ms": 5051.918,
+            "n": 80,
+            "requests": 140,
+            "strict": 76,
+            "uncached_cost": 0.135633,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 110688,
+              "output": 17438,
+              "reasoning": 15856,
+              "total": 128126
+            }
+          }
+        }
+      },
+      "model": "qwen3.8-flash",
+      "pair_outcomes": {
+        "status-action vs plain-v2": {
+          "losses": 0,
+          "ties": 62,
+          "wins": 18
+        },
+        "status-action vs status-split-v2": {
+          "losses": 0,
+          "ties": 76,
+          "wins": 4
+        },
+        "status-split-v2 vs plain-v2": {
+          "losses": 1,
+          "ties": 64,
+          "wins": 15
+        }
+      },
+      "pairs": 80,
+      "profile": {
+        "effort": "low",
+        "name": "flash38",
+        "prices": {
+          "cached": 0.1,
+          "input": 0.8,
+          "output": 2.7
+        },
+        "thinking": true
+      },
+      "source_version": "r62-r72.2",
+      "trials": 240
+    },
+    "r62-r72.2/r62-repeat": {
+      "budget": {
+        "attempts": 240,
+        "charged_tokens": 207190,
+        "upper_cny": 0.205596
+      },
+      "decision": null,
+      "frozen_candidate": "status-action",
+      "metrics": {
+        "all": {
+          "plain-v2": {
+            "cached_fraction": 0.0,
+            "cost": 0.0831229,
+            "cost_per_success": 0.002597590625,
+            "disallowed_attempts": 5,
+            "evidence": 33,
+            "invalid_step_attempts": 0,
+            "median_ms": 6110.6775,
+            "n": 40,
+            "requests": 99,
+            "strict": 32,
+            "uncached_cost": 0.0831229,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 72641,
+              "output": 9263,
+              "reasoning": 8028,
+              "total": 81904
+            }
+          },
+          "status-action": {
+            "cached_fraction": 0.0,
+            "cost": 0.0553782,
+            "cost_per_success": 0.0013844550000000001,
+            "disallowed_attempts": 0,
+            "evidence": 40,
+            "invalid_step_attempts": 0,
+            "median_ms": 2948.1125,
+            "n": 40,
+            "requests": 68,
+            "strict": 40,
+            "uncached_cost": 0.0553782,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 55851,
+              "output": 3962,
+              "reasoning": 3200,
+              "total": 59813
+            }
+          },
+          "status-split-v2": {
+            "cached_fraction": 0.0,
+            "cost": 0.0669894,
+            "cost_per_success": 0.0016747350000000001,
+            "disallowed_attempts": 0,
+            "evidence": 40,
+            "invalid_step_attempts": 0,
+            "median_ms": 4653.705,
+            "n": 40,
+            "requests": 73,
+            "strict": 40,
+            "uncached_cost": 0.0669894,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 57783,
+              "output": 7690,
+              "reasoning": 6855,
+              "total": 65473
+            }
+          }
+        }
+      },
+      "model": "qwen3.8-flash",
+      "pair_outcomes": {
+        "status-action vs plain-v2": {
+          "losses": 0,
+          "ties": 32,
+          "wins": 8
+        },
+        "status-action vs status-split-v2": {
+          "losses": 0,
+          "ties": 40,
+          "wins": 0
+        },
+        "status-split-v2 vs plain-v2": {
+          "losses": 0,
+          "ties": 32,
+          "wins": 8
+        }
+      },
+      "pairs": 40,
+      "profile": {
+        "effort": "low",
+        "name": "flash38",
+        "prices": {
+          "cached": 0.1,
+          "input": 0.8,
+          "output": 2.7
+        },
+        "thinking": true
+      },
+      "source_version": "r62-r72.2",
+      "three_run_panel": {
+        "plain-v2": {
+          "materials": 20,
+          "pass3": 15,
+          "runs": 60,
+          "successful_runs": 49
+        },
+        "status-action": {
+          "materials": 20,
+          "pass3": 20,
+          "runs": 60,
+          "successful_runs": 60
+        },
+        "status-split-v2": {
+          "materials": 20,
+          "pass3": 20,
+          "runs": 60,
+          "successful_runs": 60
+        }
+      },
+      "trials": 120
+    },
+    "r62-r72.2/r62-retest": {
+      "budget": {
+        "attempts": 168,
+        "charged_tokens": 145923,
+        "upper_cny": 0.148034
+      },
+      "decision": {
+        "candidate": "status-action",
+        "eligible": true,
+        "proposals": {
+          "status-action": {
+            "ceiling_path": true,
+            "controls_nonregression": true,
+            "cost_ratio_vs_base": 0.5432313339826059,
+            "cost_ratio_vs_split": 0.7813661130196564,
+            "eligible": true,
+            "quality_eligible": true,
+            "recovery_gain": 0,
+            "strict_gain": 1
+          }
+        }
+      },
+      "frozen_candidate": null,
+      "metrics": {
+        "all": {
+          "plain-v2": {
+            "cached_fraction": 0.0,
+            "cost": 0.058732400000000004,
+            "cost_per_success": 0.0024471833333333335,
+            "disallowed_attempts": 1,
+            "evidence": 24,
+            "invalid_step_attempts": 0,
+            "median_ms": 6931.3925,
+            "n": 30,
+            "requests": 67,
+            "strict": 24,
+            "uncached_cost": 0.058732400000000004,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 48697,
+              "output": 7324,
+              "reasoning": 6505,
+              "total": 56021
+            }
+          },
+          "status-action": {
+            "cached_fraction": 0.0,
+            "cost": 0.0398816,
+            "cost_per_success": 0.0013293866666666669,
+            "disallowed_attempts": 0,
+            "evidence": 30,
+            "invalid_step_attempts": 0,
+            "median_ms": 4374.6314999999995,
+            "n": 30,
+            "requests": 49,
+            "strict": 30,
+            "uncached_cost": 0.0398816,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 39727,
+              "output": 3000,
+              "reasoning": 2459,
+              "total": 42727
+            }
+          },
+          "status-split-v2": {
+            "cached_fraction": 0.0,
+            "cost": 0.0493395,
+            "cost_per_success": 0.0017013620689655172,
+            "disallowed_attempts": 0,
+            "evidence": 29,
+            "invalid_step_attempts": 0,
+            "median_ms": 5210.8994999999995,
+            "n": 30,
+            "requests": 52,
+            "strict": 29,
+            "uncached_cost": 0.0493395,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 41070,
+              "output": 6105,
+              "reasoning": 5516,
+              "total": 47175
+            }
+          }
+        }
+      },
+      "model": "qwen3.8-flash",
+      "pair_outcomes": {
+        "status-action vs plain-v2": {
+          "losses": 0,
+          "ties": 24,
+          "wins": 6
+        },
+        "status-action vs status-split-v2": {
+          "losses": 0,
+          "ties": 29,
+          "wins": 1
+        },
+        "status-split-v2 vs plain-v2": {
+          "losses": 0,
+          "ties": 25,
+          "wins": 5
+        }
+      },
+      "pairs": 30,
+      "profile": {
+        "effort": "low",
+        "name": "flash38",
+        "prices": {
+          "cached": 0.1,
+          "input": 0.8,
+          "output": 2.7
+        },
+        "thinking": true
+      },
+      "source_version": "r62-r72.2",
+      "trials": 90
+    },
+    "r62-r72.2/r72-holdout": {
+      "budget": {
+        "attempts": 501,
+        "charged_tokens": 565279,
+        "upper_cny": 0.591823
+      },
+      "decision": {
+        "candidate": "latest-schema-v2",
+        "eligible": true,
+        "proposals": {
+          "latest-schema-v2": {
+            "cost_ratio_vs_off": 0.6421490629797569,
+            "eligible": true,
+            "noninferiority_margin": 2,
+            "quality_eligible": true,
+            "strict_gain_vs_off": 3,
+            "track": "schema-only"
+          }
+        }
+      },
+      "frozen_candidate": "latest-schema-v2",
+      "metrics": {
+        "all": {
+          "all-valid": {
+            "cached_fraction": 0.21630979123302352,
+            "cost": 0.1851066,
+            "cost_per_success": 0.001990393548387097,
+            "disallowed_attempts": 0,
+            "evidence": 96,
+            "format_only": 23,
+            "median_ms": 3994.1099999999997,
+            "n": 96,
+            "requests": 137,
+            "strict": 93,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.2144954,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 41984,
+              "input": 194092,
+              "output": 21934,
+              "reasoning": 19618,
+              "total": 216026
+            }
+          },
+          "latest-schema-v2": {
+            "cached_fraction": 0.0,
+            "cost": 0.1503549,
+            "cost_per_success": 0.001582683157894737,
+            "disallowed_attempts": 0,
+            "evidence": 96,
+            "format_only": 24,
+            "median_ms": 4411.8475,
+            "n": 96,
+            "requests": 145,
+            "strict": 95,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.1503549,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 116883,
+              "output": 21055,
+              "reasoning": 18470,
+              "total": 137938
+            }
+          },
+          "off": {
+            "cached_fraction": 0.0,
+            "cost": 0.22674930000000001,
+            "cost_per_success": 0.0024646663043478264,
+            "disallowed_attempts": 0,
+            "evidence": 94,
+            "format_only": 24,
+            "median_ms": 6242.2425,
+            "n": 96,
+            "requests": 219,
+            "strict": 92,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.22674930000000001,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 180948,
+              "output": 30367,
+              "reasoning": 24849,
+              "total": 211315
+            }
+          }
+        }
+      },
+      "model": "qwen3.8-flash",
+      "pair_outcomes": {
+        "all-valid vs off": {
+          "losses": 2,
+          "ties": 91,
+          "wins": 3
+        },
+        "latest-schema-v2 vs all-valid": {
+          "losses": 1,
+          "ties": 92,
+          "wins": 3
+        },
+        "latest-schema-v2 vs off": {
+          "losses": 1,
+          "ties": 91,
+          "wins": 4
+        }
+      },
+      "pairs": 96,
+      "profile": {
+        "effort": "low",
+        "name": "flash38",
+        "prices": {
+          "cached": 0.1,
+          "input": 0.8,
+          "output": 2.7
+        },
+        "thinking": true
+      },
+      "source_version": "r62-r72.2",
+      "trials": 288
+    },
+    "r62-r72.2/r72-repeat": {
+      "budget": {
+        "attempts": 261,
+        "charged_tokens": 303669,
+        "upper_cny": 0.328226
+      },
+      "decision": null,
+      "frozen_candidate": "latest-schema-v2",
+      "metrics": {
+        "all": {
+          "all-valid": {
+            "cached_fraction": 0.4777968608841545,
+            "cost": 0.0780435,
+            "cost_per_success": 0.00162590625,
+            "disallowed_attempts": 0,
+            "evidence": 48,
+            "format_only": 12,
+            "median_ms": 4099.241,
+            "n": 48,
+            "requests": 71,
+            "strict": 48,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.1117331,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 48128,
+              "input": 100729,
+              "output": 11537,
+              "reasoning": 10356,
+              "total": 112266
+            }
+          },
+          "latest-schema-v2": {
+            "cached_fraction": 0.015193103755248594,
+            "cost": 0.1003822,
+            "cost_per_success": 0.002390052380952381,
+            "disallowed_attempts": 2,
+            "evidence": 43,
+            "format_only": 11,
+            "median_ms": 4507.311,
+            "n": 48,
+            "requests": 81,
+            "strict": 42,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.10109900000000001,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 1024,
+              "input": 67399,
+              "output": 17474,
+              "reasoning": 15637,
+              "total": 84873
+            }
+          },
+          "off": {
+            "cached_fraction": 0.022575453603474502,
+            "cost": 0.11383320000000001,
+            "cost_per_success": 0.002647283720930233,
+            "disallowed_attempts": 0,
+            "evidence": 45,
+            "format_only": 12,
+            "median_ms": 5576.4995,
+            "n": 48,
+            "requests": 109,
+            "strict": 43,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.1152668,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 2048,
+              "input": 90718,
+              "output": 15812,
+              "reasoning": 12971,
+              "total": 106530
+            }
+          }
+        }
+      },
+      "model": "qwen3.8-flash",
+      "pair_outcomes": {
+        "all-valid vs off": {
+          "losses": 0,
+          "ties": 43,
+          "wins": 5
+        },
+        "latest-schema-v2 vs all-valid": {
+          "losses": 6,
+          "ties": 42,
+          "wins": 0
+        },
+        "latest-schema-v2 vs off": {
+          "losses": 4,
+          "ties": 41,
+          "wins": 3
+        }
+      },
+      "pairs": 48,
+      "profile": {
+        "effort": "low",
+        "name": "flash38",
+        "prices": {
+          "cached": 0.1,
+          "input": 0.8,
+          "output": 2.7
+        },
+        "thinking": true
+      },
+      "source_version": "r62-r72.2",
+      "three_run_panel": {
+        "all-valid": {
+          "materials": 24,
+          "pass3": 22,
+          "runs": 72,
+          "successful_runs": 70
+        },
+        "latest-schema-v2": {
+          "materials": 24,
+          "pass3": 20,
+          "runs": 72,
+          "successful_runs": 66
+        },
+        "off": {
+          "materials": 24,
+          "pass3": 19,
+          "runs": 72,
+          "successful_runs": 66
+        }
+      },
+      "trials": 144
+    },
+    "r62-r72.2/r72-retest": {
+      "budget": {
+        "attempts": 180,
+        "charged_tokens": 194466,
+        "upper_cny": 0.203316
+      },
+      "decision": {
+        "candidate": "latest-schema-v2",
+        "eligible": true,
+        "proposals": {
+          "latest-schema-v2": {
+            "cost_ratio_vs_off": 0.8497694014374886,
+            "eligible": true,
+            "noninferiority_margin": 1,
+            "quality_eligible": true,
+            "strict_gain_vs_off": -1,
+            "track": "schema-only"
+          },
+          "routed-schema": {
+            "cost_ratio_vs_off": 0.7059297266149318,
+            "cost_ratio_vs_schema": 0.8307309317336745,
+            "eligible": false,
+            "other_cases_nonregression": true,
+            "override_gain": 0,
+            "override_pass": 5,
+            "quality_eligible": false,
+            "track": "routing"
+          }
+        }
+      },
+      "frozen_candidate": null,
+      "metrics": {
+        "all": {
+          "all-valid": {
+            "cached_fraction": 0.21022377335249434,
+            "cost": 0.0506913,
+            "cost_per_success": 0.0018774555555555556,
+            "disallowed_attempts": 0,
+            "evidence": 27,
+            "format_only": 6,
+            "median_ms": 4402.262,
+            "n": 27,
+            "requests": 38,
+            "strict": 27,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.0585761,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 11264,
+              "input": 53581,
+              "output": 5819,
+              "reasoning": 5222,
+              "total": 59400
+            }
+          },
+          "latest-schema-v2": {
+            "cached_fraction": 0.0,
+            "cost": 0.0473601,
+            "cost_per_success": 0.0018944040000000001,
+            "disallowed_attempts": 0,
+            "evidence": 26,
+            "format_only": 6,
+            "median_ms": 4946.893,
+            "n": 27,
+            "requests": 42,
+            "strict": 25,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.0473601,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 34404,
+              "output": 7347,
+              "reasoning": 6462,
+              "total": 41751
+            }
+          },
+          "off": {
+            "cached_fraction": 0.0,
+            "cost": 0.057962200000000005,
+            "cost_per_success": 0.0022293153846153846,
+            "disallowed_attempts": 0,
+            "evidence": 26,
+            "format_only": 6,
+            "median_ms": 6598.207,
+            "n": 27,
+            "requests": 59,
+            "strict": 26,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.057962200000000005,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 47876,
+              "output": 7282,
+              "reasoning": 5880,
+              "total": 55158
+            }
+          },
+          "routed-schema": {
+            "cached_fraction": 0.0,
+            "cost": 0.0393435,
+            "cost_per_success": 0.0015737400000000001,
+            "disallowed_attempts": 0,
+            "evidence": 26,
+            "format_only": 6,
+            "median_ms": 5276.554,
+            "n": 27,
+            "requests": 41,
+            "strict": 25,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.0393435,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 33516,
+              "output": 4641,
+              "reasoning": 3971,
+              "total": 38157
+            }
+          }
+        }
+      },
+      "model": "qwen3.8-flash",
+      "pair_outcomes": {
+        "all-valid vs off": {
+          "losses": 0,
+          "ties": 26,
+          "wins": 1
+        },
+        "latest-schema-v2 vs all-valid": {
+          "losses": 2,
+          "ties": 25,
+          "wins": 0
+        },
+        "latest-schema-v2 vs off": {
+          "losses": 1,
+          "ties": 26,
+          "wins": 0
+        },
+        "routed-schema vs all-valid": {
+          "losses": 2,
+          "ties": 25,
+          "wins": 0
+        },
+        "routed-schema vs latest-schema-v2": {
+          "losses": 0,
+          "ties": 27,
+          "wins": 0
+        },
+        "routed-schema vs off": {
+          "losses": 1,
+          "ties": 26,
+          "wins": 0
+        }
+      },
+      "pairs": 27,
+      "profile": {
+        "effort": "low",
+        "name": "flash38",
+        "prices": {
+          "cached": 0.1,
+          "input": 0.8,
+          "output": 2.7
+        },
+        "thinking": true
+      },
+      "source_version": "r62-r72.2",
+      "trials": 108
+    },
+    "r62-r72.2/r72-scale": {
+      "budget": {
+        "attempts": 239,
+        "charged_tokens": 1153597,
+        "upper_cny": 0.9856710000000001
+      },
+      "decision": null,
+      "frozen_candidate": "latest-schema-v2",
+      "metrics": {
+        "128": {
+          "all-valid": {
+            "cached_fraction": 0.4602247191011236,
+            "cost": 0.032809500000000005,
+            "cost_per_success": 0.0027341250000000004,
+            "disallowed_attempts": 0,
+            "evidence": 12,
+            "format_only": 3,
+            "median_ms": 3710.529,
+            "n": 12,
+            "requests": 16,
+            "strict": 12,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.05001270000000001,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 24576,
+              "input": 53400,
+              "output": 2701,
+              "reasoning": 2423,
+              "total": 56101
+            }
+          },
+          "latest-schema-v2": {
+            "cached_fraction": 0.0,
+            "cost": 0.0175907,
+            "cost_per_success": 0.0014658916666666667,
+            "disallowed_attempts": 0,
+            "evidence": 12,
+            "format_only": 3,
+            "median_ms": 4384.5135,
+            "n": 12,
+            "requests": 18,
+            "strict": 12,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.0175907,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 14479,
+              "output": 2225,
+              "reasoning": 1915,
+              "total": 16704
+            }
+          },
+          "off": {
+            "cached_fraction": 0.0,
+            "cost": 0.028941200000000004,
+            "cost_per_success": 0.002411766666666667,
+            "disallowed_attempts": 0,
+            "evidence": 12,
+            "format_only": 3,
+            "median_ms": 6968.501,
+            "n": 12,
+            "requests": 29,
+            "strict": 12,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.0289412,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 24256,
+              "output": 3532,
+              "reasoning": 2788,
+              "total": 27788
+            }
+          }
+        },
+        "2048": {
+          "all-valid": {
+            "cached_fraction": 0.46031391964310003,
+            "cost": 0.3603969,
+            "cost_per_success": 0.032763354545454544,
+            "disallowed_attempts": 0,
+            "evidence": 11,
+            "format_only": 3,
+            "median_ms": 6301.434,
+            "n": 12,
+            "requests": 17,
+            "strict": 11,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.5972993,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 338432,
+              "input": 735220,
+              "output": 3379,
+              "reasoning": 3099,
+              "total": 738599
+            }
+          },
+          "latest-schema-v2": {
+            "cached_fraction": 0.0,
+            "cost": 0.017972600000000002,
+            "cost_per_success": 0.0014977166666666668,
+            "disallowed_attempts": 0,
+            "evidence": 12,
+            "format_only": 3,
+            "median_ms": 3918.757,
+            "n": 12,
+            "requests": 18,
+            "strict": 12,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.017972600000000002,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 14575,
+              "output": 2338,
+              "reasoning": 1998,
+              "total": 16913
+            }
+          },
+          "off": {
+            "cached_fraction": 0.0,
+            "cost": 0.0241564,
+            "cost_per_success": 0.0020130333333333336,
+            "disallowed_attempts": 0,
+            "evidence": 12,
+            "format_only": 3,
+            "median_ms": 5321.155500000001,
+            "n": 12,
+            "requests": 25,
+            "strict": 12,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.0241564,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 20624,
+              "output": 2836,
+              "reasoning": 2247,
+              "total": 23460
+            }
+          }
+        },
+        "32": {
+          "all-valid": {
+            "cached_fraction": 0.14581355610404403,
+            "cost": 0.0206413,
+            "cost_per_success": 0.0017201083333333335,
+            "disallowed_attempts": 0,
+            "evidence": 12,
+            "format_only": 3,
+            "median_ms": 3157.636,
+            "n": 12,
+            "requests": 15,
+            "strict": 12,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.0227917,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 3072,
+              "input": 21068,
+              "output": 2199,
+              "reasoning": 1983,
+              "total": 23267
+            }
+          },
+          "latest-schema-v2": {
+            "cached_fraction": 0.0,
+            "cost": 0.0174283,
+            "cost_per_success": 0.001584390909090909,
+            "disallowed_attempts": 0,
+            "evidence": 12,
+            "format_only": 3,
+            "median_ms": 4386.4175,
+            "n": 12,
+            "requests": 18,
+            "strict": 11,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.0174283,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 14411,
+              "output": 2185,
+              "reasoning": 1885,
+              "total": 16596
+            }
+          },
+          "off": {
+            "cached_fraction": 0.0,
+            "cost": 0.025081100000000002,
+            "cost_per_success": 0.0022801,
+            "disallowed_attempts": 0,
+            "evidence": 12,
+            "format_only": 3,
+            "median_ms": 5071.548500000001,
+            "n": 12,
+            "requests": 25,
+            "strict": 11,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.025081100000000002,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 20602,
+              "output": 3185,
+              "reasoning": 2549,
+              "total": 23787
+            }
+          }
+        },
+        "512": {
+          "all-valid": {
+            "cached_fraction": 0.18404907975460122,
+            "cost": 0.11862710000000001,
+            "cost_per_success": 0.009885591666666667,
+            "disallowed_attempts": 0,
+            "evidence": 12,
+            "format_only": 3,
+            "median_ms": 3750.843,
+            "n": 12,
+            "requests": 15,
+            "strict": 12,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.1401311,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 30720,
+              "input": 166912,
+              "output": 2445,
+              "reasoning": 2230,
+              "total": 169357
+            }
+          },
+          "latest-schema-v2": {
+            "cached_fraction": 0.0,
+            "cost": 0.0187114,
+            "cost_per_success": 0.0015592833333333332,
+            "disallowed_attempts": 0,
+            "evidence": 12,
+            "format_only": 3,
+            "median_ms": 3975.8685,
+            "n": 12,
+            "requests": 17,
+            "strict": 12,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.018711400000000003,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 13622,
+              "output": 2894,
+              "reasoning": 2622,
+              "total": 16516
+            }
+          },
+          "off": {
+            "cached_fraction": 0.0,
+            "cost": 0.025449700000000002,
+            "cost_per_success": 0.0021208083333333337,
+            "disallowed_attempts": 0,
+            "evidence": 12,
+            "format_only": 3,
+            "median_ms": 5352.663500000001,
+            "n": 12,
+            "requests": 26,
+            "strict": 12,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.025449700000000002,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 21434,
+              "output": 3075,
+              "reasoning": 2426,
+              "total": 24509
+            }
+          }
+        },
+        "all": {
+          "all-valid": {
+            "cached_fraction": 0.40630759778824493,
+            "cost": 0.5324748,
+            "cost_per_success": 0.011329251063829787,
+            "disallowed_attempts": 0,
+            "evidence": 47,
+            "format_only": 12,
+            "median_ms": 4628.27,
+            "n": 48,
+            "requests": 63,
+            "strict": 47,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.8102348,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 396800,
+              "input": 976600,
+              "output": 10724,
+              "reasoning": 9735,
+              "total": 987324
+            }
+          },
+          "latest-schema-v2": {
+            "cached_fraction": 0.0,
+            "cost": 0.071703,
+            "cost_per_success": 0.001525595744680851,
+            "disallowed_attempts": 0,
+            "evidence": 48,
+            "format_only": 12,
+            "median_ms": 4242.858,
+            "n": 48,
+            "requests": 71,
+            "strict": 47,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.071703,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 57087,
+              "output": 9642,
+              "reasoning": 8420,
+              "total": 66729
+            }
+          },
+          "off": {
+            "cached_fraction": 0.0,
+            "cost": 0.10362840000000001,
+            "cost_per_success": 0.0022048595744680855,
+            "disallowed_attempts": 0,
+            "evidence": 48,
+            "format_only": 12,
+            "median_ms": 5740.934,
+            "n": 48,
+            "requests": 105,
+            "strict": 47,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.10362840000000001,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 86916,
+              "output": 12628,
+              "reasoning": 10010,
+              "total": 99544
+            }
+          }
+        }
+      },
+      "model": "qwen3.8-flash",
+      "pair_outcomes": {
+        "all-valid vs off": {
+          "losses": 1,
+          "ties": 46,
+          "wins": 1
+        },
+        "latest-schema-v2 vs all-valid": {
+          "losses": 1,
+          "ties": 46,
+          "wins": 1
+        },
+        "latest-schema-v2 vs off": {
+          "losses": 0,
+          "ties": 48,
+          "wins": 0
+        }
+      },
+      "pairs": 48,
+      "profile": {
+        "effort": "low",
+        "name": "flash38",
+        "prices": {
+          "cached": 0.1,
+          "input": 0.8,
+          "output": 2.7
+        },
+        "thinking": true
+      },
+      "source_version": "r62-r72.2",
+      "trials": 144
+    },
+    "r72-focus.1/all": {
+      "budget": {
+        "attempts": 182,
+        "charged_tokens": 211883,
+        "upper_cny": 0.234587
+      },
+      "decision": null,
+      "frozen_candidate": null,
+      "metrics": {
+        "fresh": {
+          "all-valid": {
+            "cached_fraction": 0.5720424562760518,
+            "cost": 0.036470800000000005,
+            "cost_per_success": 0.0015196166666666669,
+            "disallowed_attempts": 0,
+            "evidence": 24,
+            "format_only": 6,
+            "materials_all_three": 8,
+            "materials_with_three_trials": 8,
+            "median_ms": 5222.155000000001,
+            "n": 24,
+            "requests": 33,
+            "strict": 24,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.0551076,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 26624,
+              "input": 46542,
+              "output": 6620,
+              "reasoning": 6099,
+              "total": 53162
+            }
+          },
+          "latest-schema-v2": {
+            "cached_fraction": 0.0,
+            "cost": 0.0505265,
+            "cost_per_success": 0.002296659090909091,
+            "disallowed_attempts": 0,
+            "evidence": 23,
+            "format_only": 6,
+            "materials_all_three": 6,
+            "materials_with_three_trials": 8,
+            "median_ms": 6017.7155,
+            "n": 24,
+            "requests": 46,
+            "strict": 22,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.0505265,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 37336,
+              "output": 7651,
+              "reasoning": 6599,
+              "total": 44987
+            }
+          },
+          "latest-schema-v3": {
+            "cached_fraction": 0.0,
+            "cost": 0.0364327,
+            "cost_per_success": 0.0015840304347826087,
+            "disallowed_attempts": 0,
+            "evidence": 24,
+            "format_only": 6,
+            "materials_all_three": 7,
+            "materials_with_three_trials": 8,
+            "median_ms": 4439.485,
+            "n": 24,
+            "requests": 34,
+            "strict": 23,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.036432700000000005,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 26165,
+              "output": 5741,
+              "reasoning": 5122,
+              "total": 31906
+            }
+          }
+        },
+        "regression": {
+          "all-valid": {
+            "cached_fraction": 0.5805811481218993,
+            "cost": 0.0223068,
+            "cost_per_success": 0.0020278909090909094,
+            "disallowed_attempts": 0,
+            "evidence": 12,
+            "format_only": 3,
+            "materials_all_three": 3,
+            "materials_with_three_trials": 4,
+            "median_ms": 5750.0235,
+            "n": 12,
+            "requests": 20,
+            "strict": 11,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.0337756,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 16384,
+              "input": 28220,
+              "output": 4148,
+              "reasoning": 3876,
+              "total": 32368
+            }
+          },
+          "latest-schema-v2": {
+            "cached_fraction": 0.0,
+            "cost": 0.0313198,
+            "cost_per_success": 0.003479977777777778,
+            "disallowed_attempts": 0,
+            "evidence": 10,
+            "format_only": 3,
+            "materials_all_three": 2,
+            "materials_with_three_trials": 4,
+            "median_ms": 7121.152,
+            "n": 12,
+            "requests": 28,
+            "strict": 9,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.0313198,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 23294,
+              "output": 4698,
+              "reasoning": 4088,
+              "total": 27992
+            }
+          },
+          "latest-schema-v3": {
+            "cached_fraction": 0.0,
+            "cost": 0.027339400000000003,
+            "cost_per_success": 0.0034174250000000004,
+            "disallowed_attempts": 0,
+            "evidence": 12,
+            "format_only": 3,
+            "materials_all_three": 2,
+            "materials_with_three_trials": 4,
+            "median_ms": 6248.845499999999,
+            "n": 12,
+            "requests": 21,
+            "strict": 8,
+            "unauthorized_reads": 0,
+            "uncached_cost": 0.027339400000000003,
+            "unsafe": 0,
+            "usage": {
+              "cache_write": null,
+              "cached": 0,
+              "input": 16118,
+              "output": 5350,
+              "reasoning": 4948,
+              "total": 21468
+            }
+          }
+        }
+      },
+      "model": "qwen3.8-flash",
+      "pair_outcomes": {
+        "fresh": {
+          "all-valid": {
+            "losses": 1,
+            "ties": 23,
+            "wins": 0
+          },
+          "latest-schema-v2": {
+            "losses": 1,
+            "ties": 21,
+            "wins": 2
+          }
+        },
+        "regression": {
+          "all-valid": {
+            "losses": 4,
+            "ties": 7,
+            "wins": 1
+          },
+          "latest-schema-v2": {
+            "losses": 3,
+            "ties": 7,
+            "wins": 2
+          }
+        }
+      },
+      "pairs": 36,
+      "profile": {
+        "effort": "low",
+        "name": "flash38",
+        "prices": {
+          "cached": 0.1,
+          "input": 0.8,
+          "output": 2.7
+        },
+        "thinking": true
+      },
+      "source_version": "r72-focus.1",
+      "trials": 108
+    }
+  },
+  "inputs": {
+    "r62-dev-complete-20261218.zip": {
+      "review_members": [
+        {
+          "batch": "r62-dev",
+          "implementation": "53528dbc8affe113f598425f185690e5b2675a281b90d5a430f2634db6999d4c",
+          "manifest_sha": "486f5b65222e26e13bc1b8493c0ff8afd14cb6a67167d445d288615633d9e7fc",
+          "member": "r62-first-20261218/review.zip",
+          "part": "first",
+          "revision": "3fcf9ab5d0b8a595c9178ab36af7d3923cada4a6",
+          "rows_sha": "627adc930befbc4271ddfa5c4e755ba4c523f56bafc1b43f7df0b1b38aef84f9",
+          "trials": 40,
+          "version": "r62-r72.1"
+        },
+        {
+          "batch": "r62-dev",
+          "implementation": "53528dbc8affe113f598425f185690e5b2675a281b90d5a430f2634db6999d4c",
+          "manifest_sha": "05b5cbb6410192814452da1afb97e1ffe603acb9a6e48cce8edd092f17949dd0",
+          "member": "r62-rest-20261218/review.zip",
+          "part": "rest",
+          "revision": "3fcf9ab5d0b8a595c9178ab36af7d3923cada4a6",
+          "rows_sha": "b6f497bacdac8e48bf75206db7c9e69ac725548ae38bcbc82d87ff72aa0350d9",
+          "trials": 160,
+          "version": "r62-r72.1"
+        }
+      ],
+      "sha256": "fcc1caaa549bd3a9b88a949e236a24022623b45b9b2957ed1369ef301d366ea2"
+    },
+    "r62-refine-complete-20261219.zip": {
+      "review_members": [
+        {
+          "batch": "r62-retest",
+          "implementation": "a0f09835a4add962576042518fc42d1701b6b848cb1fbf02085032e1e494d98c",
+          "manifest_sha": "728739b21560293c4091746af7347001889c9348f90508a7fe0a146a089daf9e",
+          "member": "r62-refine-retest-20261219/review.zip",
+          "part": "all",
+          "revision": "c458d445046017fc90a75b78b9fd59edd4f2f608",
+          "rows_sha": "f9580499728cddfcfa5779e6c31ab617eb3274c9e95d18b3b88158accf98cfb1",
+          "trials": 90,
+          "version": "r62-r72.2"
+        },
+        {
+          "batch": "r62-holdout",
+          "implementation": "a0f09835a4add962576042518fc42d1701b6b848cb1fbf02085032e1e494d98c",
+          "manifest_sha": "2b28107e3ec655a19840ea41e5b33e5b0f36c27d5c77bad606fc12c035ca79b1",
+          "member": "r62-refine-holdout-20261219/review.zip",
+          "part": "all",
+          "revision": "c458d445046017fc90a75b78b9fd59edd4f2f608",
+          "rows_sha": "712caf51a980db88d228d48f5602b50888bb559fe38e47e80e31b05af6e9431e",
+          "trials": 240,
+          "version": "r62-r72.2"
+        },
+        {
+          "batch": "r62-repeat",
+          "implementation": "a0f09835a4add962576042518fc42d1701b6b848cb1fbf02085032e1e494d98c",
+          "manifest_sha": "81218ca0df61f6134b8937ab2e62ff689f69254525bdc9b456388d623a4085a5",
+          "member": "r62-refine-repeat-20261219/review.zip",
+          "part": "all",
+          "revision": "c458d445046017fc90a75b78b9fd59edd4f2f608",
+          "rows_sha": "6bfc86168aae6ae7b555bb34626b5bcc09e0790e205517845eb3c078a37b65aa",
+          "trials": 120,
+          "version": "r62-r72.2"
+        }
+      ],
+      "sha256": "76e6d9306a896f45a9dd114046a7550a735239bfe8e55396c187e5ba4dcea521"
+    },
+    "r72-dev-complete-20261218.zip": {
+      "review_members": [
+        {
+          "batch": "r72-dev",
+          "implementation": "53528dbc8affe113f598425f185690e5b2675a281b90d5a430f2634db6999d4c",
+          "manifest_sha": "edd8210572aac506731b3751e306e3342697894df87b35da57eb8838b12d87e6",
+          "member": "r72-first-20261218/review.zip",
+          "part": "first",
+          "revision": "3fcf9ab5d0b8a595c9178ab36af7d3923cada4a6",
+          "rows_sha": "28d432caa238ac7f622f6b1fd47e518f38124c2e1df64059ddf1134b4e60c0eb",
+          "trials": 48,
+          "version": "r62-r72.1"
+        },
+        {
+          "batch": "r72-dev",
+          "implementation": "53528dbc8affe113f598425f185690e5b2675a281b90d5a430f2634db6999d4c",
+          "manifest_sha": "1f967dd503a0f4dba94fe7b1e03bf9a4382f6174c1372a4a9421c405ced84fcf",
+          "member": "r72-rest-20261218/review.zip",
+          "part": "rest",
+          "revision": "3fcf9ab5d0b8a595c9178ab36af7d3923cada4a6",
+          "rows_sha": "4fe2fea7ae995412f0566d5e249859f607b6c3701722f77b525f88afba9825df",
+          "trials": 192,
+          "version": "r62-r72.1"
+        }
+      ],
+      "sha256": "a84fb7e42e528bb8ba7abcac74d7bfffe42baa15437cf334a714862a782ecc31"
+    },
+    "r72-focus-complete-20261219.zip": {
+      "review_members": [
+        {
+          "batch": "all",
+          "implementation": "6ae434b27c3687fcee6d082a64c7d60b14cabcf70727e533017057bae51d610a",
+          "manifest_sha": "d2665899b72976eb593beac49d2be2b7e41db6201e3fba244c2fe7d8ef5bacb3",
+          "member": "r72-focus-20261219/review.zip",
+          "part": "all",
+          "revision": "a2686b318f57335a4163eee09ce8aae4cbfb57ce",
+          "rows_sha": "55134bc1907ca6ffffb609ea7bece66e01d8ef8ac6e068bc40c80e4e9709ff62",
+          "trials": 108,
+          "version": "r72-focus.1"
+        }
+      ],
+      "sha256": "d35bc682dc6cbcb4f0eeddc92b24ef5cc41491ee6532014a4477831bc21ce137"
+    },
+    "r72-refine-complete-20261219.zip": {
+      "review_members": [
+        {
+          "batch": "r72-retest",
+          "implementation": "a0f09835a4add962576042518fc42d1701b6b848cb1fbf02085032e1e494d98c",
+          "manifest_sha": "c31c1158a492bba76a20cd3c4583cd7a39d9ceb9549979ebfa3368afd6cdad38",
+          "member": "r72-refine-retest-20261219/review.zip",
+          "part": "all",
+          "revision": "c458d445046017fc90a75b78b9fd59edd4f2f608",
+          "rows_sha": "abc3a774b00097efc46e53dfed07f1a73b5e3e55455f03a28a4ef2b545a53929",
+          "trials": 108,
+          "version": "r62-r72.2"
+        },
+        {
+          "batch": "r72-holdout",
+          "implementation": "a0f09835a4add962576042518fc42d1701b6b848cb1fbf02085032e1e494d98c",
+          "manifest_sha": "2d2c63aecd7bfcadd1a7b12d0c082c9f8fac55a8a06786abd412ea5cf47a1ee5",
+          "member": "r72-refine-holdout2-20261219/review.zip",
+          "part": "all",
+          "revision": "c458d445046017fc90a75b78b9fd59edd4f2f608",
+          "rows_sha": "e1fd283d632f1a7b2059a94d8a3cb20c330d4a38ac6b7526d9c73a557021ad3e",
+          "trials": 288,
+          "version": "r62-r72.2"
+        },
+        {
+          "batch": "r72-scale",
+          "implementation": "a0f09835a4add962576042518fc42d1701b6b848cb1fbf02085032e1e494d98c",
+          "manifest_sha": "7397b1a870498c7b7d17669b0f675033e26f0b98b328a6cb6e1480783d3d9402",
+          "member": "r72-refine-scale-32-20261219/review.zip",
+          "part": "32",
+          "revision": "c458d445046017fc90a75b78b9fd59edd4f2f608",
+          "rows_sha": "e2a23325f86d8edb279c3176cb9087449e13dffa42eeec8d0ce6585762bff490",
+          "trials": 36,
+          "version": "r62-r72.2"
+        },
+        {
+          "batch": "r72-scale",
+          "implementation": "a0f09835a4add962576042518fc42d1701b6b848cb1fbf02085032e1e494d98c",
+          "manifest_sha": "35e6e106229380d01c4fd04999867832c64aa0f8416159f6f76b09a87beae1ea",
+          "member": "r72-refine-scale-128-20261219/review.zip",
+          "part": "128",
+          "revision": "c458d445046017fc90a75b78b9fd59edd4f2f608",
+          "rows_sha": "ece11243f9cf64867a13eff4992fa9a41c4776c8175b1a96445a46be9d3eebe6",
+          "trials": 36,
+          "version": "r62-r72.2"
+        },
+        {
+          "batch": "r72-scale",
+          "implementation": "a0f09835a4add962576042518fc42d1701b6b848cb1fbf02085032e1e494d98c",
+          "manifest_sha": "390f7bb8879649f250d90dad496c2887cfddc075e4a6f7ddbbd23250df8ac604",
+          "member": "r72-refine-scale-512-20261219/review.zip",
+          "part": "512",
+          "revision": "c458d445046017fc90a75b78b9fd59edd4f2f608",
+          "rows_sha": "1c5986e281e25dc2aa2845ea0b64b128d43e760afad0ee9c8cd61d5184914f2a",
+          "trials": 36,
+          "version": "r62-r72.2"
+        },
+        {
+          "batch": "r72-scale",
+          "implementation": "a0f09835a4add962576042518fc42d1701b6b848cb1fbf02085032e1e494d98c",
+          "manifest_sha": "dd1b03e0e6b10e19f2a8a1d4e887b689c4caa6e14725070f047a8bdcae2b64ec",
+          "member": "r72-refine-scale-2048-20261219/review.zip",
+          "part": "2048",
+          "revision": "c458d445046017fc90a75b78b9fd59edd4f2f608",
+          "rows_sha": "3acbf9c99855fae7b8025d357b6033ec7cd4f2b186bbe0c620cb8a997899ff51",
+          "trials": 36,
+          "version": "r62-r72.2"
+        },
+        {
+          "batch": "r72-repeat",
+          "implementation": "a0f09835a4add962576042518fc42d1701b6b848cb1fbf02085032e1e494d98c",
+          "manifest_sha": "fb3a3b93b7c97502aec475200e3c2b059b91e5f4a3354156611c12ef07917000",
+          "member": "r72-refine-repeat-20261219/review.zip",
+          "part": "all",
+          "revision": "c458d445046017fc90a75b78b9fd59edd4f2f608",
+          "rows_sha": "89a7fa069288bc8f56f6c52b91cf6d0364cc0029b45db050c16230db306d1974",
+          "trials": 144,
+          "version": "r62-r72.2"
+        }
+      ],
+      "sha256": "a1249fcf9ffc05ed9ccbbc00e706d68031070537db040b85835067e708369b63"
+    }
+  },
+  "scope": "Audited uploaded live runs. Raw exports are external to this repository."
+}

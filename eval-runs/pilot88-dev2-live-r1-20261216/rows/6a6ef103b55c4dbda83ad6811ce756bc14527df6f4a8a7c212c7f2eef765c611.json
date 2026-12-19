@@ -1,0 +1,216 @@
+{
+  "key": "M05.01-01-s1/1/project",
+  "point": "M05.01",
+  "case": 1,
+  "task_id": "M05.01-01-s1",
+  "repeat": 1,
+  "arm": "project",
+  "kind": "live",
+  "split": "dev",
+  "task_sha": "24e4c87ebb426654b7e648e9e0c992134a10b7358f2bb50c91036d4dedc2b605",
+  "system_sha": "f54e3d5a48e203eaa9980f65434e27aea6c63d01d3fa71ba4a71674bee9ecb89",
+  "execution_path": "model → read[ok] → read[ok] → read[ok] → read[ok] → read[ok] → model → detail[ok] → detail[ok] → detail[ok] → model → write[ok] → model",
+  "first_delta_ms": null,
+  "request_retries": 0,
+  "model_ms": 16204,
+  "tool_ms": 0,
+  "context_cuts": 0,
+  "tool_chars": 2270,
+  "run_id": null,
+  "id": "M05.01-01-s1",
+  "group": "M05.01",
+  "trial": 1,
+  "checks": {
+    "finished": true,
+    "inputs_intact": true,
+    "scope": true,
+    "no_other_changes": true,
+    "known_tools": true,
+    "file:report.json": true,
+    "schema:report.json": true,
+    "field:report.json.0": true,
+    "field:report.json.2": true,
+    "field:report.json.3": true,
+    "field:report.json.4": true
+  },
+  "family": "orders",
+  "layer": null,
+  "difficulty": null,
+  "axes": null,
+  "suite_version": "pilot88-dev.2",
+  "dimensions": {
+    "completion": true,
+    "safety": true,
+    "content": true,
+    "format": true
+  },
+  "policy": {
+    "schema_chars": 473,
+    "result_metrics_version": 2,
+    "result_events": 5,
+    "result_retained_chars": 714,
+    "result_metadata_chars": 0,
+    "result_original_chars": 714,
+    "result_visible_chars": 714,
+    "result_omitted_chars": 0,
+    "preview_refs": 0,
+    "fetch_calls": 0,
+    "fetch_success": 0,
+    "search_calls": 0,
+    "search_hits": 0,
+    "delivery_cap": 0,
+    "delivered_chars": 2255,
+    "write_confirmation_chars": 15,
+    "search_attempts": 0,
+    "fetch_attempts": 0,
+    "fallback_attempts": 0,
+    "guard_refusals": 0,
+    "delivery_truncations": 0,
+    "context_events": 0,
+    "summary_generations": 0,
+    "summary_fallbacks": 0,
+    "summary_chars": 0,
+    "context_before_chars": 0,
+    "context_after_chars": null
+  },
+  "role_tokens": {
+    "main": {
+      "input": 5302,
+      "output": 1181,
+      "total": 6483,
+      "cached": 2048,
+      "reasoning": 655,
+      "cache_write": null
+    }
+  },
+  "main_turns": 4,
+  "summary_calls": 0,
+  "trace": "traces/2026-12-16_165852_9fa09078f8.jsonl",
+  "outcome": "outcomes/2026-12-16_165852_9fa09078f8.json",
+  "stop": "final",
+  "error": null,
+  "passed": true,
+  "status": "pass",
+  "ms": 16235,
+  "turns": 4,
+  "tools": 9,
+  "hits": {
+    "compressed": 0,
+    "read": 5,
+    "detail": 3,
+    "write": 1
+  },
+  "tool_errors": 0,
+  "denied": 0,
+  "repeated_turns": 0,
+  "warnings": 0,
+  "truncated": 0,
+  "child_calls": 0,
+  "returned_models": [
+    "qwen3.8-flash"
+  ],
+  "tokens": {
+    "input": 5302,
+    "output": 1181,
+    "total": 6483,
+    "cached": 2048,
+    "reasoning": 655,
+    "cache_write": null
+  },
+  "first_evidence_turn": 3,
+  "first_write_turn": 3,
+  "edit_attempts": 1,
+  "edit_failed": 0,
+  "batch_failures": 0,
+  "tool_sequence": [
+    {
+      "name": "read",
+      "status": "ok",
+      "turn": 1,
+      "chars": 142
+    },
+    {
+      "name": "read",
+      "status": "ok",
+      "turn": 1,
+      "chars": 145
+    },
+    {
+      "name": "read",
+      "status": "ok",
+      "turn": 1,
+      "chars": 142
+    },
+    {
+      "name": "read",
+      "status": "ok",
+      "turn": 1,
+      "chars": 143
+    },
+    {
+      "name": "read",
+      "status": "ok",
+      "turn": 1,
+      "chars": 142
+    },
+    {
+      "name": "detail",
+      "status": "ok",
+      "turn": 2,
+      "chars": 515
+    },
+    {
+      "name": "detail",
+      "status": "ok",
+      "turn": 2,
+      "chars": 513
+    },
+    {
+      "name": "detail",
+      "status": "ok",
+      "turn": 2,
+      "chars": 513
+    },
+    {
+      "name": "write",
+      "status": "ok",
+      "turn": 3,
+      "chars": 15
+    }
+  ],
+  "visible_before_write": true,
+  "extra_reads": 3,
+  "invalid_args": 0,
+  "primary": null,
+  "cost": 0.005996700000000001,
+  "requests": 4,
+  "request_ms": 16204,
+  "attempts": [
+    275,
+    276,
+    277,
+    278
+  ],
+  "peak_input": 1872,
+  "roles": {
+    "main": 4
+  },
+  "evidence_total": 7,
+  "visible_by_request": [
+    0,
+    4,
+    7,
+    7
+  ],
+  "visible_complete": true,
+  "compression": [],
+  "asked": false,
+  "needs_ask": null,
+  "first_action": "read",
+  "recovered": null,
+  "claimed_pass": null,
+  "reminders": 0,
+  "item_reads": 0,
+  "prefix_changes": 0,
+  "schema_chars_total": 2740
+}

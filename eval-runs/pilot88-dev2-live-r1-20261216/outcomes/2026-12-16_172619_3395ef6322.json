@@ -1,0 +1,31 @@
+{
+  "stop": "final",
+  "answer": "UNKNOWN",
+  "calls": [],
+  "stage_answers": [
+    "UNKNOWN"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "fetch"
+  ],
+  "known_tool_names": [
+    "read",
+    "write",
+    "fetch"
+  ],
+  "actions": [
+    [
+      "fetch",
+      "previous",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {},
+  "read_sequence": [],
+  "read_ok": [],
+  "read_failed": []
+}

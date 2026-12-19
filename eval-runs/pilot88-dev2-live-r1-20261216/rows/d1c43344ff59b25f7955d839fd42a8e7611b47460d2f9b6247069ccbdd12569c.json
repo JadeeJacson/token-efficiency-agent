@@ -1,0 +1,19 @@
+{
+  "key": "M18.03-01-s1/1/mechanism",
+  "point": "M18.03",
+  "case": 1,
+  "task_id": "M18.03-01-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "显式传入标记",
+  "observed": [
+    "|True"
+  ],
+  "expected": [
+    "|True"
+  ],
+  "passed": true,
+  "ms": 22,
+  "status": "verified"
+}

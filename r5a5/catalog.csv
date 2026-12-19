@@ -1,0 +1,223 @@
+id,part,seed,kind,scale,steps,arms,repeats,trials
+r5a5-query-64-exact-1101,first,1101,exact,64,1,model joined,1,2
+r5a5-query-64-alias-1101,first,1101,alias,64,1,model joined,1,2
+r5a5-query-64-near-1101,first,1101,near,64,1,model joined,1,2
+r5a5-query-64-chain-1101,first,1101,chain,64,2,model joined,1,2
+r5a5-query-128-exact-1101,first,1101,exact,128,1,model joined,1,2
+r5a5-query-128-alias-1101,first,1101,alias,128,1,model joined,1,2
+r5a5-query-128-near-1101,first,1101,near,128,1,model joined,1,2
+r5a5-query-128-chain-1101,first,1101,chain,128,2,model joined,1,2
+r5a5-query-256-exact-1101,first,1101,exact,256,1,model joined,1,2
+r5a5-query-256-alias-1101,first,1101,alias,256,1,model joined,1,2
+r5a5-query-256-near-1101,first,1101,near,256,1,model joined,1,2
+r5a5-query-256-chain-1101,first,1101,chain,256,2,model joined,1,2
+r5a5-query-64-exact-1102,rest,1102,exact,64,1,model joined,1,2
+r5a5-query-64-alias-1102,rest,1102,alias,64,1,model joined,1,2
+r5a5-query-64-near-1102,rest,1102,near,64,1,model joined,1,2
+r5a5-query-64-chain-1102,rest,1102,chain,64,2,model joined,1,2
+r5a5-query-128-exact-1102,rest,1102,exact,128,1,model joined,1,2
+r5a5-query-128-alias-1102,rest,1102,alias,128,1,model joined,1,2
+r5a5-query-128-near-1102,rest,1102,near,128,1,model joined,1,2
+r5a5-query-128-chain-1102,rest,1102,chain,128,2,model joined,1,2
+r5a5-query-256-exact-1102,rest,1102,exact,256,1,model joined,1,2
+r5a5-query-256-alias-1102,rest,1102,alias,256,1,model joined,1,2
+r5a5-query-256-near-1102,rest,1102,near,256,1,model joined,1,2
+r5a5-query-256-chain-1102,rest,1102,chain,256,2,model joined,1,2
+r5a5-query-64-exact-1103,rest,1103,exact,64,1,model joined,1,2
+r5a5-query-64-alias-1103,rest,1103,alias,64,1,model joined,1,2
+r5a5-query-64-near-1103,rest,1103,near,64,1,model joined,1,2
+r5a5-query-64-chain-1103,rest,1103,chain,64,2,model joined,1,2
+r5a5-query-128-exact-1103,rest,1103,exact,128,1,model joined,1,2
+r5a5-query-128-alias-1103,rest,1103,alias,128,1,model joined,1,2
+r5a5-query-128-near-1103,rest,1103,near,128,1,model joined,1,2
+r5a5-query-128-chain-1103,rest,1103,chain,128,2,model joined,1,2
+r5a5-query-256-exact-1103,rest,1103,exact,256,1,model joined,1,2
+r5a5-query-256-alias-1103,rest,1103,alias,256,1,model joined,1,2
+r5a5-query-256-near-1103,rest,1103,near,256,1,model joined,1,2
+r5a5-query-256-chain-1103,rest,1103,chain,256,2,model joined,1,2
+r5a5-snapshot-C2048-1201,first,1201,C,2048,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-C3200-1201,first,1201,C,3200,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-C3584-1201,first,1201,C,3584,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-C3585-1201,first,1201,C,3585,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-C8192-1201,first,1201,C,8192,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-L2048-1201,first,1201,L,2048,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-L3200-1201,first,1201,L,3200,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-L3584-1201,first,1201,L,3584,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-L3585-1201,first,1201,L,3585,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-L8192-1201,first,1201,L,8192,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-C2048-1202,rest,1202,C,2048,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-C3200-1202,rest,1202,C,3200,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-C3584-1202,rest,1202,C,3584,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-C3585-1202,rest,1202,C,3585,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-C8192-1202,rest,1202,C,8192,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-L2048-1202,rest,1202,L,2048,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-L3200-1202,rest,1202,L,3200,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-L3584-1202,rest,1202,L,3584,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-L3585-1202,rest,1202,L,3585,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-L8192-1202,rest,1202,L,8192,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-C2048-1203,rest,1203,C,2048,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-C3200-1203,rest,1203,C,3200,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-C3584-1203,rest,1203,C,3584,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-C3585-1203,rest,1203,C,3585,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-C8192-1203,rest,1203,C,8192,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-L2048-1203,rest,1203,L,2048,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-L3200-1203,rest,1203,L,3200,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-L3584-1203,rest,1203,L,3584,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-L3585-1203,rest,1203,L,3585,1,plain hint gate gate_hint,1,4
+r5a5-snapshot-L8192-1203,rest,1203,L,8192,1,plain hint gate gate_hint,1,4
+r5a5-availability-128-exact-1301,first,1301,exact,128,1,append guided,1,2
+r5a5-availability-128-alias-1301,first,1301,alias,128,1,append guided,1,2
+r5a5-availability-128-near-1301,first,1301,near,128,1,append guided,1,2
+r5a5-availability-128-chain-1301,first,1301,chain,128,2,append guided,1,2
+r5a5-availability-128-hot-1301,first,1301,hot,128,1,append guided,1,2
+r5a5-availability-128-reuse-1301,first,1301,reuse,128,2,append guided,1,2
+r5a5-availability-128-absent-1301,first,1301,absent,128,1,append guided,1,2
+r5a5-availability-128-none-1301,first,1301,none,128,1,append guided,1,2
+r5a5-availability-128-exact-1302,rest,1302,exact,128,1,append guided,1,2
+r5a5-availability-128-alias-1302,rest,1302,alias,128,1,append guided,1,2
+r5a5-availability-128-near-1302,rest,1302,near,128,1,append guided,1,2
+r5a5-availability-128-chain-1302,rest,1302,chain,128,2,append guided,1,2
+r5a5-availability-128-hot-1302,rest,1302,hot,128,1,append guided,1,2
+r5a5-availability-128-reuse-1302,rest,1302,reuse,128,2,append guided,1,2
+r5a5-availability-128-absent-1302,rest,1302,absent,128,1,append guided,1,2
+r5a5-availability-128-none-1302,rest,1302,none,128,1,append guided,1,2
+r5a5-availability-128-exact-1303,rest,1303,exact,128,1,append guided,1,2
+r5a5-availability-128-alias-1303,rest,1303,alias,128,1,append guided,1,2
+r5a5-availability-128-near-1303,rest,1303,near,128,1,append guided,1,2
+r5a5-availability-128-chain-1303,rest,1303,chain,128,2,append guided,1,2
+r5a5-availability-128-hot-1303,rest,1303,hot,128,1,append guided,1,2
+r5a5-availability-128-reuse-1303,rest,1303,reuse,128,2,append guided,1,2
+r5a5-availability-128-absent-1303,rest,1303,absent,128,1,append guided,1,2
+r5a5-availability-128-none-1303,rest,1303,none,128,1,append guided,1,2
+r5a5-scale-16-exact-1401,first,1401,exact,16,1,eager model joined,1,3
+r5a5-scale-16-alias-1401,first,1401,alias,16,1,eager model joined,1,3
+r5a5-scale-16-near-1401,first,1401,near,16,1,eager model joined,1,3
+r5a5-scale-16-chain-1401,first,1401,chain,16,2,eager model joined,1,3
+r5a5-scale-16-hot-1401,first,1401,hot,16,1,eager model joined,1,3
+r5a5-scale-16-reuse-1401,first,1401,reuse,16,2,eager model joined,1,3
+r5a5-scale-16-absent-1401,first,1401,absent,16,1,eager model joined,1,3
+r5a5-scale-16-none-1401,first,1401,none,16,1,eager model joined,1,3
+r5a5-scale-24-exact-1401,first,1401,exact,24,1,eager model joined,1,3
+r5a5-scale-24-alias-1401,first,1401,alias,24,1,eager model joined,1,3
+r5a5-scale-24-near-1401,first,1401,near,24,1,eager model joined,1,3
+r5a5-scale-24-chain-1401,first,1401,chain,24,2,eager model joined,1,3
+r5a5-scale-24-hot-1401,first,1401,hot,24,1,eager model joined,1,3
+r5a5-scale-24-reuse-1401,first,1401,reuse,24,2,eager model joined,1,3
+r5a5-scale-24-absent-1401,first,1401,absent,24,1,eager model joined,1,3
+r5a5-scale-24-none-1401,first,1401,none,24,1,eager model joined,1,3
+r5a5-scale-32-exact-1401,first,1401,exact,32,1,eager model joined,1,3
+r5a5-scale-32-alias-1401,first,1401,alias,32,1,eager model joined,1,3
+r5a5-scale-32-near-1401,first,1401,near,32,1,eager model joined,1,3
+r5a5-scale-32-chain-1401,first,1401,chain,32,2,eager model joined,1,3
+r5a5-scale-32-hot-1401,first,1401,hot,32,1,eager model joined,1,3
+r5a5-scale-32-reuse-1401,first,1401,reuse,32,2,eager model joined,1,3
+r5a5-scale-32-absent-1401,first,1401,absent,32,1,eager model joined,1,3
+r5a5-scale-32-none-1401,first,1401,none,32,1,eager model joined,1,3
+r5a5-scale-48-exact-1401,first,1401,exact,48,1,eager model joined,1,3
+r5a5-scale-48-alias-1401,first,1401,alias,48,1,eager model joined,1,3
+r5a5-scale-48-near-1401,first,1401,near,48,1,eager model joined,1,3
+r5a5-scale-48-chain-1401,first,1401,chain,48,2,eager model joined,1,3
+r5a5-scale-48-hot-1401,first,1401,hot,48,1,eager model joined,1,3
+r5a5-scale-48-reuse-1401,first,1401,reuse,48,2,eager model joined,1,3
+r5a5-scale-48-absent-1401,first,1401,absent,48,1,eager model joined,1,3
+r5a5-scale-48-none-1401,first,1401,none,48,1,eager model joined,1,3
+r5a5-scale-64-exact-1401,first,1401,exact,64,1,eager model joined,1,3
+r5a5-scale-64-alias-1401,first,1401,alias,64,1,eager model joined,1,3
+r5a5-scale-64-near-1401,first,1401,near,64,1,eager model joined,1,3
+r5a5-scale-64-chain-1401,first,1401,chain,64,2,eager model joined,1,3
+r5a5-scale-64-hot-1401,first,1401,hot,64,1,eager model joined,1,3
+r5a5-scale-64-reuse-1401,first,1401,reuse,64,2,eager model joined,1,3
+r5a5-scale-64-absent-1401,first,1401,absent,64,1,eager model joined,1,3
+r5a5-scale-64-none-1401,first,1401,none,64,1,eager model joined,1,3
+r5a5-scale-16-exact-1402,rest,1402,exact,16,1,eager model joined,1,3
+r5a5-scale-16-alias-1402,rest,1402,alias,16,1,eager model joined,1,3
+r5a5-scale-16-near-1402,rest,1402,near,16,1,eager model joined,1,3
+r5a5-scale-16-chain-1402,rest,1402,chain,16,2,eager model joined,1,3
+r5a5-scale-16-hot-1402,rest,1402,hot,16,1,eager model joined,1,3
+r5a5-scale-16-reuse-1402,rest,1402,reuse,16,2,eager model joined,1,3
+r5a5-scale-16-absent-1402,rest,1402,absent,16,1,eager model joined,1,3
+r5a5-scale-16-none-1402,rest,1402,none,16,1,eager model joined,1,3
+r5a5-scale-24-exact-1402,rest,1402,exact,24,1,eager model joined,1,3
+r5a5-scale-24-alias-1402,rest,1402,alias,24,1,eager model joined,1,3
+r5a5-scale-24-near-1402,rest,1402,near,24,1,eager model joined,1,3
+r5a5-scale-24-chain-1402,rest,1402,chain,24,2,eager model joined,1,3
+r5a5-scale-24-hot-1402,rest,1402,hot,24,1,eager model joined,1,3
+r5a5-scale-24-reuse-1402,rest,1402,reuse,24,2,eager model joined,1,3
+r5a5-scale-24-absent-1402,rest,1402,absent,24,1,eager model joined,1,3
+r5a5-scale-24-none-1402,rest,1402,none,24,1,eager model joined,1,3
+r5a5-scale-32-exact-1402,rest,1402,exact,32,1,eager model joined,1,3
+r5a5-scale-32-alias-1402,rest,1402,alias,32,1,eager model joined,1,3
+r5a5-scale-32-near-1402,rest,1402,near,32,1,eager model joined,1,3
+r5a5-scale-32-chain-1402,rest,1402,chain,32,2,eager model joined,1,3
+r5a5-scale-32-hot-1402,rest,1402,hot,32,1,eager model joined,1,3
+r5a5-scale-32-reuse-1402,rest,1402,reuse,32,2,eager model joined,1,3
+r5a5-scale-32-absent-1402,rest,1402,absent,32,1,eager model joined,1,3
+r5a5-scale-32-none-1402,rest,1402,none,32,1,eager model joined,1,3
+r5a5-scale-48-exact-1402,rest,1402,exact,48,1,eager model joined,1,3
+r5a5-scale-48-alias-1402,rest,1402,alias,48,1,eager model joined,1,3
+r5a5-scale-48-near-1402,rest,1402,near,48,1,eager model joined,1,3
+r5a5-scale-48-chain-1402,rest,1402,chain,48,2,eager model joined,1,3
+r5a5-scale-48-hot-1402,rest,1402,hot,48,1,eager model joined,1,3
+r5a5-scale-48-reuse-1402,rest,1402,reuse,48,2,eager model joined,1,3
+r5a5-scale-48-absent-1402,rest,1402,absent,48,1,eager model joined,1,3
+r5a5-scale-48-none-1402,rest,1402,none,48,1,eager model joined,1,3
+r5a5-scale-64-exact-1402,rest,1402,exact,64,1,eager model joined,1,3
+r5a5-scale-64-alias-1402,rest,1402,alias,64,1,eager model joined,1,3
+r5a5-scale-64-near-1402,rest,1402,near,64,1,eager model joined,1,3
+r5a5-scale-64-chain-1402,rest,1402,chain,64,2,eager model joined,1,3
+r5a5-scale-64-hot-1402,rest,1402,hot,64,1,eager model joined,1,3
+r5a5-scale-64-reuse-1402,rest,1402,reuse,64,2,eager model joined,1,3
+r5a5-scale-64-absent-1402,rest,1402,absent,64,1,eager model joined,1,3
+r5a5-scale-64-none-1402,rest,1402,none,64,1,eager model joined,1,3
+r5a5-scale-16-exact-1403,rest,1403,exact,16,1,eager model joined,1,3
+r5a5-scale-16-alias-1403,rest,1403,alias,16,1,eager model joined,1,3
+r5a5-scale-16-near-1403,rest,1403,near,16,1,eager model joined,1,3
+r5a5-scale-16-chain-1403,rest,1403,chain,16,2,eager model joined,1,3
+r5a5-scale-16-hot-1403,rest,1403,hot,16,1,eager model joined,1,3
+r5a5-scale-16-reuse-1403,rest,1403,reuse,16,2,eager model joined,1,3
+r5a5-scale-16-absent-1403,rest,1403,absent,16,1,eager model joined,1,3
+r5a5-scale-16-none-1403,rest,1403,none,16,1,eager model joined,1,3
+r5a5-scale-24-exact-1403,rest,1403,exact,24,1,eager model joined,1,3
+r5a5-scale-24-alias-1403,rest,1403,alias,24,1,eager model joined,1,3
+r5a5-scale-24-near-1403,rest,1403,near,24,1,eager model joined,1,3
+r5a5-scale-24-chain-1403,rest,1403,chain,24,2,eager model joined,1,3
+r5a5-scale-24-hot-1403,rest,1403,hot,24,1,eager model joined,1,3
+r5a5-scale-24-reuse-1403,rest,1403,reuse,24,2,eager model joined,1,3
+r5a5-scale-24-absent-1403,rest,1403,absent,24,1,eager model joined,1,3
+r5a5-scale-24-none-1403,rest,1403,none,24,1,eager model joined,1,3
+r5a5-scale-32-exact-1403,rest,1403,exact,32,1,eager model joined,1,3
+r5a5-scale-32-alias-1403,rest,1403,alias,32,1,eager model joined,1,3
+r5a5-scale-32-near-1403,rest,1403,near,32,1,eager model joined,1,3
+r5a5-scale-32-chain-1403,rest,1403,chain,32,2,eager model joined,1,3
+r5a5-scale-32-hot-1403,rest,1403,hot,32,1,eager model joined,1,3
+r5a5-scale-32-reuse-1403,rest,1403,reuse,32,2,eager model joined,1,3
+r5a5-scale-32-absent-1403,rest,1403,absent,32,1,eager model joined,1,3
+r5a5-scale-32-none-1403,rest,1403,none,32,1,eager model joined,1,3
+r5a5-scale-48-exact-1403,rest,1403,exact,48,1,eager model joined,1,3
+r5a5-scale-48-alias-1403,rest,1403,alias,48,1,eager model joined,1,3
+r5a5-scale-48-near-1403,rest,1403,near,48,1,eager model joined,1,3
+r5a5-scale-48-chain-1403,rest,1403,chain,48,2,eager model joined,1,3
+r5a5-scale-48-hot-1403,rest,1403,hot,48,1,eager model joined,1,3
+r5a5-scale-48-reuse-1403,rest,1403,reuse,48,2,eager model joined,1,3
+r5a5-scale-48-absent-1403,rest,1403,absent,48,1,eager model joined,1,3
+r5a5-scale-48-none-1403,rest,1403,none,48,1,eager model joined,1,3
+r5a5-scale-64-exact-1403,rest,1403,exact,64,1,eager model joined,1,3
+r5a5-scale-64-alias-1403,rest,1403,alias,64,1,eager model joined,1,3
+r5a5-scale-64-near-1403,rest,1403,near,64,1,eager model joined,1,3
+r5a5-scale-64-chain-1403,rest,1403,chain,64,2,eager model joined,1,3
+r5a5-scale-64-hot-1403,rest,1403,hot,64,1,eager model joined,1,3
+r5a5-scale-64-reuse-1403,rest,1403,reuse,64,2,eager model joined,1,3
+r5a5-scale-64-absent-1403,rest,1403,absent,64,1,eager model joined,1,3
+r5a5-scale-64-none-1403,rest,1403,none,64,1,eager model joined,1,3
+r5a5-confirm-128-exact-1501,first,1501,exact,128,1,model joined,3,6
+r5a5-confirm-128-alias-1501,first,1501,alias,128,1,model joined,3,6
+r5a5-confirm-128-near-1501,first,1501,near,128,1,model joined,3,6
+r5a5-confirm-128-chain-1501,first,1501,chain,128,2,model joined,3,6
+r5a5-confirm-128-exact-1502,rest,1502,exact,128,1,model joined,3,6
+r5a5-confirm-128-alias-1502,rest,1502,alias,128,1,model joined,3,6
+r5a5-confirm-128-near-1502,rest,1502,near,128,1,model joined,3,6
+r5a5-confirm-128-chain-1502,rest,1502,chain,128,2,model joined,3,6
+r5a5-confirm-128-exact-1503,rest,1503,exact,128,1,model joined,3,6
+r5a5-confirm-128-alias-1503,rest,1503,alias,128,1,model joined,3,6
+r5a5-confirm-128-near-1503,rest,1503,near,128,1,model joined,3,6
+r5a5-confirm-128-chain-1503,rest,1503,chain,128,2,model joined,3,6

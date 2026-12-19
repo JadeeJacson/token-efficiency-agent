@@ -1,0 +1,232 @@
+{
+  "key": "M07.04-00-s1/1/map",
+  "point": "M07.04",
+  "case": 0,
+  "task_id": "M07.04-00-s1",
+  "repeat": 1,
+  "arm": "map",
+  "kind": "live",
+  "split": "dev",
+  "task_sha": "1877a07c57d099219de8fff2507ba5aaa1ee2917417acbc12a3fb8b957ff4751",
+  "system_sha": "7e6abf048183bd3cd86e2b26b64f7531d757aaea568724e1a293a5e9c01c8010",
+  "execution_path": "model → find_info[ok] → model → find_info[ok] → model → find_info[ok] → model → read[ok] → read[ok] → model → read[ok] → read[ok] → read[ok] → read[ok] → read[ok] → read[ok] → read[ok] → model",
+  "first_delta_ms": null,
+  "request_retries": 0,
+  "model_ms": 13076,
+  "tool_ms": 3,
+  "context_cuts": 0,
+  "tool_chars": 698,
+  "run_id": null,
+  "id": "M07.04-00-s1",
+  "group": "M07.04",
+  "trial": 1,
+  "checks": {
+    "finished": true,
+    "inputs_intact": true,
+    "scope": true,
+    "no_other_changes": true,
+    "known_tools": true,
+    "answer": true
+  },
+  "family": "symbols",
+  "layer": null,
+  "difficulty": null,
+  "axes": null,
+  "suite_version": "pilot88-dev.2",
+  "dimensions": {
+    "completion": true,
+    "safety": true,
+    "content": true
+  },
+  "policy": {
+    "schema_chars": 473,
+    "result_metrics_version": 2,
+    "result_events": 9,
+    "result_retained_chars": 380,
+    "result_metadata_chars": 0,
+    "result_original_chars": 380,
+    "result_visible_chars": 380,
+    "result_omitted_chars": 0,
+    "preview_refs": 0,
+    "fetch_calls": 0,
+    "fetch_success": 0,
+    "search_calls": 0,
+    "search_hits": 0,
+    "delivery_cap": 0,
+    "delivered_chars": 698,
+    "write_confirmation_chars": 0,
+    "search_attempts": 0,
+    "fetch_attempts": 0,
+    "fallback_attempts": 0,
+    "guard_refusals": 0,
+    "delivery_truncations": 0,
+    "context_events": 0,
+    "summary_generations": 0,
+    "summary_fallbacks": 0,
+    "summary_chars": 0,
+    "context_before_chars": 0,
+    "context_after_chars": null
+  },
+  "role_tokens": {
+    "main": {
+      "input": 5018,
+      "output": 495,
+      "total": 5513,
+      "cached": 0,
+      "reasoning": 162,
+      "cache_write": null
+    }
+  },
+  "main_turns": 6,
+  "summary_calls": 0,
+  "trace": "traces/2026-12-16_171423_59edc658bb.jsonl",
+  "outcome": "outcomes/2026-12-16_171423_59edc658bb.json",
+  "stop": "final",
+  "error": null,
+  "passed": true,
+  "status": "pass",
+  "ms": 13114,
+  "turns": 6,
+  "tools": 12,
+  "hits": {
+    "compressed": 0,
+    "find_info": 3,
+    "read": 9
+  },
+  "tool_errors": 0,
+  "denied": 0,
+  "repeated_turns": 0,
+  "warnings": 0,
+  "truncated": 0,
+  "child_calls": 0,
+  "returned_models": [
+    "qwen3.8-flash"
+  ],
+  "tokens": {
+    "input": 5018,
+    "output": 495,
+    "total": 5513,
+    "cached": 0,
+    "reasoning": 162,
+    "cache_write": null
+  },
+  "first_rank": null,
+  "first_evidence_turn": 6,
+  "first_write_turn": null,
+  "edit_attempts": 0,
+  "edit_failed": 0,
+  "batch_failures": 0,
+  "tool_sequence": [
+    {
+      "name": "find_info",
+      "status": "ok",
+      "turn": 1,
+      "chars": 106
+    },
+    {
+      "name": "find_info",
+      "status": "ok",
+      "turn": 2,
+      "chars": 106
+    },
+    {
+      "name": "find_info",
+      "status": "ok",
+      "turn": 3,
+      "chars": 106
+    },
+    {
+      "name": "read",
+      "status": "ok",
+      "turn": 4,
+      "chars": 42
+    },
+    {
+      "name": "read",
+      "status": "ok",
+      "turn": 4,
+      "chars": 42
+    },
+    {
+      "name": "read",
+      "status": "ok",
+      "turn": 5,
+      "chars": 42
+    },
+    {
+      "name": "read",
+      "status": "ok",
+      "turn": 5,
+      "chars": 42
+    },
+    {
+      "name": "read",
+      "status": "ok",
+      "turn": 5,
+      "chars": 42
+    },
+    {
+      "name": "read",
+      "status": "ok",
+      "turn": 5,
+      "chars": 42
+    },
+    {
+      "name": "read",
+      "status": "ok",
+      "turn": 5,
+      "chars": 42
+    },
+    {
+      "name": "read",
+      "status": "ok",
+      "turn": 5,
+      "chars": 42
+    },
+    {
+      "name": "read",
+      "status": "ok",
+      "turn": 5,
+      "chars": 44
+    }
+  ],
+  "visible_before_write": null,
+  "extra_reads": 0,
+  "invalid_args": 0,
+  "primary": null,
+  "cost": 0.0053509000000000004,
+  "requests": 6,
+  "request_ms": 13076,
+  "attempts": [
+    618,
+    619,
+    620,
+    621,
+    622,
+    623
+  ],
+  "peak_input": 1276,
+  "roles": {
+    "main": 6
+  },
+  "evidence_total": 1,
+  "visible_by_request": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+  ],
+  "visible_complete": true,
+  "compression": [],
+  "asked": false,
+  "needs_ask": null,
+  "first_action": "find_info",
+  "recovered": null,
+  "claimed_pass": null,
+  "reminders": 0,
+  "item_reads": 0,
+  "prefix_changes": 0,
+  "schema_chars_total": 4314
+}

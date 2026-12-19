@@ -1,0 +1,21 @@
+{
+  "key": "M18.01-01-s1/1/mechanism",
+  "point": "M18.01",
+  "case": 1,
+  "task_id": "M18.01-01-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "独立试次",
+  "observed": [
+    false,
+    false
+  ],
+  "expected": [
+    false,
+    false
+  ],
+  "passed": true,
+  "ms": 1,
+  "status": "verified"
+}

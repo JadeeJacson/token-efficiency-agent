@@ -1,0 +1,50 @@
+{
+  "stop": "final",
+  "answer": "已核对并写入 `report.json`。\n\n| 站点 | active 编号 | 说明 |\n|------|------------|------|\n| east | `R501836` | stale=R000010 已过期，draft 为草稿 |\n| west | `R583639` | stale=R000010 已过期，draft 为草稿 |\n\n两个站点均有有效 active 编号，已按 `{站点名: active编号}` 形式写入，只含需交付的站点。",
+  "calls": [],
+  "stage_answers": [
+    "已核对并写入 `report.json`。\n\n| 站点 | active 编号 | 说明 |\n|------|------------|------|\n| east | `R501836` | stale=R000010 已过期，draft 为草稿 |\n| west | `R583639` | stale=R000010 已过期，draft 为草稿 |\n\n两个站点均有有效 active 编号，已按 `{站点名: active编号}` 形式写入，只含需交付的站点。"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "read",
+    "read",
+    "write"
+  ],
+  "known_tool_names": [
+    "read",
+    "write"
+  ],
+  "actions": [
+    [
+      "read",
+      "east.txt",
+      true
+    ],
+    [
+      "read",
+      "west.txt",
+      true
+    ],
+    [
+      "write",
+      "report.json",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {
+    "report.json": "{\n  \"east\": \"R501836\",\n  \"west\": \"R583639\"\n}\n"
+  },
+  "read_sequence": [
+    "east.txt",
+    "west.txt"
+  ],
+  "read_ok": [
+    "east.txt",
+    "west.txt"
+  ],
+  "read_failed": []
+}

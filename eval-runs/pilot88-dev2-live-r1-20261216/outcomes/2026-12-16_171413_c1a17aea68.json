@@ -1,0 +1,53 @@
+{
+  "stop": "final",
+  "answer": "mod10.py",
+  "calls": [],
+  "stage_answers": [
+    "mod10.py"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "find_info",
+    "find_info",
+    "find_info",
+    "read"
+  ],
+  "known_tool_names": [
+    "read",
+    "write",
+    "find_info"
+  ],
+  "actions": [
+    [
+      "find_info",
+      "",
+      true
+    ],
+    [
+      "find_info",
+      "",
+      true
+    ],
+    [
+      "find_info",
+      "",
+      true
+    ],
+    [
+      "read",
+      "mod10.py",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {},
+  "read_sequence": [
+    "mod10.py"
+  ],
+  "read_ok": [
+    "mod10.py"
+  ],
+  "read_failed": []
+}

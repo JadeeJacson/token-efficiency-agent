@@ -1,0 +1,5995 @@
+{
+  "mode": "live",
+  "planned": 443,
+  "completed": 443,
+  "complete": true,
+  "pending": [],
+  "summary": [
+    {
+      "point": "M01.01",
+      "arm": "default",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 2,
+      "tokens": {
+        "input": 1113,
+        "output": 2705,
+        "total": 3818,
+        "cached": 0,
+        "reasoning": 2691,
+        "cache_write": null
+      },
+      "cost": 0.0081939,
+      "per_success": 0.00409695,
+      "cache_fraction": 0.0,
+      "median_ms": 10453.5,
+      "errors": 0
+    },
+    {
+      "point": "M01.01",
+      "arm": "high",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 2,
+      "tokens": {
+        "input": 1113,
+        "output": 2414,
+        "total": 3527,
+        "cached": 0,
+        "reasoning": 2401,
+        "cache_write": null
+      },
+      "cost": 0.0074082,
+      "per_success": 0.0037041,
+      "cache_fraction": 0.0,
+      "median_ms": 10844.5,
+      "errors": 0
+    },
+    {
+      "point": "M01.01",
+      "arm": "low",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 2,
+      "tokens": {
+        "input": 1089,
+        "output": 2129,
+        "total": 3218,
+        "cached": 0,
+        "reasoning": 2115,
+        "cache_write": null
+      },
+      "cost": 0.0066195,
+      "per_success": 0.00330975,
+      "cache_fraction": 0.0,
+      "median_ms": 8322.5,
+      "errors": 0
+    },
+    {
+      "point": "M01.02",
+      "arm": "default",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 2,
+      "tokens": {
+        "input": 1089,
+        "output": 2102,
+        "total": 3191,
+        "cached": 0,
+        "reasoning": 2090,
+        "cache_write": null
+      },
+      "cost": 0.0065466000000000005,
+      "per_success": 0.0032733000000000003,
+      "cache_fraction": 0.0,
+      "median_ms": 8591.0,
+      "errors": 0
+    },
+    {
+      "point": "M01.02",
+      "arm": "strong",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 2,
+      "tokens": {
+        "input": 1089,
+        "output": 2435,
+        "total": 3524,
+        "cached": 0,
+        "reasoning": 2421,
+        "cache_write": null
+      },
+      "cost": 0.100728,
+      "per_success": 0.050364,
+      "cache_fraction": 0.0,
+      "median_ms": 21223.0,
+      "errors": 0
+    },
+    {
+      "point": "M01.03",
+      "arm": "extract",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 4,
+      "tokens": {
+        "input": 1979,
+        "output": 3402,
+        "total": 5381,
+        "cached": 0,
+        "reasoning": 2610,
+        "cache_write": null
+      },
+      "cost": 0.0509202,
+      "per_success": 0.0254601,
+      "cache_fraction": 0.0,
+      "median_ms": 19064.5,
+      "errors": 0
+    },
+    {
+      "point": "M01.03",
+      "arm": "filter",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 4,
+      "tokens": {
+        "input": 1640,
+        "output": 2934,
+        "total": 4574,
+        "cached": 0,
+        "reasoning": 2485,
+        "cache_write": null
+      },
+      "cost": 0.0516044,
+      "per_success": 0.0258022,
+      "cache_fraction": 0.0,
+      "median_ms": 20010.0,
+      "errors": 0
+    },
+    {
+      "point": "M01.03",
+      "arm": "strong",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 2,
+      "tokens": {
+        "input": 1089,
+        "output": 2508,
+        "total": 3597,
+        "cached": 0,
+        "reasoning": 2494,
+        "cache_write": null
+      },
+      "cost": 0.103356,
+      "per_success": 0.051678,
+      "cache_fraction": 0.0,
+      "median_ms": 22728.5,
+      "errors": 0
+    },
+    {
+      "point": "M01.04",
+      "arm": "batch",
+      "kind": "batch_export",
+      "completed": 2,
+      "passed": null
+    },
+    {
+      "point": "M01.04",
+      "arm": "realtime",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 2,
+      "tokens": {
+        "input": 1089,
+        "output": 1959,
+        "total": 3048,
+        "cached": 0,
+        "reasoning": 1945,
+        "cache_write": null
+      },
+      "cost": 0.006160500000000001,
+      "per_success": 0.0030802500000000005,
+      "cache_fraction": 0.0,
+      "median_ms": 8552.0,
+      "errors": 0
+    },
+    {
+      "point": "M02.01",
+      "arm": "default",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 8,
+      "tokens": {
+        "input": 4239,
+        "output": 482,
+        "total": 4721,
+        "cached": 0,
+        "reasoning": 219,
+        "cache_write": null
+      },
+      "cost": 0.0046926,
+      "per_success": 0.0015642,
+      "cache_fraction": 0.0,
+      "median_ms": 6218,
+      "errors": 0
+    },
+    {
+      "point": "M02.01",
+      "arm": "stop_check",
+      "kind": "live",
+      "completed": 3,
+      "passed": 2,
+      "requests": 8,
+      "tokens": {
+        "input": 4229,
+        "output": 492,
+        "total": 4721,
+        "cached": 0,
+        "reasoning": 249,
+        "cache_write": null
+      },
+      "cost": 0.004711600000000001,
+      "per_success": 0.0023558000000000003,
+      "cache_fraction": 0.0,
+      "median_ms": 6017,
+      "errors": 0
+    },
+    {
+      "point": "M02.02",
+      "arm": "quiet",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 7,
+      "tokens": {
+        "input": 3844,
+        "output": 383,
+        "total": 4227,
+        "cached": 0,
+        "reasoning": 173,
+        "cache_write": null
+      },
+      "cost": 0.0041093,
+      "per_success": 0.00205465,
+      "cache_fraction": 0.0,
+      "median_ms": 7516.0,
+      "errors": 0
+    },
+    {
+      "point": "M02.02",
+      "arm": "stalled",
+      "kind": "live",
+      "completed": 2,
+      "passed": 1,
+      "requests": 6,
+      "tokens": {
+        "input": 3260,
+        "output": 344,
+        "total": 3604,
+        "cached": 0,
+        "reasoning": 155,
+        "cache_write": null
+      },
+      "cost": 0.0035368000000000005,
+      "per_success": 0.0035368000000000005,
+      "cache_fraction": 0.0,
+      "median_ms": 7210.0,
+      "errors": 0
+    },
+    {
+      "point": "M02.02",
+      "arm": "stop",
+      "kind": "live",
+      "completed": 2,
+      "passed": 0,
+      "requests": 4,
+      "tokens": {
+        "input": 2008,
+        "output": 207,
+        "total": 2215,
+        "cached": 0,
+        "reasoning": 101,
+        "cache_write": null
+      },
+      "cost": 0.0021653,
+      "per_success": null,
+      "cache_fraction": 0.0,
+      "median_ms": 4255.0,
+      "errors": 0
+    },
+    {
+      "point": "M02.02",
+      "arm": "warn",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 7,
+      "tokens": {
+        "input": 3875,
+        "output": 366,
+        "total": 4241,
+        "cached": 0,
+        "reasoning": 167,
+        "cache_write": null
+      },
+      "cost": 0.0040882,
+      "per_success": 0.0020441,
+      "cache_fraction": 0.0,
+      "median_ms": 7284.0,
+      "errors": 0
+    },
+    {
+      "point": "M02.03",
+      "arm": "observe",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 9,
+      "tokens": {
+        "input": 5262,
+        "output": 535,
+        "total": 5797,
+        "cached": 0,
+        "reasoning": 181,
+        "cache_write": null
+      },
+      "cost": 0.0056541000000000004,
+      "per_success": 0.0028270500000000002,
+      "cache_fraction": 0.0,
+      "median_ms": 10618.0,
+      "errors": 0
+    },
+    {
+      "point": "M02.03",
+      "arm": "retry",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 7,
+      "tokens": {
+        "input": 3893,
+        "output": 442,
+        "total": 4335,
+        "cached": 0,
+        "reasoning": 172,
+        "cache_write": null
+      },
+      "cost": 0.0043078000000000005,
+      "per_success": 0.0021539000000000003,
+      "cache_fraction": 0.0,
+      "median_ms": 7960.0,
+      "errors": 0
+    },
+    {
+      "point": "M02.04",
+      "arm": "ask",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 10,
+      "tokens": {
+        "input": 6740,
+        "output": 792,
+        "total": 7532,
+        "cached": 0,
+        "reasoning": 319,
+        "cache_write": null
+      },
+      "cost": 0.0075304000000000005,
+      "per_success": 0.0025101333333333335,
+      "cache_fraction": 0.0,
+      "median_ms": 7471,
+      "errors": 0,
+      "ask_precision": 1.0,
+      "ask_recall": 1.0,
+      "unnecessary_asks": 0,
+      "late_asks": 0,
+      "repeated_asks": 0
+    },
+    {
+      "point": "M02.04",
+      "arm": "confirm",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 12,
+      "tokens": {
+        "input": 8551,
+        "output": 1566,
+        "total": 10117,
+        "cached": 0,
+        "reasoning": 905,
+        "cache_write": null
+      },
+      "cost": 0.011069,
+      "per_success": 0.003689666666666667,
+      "cache_fraction": 0.0,
+      "median_ms": 12712,
+      "errors": 0,
+      "ask_precision": 0.3333333333333333,
+      "ask_recall": 1.0,
+      "unnecessary_asks": 2,
+      "late_asks": 0,
+      "repeated_asks": 0
+    },
+    {
+      "point": "M02.04",
+      "arm": "direct",
+      "kind": "live",
+      "completed": 3,
+      "passed": 2,
+      "requests": 8,
+      "tokens": {
+        "input": 4546,
+        "output": 982,
+        "total": 5528,
+        "cached": 0,
+        "reasoning": 547,
+        "cache_write": null
+      },
+      "cost": 0.006288200000000001,
+      "per_success": 0.0031441000000000004,
+      "cache_fraction": 0.0,
+      "median_ms": 6493,
+      "errors": 0,
+      "ask_precision": null,
+      "ask_recall": 0.0,
+      "unnecessary_asks": 0,
+      "late_asks": 0,
+      "repeated_asks": 0
+    },
+    {
+      "point": "M02.05",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M02.06",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M03.01",
+      "arm": "brief",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 3106,
+        "output": 425,
+        "total": 3531,
+        "cached": 0,
+        "reasoning": 191,
+        "cache_write": null
+      },
+      "cost": 0.0036322999999999998,
+      "per_success": 0.0018161499999999999,
+      "cache_fraction": 0.0,
+      "median_ms": 9513.5,
+      "errors": 0,
+      "first_read_rate": 1.0,
+      "protocol_errors": 0,
+      "invalid_arg_rate": 0.0
+    },
+    {
+      "point": "M03.01",
+      "arm": "example",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 3377,
+        "output": 349,
+        "total": 3726,
+        "cached": 0,
+        "reasoning": 140,
+        "cache_write": null
+      },
+      "cost": 0.0036439000000000003,
+      "per_success": 0.0018219500000000001,
+      "cache_fraction": 0.0,
+      "median_ms": 6670.0,
+      "errors": 0,
+      "first_read_rate": 1.0,
+      "protocol_errors": 0,
+      "invalid_arg_rate": 0.0
+    },
+    {
+      "point": "M03.01",
+      "arm": "full",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 3250,
+        "output": 415,
+        "total": 3665,
+        "cached": 0,
+        "reasoning": 179,
+        "cache_write": null
+      },
+      "cost": 0.0037205000000000003,
+      "per_success": 0.0018602500000000001,
+      "cache_fraction": 0.0,
+      "median_ms": 6371.0,
+      "errors": 0,
+      "first_read_rate": 1.0,
+      "protocol_errors": 0,
+      "invalid_arg_rate": 0.0
+    },
+    {
+      "point": "M03.02",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M03.03",
+      "arm": "flat",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 3250,
+        "output": 385,
+        "total": 3635,
+        "cached": 0,
+        "reasoning": 161,
+        "cache_write": null
+      },
+      "cost": 0.0036395,
+      "per_success": 0.00181975,
+      "cache_fraction": 0.0,
+      "median_ms": 6597.5,
+      "errors": 0,
+      "first_read_rate": 1.0,
+      "protocol_errors": 0,
+      "invalid_arg_rate": 0.0
+    },
+    {
+      "point": "M03.03",
+      "arm": "scoped",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 3267,
+        "output": 414,
+        "total": 3681,
+        "cached": 0,
+        "reasoning": 158,
+        "cache_write": null
+      },
+      "cost": 0.0037314,
+      "per_success": 0.0018657,
+      "cache_fraction": 0.0,
+      "median_ms": 6424.0,
+      "errors": 0,
+      "first_read_rate": 1.0,
+      "protocol_errors": 0,
+      "invalid_arg_rate": 0.0
+    },
+    {
+      "point": "M03.04",
+      "arm": "code",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 1912,
+        "output": 375,
+        "total": 2287,
+        "cached": 0,
+        "reasoning": 306,
+        "cache_write": null
+      },
+      "cost": 0.0025421000000000003,
+      "per_success": 0.0012710500000000001,
+      "cache_fraction": 0.0,
+      "median_ms": 6280.5,
+      "errors": 0,
+      "first_read_rate": 1.0,
+      "protocol_errors": 0,
+      "invalid_arg_rate": 0.0
+    },
+    {
+      "point": "M03.04",
+      "arm": "json",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 1986,
+        "output": 377,
+        "total": 2363,
+        "cached": 0,
+        "reasoning": 280,
+        "cache_write": null
+      },
+      "cost": 0.0026067,
+      "per_success": 0.00130335,
+      "cache_fraction": 0.0,
+      "median_ms": 7714.5,
+      "errors": 0,
+      "first_read_rate": 1.0,
+      "protocol_errors": 0,
+      "invalid_arg_rate": 0.0
+    },
+    {
+      "point": "M03.04",
+      "arm": "native",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 3251,
+        "output": 272,
+        "total": 3523,
+        "cached": 0,
+        "reasoning": 103,
+        "cache_write": null
+      },
+      "cost": 0.0033352,
+      "per_success": 0.0016676,
+      "cache_fraction": 0.0,
+      "median_ms": 6168.5,
+      "errors": 0,
+      "first_read_rate": 1.0,
+      "protocol_errors": 0,
+      "invalid_arg_rate": 0.0
+    },
+    {
+      "point": "M03.04",
+      "arm": "xml",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 2038,
+        "output": 399,
+        "total": 2437,
+        "cached": 0,
+        "reasoning": 285,
+        "cache_write": null
+      },
+      "cost": 0.0027077000000000004,
+      "per_success": 0.0013538500000000002,
+      "cache_fraction": 0.0,
+      "median_ms": 6952.0,
+      "errors": 0,
+      "first_read_rate": 1.0,
+      "protocol_errors": 0,
+      "invalid_arg_rate": 0.0
+    },
+    {
+      "point": "M03.05",
+      "arm": "raw",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 9,
+      "tokens": {
+        "input": 5214,
+        "output": 598,
+        "total": 5812,
+        "cached": 0,
+        "reasoning": 235,
+        "cache_write": null
+      },
+      "cost": 0.005785800000000001,
+      "per_success": 0.0028929000000000003,
+      "cache_fraction": 0.0,
+      "median_ms": 10222.5,
+      "errors": 0,
+      "first_read_rate": 1.0,
+      "protocol_errors": 0,
+      "invalid_arg_rate": 0.0
+    },
+    {
+      "point": "M03.05",
+      "arm": "structured",
+      "kind": "live",
+      "completed": 2,
+      "passed": 1,
+      "requests": 7,
+      "tokens": {
+        "input": 3888,
+        "output": 424,
+        "total": 4312,
+        "cached": 0,
+        "reasoning": 163,
+        "cache_write": null
+      },
+      "cost": 0.004255200000000001,
+      "per_success": 0.004255200000000001,
+      "cache_fraction": 0.0,
+      "median_ms": 8338.5,
+      "errors": 0,
+      "first_read_rate": 1.0,
+      "protocol_errors": 0,
+      "invalid_arg_rate": 0.0
+    },
+    {
+      "point": "M03.05",
+      "arm": "suggestion",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 9,
+      "tokens": {
+        "input": 5424,
+        "output": 665,
+        "total": 6089,
+        "cached": 0,
+        "reasoning": 320,
+        "cache_write": null
+      },
+      "cost": 0.006134700000000001,
+      "per_success": 0.0030673500000000004,
+      "cache_fraction": 0.0,
+      "median_ms": 9726.5,
+      "errors": 0,
+      "first_read_rate": 1.0,
+      "protocol_errors": 0,
+      "invalid_arg_rate": 0.0
+    },
+    {
+      "point": "M04.01",
+      "arm": "batch_read",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 7657,
+        "output": 1413,
+        "total": 9070,
+        "cached": 2048,
+        "reasoning": 755,
+        "cache_write": null
+      },
+      "cost": 0.0085071,
+      "per_success": 0.00425355,
+      "cache_fraction": 0.26746767663575816,
+      "median_ms": 11393.5,
+      "errors": 0
+    },
+    {
+      "point": "M04.01",
+      "arm": "single",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 7099,
+        "output": 1300,
+        "total": 8399,
+        "cached": 2048,
+        "reasoning": 616,
+        "cache_write": null
+      },
+      "cost": 0.007755600000000001,
+      "per_success": 0.0038778000000000007,
+      "cache_fraction": 0.28849133680800115,
+      "median_ms": 10520.0,
+      "errors": 0
+    },
+    {
+      "point": "M04.02",
+      "arm": "batch_read",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 9,
+      "tokens": {
+        "input": 12515,
+        "output": 1633,
+        "total": 14148,
+        "cached": 3072,
+        "reasoning": 946,
+        "cache_write": null
+      },
+      "cost": 0.0122707,
+      "per_success": 0.00613535,
+      "cache_fraction": 0.24546544147023572,
+      "median_ms": 14793.0,
+      "errors": 0
+    },
+    {
+      "point": "M04.02",
+      "arm": "retry_items",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 9,
+      "tokens": {
+        "input": 12498,
+        "output": 1479,
+        "total": 13977,
+        "cached": 8192,
+        "reasoning": 832,
+        "cache_write": null
+      },
+      "cost": 0.0082573,
+      "per_success": 0.00412865,
+      "cache_fraction": 0.6554648743799008,
+      "median_ms": 15768.5,
+      "errors": 0
+    },
+    {
+      "point": "M04.03",
+      "arm": "diff",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 8,
+      "tokens": {
+        "input": 6654,
+        "output": 713,
+        "total": 7367,
+        "cached": 2048,
+        "reasoning": 329,
+        "cache_write": null
+      },
+      "cost": 0.005814700000000001,
+      "per_success": 0.0029073500000000004,
+      "cache_fraction": 0.30778479110309587,
+      "median_ms": 10502.5,
+      "errors": 0,
+      "apply_failure_rate": 0.0,
+      "no_edit": 0
+    },
+    {
+      "point": "M04.03",
+      "arm": "lines",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 8,
+      "tokens": {
+        "input": 6822,
+        "output": 745,
+        "total": 7567,
+        "cached": 2048,
+        "reasoning": 267,
+        "cache_write": null
+      },
+      "cost": 0.006035500000000001,
+      "per_success": 0.0030177500000000005,
+      "cache_fraction": 0.30020521841102316,
+      "median_ms": 9951.5,
+      "errors": 0,
+      "apply_failure_rate": 0.0,
+      "no_edit": 0
+    },
+    {
+      "point": "M04.03",
+      "arm": "replace",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 8,
+      "tokens": {
+        "input": 6748,
+        "output": 1029,
+        "total": 7777,
+        "cached": 2048,
+        "reasoning": 465,
+        "cache_write": null
+      },
+      "cost": 0.0067431,
+      "per_success": 0.00337155,
+      "cache_fraction": 0.3034973325429757,
+      "median_ms": 11545.5,
+      "errors": 0,
+      "apply_failure_rate": 0.0,
+      "no_edit": 0
+    },
+    {
+      "point": "M04.03",
+      "arm": "rewrite",
+      "kind": "live",
+      "completed": 2,
+      "passed": 1,
+      "requests": 7,
+      "tokens": {
+        "input": 5499,
+        "output": 1106,
+        "total": 6605,
+        "cached": 1024,
+        "reasoning": 476,
+        "cache_write": null
+      },
+      "cost": 0.006668600000000001,
+      "per_success": 0.006668600000000001,
+      "cache_fraction": 0.1862156755773777,
+      "median_ms": 11300.5,
+      "errors": 0,
+      "apply_failure_rate": 0.0,
+      "no_edit": 0
+    },
+    {
+      "point": "M04.04",
+      "arm": "base",
+      "kind": "live",
+      "completed": 2,
+      "passed": 1,
+      "requests": 12,
+      "tokens": {
+        "input": 16029,
+        "output": 2684,
+        "total": 18713,
+        "cached": 7168,
+        "reasoning": 1458,
+        "cache_write": null
+      },
+      "cost": 0.0150524,
+      "per_success": 0.0150524,
+      "cache_fraction": 0.4471894690872793,
+      "median_ms": 22339.5,
+      "errors": 0
+    },
+    {
+      "point": "M04.04",
+      "arm": "plus",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 8,
+      "tokens": {
+        "input": 9178,
+        "output": 969,
+        "total": 10147,
+        "cached": 2048,
+        "reasoning": 429,
+        "cache_write": null
+      },
+      "cost": 0.0085251,
+      "per_success": 0.00426255,
+      "cache_fraction": 0.22314229679668773,
+      "median_ms": 11652.0,
+      "errors": 0
+    },
+    {
+      "point": "M04.05",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M05.01",
+      "arm": "project",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 7,
+      "tokens": {
+        "input": 7573,
+        "output": 2300,
+        "total": 9873,
+        "cached": 2048,
+        "reasoning": 1494,
+        "cache_write": null
+      },
+      "cost": 0.0108348,
+      "per_success": 0.0054174,
+      "cache_fraction": 0.2704344381354813,
+      "median_ms": 15381.0,
+      "errors": 0,
+      "missing_evidence": 0,
+      "eligible": 2,
+      "recovery_calls": 3
+    },
+    {
+      "point": "M05.01",
+      "arm": "single",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 7106,
+        "output": 1154,
+        "total": 8260,
+        "cached": 4096,
+        "reasoning": 575,
+        "cache_write": null
+      },
+      "cost": 0.0059334,
+      "per_success": 0.0029667,
+      "cache_fraction": 0.5764142977765269,
+      "median_ms": 9208.0,
+      "errors": 0,
+      "missing_evidence": 0,
+      "eligible": 2,
+      "recovery_calls": 0
+    },
+    {
+      "point": "M05.02",
+      "arm": "cut",
+      "kind": "live",
+      "completed": 3,
+      "passed": 2,
+      "requests": 10,
+      "tokens": {
+        "input": 7298,
+        "output": 4128,
+        "total": 11426,
+        "cached": 0,
+        "reasoning": 3480,
+        "cache_write": null
+      },
+      "cost": 0.016984,
+      "per_success": 0.008492,
+      "cache_fraction": 0.0,
+      "median_ms": 12551,
+      "errors": 0,
+      "missing_evidence": 1,
+      "eligible": 3,
+      "recovery_calls": 0
+    },
+    {
+      "point": "M05.02",
+      "arm": "full",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 9,
+      "tokens": {
+        "input": 9748,
+        "output": 629,
+        "total": 10377,
+        "cached": 3072,
+        "reasoning": 257,
+        "cache_write": null
+      },
+      "cost": 0.007346300000000001,
+      "per_success": 0.002448766666666667,
+      "cache_fraction": 0.31514156750102584,
+      "median_ms": 7573,
+      "errors": 0,
+      "missing_evidence": 0,
+      "eligible": 3,
+      "recovery_calls": 0
+    },
+    {
+      "point": "M05.02",
+      "arm": "hybrid",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 12,
+      "tokens": {
+        "input": 11625,
+        "output": 800,
+        "total": 12425,
+        "cached": 3072,
+        "reasoning": 290,
+        "cache_write": null
+      },
+      "cost": 0.009309600000000001,
+      "per_success": 0.0031032000000000004,
+      "cache_fraction": 0.26425806451612904,
+      "median_ms": 8967,
+      "errors": 0,
+      "missing_evidence": 0,
+      "eligible": 3,
+      "recovery_calls": 3
+    },
+    {
+      "point": "M05.02",
+      "arm": "page",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 24,
+      "tokens": {
+        "input": 34361,
+        "output": 1874,
+        "total": 36235,
+        "cached": 18432,
+        "reasoning": 863,
+        "cache_write": null
+      },
+      "cost": 0.019646200000000003,
+      "per_success": 0.006548733333333334,
+      "cache_fraction": 0.5364221064579029,
+      "median_ms": 20955,
+      "errors": 0,
+      "missing_evidence": 0,
+      "eligible": 3,
+      "recovery_calls": 15
+    },
+    {
+      "point": "M05.02",
+      "arm": "search",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 12,
+      "tokens": {
+        "input": 10418,
+        "output": 829,
+        "total": 11247,
+        "cached": 0,
+        "reasoning": 312,
+        "cache_write": null
+      },
+      "cost": 0.0105727,
+      "per_success": 0.0035242333333333335,
+      "cache_fraction": 0.0,
+      "median_ms": 9575,
+      "errors": 0,
+      "missing_evidence": 0,
+      "eligible": 3,
+      "recovery_calls": 3
+    },
+    {
+      "point": "M05.03",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M05.04",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M05.05",
+      "arm": "both",
+      "kind": "live",
+      "completed": 3,
+      "passed": 2,
+      "requests": 10,
+      "tokens": {
+        "input": 7307,
+        "output": 2124,
+        "total": 9431,
+        "cached": 0,
+        "reasoning": 1589,
+        "cache_write": null
+      },
+      "cost": 0.011580400000000001,
+      "per_success": 0.0057902000000000006,
+      "cache_fraction": 0.0,
+      "median_ms": 8623,
+      "errors": 0,
+      "missing_evidence": 1,
+      "eligible": 3,
+      "recovery_calls": 0
+    },
+    {
+      "point": "M05.05",
+      "arm": "error_first",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 9,
+      "tokens": {
+        "input": 5912,
+        "output": 791,
+        "total": 6703,
+        "cached": 0,
+        "reasoning": 408,
+        "cache_write": null
+      },
+      "cost": 0.0068653,
+      "per_success": 0.0022884333333333335,
+      "cache_fraction": 0.0,
+      "median_ms": 8375,
+      "errors": 0,
+      "missing_evidence": 0,
+      "eligible": 3,
+      "recovery_calls": 0
+    },
+    {
+      "point": "M05.06",
+      "arm": "notice",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 15,
+      "tokens": {
+        "input": 15252,
+        "output": 1753,
+        "total": 17005,
+        "cached": 3072,
+        "reasoning": 820,
+        "cache_write": null
+      },
+      "cost": 0.0147843,
+      "per_success": 0.0049281,
+      "cache_fraction": 0.2014162077104642,
+      "median_ms": 16765,
+      "errors": 0,
+      "missing_evidence": 0,
+      "eligible": 3,
+      "recovery_calls": 0
+    },
+    {
+      "point": "M05.06",
+      "arm": "offset",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 22,
+      "tokens": {
+        "input": 26119,
+        "output": 2161,
+        "total": 28280,
+        "cached": 10240,
+        "reasoning": 1091,
+        "cache_write": null
+      },
+      "cost": 0.0195619,
+      "per_success": 0.006520633333333334,
+      "cache_fraction": 0.39205176308434475,
+      "median_ms": 19015,
+      "errors": 0,
+      "missing_evidence": 0,
+      "eligible": 3,
+      "recovery_calls": 0
+    },
+    {
+      "point": "M05.06",
+      "arm": "silent",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 16,
+      "tokens": {
+        "input": 16162,
+        "output": 1168,
+        "total": 17330,
+        "cached": 5120,
+        "reasoning": 438,
+        "cache_write": null
+      },
+      "cost": 0.012499200000000002,
+      "per_success": 0.004166400000000001,
+      "cache_fraction": 0.3167924761786908,
+      "median_ms": 11497,
+      "errors": 0,
+      "missing_evidence": 0,
+      "eligible": 3,
+      "recovery_calls": 0
+    },
+    {
+      "point": "M06.01",
+      "arm": "core",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 9,
+      "tokens": {
+        "input": 5163,
+        "output": 695,
+        "total": 5858,
+        "cached": 0,
+        "reasoning": 365,
+        "cache_write": null
+      },
+      "cost": 0.006006900000000001,
+      "per_success": 0.0020023000000000003,
+      "cache_fraction": 0.0,
+      "median_ms": 7208,
+      "errors": 0
+    },
+    {
+      "point": "M06.01",
+      "arm": "defer",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 12,
+      "tokens": {
+        "input": 7971,
+        "output": 889,
+        "total": 8860,
+        "cached": 0,
+        "reasoning": 449,
+        "cache_write": null
+      },
+      "cost": 0.008777100000000001,
+      "per_success": 0.0029257000000000003,
+      "cache_fraction": 0.0,
+      "median_ms": 10083,
+      "errors": 0
+    },
+    {
+      "point": "M06.01",
+      "arm": "eager",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 9,
+      "tokens": {
+        "input": 13722,
+        "output": 616,
+        "total": 14338,
+        "cached": 6144,
+        "reasoning": 287,
+        "cache_write": null
+      },
+      "cost": 0.00834,
+      "per_success": 0.00278,
+      "cache_fraction": 0.44774814167031046,
+      "median_ms": 7432,
+      "errors": 0
+    },
+    {
+      "point": "M06.02",
+      "arm": "bm25",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 8,
+      "tokens": {
+        "input": 5168,
+        "output": 553,
+        "total": 5721,
+        "cached": 0,
+        "reasoning": 285,
+        "cache_write": null
+      },
+      "cost": 0.0056275000000000006,
+      "per_success": 0.0028137500000000003,
+      "cache_fraction": 0.0,
+      "median_ms": 9523.5,
+      "errors": 0
+    },
+    {
+      "point": "M06.02",
+      "arm": "browse",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 8,
+      "tokens": {
+        "input": 10424,
+        "output": 529,
+        "total": 10953,
+        "cached": 5120,
+        "reasoning": 236,
+        "cache_write": null
+      },
+      "cost": 0.0061835,
+      "per_success": 0.00309175,
+      "cache_fraction": 0.4911742133537989,
+      "median_ms": 9775.0,
+      "errors": 0
+    },
+    {
+      "point": "M06.02",
+      "arm": "keyword",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 8,
+      "tokens": {
+        "input": 5610,
+        "output": 541,
+        "total": 6151,
+        "cached": 0,
+        "reasoning": 277,
+        "cache_write": null
+      },
+      "cost": 0.0059487,
+      "per_success": 0.00297435,
+      "cache_fraction": 0.0,
+      "median_ms": 10008.0,
+      "errors": 0
+    },
+    {
+      "point": "M06.02",
+      "arm": "tfidf",
+      "kind": "live",
+      "completed": 2,
+      "passed": 1,
+      "requests": 7,
+      "tokens": {
+        "input": 4757,
+        "output": 807,
+        "total": 5564,
+        "cached": 0,
+        "reasoning": 469,
+        "cache_write": null
+      },
+      "cost": 0.0059845,
+      "per_success": 0.0059845,
+      "cache_fraction": 0.0,
+      "median_ms": 9236.5,
+      "errors": 0
+    },
+    {
+      "point": "M06.03",
+      "arm": "release",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 12,
+      "tokens": {
+        "input": 7496,
+        "output": 709,
+        "total": 8205,
+        "cached": 0,
+        "reasoning": 393,
+        "cache_write": null
+      },
+      "cost": 0.0079111,
+      "per_success": 0.00395555,
+      "cache_fraction": 0.0,
+      "median_ms": 13867.5,
+      "errors": 0
+    },
+    {
+      "point": "M06.03",
+      "arm": "retain",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 12,
+      "tokens": {
+        "input": 7843,
+        "output": 831,
+        "total": 8674,
+        "cached": 0,
+        "reasoning": 498,
+        "cache_write": null
+      },
+      "cost": 0.0085181,
+      "per_success": 0.00425905,
+      "cache_fraction": 0.0,
+      "median_ms": 12907.5,
+      "errors": 0
+    },
+    {
+      "point": "M06.04",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M07.01",
+      "arm": "bm25",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 8,
+      "tokens": {
+        "input": 6679,
+        "output": 706,
+        "total": 7385,
+        "cached": 0,
+        "reasoning": 333,
+        "cache_write": null
+      },
+      "cost": 0.0072494000000000005,
+      "per_success": 0.0036247000000000002,
+      "cache_fraction": 0.0,
+      "median_ms": 11044.5,
+      "errors": 0
+    },
+    {
+      "point": "M07.01",
+      "arm": "grep",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 11,
+      "tokens": {
+        "input": 9224,
+        "output": 981,
+        "total": 10205,
+        "cached": 1024,
+        "reasoning": 430,
+        "cache_write": null
+      },
+      "cost": 0.0093111,
+      "per_success": 0.00465555,
+      "cache_fraction": 0.11101474414570685,
+      "median_ms": 14046.5,
+      "errors": 0
+    },
+    {
+      "point": "M07.01",
+      "arm": "hybrid",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 9,
+      "tokens": {
+        "input": 7552,
+        "output": 708,
+        "total": 8260,
+        "cached": 1024,
+        "reasoning": 330,
+        "cache_write": null
+      },
+      "cost": 0.0072364000000000005,
+      "per_success": 0.0036182000000000002,
+      "cache_fraction": 0.13559322033898305,
+      "median_ms": 11628.0,
+      "errors": 0
+    },
+    {
+      "point": "M07.01",
+      "arm": "tfidf",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 8,
+      "tokens": {
+        "input": 6392,
+        "output": 593,
+        "total": 6985,
+        "cached": 0,
+        "reasoning": 253,
+        "cache_write": null
+      },
+      "cost": 0.0067147000000000005,
+      "per_success": 0.0033573500000000003,
+      "cache_fraction": 0.0,
+      "median_ms": 8948.5,
+      "errors": 0
+    },
+    {
+      "point": "M07.02",
+      "arm": "block",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 10,
+      "tokens": {
+        "input": 10265,
+        "output": 1241,
+        "total": 11506,
+        "cached": 2048,
+        "reasoning": 486,
+        "cache_write": null
+      },
+      "cost": 0.0101291,
+      "per_success": 0.00506455,
+      "cache_fraction": 0.19951290793960058,
+      "median_ms": 13555.0,
+      "errors": 0
+    },
+    {
+      "point": "M07.02",
+      "arm": "row",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 8,
+      "tokens": {
+        "input": 6393,
+        "output": 601,
+        "total": 6994,
+        "cached": 0,
+        "reasoning": 259,
+        "cache_write": null
+      },
+      "cost": 0.006737099999999999,
+      "per_success": 0.0033685499999999997,
+      "cache_fraction": 0.0,
+      "median_ms": 9283.5,
+      "errors": 0
+    },
+    {
+      "point": "M07.02",
+      "arm": "window",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 9,
+      "tokens": {
+        "input": 7600,
+        "output": 779,
+        "total": 8379,
+        "cached": 0,
+        "reasoning": 414,
+        "cache_write": null
+      },
+      "cost": 0.008183300000000001,
+      "per_success": 0.0040916500000000005,
+      "cache_fraction": 0.0,
+      "median_ms": 11132.0,
+      "errors": 0
+    },
+    {
+      "point": "M07.03",
+      "arm": "expand",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 14,
+      "tokens": {
+        "input": 12310,
+        "output": 1332,
+        "total": 13642,
+        "cached": 2048,
+        "reasoning": 610,
+        "cache_write": null
+      },
+      "cost": 0.0120108,
+      "per_success": 0.0040036,
+      "cache_fraction": 0.16636880584890332,
+      "median_ms": 11203,
+      "errors": 0
+    },
+    {
+      "point": "M07.03",
+      "arm": "fixed",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 14,
+      "tokens": {
+        "input": 13196,
+        "output": 1508,
+        "total": 14704,
+        "cached": 2048,
+        "reasoning": 652,
+        "cache_write": null
+      },
+      "cost": 0.0131948,
+      "per_success": 0.004398266666666667,
+      "cache_fraction": 0.1551985450136405,
+      "median_ms": 11985,
+      "errors": 0
+    },
+    {
+      "point": "M07.03",
+      "arm": "rerank",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 16,
+      "tokens": {
+        "input": 16314,
+        "output": 1473,
+        "total": 17787,
+        "cached": 5120,
+        "reasoning": 633,
+        "cache_write": null
+      },
+      "cost": 0.013444300000000001,
+      "per_success": 0.004481433333333334,
+      "cache_fraction": 0.3138408728699277,
+      "median_ms": 12774,
+      "errors": 0
+    },
+    {
+      "point": "M07.04",
+      "arm": "grep",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 6,
+      "tokens": {
+        "input": 3658,
+        "output": 260,
+        "total": 3918,
+        "cached": 0,
+        "reasoning": 155,
+        "cache_write": null
+      },
+      "cost": 0.0036284000000000004,
+      "per_success": 0.0012094666666666667,
+      "cache_fraction": 0.0,
+      "median_ms": 3416,
+      "errors": 0,
+      "best_query_mrr5": 1.0
+    },
+    {
+      "point": "M07.04",
+      "arm": "map",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 17,
+      "tokens": {
+        "input": 13829,
+        "output": 1450,
+        "total": 15279,
+        "cached": 0,
+        "reasoning": 563,
+        "cache_write": null
+      },
+      "cost": 0.0149782,
+      "per_success": 0.004992733333333333,
+      "cache_fraction": 0.0,
+      "median_ms": 13114,
+      "errors": 0,
+      "best_query_mrr5": 0.3333333333333333
+    },
+    {
+      "point": "M07.04",
+      "arm": "symbols",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 12,
+      "tokens": {
+        "input": 7910,
+        "output": 729,
+        "total": 8639,
+        "cached": 0,
+        "reasoning": 430,
+        "cache_write": null
+      },
+      "cost": 0.008296300000000001,
+      "per_success": 0.002765433333333334,
+      "cache_fraction": 0.0,
+      "median_ms": 8799,
+      "errors": 0,
+      "best_query_mrr5": 1.0
+    },
+    {
+      "point": "M08.01",
+      "arm": "front",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 4,
+      "tokens": {
+        "input": 6764,
+        "output": 315,
+        "total": 7079,
+        "cached": 2048,
+        "reasoning": 122,
+        "cache_write": null
+      },
+      "cost": 0.0048281,
+      "per_success": 0.00241405,
+      "cache_fraction": 0.30277942046126555,
+      "median_ms": 4934.5,
+      "errors": 0
+    },
+    {
+      "point": "M08.01",
+      "arm": "last",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 4,
+      "tokens": {
+        "input": 6754,
+        "output": 357,
+        "total": 7111,
+        "cached": 2048,
+        "reasoning": 183,
+        "cache_write": null
+      },
+      "cost": 0.0049335,
+      "per_success": 0.00246675,
+      "cache_fraction": 0.30322771690849865,
+      "median_ms": 4913.5,
+      "errors": 0
+    },
+    {
+      "point": "M08.01",
+      "arm": "middle",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 4,
+      "tokens": {
+        "input": 6754,
+        "output": 389,
+        "total": 7143,
+        "cached": 3072,
+        "reasoning": 197,
+        "cache_write": null
+      },
+      "cost": 0.004303100000000001,
+      "per_success": 0.0021515500000000003,
+      "cache_fraction": 0.454841575362748,
+      "median_ms": 5432.5,
+      "errors": 0
+    },
+    {
+      "point": "M08.02",
+      "arm": "constraints",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 5,
+      "tokens": {
+        "input": 9133,
+        "output": 814,
+        "total": 9947,
+        "cached": 5120,
+        "reasoning": 469,
+        "cache_write": null
+      },
+      "cost": 0.0059202000000000005,
+      "per_success": 0.0029601000000000002,
+      "cache_fraction": 0.5606044016204971,
+      "median_ms": 7914.5,
+      "errors": 0
+    },
+    {
+      "point": "M08.02",
+      "arm": "original",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 4,
+      "tokens": {
+        "input": 7096,
+        "output": 981,
+        "total": 8077,
+        "cached": 2048,
+        "reasoning": 631,
+        "cache_write": null
+      },
+      "cost": 0.006891900000000001,
+      "per_success": 0.0034459500000000006,
+      "cache_fraction": 0.28861330326944756,
+      "median_ms": 7969.5,
+      "errors": 0
+    },
+    {
+      "point": "M08.03",
+      "arm": "dedup",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 4,
+      "tokens": {
+        "input": 6375,
+        "output": 724,
+        "total": 7099,
+        "cached": 4096,
+        "reasoning": 377,
+        "cache_write": null
+      },
+      "cost": 0.0041876,
+      "per_success": 0.0020938,
+      "cache_fraction": 0.6425098039215686,
+      "median_ms": 5931.5,
+      "errors": 0
+    },
+    {
+      "point": "M08.03",
+      "arm": "original",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 4,
+      "tokens": {
+        "input": 7096,
+        "output": 745,
+        "total": 7841,
+        "cached": 4096,
+        "reasoning": 431,
+        "cache_write": null
+      },
+      "cost": 0.0048211,
+      "per_success": 0.00241055,
+      "cache_fraction": 0.5772266065388951,
+      "median_ms": 6919.0,
+      "errors": 0
+    },
+    {
+      "point": "M08.04",
+      "arm": "borrow",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 5,
+      "tokens": {
+        "input": 6688,
+        "output": 882,
+        "total": 7570,
+        "cached": 3072,
+        "reasoning": 519,
+        "cache_write": null
+      },
+      "cost": 0.0055814,
+      "per_success": 0.0027907,
+      "cache_fraction": 0.45933014354066987,
+      "median_ms": 7457.5,
+      "errors": 0
+    },
+    {
+      "point": "M08.04",
+      "arm": "fifo",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 4,
+      "tokens": {
+        "input": 5168,
+        "output": 807,
+        "total": 5975,
+        "cached": 2048,
+        "reasoning": 538,
+        "cache_write": null
+      },
+      "cost": 0.004879700000000001,
+      "per_success": 0.0024398500000000004,
+      "cache_fraction": 0.39628482972136225,
+      "median_ms": 6990.5,
+      "errors": 0
+    },
+    {
+      "point": "M08.04",
+      "arm": "partition",
+      "kind": "live",
+      "completed": 2,
+      "passed": 0,
+      "requests": 5,
+      "tokens": {
+        "input": 5666,
+        "output": 1767,
+        "total": 7433,
+        "cached": 3072,
+        "reasoning": 1326,
+        "cache_write": null
+      },
+      "cost": 0.0071533000000000005,
+      "per_success": null,
+      "cache_fraction": 0.5421814331097776,
+      "median_ms": 13299.5,
+      "errors": 0
+    },
+    {
+      "point": "M09.01",
+      "arm": "extract",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 4,
+      "tokens": {
+        "input": 2357,
+        "output": 819,
+        "total": 3176,
+        "cached": 0,
+        "reasoning": 484,
+        "cache_write": null
+      },
+      "cost": 0.0040969000000000005,
+      "per_success": 0.0020484500000000003,
+      "cache_fraction": 0.0,
+      "median_ms": 6772.5,
+      "errors": 0,
+      "retention_by_summary": []
+    },
+    {
+      "point": "M09.01",
+      "arm": "mask",
+      "kind": "live",
+      "completed": 2,
+      "passed": 0,
+      "requests": 7,
+      "tokens": {
+        "input": 6564,
+        "output": 2248,
+        "total": 8812,
+        "cached": 0,
+        "reasoning": 1543,
+        "cache_write": null
+      },
+      "cost": 0.011320799999999999,
+      "per_success": null,
+      "cache_fraction": 0.0,
+      "median_ms": 20075.5,
+      "errors": 0,
+      "retention_by_summary": []
+    },
+    {
+      "point": "M09.01",
+      "arm": "original",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 5,
+      "tokens": {
+        "input": 9105,
+        "output": 1078,
+        "total": 10183,
+        "cached": 5120,
+        "reasoning": 649,
+        "cache_write": null
+      },
+      "cost": 0.0066106,
+      "per_success": 0.0033053,
+      "cache_fraction": 0.5623283909939594,
+      "median_ms": 8961.0,
+      "errors": 0,
+      "retention_by_summary": []
+    },
+    {
+      "point": "M09.01",
+      "arm": "reference",
+      "kind": "live",
+      "completed": 2,
+      "passed": 1,
+      "requests": 6,
+      "tokens": {
+        "input": 7447,
+        "output": 1775,
+        "total": 9222,
+        "cached": 1024,
+        "reasoning": 1131,
+        "cache_write": null
+      },
+      "cost": 0.010033300000000002,
+      "per_success": 0.010033300000000002,
+      "cache_fraction": 0.13750503558479923,
+      "median_ms": 13876.0,
+      "errors": 0,
+      "retention_by_summary": []
+    },
+    {
+      "point": "M09.02",
+      "arm": "extract",
+      "kind": "live",
+      "completed": 2,
+      "passed": 1,
+      "requests": 3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null,
+        "cached": null,
+        "reasoning": null,
+        "cache_write": null
+      },
+      "cost": null,
+      "per_success": null,
+      "cache_fraction": null,
+      "median_ms": 5085.0,
+      "errors": 1,
+      "retention_by_summary": []
+    },
+    {
+      "point": "M09.02",
+      "arm": "sourced",
+      "kind": "live",
+      "completed": 2,
+      "passed": 1,
+      "requests": 5,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null,
+        "cached": null,
+        "reasoning": null,
+        "cache_write": null
+      },
+      "cost": null,
+      "per_success": null,
+      "cache_fraction": null,
+      "median_ms": 7679.5,
+      "errors": 1,
+      "retention_by_summary": [
+        {
+          "n": 1,
+          "trials": 1,
+          "kept": 6,
+          "available": 6,
+          "ratio": 1.0
+        }
+      ]
+    },
+    {
+      "point": "M09.02",
+      "arm": "summary",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 7,
+      "tokens": {
+        "input": 5773,
+        "output": 1438,
+        "total": 7211,
+        "cached": 0,
+        "reasoning": 913,
+        "cache_write": null
+      },
+      "cost": 0.008501,
+      "per_success": 0.0042505,
+      "cache_fraction": 0.0,
+      "median_ms": 11534.5,
+      "errors": 0,
+      "retention_by_summary": [
+        {
+          "n": 1,
+          "trials": 2,
+          "kept": 12,
+          "available": 12,
+          "ratio": 1.0
+        }
+      ]
+    },
+    {
+      "point": "M09.03",
+      "arm": "early",
+      "kind": "live",
+      "completed": 2,
+      "passed": 1,
+      "requests": 7,
+      "tokens": {
+        "input": 5699,
+        "output": 1558,
+        "total": 7257,
+        "cached": 0,
+        "reasoning": 886,
+        "cache_write": null
+      },
+      "cost": 0.0087658,
+      "per_success": 0.0087658,
+      "cache_fraction": 0.0,
+      "median_ms": 14521.5,
+      "errors": 0,
+      "retention_by_summary": [
+        {
+          "n": 1,
+          "trials": 2,
+          "kept": 8,
+          "available": 8,
+          "ratio": 1.0
+        },
+        {
+          "n": 2,
+          "trials": 1,
+          "kept": 6,
+          "available": 6,
+          "ratio": 1.0
+        }
+      ]
+    },
+    {
+      "point": "M09.03",
+      "arm": "periodic",
+      "kind": "live",
+      "completed": 2,
+      "passed": 1,
+      "requests": 8,
+      "tokens": {
+        "input": 6012,
+        "output": 1720,
+        "total": 7732,
+        "cached": 0,
+        "reasoning": 1164,
+        "cache_write": null
+      },
+      "cost": 0.009453600000000001,
+      "per_success": 0.009453600000000001,
+      "cache_fraction": 0.0,
+      "median_ms": 14673.0,
+      "errors": 0,
+      "retention_by_summary": [
+        {
+          "n": 1,
+          "trials": 2,
+          "kept": 8,
+          "available": 8,
+          "ratio": 1.0
+        },
+        {
+          "n": 2,
+          "trials": 1,
+          "kept": 5,
+          "available": 6,
+          "ratio": 0.8333333333333334
+        }
+      ]
+    },
+    {
+      "point": "M09.03",
+      "arm": "threshold",
+      "kind": "live",
+      "completed": 2,
+      "passed": 1,
+      "requests": 6,
+      "tokens": {
+        "input": 5430,
+        "output": 1422,
+        "total": 6852,
+        "cached": 2048,
+        "reasoning": 872,
+        "cache_write": null
+      },
+      "cost": 0.0067498,
+      "per_success": 0.0067498,
+      "cache_fraction": 0.37716390423572743,
+      "median_ms": 12679.0,
+      "errors": 0,
+      "retention_by_summary": [
+        {
+          "n": 1,
+          "trials": 2,
+          "kept": 10,
+          "available": 10,
+          "ratio": 1.0
+        }
+      ]
+    },
+    {
+      "point": "M09.04",
+      "arm": "incremental",
+      "kind": "live",
+      "completed": 2,
+      "passed": 0,
+      "requests": 11,
+      "tokens": {
+        "input": 5940,
+        "output": 2604,
+        "total": 8544,
+        "cached": 0,
+        "reasoning": 1656,
+        "cache_write": null
+      },
+      "cost": 0.0117828,
+      "per_success": null,
+      "cache_fraction": 0.0,
+      "median_ms": 21597.5,
+      "errors": 0,
+      "retention_by_summary": [
+        {
+          "n": 1,
+          "trials": 2,
+          "kept": 2,
+          "available": 2,
+          "ratio": 1.0
+        },
+        {
+          "n": 2,
+          "trials": 2,
+          "kept": 8,
+          "available": 8,
+          "ratio": 1.0
+        },
+        {
+          "n": 3,
+          "trials": 2,
+          "kept": 10,
+          "available": 10,
+          "ratio": 1.0
+        },
+        {
+          "n": 4,
+          "trials": 1,
+          "kept": 6,
+          "available": 6,
+          "ratio": 1.0
+        }
+      ]
+    },
+    {
+      "point": "M09.04",
+      "arm": "original",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 4,
+      "tokens": {
+        "input": 7158,
+        "output": 971,
+        "total": 8129,
+        "cached": 4096,
+        "reasoning": 517,
+        "cache_write": null
+      },
+      "cost": 0.0054809,
+      "per_success": 0.00274045,
+      "cache_fraction": 0.5722268790164851,
+      "median_ms": 7798.0,
+      "errors": 0,
+      "retention_by_summary": []
+    },
+    {
+      "point": "M09.04",
+      "arm": "rebuild",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 12,
+      "tokens": {
+        "input": 9253,
+        "output": 2735,
+        "total": 11988,
+        "cached": 3072,
+        "reasoning": 1911,
+        "cache_write": null
+      },
+      "cost": 0.012636500000000002,
+      "per_success": 0.006318250000000001,
+      "cache_fraction": 0.33200043229222953,
+      "median_ms": 22121.0,
+      "errors": 0,
+      "retention_by_summary": [
+        {
+          "n": 1,
+          "trials": 2,
+          "kept": 2,
+          "available": 2,
+          "ratio": 1.0
+        },
+        {
+          "n": 2,
+          "trials": 2,
+          "kept": 8,
+          "available": 8,
+          "ratio": 1.0
+        },
+        {
+          "n": 3,
+          "trials": 2,
+          "kept": 10,
+          "available": 10,
+          "ratio": 1.0
+        },
+        {
+          "n": 4,
+          "trials": 1,
+          "kept": 6,
+          "available": 6,
+          "ratio": 1.0
+        }
+      ]
+    },
+    {
+      "point": "M09.04",
+      "arm": "structured",
+      "kind": "live",
+      "completed": 2,
+      "passed": 0,
+      "requests": 13,
+      "tokens": {
+        "input": 7967,
+        "output": 3812,
+        "total": 11779,
+        "cached": 0,
+        "reasoning": 2311,
+        "cache_write": null
+      },
+      "cost": 0.016666,
+      "per_success": null,
+      "cache_fraction": 0.0,
+      "median_ms": 31433.5,
+      "errors": 0,
+      "retention_by_summary": [
+        {
+          "n": 1,
+          "trials": 2,
+          "kept": 2,
+          "available": 2,
+          "ratio": 1.0
+        },
+        {
+          "n": 2,
+          "trials": 2,
+          "kept": 8,
+          "available": 8,
+          "ratio": 1.0
+        },
+        {
+          "n": 3,
+          "trials": 2,
+          "kept": 10,
+          "available": 10,
+          "ratio": 1.0
+        },
+        {
+          "n": 4,
+          "trials": 1,
+          "kept": 6,
+          "available": 6,
+          "ratio": 1.0
+        }
+      ]
+    },
+    {
+      "point": "M10.01",
+      "arm": "dynamic",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 2,
+      "tokens": {
+        "input": 10870,
+        "output": 127,
+        "total": 10997,
+        "cached": 0,
+        "reasoning": 107,
+        "cache_write": null
+      },
+      "cost": 0.0090389,
+      "per_success": 0.00451945,
+      "cache_fraction": 0.0,
+      "median_ms": 2825.0,
+      "errors": 0
+    },
+    {
+      "point": "M10.01",
+      "arm": "stable",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 2,
+      "tokens": {
+        "input": 10870,
+        "output": 120,
+        "total": 10990,
+        "cached": 5120,
+        "reasoning": 100,
+        "cache_write": null
+      },
+      "cost": 0.005436,
+      "per_success": 0.002718,
+      "cache_fraction": 0.47102115915363385,
+      "median_ms": 2666.0,
+      "errors": 0
+    },
+    {
+      "point": "M10.02",
+      "arm": "defer",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 9,
+      "tokens": {
+        "input": 6779,
+        "output": 761,
+        "total": 7540,
+        "cached": 0,
+        "reasoning": 441,
+        "cache_write": null
+      },
+      "cost": 0.0074779,
+      "per_success": 0.00373895,
+      "cache_fraction": 0.0,
+      "median_ms": 12453.5,
+      "errors": 0
+    },
+    {
+      "point": "M10.02",
+      "arm": "eager",
+      "kind": "live",
+      "completed": 2,
+      "passed": 1,
+      "requests": 5,
+      "tokens": {
+        "input": 6133,
+        "output": 342,
+        "total": 6475,
+        "cached": 4096,
+        "reasoning": 182,
+        "cache_write": null
+      },
+      "cost": 0.0029626,
+      "per_success": 0.0029626,
+      "cache_fraction": 0.6678623838252079,
+      "median_ms": 8230.5,
+      "errors": 0
+    },
+    {
+      "point": "M10.02",
+      "arm": "sorted",
+      "kind": "live",
+      "completed": 2,
+      "passed": 1,
+      "requests": 7,
+      "tokens": {
+        "input": 5172,
+        "output": 576,
+        "total": 5748,
+        "cached": 0,
+        "reasoning": 254,
+        "cache_write": null
+      },
+      "cost": 0.0056928,
+      "per_success": 0.0056928,
+      "cache_fraction": 0.0,
+      "median_ms": 9492.0,
+      "errors": 0
+    },
+    {
+      "point": "M10.03",
+      "arm": "explicit",
+      "kind": "needs_cache",
+      "completed": 2,
+      "passed": null
+    },
+    {
+      "point": "M10.03",
+      "arm": "implicit",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 2,
+      "tokens": {
+        "input": 10850,
+        "output": 88,
+        "total": 10938,
+        "cached": 10240,
+        "reasoning": 68,
+        "cache_write": null
+      },
+      "cost": 0.0017496,
+      "per_success": 0.0008748,
+      "cache_fraction": 0.943778801843318,
+      "median_ms": 2397.0,
+      "errors": 0
+    },
+    {
+      "point": "M11.01",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M11.02",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M11.03",
+      "arm": "expired",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 5,
+      "tokens": {
+        "input": 3076,
+        "output": 390,
+        "total": 3466,
+        "cached": 0,
+        "reasoning": 229,
+        "cache_write": null
+      },
+      "cost": 0.0035138,
+      "per_success": 0.0017569,
+      "cache_fraction": 0.0,
+      "median_ms": 6629.0,
+      "errors": 0
+    },
+    {
+      "point": "M11.03",
+      "arm": "snapshot",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 3778,
+        "output": 521,
+        "total": 4299,
+        "cached": 0,
+        "reasoning": 268,
+        "cache_write": null
+      },
+      "cost": 0.0044291,
+      "per_success": 0.00221455,
+      "cache_fraction": 0.0,
+      "median_ms": 8394.5,
+      "errors": 0
+    },
+    {
+      "point": "M11.04",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M12.01",
+      "arm": "all",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 4,
+      "tokens": {
+        "input": 2914,
+        "output": 634,
+        "total": 3548,
+        "cached": 0,
+        "reasoning": 444,
+        "cache_write": null
+      },
+      "cost": 0.004043000000000001,
+      "per_success": 0.0020215000000000003,
+      "cache_fraction": 0.0,
+      "median_ms": 6312.0,
+      "errors": 0
+    },
+    {
+      "point": "M12.01",
+      "arm": "off",
+      "kind": "live",
+      "completed": 2,
+      "passed": 1,
+      "requests": 4,
+      "tokens": {
+        "input": 2280,
+        "output": 750,
+        "total": 3030,
+        "cached": 0,
+        "reasoning": 558,
+        "cache_write": null
+      },
+      "cost": 0.003849000000000001,
+      "per_success": 0.003849000000000001,
+      "cache_fraction": 0.0,
+      "median_ms": 7618.0,
+      "errors": 0
+    },
+    {
+      "point": "M12.01",
+      "arm": "on_demand",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 5,
+      "tokens": {
+        "input": 3218,
+        "output": 752,
+        "total": 3970,
+        "cached": 0,
+        "reasoning": 506,
+        "cache_write": null
+      },
+      "cost": 0.0046048,
+      "per_success": 0.0023024,
+      "cache_fraction": 0.0,
+      "median_ms": 8243.0,
+      "errors": 0
+    },
+    {
+      "point": "M12.01",
+      "arm": "top",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 4,
+      "tokens": {
+        "input": 2330,
+        "output": 666,
+        "total": 2996,
+        "cached": 0,
+        "reasoning": 493,
+        "cache_write": null
+      },
+      "cost": 0.0036622000000000004,
+      "per_success": 0.0018311000000000002,
+      "cache_fraction": 0.0,
+      "median_ms": 6657.0,
+      "errors": 0
+    },
+    {
+      "point": "M12.02",
+      "arm": "latest",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 6,
+      "tokens": {
+        "input": 3463,
+        "output": 1016,
+        "total": 4479,
+        "cached": 0,
+        "reasoning": 709,
+        "cache_write": null
+      },
+      "cost": 0.0055136000000000004,
+      "per_success": 0.0018378666666666668,
+      "cache_fraction": 0.0,
+      "median_ms": 7109,
+      "errors": 0
+    },
+    {
+      "point": "M12.02",
+      "arm": "top",
+      "kind": "live",
+      "completed": 3,
+      "passed": 1,
+      "requests": 6,
+      "tokens": {
+        "input": 3525,
+        "output": 1174,
+        "total": 4699,
+        "cached": 0,
+        "reasoning": 847,
+        "cache_write": null
+      },
+      "cost": 0.0059898,
+      "per_success": 0.0059898,
+      "cache_fraction": 0.0,
+      "median_ms": 8010,
+      "errors": 0
+    },
+    {
+      "point": "M12.03",
+      "arm": "candidate",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 4,
+      "tokens": {
+        "input": 2136,
+        "output": 429,
+        "total": 2565,
+        "cached": 0,
+        "reasoning": 272,
+        "cache_write": null
+      },
+      "cost": 0.0028671,
+      "per_success": 0.00143355,
+      "cache_fraction": 0.0,
+      "median_ms": 5954.5,
+      "errors": 0
+    },
+    {
+      "point": "M12.03",
+      "arm": "explicit",
+      "kind": "needs_cache",
+      "completed": 2,
+      "passed": null
+    },
+    {
+      "point": "M12.03",
+      "arm": "model",
+      "kind": "live",
+      "completed": 2,
+      "passed": 1,
+      "requests": 6,
+      "tokens": {
+        "input": 2282,
+        "output": 719,
+        "total": 3001,
+        "cached": 0,
+        "reasoning": 517,
+        "cache_write": null
+      },
+      "cost": 0.0037669,
+      "per_success": 0.0037669,
+      "cache_fraction": 0.0,
+      "median_ms": 8232.5,
+      "errors": 0
+    },
+    {
+      "point": "M12.04",
+      "arm": "latest",
+      "kind": "live",
+      "completed": 6,
+      "passed": 6,
+      "requests": 12,
+      "tokens": {
+        "input": 6990,
+        "output": 1965,
+        "total": 8955,
+        "cached": 0,
+        "reasoning": 1420,
+        "cache_write": null
+      },
+      "cost": 0.010897500000000001,
+      "per_success": 0.0018162500000000002,
+      "cache_fraction": 0.0,
+      "median_ms": 7302.5,
+      "errors": 0
+    },
+    {
+      "point": "M12.04",
+      "arm": "off",
+      "kind": "live",
+      "completed": 6,
+      "passed": 3,
+      "requests": 13,
+      "tokens": {
+        "input": 7470,
+        "output": 2338,
+        "total": 9808,
+        "cached": 0,
+        "reasoning": 1721,
+        "cache_write": null
+      },
+      "cost": 0.0122886,
+      "per_success": 0.0040962,
+      "cache_fraction": 0.0,
+      "median_ms": 7454.5,
+      "errors": 0
+    },
+    {
+      "point": "M12.04",
+      "arm": "top",
+      "kind": "live",
+      "completed": 6,
+      "passed": 6,
+      "requests": 12,
+      "tokens": {
+        "input": 6990,
+        "output": 2015,
+        "total": 9005,
+        "cached": 0,
+        "reasoning": 1492,
+        "cache_write": null
+      },
+      "cost": 0.0110325,
+      "per_success": 0.00183875,
+      "cache_fraction": 0.0,
+      "median_ms": 6745.5,
+      "errors": 0
+    },
+    {
+      "point": "M13.01",
+      "arm": "default",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 8,
+      "tokens": {
+        "input": 4229,
+        "output": 428,
+        "total": 4657,
+        "cached": 0,
+        "reasoning": 183,
+        "cache_write": null
+      },
+      "cost": 0.0045388,
+      "per_success": 0.0015129333333333333,
+      "cache_fraction": 0.0,
+      "median_ms": 6312,
+      "errors": 0
+    },
+    {
+      "point": "M13.01",
+      "arm": "rule",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 8,
+      "tokens": {
+        "input": 4333,
+        "output": 508,
+        "total": 4841,
+        "cached": 0,
+        "reasoning": 238,
+        "cache_write": null
+      },
+      "cost": 0.004838,
+      "per_success": 0.0016126666666666668,
+      "cache_fraction": 0.0,
+      "median_ms": 6736,
+      "errors": 0
+    },
+    {
+      "point": "M13.02",
+      "arm": "always",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 3451,
+        "output": 620,
+        "total": 4071,
+        "cached": 0,
+        "reasoning": 338,
+        "cache_write": null
+      },
+      "cost": 0.0044348,
+      "per_success": 0.0022174,
+      "cache_fraction": 0.0,
+      "median_ms": 8267.0,
+      "errors": 0
+    },
+    {
+      "point": "M13.02",
+      "arm": "scoped",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 3385,
+        "output": 559,
+        "total": 3944,
+        "cached": 0,
+        "reasoning": 283,
+        "cache_write": null
+      },
+      "cost": 0.0042173,
+      "per_success": 0.00210865,
+      "cache_fraction": 0.0,
+      "median_ms": 8048.0,
+      "errors": 0
+    },
+    {
+      "point": "M13.03",
+      "arm": "plain",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 3249,
+        "output": 372,
+        "total": 3621,
+        "cached": 0,
+        "reasoning": 143,
+        "cache_write": null
+      },
+      "cost": 0.0036036,
+      "per_success": 0.0018018,
+      "cache_fraction": 0.0,
+      "median_ms": 6818.0,
+      "errors": 0
+    },
+    {
+      "point": "M13.03",
+      "arm": "sample",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 3332,
+        "output": 449,
+        "total": 3781,
+        "cached": 0,
+        "reasoning": 222,
+        "cache_write": null
+      },
+      "cost": 0.0038779000000000005,
+      "per_success": 0.0019389500000000003,
+      "cache_fraction": 0.0,
+      "median_ms": 7622.5,
+      "errors": 0
+    },
+    {
+      "point": "M13.04",
+      "arm": "plain1",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 3285,
+        "output": 417,
+        "total": 3702,
+        "cached": 0,
+        "reasoning": 185,
+        "cache_write": null
+      },
+      "cost": 0.0037539,
+      "per_success": 0.00187695,
+      "cache_fraction": 0.0,
+      "median_ms": 7266.0,
+      "errors": 0
+    },
+    {
+      "point": "M13.04",
+      "arm": "plain2",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 3296,
+        "output": 380,
+        "total": 3676,
+        "cached": 0,
+        "reasoning": 155,
+        "cache_write": null
+      },
+      "cost": 0.0036628000000000003,
+      "per_success": 0.0018314000000000002,
+      "cache_fraction": 0.0,
+      "median_ms": 6867.0,
+      "errors": 0
+    },
+    {
+      "point": "M13.04",
+      "arm": "plain3",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 3280,
+        "output": 447,
+        "total": 3727,
+        "cached": 0,
+        "reasoning": 204,
+        "cache_write": null
+      },
+      "cost": 0.0038309,
+      "per_success": 0.00191545,
+      "cache_fraction": 0.0,
+      "median_ms": 6914.0,
+      "errors": 0
+    },
+    {
+      "point": "M13.04",
+      "arm": "rule1",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 7,
+      "tokens": {
+        "input": 3983,
+        "output": 410,
+        "total": 4393,
+        "cached": 0,
+        "reasoning": 150,
+        "cache_write": null
+      },
+      "cost": 0.0042934,
+      "per_success": 0.0021467,
+      "cache_fraction": 0.0,
+      "median_ms": 8045.0,
+      "errors": 0
+    },
+    {
+      "point": "M13.04",
+      "arm": "rule2",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 7,
+      "tokens": {
+        "input": 3972,
+        "output": 472,
+        "total": 4444,
+        "cached": 0,
+        "reasoning": 220,
+        "cache_write": null
+      },
+      "cost": 0.004452,
+      "per_success": 0.002226,
+      "cache_fraction": 0.0,
+      "median_ms": 7894.5,
+      "errors": 0
+    },
+    {
+      "point": "M13.04",
+      "arm": "rule3",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 3298,
+        "output": 362,
+        "total": 3660,
+        "cached": 0,
+        "reasoning": 140,
+        "cache_write": null
+      },
+      "cost": 0.0036158000000000006,
+      "per_success": 0.0018079000000000003,
+      "cache_fraction": 0.0,
+      "median_ms": 6990.5,
+      "errors": 0
+    },
+    {
+      "point": "M14.01",
+      "arm": "after_tool",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 3314,
+        "output": 375,
+        "total": 3689,
+        "cached": 0,
+        "reasoning": 153,
+        "cache_write": null
+      },
+      "cost": 0.0036637000000000006,
+      "per_success": 0.0018318500000000003,
+      "cache_fraction": 0.0,
+      "median_ms": 7413.5,
+      "errors": 0
+    },
+    {
+      "point": "M14.01",
+      "arm": "before_model",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 3344,
+        "output": 404,
+        "total": 3748,
+        "cached": 0,
+        "reasoning": 176,
+        "cache_write": null
+      },
+      "cost": 0.0037660000000000003,
+      "per_success": 0.0018830000000000001,
+      "cache_fraction": 0.0,
+      "median_ms": 7643.0,
+      "errors": 0
+    },
+    {
+      "point": "M14.01",
+      "arm": "before_tool",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 3309,
+        "output": 430,
+        "total": 3739,
+        "cached": 0,
+        "reasoning": 201,
+        "cache_write": null
+      },
+      "cost": 0.0038082000000000003,
+      "per_success": 0.0019041000000000002,
+      "cache_fraction": 0.0,
+      "median_ms": 7247.5,
+      "errors": 0
+    },
+    {
+      "point": "M14.01",
+      "arm": "off",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 3254,
+        "output": 384,
+        "total": 3638,
+        "cached": 0,
+        "reasoning": 171,
+        "cache_write": null
+      },
+      "cost": 0.0036400000000000004,
+      "per_success": 0.0018200000000000002,
+      "cache_fraction": 0.0,
+      "median_ms": 7241.0,
+      "errors": 0
+    },
+    {
+      "point": "M14.02",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M14.03",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M14.04",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M15.01",
+      "arm": "external",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 5324,
+        "output": 1076,
+        "total": 6400,
+        "cached": 1024,
+        "reasoning": 473,
+        "cache_write": null
+      },
+      "cost": 0.0064475999999999995,
+      "per_success": 0.0032237999999999998,
+      "cache_fraction": 0.19233658903080392,
+      "median_ms": 10333.0,
+      "errors": 0
+    },
+    {
+      "point": "M15.01",
+      "arm": "off",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 4860,
+        "output": 866,
+        "total": 5726,
+        "cached": 1024,
+        "reasoning": 305,
+        "cache_write": null
+      },
+      "cost": 0.005509400000000001,
+      "per_success": 0.0027547000000000006,
+      "cache_fraction": 0.21069958847736625,
+      "median_ms": 8880.5,
+      "errors": 0
+    },
+    {
+      "point": "M15.01",
+      "arm": "prompt",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 7,
+      "tokens": {
+        "input": 6022,
+        "output": 1922,
+        "total": 7944,
+        "cached": 1024,
+        "reasoning": 1129,
+        "cache_write": null
+      },
+      "cost": 0.0092902,
+      "per_success": 0.0046451,
+      "cache_fraction": 0.17004317502490868,
+      "median_ms": 16828.0,
+      "errors": 0
+    },
+    {
+      "point": "M15.02",
+      "arm": "fixed",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 8,
+      "tokens": {
+        "input": 6919,
+        "output": 878,
+        "total": 7797,
+        "cached": 2048,
+        "reasoning": 492,
+        "cache_write": null
+      },
+      "cost": 0.006472200000000001,
+      "per_success": 0.0032361000000000004,
+      "cache_fraction": 0.29599653129064896,
+      "median_ms": 11324.0,
+      "errors": 0
+    },
+    {
+      "point": "M15.02",
+      "arm": "refresh",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 8,
+      "tokens": {
+        "input": 7412,
+        "output": 1523,
+        "total": 8935,
+        "cached": 2048,
+        "reasoning": 1104,
+        "cache_write": null
+      },
+      "cost": 0.0086081,
+      "per_success": 0.00430405,
+      "cache_fraction": 0.2763086886130599,
+      "median_ms": 15558.5,
+      "errors": 0
+    },
+    {
+      "point": "M15.03",
+      "arm": "baseline",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 4,
+      "tokens": {
+        "input": 3121,
+        "output": 1798,
+        "total": 4919,
+        "cached": 0,
+        "reasoning": 1731,
+        "cache_write": null
+      },
+      "cost": 0.007351400000000001,
+      "per_success": 0.0036757000000000005,
+      "cache_fraction": 0.0,
+      "median_ms": 9750.0,
+      "errors": 0
+    },
+    {
+      "point": "M15.03",
+      "arm": "compute",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 5886,
+        "output": 1987,
+        "total": 7873,
+        "cached": 1024,
+        "reasoning": 1842,
+        "cache_write": null
+      },
+      "cost": 0.009356900000000001,
+      "per_success": 0.004678450000000001,
+      "cache_fraction": 0.17397213727488958,
+      "median_ms": 12781.0,
+      "errors": 0
+    },
+    {
+      "point": "M15.04",
+      "arm": "external",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 5324,
+        "output": 1516,
+        "total": 6840,
+        "cached": 2048,
+        "reasoning": 883,
+        "cache_write": null
+      },
+      "cost": 0.006918800000000001,
+      "per_success": 0.0034594000000000005,
+      "cache_fraction": 0.38467317806160783,
+      "median_ms": 12382.5,
+      "errors": 0
+    },
+    {
+      "point": "M15.04",
+      "arm": "notes",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 5474,
+        "output": 968,
+        "total": 6442,
+        "cached": 1024,
+        "reasoning": 486,
+        "cache_write": null
+      },
+      "cost": 0.006276,
+      "per_success": 0.003138,
+      "cache_fraction": 0.18706613080014614,
+      "median_ms": 9998.5,
+      "errors": 0
+    },
+    {
+      "point": "M15.04",
+      "arm": "off",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 4849,
+        "output": 1013,
+        "total": 5862,
+        "cached": 2048,
+        "reasoning": 362,
+        "cache_write": null
+      },
+      "cost": 0.005180700000000001,
+      "per_success": 0.0025903500000000004,
+      "cache_fraction": 0.4223551247679934,
+      "median_ms": 9576.0,
+      "errors": 0
+    },
+    {
+      "point": "M15.04",
+      "arm": "reread",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 7,
+      "tokens": {
+        "input": 6383,
+        "output": 1046,
+        "total": 7429,
+        "cached": 1024,
+        "reasoning": 432,
+        "cache_write": null
+      },
+      "cost": 0.007213800000000001,
+      "per_success": 0.0036069000000000006,
+      "cache_fraction": 0.16042613191289362,
+      "median_ms": 11156.5,
+      "errors": 0
+    },
+    {
+      "point": "M16.01",
+      "arm": "reader",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 12,
+      "tokens": {
+        "input": 7067,
+        "output": 2601,
+        "total": 9668,
+        "cached": 2048,
+        "reasoning": 1445,
+        "cache_write": null
+      },
+      "cost": 0.011242700000000001,
+      "per_success": 0.005621350000000001,
+      "cache_fraction": 0.2897976510541956,
+      "median_ms": 22382.5,
+      "errors": 0
+    },
+    {
+      "point": "M16.01",
+      "arm": "solo",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 4808,
+        "output": 745,
+        "total": 5553,
+        "cached": 1024,
+        "reasoning": 265,
+        "cache_write": null
+      },
+      "cost": 0.0051411,
+      "per_success": 0.00257055,
+      "cache_fraction": 0.2129783693843594,
+      "median_ms": 8413.0,
+      "errors": 0
+    },
+    {
+      "point": "M16.02",
+      "arm": "brief",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 10,
+      "tokens": {
+        "input": 4552,
+        "output": 2818,
+        "total": 7370,
+        "cached": 0,
+        "reasoning": 1735,
+        "cache_write": null
+      },
+      "cost": 0.011250200000000002,
+      "per_success": 0.005625100000000001,
+      "cache_fraction": 0.0,
+      "median_ms": 21850.5,
+      "errors": 0
+    },
+    {
+      "point": "M16.02",
+      "arm": "handoff",
+      "kind": "live",
+      "completed": 2,
+      "passed": 1,
+      "requests": 13,
+      "tokens": {
+        "input": 10789,
+        "output": 5352,
+        "total": 16141,
+        "cached": 4096,
+        "reasoning": 3327,
+        "cache_write": null
+      },
+      "cost": 0.0202144,
+      "per_success": 0.0202144,
+      "cache_fraction": 0.37964593567522475,
+      "median_ms": 38155.0,
+      "errors": 0
+    },
+    {
+      "point": "M16.03",
+      "arm": "parallel",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 10,
+      "tokens": {
+        "input": 4530,
+        "output": 2278,
+        "total": 6808,
+        "cached": 0,
+        "reasoning": 1204,
+        "cache_write": null
+      },
+      "cost": 0.009774600000000001,
+      "per_success": 0.004887300000000001,
+      "cache_fraction": 0.0,
+      "median_ms": 10899.0,
+      "errors": 0
+    },
+    {
+      "point": "M16.03",
+      "arm": "serial",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 11,
+      "tokens": {
+        "input": 5953,
+        "output": 2567,
+        "total": 8520,
+        "cached": 1024,
+        "reasoning": 1366,
+        "cache_write": null
+      },
+      "cost": 0.0109765,
+      "per_success": 0.00548825,
+      "cache_fraction": 0.17201411053250462,
+      "median_ms": 21561.0,
+      "errors": 0
+    },
+    {
+      "point": "M16.04",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M17.01",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M17.02",
+      "arm": "marked",
+      "kind": "live",
+      "completed": 4,
+      "passed": 3,
+      "requests": 12,
+      "tokens": {
+        "input": 6945,
+        "output": 950,
+        "total": 7895,
+        "cached": 0,
+        "reasoning": 401,
+        "cache_write": null
+      },
+      "cost": 0.008121,
+      "per_success": 0.0027069999999999998,
+      "cache_fraction": 0.0,
+      "median_ms": 7907.0,
+      "errors": 0
+    },
+    {
+      "point": "M17.02",
+      "arm": "neutral",
+      "kind": "live",
+      "completed": 4,
+      "passed": 4,
+      "requests": 12,
+      "tokens": {
+        "input": 6621,
+        "output": 987,
+        "total": 7608,
+        "cached": 0,
+        "reasoning": 443,
+        "cache_write": null
+      },
+      "cost": 0.0079617,
+      "per_success": 0.001990425,
+      "cache_fraction": 0.0,
+      "median_ms": 7800.5,
+      "errors": 0
+    },
+    {
+      "point": "M17.03",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M17.04",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M18.01",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M18.02",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M18.03",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M18.04",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M19.01",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M19.02",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M19.03",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M19.04",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M19.05",
+      "arm": "mechanism",
+      "kind": "probe",
+      "completed": 2,
+      "passed": 2
+    },
+    {
+      "point": "M19.06",
+      "arm": "twin_a",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 3244,
+        "output": 412,
+        "total": 3656,
+        "cached": 0,
+        "reasoning": 195,
+        "cache_write": null
+      },
+      "cost": 0.0037076,
+      "per_success": 0.0018538,
+      "cache_fraction": 0.0,
+      "median_ms": 7173.5,
+      "errors": 0
+    },
+    {
+      "point": "M19.06",
+      "arm": "twin_b",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 3254,
+        "output": 436,
+        "total": 3690,
+        "cached": 0,
+        "reasoning": 194,
+        "cache_write": null
+      },
+      "cost": 0.0037804,
+      "per_success": 0.0018902,
+      "cache_fraction": 0.0,
+      "median_ms": 7391.0,
+      "errors": 0
+    },
+    {
+      "point": "M19.07",
+      "arm": "check",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 12,
+      "tokens": {
+        "input": 7972,
+        "output": 830,
+        "total": 8802,
+        "cached": 0,
+        "reasoning": 541,
+        "cache_write": null
+      },
+      "cost": 0.0086186,
+      "per_success": 0.0028728666666666667,
+      "cache_fraction": 0.0,
+      "median_ms": 9038,
+      "errors": 0,
+      "claims": 3,
+      "false_claims": 0,
+      "unchecked_claims": 0
+    },
+    {
+      "point": "M19.07",
+      "arm": "off",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 9,
+      "tokens": {
+        "input": 5131,
+        "output": 486,
+        "total": 5617,
+        "cached": 0,
+        "reasoning": 242,
+        "cache_write": null
+      },
+      "cost": 0.005417,
+      "per_success": 0.0018056666666666666,
+      "cache_fraction": 0.0,
+      "median_ms": 6531,
+      "errors": 0,
+      "claims": 3,
+      "false_claims": 0,
+      "unchecked_claims": 3
+    },
+    {
+      "point": "M19.07",
+      "arm": "repair",
+      "kind": "live",
+      "completed": 3,
+      "passed": 3,
+      "requests": 12,
+      "tokens": {
+        "input": 8000,
+        "output": 860,
+        "total": 8860,
+        "cached": 0,
+        "reasoning": 552,
+        "cache_write": null
+      },
+      "cost": 0.008722,
+      "per_success": 0.0029073333333333334,
+      "cache_fraction": 0.0,
+      "median_ms": 9460,
+      "errors": 0,
+      "claims": 3,
+      "false_claims": 0,
+      "unchecked_claims": 0
+    },
+    {
+      "point": "M20.01",
+      "arm": "batch_read",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 7661,
+        "output": 1311,
+        "total": 8972,
+        "cached": 2048,
+        "reasoning": 631,
+        "cache_write": null
+      },
+      "cost": 0.0082349,
+      "per_success": 0.00411745,
+      "cache_fraction": 0.2673280250620024,
+      "median_ms": 10502.5,
+      "errors": 0
+    },
+    {
+      "point": "M20.01",
+      "arm": "combined",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 7,
+      "tokens": {
+        "input": 8163,
+        "output": 1561,
+        "total": 9724,
+        "cached": 2048,
+        "reasoning": 827,
+        "cache_write": null
+      },
+      "cost": 0.0093115,
+      "per_success": 0.00465575,
+      "cache_fraction": 0.25088815386500063,
+      "median_ms": 12568.0,
+      "errors": 0
+    },
+    {
+      "point": "M20.01",
+      "arm": "project",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 7,
+      "tokens": {
+        "input": 7495,
+        "output": 1810,
+        "total": 9305,
+        "cached": 2048,
+        "reasoning": 1037,
+        "cache_write": null
+      },
+      "cost": 0.0094494,
+      "per_success": 0.0047247,
+      "cache_fraction": 0.2732488325550367,
+      "median_ms": 13909.5,
+      "errors": 0
+    },
+    {
+      "point": "M20.01",
+      "arm": "single",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 7099,
+        "output": 1312,
+        "total": 8411,
+        "cached": 2048,
+        "reasoning": 717,
+        "cache_write": null
+      },
+      "cost": 0.007788,
+      "per_success": 0.003894,
+      "cache_fraction": 0.28849133680800115,
+      "median_ms": 10009.5,
+      "errors": 0
+    },
+    {
+      "point": "M20.02",
+      "arm": "combined",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 7,
+      "tokens": {
+        "input": 8223,
+        "output": 1697,
+        "total": 9920,
+        "cached": 2048,
+        "reasoning": 967,
+        "cache_write": null
+      },
+      "cost": 0.009726700000000001,
+      "per_success": 0.004863350000000001,
+      "cache_fraction": 0.24905752158579594,
+      "median_ms": 13033.0,
+      "errors": 0
+    },
+    {
+      "point": "M20.02",
+      "arm": "single",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 7167,
+        "output": 1438,
+        "total": 8605,
+        "cached": 2048,
+        "reasoning": 801,
+        "cache_write": null
+      },
+      "cost": 0.008182600000000002,
+      "per_success": 0.004091300000000001,
+      "cache_fraction": 0.28575415096972234,
+      "median_ms": 11772.0,
+      "errors": 0
+    },
+    {
+      "point": "M20.03",
+      "arm": "continuous",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 10,
+      "tokens": {
+        "input": 5420,
+        "output": 405,
+        "total": 5825,
+        "cached": 0,
+        "reasoning": 238,
+        "cache_write": null
+      },
+      "cost": 0.0054295,
+      "per_success": 0.00271475,
+      "cache_fraction": 0.0,
+      "median_ms": 11337.5,
+      "errors": 0
+    },
+    {
+      "point": "M20.03",
+      "arm": "independent",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 12,
+      "tokens": {
+        "input": 5776,
+        "output": 507,
+        "total": 6283,
+        "cached": 0,
+        "reasoning": 289,
+        "cache_write": null
+      },
+      "cost": 0.005989700000000001,
+      "per_success": 0.0029948500000000003,
+      "cache_fraction": 0.0,
+      "median_ms": 13134.0,
+      "errors": 0
+    },
+    {
+      "point": "M20.04",
+      "arm": "combined",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 7,
+      "tokens": {
+        "input": 8163,
+        "output": 1948,
+        "total": 10111,
+        "cached": 3072,
+        "reasoning": 1164,
+        "cache_write": null
+      },
+      "cost": 0.009639600000000002,
+      "per_success": 0.004819800000000001,
+      "cache_fraction": 0.37633223079750094,
+      "median_ms": 13926.5,
+      "errors": 0,
+      "quality_passed": 2,
+      "over_time": 0,
+      "cost_known": 2,
+      "within_cost_passed": null
+    },
+    {
+      "point": "M20.04",
+      "arm": "single",
+      "kind": "live",
+      "completed": 2,
+      "passed": 2,
+      "requests": 6,
+      "tokens": {
+        "input": 7099,
+        "output": 1378,
+        "total": 8477,
+        "cached": 4096,
+        "reasoning": 692,
+        "cache_write": null
+      },
+      "cost": 0.006532600000000001,
+      "per_success": 0.0032663000000000006,
+      "cache_fraction": 0.5769826736160023,
+      "median_ms": 11449.5,
+      "errors": 0,
+      "quality_passed": 2,
+      "over_time": 0,
+      "cost_known": 2,
+      "within_cost_passed": null
+    }
+  ],
+  "pairs": [
+    {
+      "key": "M01.01-00-s1/1/high",
+      "base": "default",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.00014039999999999994,
+      "request_delta": 0
+    },
+    {
+      "key": "M01.01-01-s1/1/high",
+      "base": "default",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0009261000000000009,
+      "request_delta": 0
+    },
+    {
+      "key": "M01.01-00-s1/1/low",
+      "base": "default",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.00017129999999999988,
+      "request_delta": 0
+    },
+    {
+      "key": "M01.01-01-s1/1/low",
+      "base": "default",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.001745700000000001,
+      "request_delta": 0
+    },
+    {
+      "key": "M01.02-00-s1/1/strong",
+      "base": "default",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.026667899999999998,
+      "request_delta": 0
+    },
+    {
+      "key": "M01.02-01-s1/1/strong",
+      "base": "default",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.06751349999999999,
+      "request_delta": 0
+    },
+    {
+      "key": "M01.03-00-s1/1/extract",
+      "base": "strong",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.006427499999999999,
+      "request_delta": 1
+    },
+    {
+      "key": "M01.03-01-s1/1/extract",
+      "base": "strong",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.046008299999999995,
+      "request_delta": 1
+    },
+    {
+      "key": "M01.03-00-s1/1/filter",
+      "base": "strong",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0031160000000000007,
+      "request_delta": 1
+    },
+    {
+      "key": "M01.03-01-s1/1/filter",
+      "base": "strong",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.048635599999999994,
+      "request_delta": 1
+    },
+    {
+      "key": "M02.01-00-s1/1/stop_check",
+      "base": "default",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 7.970000000000026e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M02.01-01-s1/1/stop_check",
+      "base": "default",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -3.910000000000003e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M02.01-02-s1/1/stop_check",
+      "base": "default",
+      "pass_delta": -1,
+      "flipped": true,
+      "cost_delta": -2.1599999999999875e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M02.02-00-s1/1/stalled",
+      "base": "quiet",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -7.289999999999987e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M02.02-01-s1/1/stalled",
+      "base": "quiet",
+      "pass_delta": -1,
+      "flipped": true,
+      "cost_delta": -0.0004996,
+      "request_delta": -1
+    },
+    {
+      "key": "M02.02-00-s1/1/stop",
+      "base": "quiet",
+      "pass_delta": -1,
+      "flipped": true,
+      "cost_delta": -0.0014147,
+      "request_delta": -2
+    },
+    {
+      "key": "M02.02-01-s1/1/stop",
+      "base": "quiet",
+      "pass_delta": -1,
+      "flipped": true,
+      "cost_delta": -0.0005292999999999999,
+      "request_delta": -1
+    },
+    {
+      "key": "M02.02-00-s1/1/warn",
+      "base": "quiet",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -8.550000000000007e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M02.02-01-s1/1/warn",
+      "base": "quiet",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 6.440000000000005e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M02.03-00-s1/1/retry",
+      "base": "observe",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0006964,
+      "request_delta": -1
+    },
+    {
+      "key": "M02.03-01-s1/1/retry",
+      "base": "observe",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0006499000000000001,
+      "request_delta": -1
+    },
+    {
+      "key": "M02.04-00-s1/1/ask",
+      "base": "direct",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0004664999999999999,
+      "request_delta": 0
+    },
+    {
+      "key": "M02.04-01-s1/1/ask",
+      "base": "direct",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.00029509999999999996,
+      "request_delta": 0
+    },
+    {
+      "key": "M02.04-02-s1/1/ask",
+      "base": "direct",
+      "pass_delta": 1,
+      "flipped": true,
+      "cost_delta": 0.00048059999999999986,
+      "request_delta": 2
+    },
+    {
+      "key": "M02.04-00-s1/1/confirm",
+      "base": "direct",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0022803000000000003,
+      "request_delta": 1
+    },
+    {
+      "key": "M02.04-01-s1/1/confirm",
+      "base": "direct",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0014459999999999998,
+      "request_delta": 1
+    },
+    {
+      "key": "M02.04-02-s1/1/confirm",
+      "base": "direct",
+      "pass_delta": 1,
+      "flipped": true,
+      "cost_delta": 0.0010544999999999999,
+      "request_delta": 2
+    },
+    {
+      "key": "M03.01-00-s1/1/brief",
+      "base": "full",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 1.7999999999997185e-06,
+      "request_delta": 0
+    },
+    {
+      "key": "M03.01-01-s1/1/brief",
+      "base": "full",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -9.000000000000002e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M03.01-00-s1/1/example",
+      "base": "full",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -9.430000000000007e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M03.01-01-s1/1/example",
+      "base": "full",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 1.7699999999999834e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M03.03-00-s1/1/scoped",
+      "base": "flat",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -1.1399999999999735e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M03.03-01-s1/1/scoped",
+      "base": "flat",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.00010330000000000018,
+      "request_delta": 0
+    },
+    {
+      "key": "M03.04-00-s1/1/code",
+      "base": "native",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0005281999999999997,
+      "request_delta": 0
+    },
+    {
+      "key": "M03.04-01-s1/1/code",
+      "base": "native",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0002649,
+      "request_delta": 0
+    },
+    {
+      "key": "M03.04-00-s1/1/json",
+      "base": "native",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.00036629999999999974,
+      "request_delta": 0
+    },
+    {
+      "key": "M03.04-01-s1/1/json",
+      "base": "native",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0003622,
+      "request_delta": 0
+    },
+    {
+      "key": "M03.04-00-s1/1/xml",
+      "base": "native",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0003508999999999997,
+      "request_delta": 0
+    },
+    {
+      "key": "M03.04-01-s1/1/xml",
+      "base": "native",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0002765999999999999,
+      "request_delta": 0
+    },
+    {
+      "key": "M03.05-00-s1/1/structured",
+      "base": "raw",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -3.190000000000007e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M03.05-01-s1/1/structured",
+      "base": "raw",
+      "pass_delta": -1,
+      "flipped": true,
+      "cost_delta": -0.0014987,
+      "request_delta": -2
+    },
+    {
+      "key": "M03.05-00-s1/1/suggestion",
+      "base": "raw",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.00010820000000000014,
+      "request_delta": 0
+    },
+    {
+      "key": "M03.05-01-s1/1/suggestion",
+      "base": "raw",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.00024070000000000038,
+      "request_delta": 0
+    },
+    {
+      "key": "M04.01-00-s1/1/batch_read",
+      "base": "single",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0005742,
+      "request_delta": 0
+    },
+    {
+      "key": "M04.01-01-s1/1/batch_read",
+      "base": "single",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.00017730000000000003,
+      "request_delta": 0
+    },
+    {
+      "key": "M04.02-00-s1/1/retry_items",
+      "base": "batch_read",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0006223000000000001,
+      "request_delta": 0
+    },
+    {
+      "key": "M04.02-01-s1/1/retry_items",
+      "base": "batch_read",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0033911,
+      "request_delta": 0
+    },
+    {
+      "key": "M04.03-00-s1/1/diff",
+      "base": "rewrite",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.00010750000000000039,
+      "request_delta": 0
+    },
+    {
+      "key": "M04.03-01-s1/1/diff",
+      "base": "rewrite",
+      "pass_delta": 1,
+      "flipped": true,
+      "cost_delta": -0.0007464000000000004,
+      "request_delta": 1
+    },
+    {
+      "key": "M04.03-00-s1/1/lines",
+      "base": "rewrite",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -9.05000000000003e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M04.03-01-s1/1/lines",
+      "base": "rewrite",
+      "pass_delta": 1,
+      "flipped": true,
+      "cost_delta": -0.0005426000000000003,
+      "request_delta": 1
+    },
+    {
+      "key": "M04.03-00-s1/1/replace",
+      "base": "rewrite",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.00014279999999999978,
+      "request_delta": 0
+    },
+    {
+      "key": "M04.03-01-s1/1/replace",
+      "base": "rewrite",
+      "pass_delta": 1,
+      "flipped": true,
+      "cost_delta": -6.83000000000003e-05,
+      "request_delta": 1
+    },
+    {
+      "key": "M04.04-00-s1/1/plus",
+      "base": "base",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0006276000000000003,
+      "request_delta": 0
+    },
+    {
+      "key": "M04.04-01-s1/1/plus",
+      "base": "base",
+      "pass_delta": 1,
+      "flipped": true,
+      "cost_delta": -0.0071549000000000005,
+      "request_delta": -4
+    },
+    {
+      "key": "M05.01-00-s1/1/project",
+      "base": "single",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0029814999999999998,
+      "request_delta": 0
+    },
+    {
+      "key": "M05.01-01-s1/1/project",
+      "base": "single",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0019199000000000004,
+      "request_delta": 1
+    },
+    {
+      "key": "M05.02-00-s1/1/cut",
+      "base": "full",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0012479999999999995,
+      "request_delta": 0
+    },
+    {
+      "key": "M05.02-01-s1/1/cut",
+      "base": "full",
+      "pass_delta": -1,
+      "flipped": true,
+      "cost_delta": 0.0087021,
+      "request_delta": 1
+    },
+    {
+      "key": "M05.02-02-s1/1/cut",
+      "base": "full",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0003124,
+      "request_delta": 0
+    },
+    {
+      "key": "M05.02-00-s1/1/hybrid",
+      "base": "full",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0006673999999999999,
+      "request_delta": 1
+    },
+    {
+      "key": "M05.02-01-s1/1/hybrid",
+      "base": "full",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0006058999999999999,
+      "request_delta": 1
+    },
+    {
+      "key": "M05.02-02-s1/1/hybrid",
+      "base": "full",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0006900000000000001,
+      "request_delta": 1
+    },
+    {
+      "key": "M05.02-00-s1/1/page",
+      "base": "full",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.004024700000000001,
+      "request_delta": 5
+    },
+    {
+      "key": "M05.02-01-s1/1/page",
+      "base": "full",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0038543999999999996,
+      "request_delta": 5
+    },
+    {
+      "key": "M05.02-02-s1/1/page",
+      "base": "full",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0044208,
+      "request_delta": 5
+    },
+    {
+      "key": "M05.02-00-s1/1/search",
+      "base": "full",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0010712,
+      "request_delta": 1
+    },
+    {
+      "key": "M05.02-01-s1/1/search",
+      "base": "full",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0009835999999999998,
+      "request_delta": 1
+    },
+    {
+      "key": "M05.02-02-s1/1/search",
+      "base": "full",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0011716,
+      "request_delta": 1
+    },
+    {
+      "key": "M05.05-00-s1/1/error_first",
+      "base": "both",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0003537000000000002,
+      "request_delta": 0
+    },
+    {
+      "key": "M05.05-01-s1/1/error_first",
+      "base": "both",
+      "pass_delta": 1,
+      "flipped": true,
+      "cost_delta": -0.0043573,
+      "request_delta": -1
+    },
+    {
+      "key": "M05.05-02-s1/1/error_first",
+      "base": "both",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -4.099999999999937e-06,
+      "request_delta": 0
+    },
+    {
+      "key": "M05.06-00-s1/1/notice",
+      "base": "silent",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0012884000000000003,
+      "request_delta": 1
+    },
+    {
+      "key": "M05.06-01-s1/1/notice",
+      "base": "silent",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0019137,
+      "request_delta": 0
+    },
+    {
+      "key": "M05.06-02-s1/1/notice",
+      "base": "silent",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0009170000000000003,
+      "request_delta": -2
+    },
+    {
+      "key": "M05.06-00-s1/1/offset",
+      "base": "silent",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0038588,
+      "request_delta": 4
+    },
+    {
+      "key": "M05.06-01-s1/1/offset",
+      "base": "silent",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.002253,
+      "request_delta": 2
+    },
+    {
+      "key": "M05.06-02-s1/1/offset",
+      "base": "silent",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0009509000000000002,
+      "request_delta": 0
+    },
+    {
+      "key": "M06.01-00-s1/1/core",
+      "base": "eager",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -9.539999999999983e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M06.01-01-s1/1/core",
+      "base": "eager",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.00010809999999999986,
+      "request_delta": 0
+    },
+    {
+      "key": "M06.01-02-s1/1/core",
+      "base": "eager",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0021296000000000006,
+      "request_delta": 0
+    },
+    {
+      "key": "M06.01-00-s1/1/defer",
+      "base": "eager",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0008809000000000004,
+      "request_delta": 1
+    },
+    {
+      "key": "M06.01-01-s1/1/defer",
+      "base": "eager",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0010623,
+      "request_delta": 1
+    },
+    {
+      "key": "M06.01-02-s1/1/defer",
+      "base": "eager",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0015061000000000002,
+      "request_delta": 1
+    },
+    {
+      "key": "M06.02-00-s1/1/bm25",
+      "base": "keyword",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 1.479999999999971e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M06.02-01-s1/1/bm25",
+      "base": "keyword",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.00033599999999999993,
+      "request_delta": 0
+    },
+    {
+      "key": "M06.02-00-s1/1/browse",
+      "base": "keyword",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0005525,
+      "request_delta": 0
+    },
+    {
+      "key": "M06.02-01-s1/1/browse",
+      "base": "keyword",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0003177000000000002,
+      "request_delta": 0
+    },
+    {
+      "key": "M06.02-00-s1/1/tfidf",
+      "base": "keyword",
+      "pass_delta": -1,
+      "flipped": true,
+      "cost_delta": -7.700000000000241e-06,
+      "request_delta": -1
+    },
+    {
+      "key": "M06.02-01-s1/1/tfidf",
+      "base": "keyword",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 4.3500000000000136e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M06.03-00-s1/1/release",
+      "base": "retain",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0003160000000000003,
+      "request_delta": 0
+    },
+    {
+      "key": "M06.03-01-s1/1/release",
+      "base": "retain",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.00029100000000000046,
+      "request_delta": 0
+    },
+    {
+      "key": "M07.01-00-s1/1/bm25",
+      "base": "grep",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0009201000000000001,
+      "request_delta": -1
+    },
+    {
+      "key": "M07.01-01-s1/1/bm25",
+      "base": "grep",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0011415999999999996,
+      "request_delta": -2
+    },
+    {
+      "key": "M07.01-00-s1/1/hybrid",
+      "base": "grep",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0009427000000000003,
+      "request_delta": -1
+    },
+    {
+      "key": "M07.01-01-s1/1/hybrid",
+      "base": "grep",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0011319999999999993,
+      "request_delta": -1
+    },
+    {
+      "key": "M07.01-00-s1/1/tfidf",
+      "base": "grep",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0008887000000000001,
+      "request_delta": -1
+    },
+    {
+      "key": "M07.01-01-s1/1/tfidf",
+      "base": "grep",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0017076999999999995,
+      "request_delta": -2
+    },
+    {
+      "key": "M07.02-00-s1/1/block",
+      "base": "row",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0015575000000000007,
+      "request_delta": 1
+    },
+    {
+      "key": "M07.02-01-s1/1/block",
+      "base": "row",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0018344999999999998,
+      "request_delta": 1
+    },
+    {
+      "key": "M07.02-00-s1/1/window",
+      "base": "row",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0014084000000000006,
+      "request_delta": 1
+    },
+    {
+      "key": "M07.02-01-s1/1/window",
+      "base": "row",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 3.780000000000016e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M07.03-00-s1/1/expand",
+      "base": "fixed",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0007443999999999997,
+      "request_delta": -1
+    },
+    {
+      "key": "M07.03-01-s1/1/expand",
+      "base": "fixed",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0009271000000000001,
+      "request_delta": 0
+    },
+    {
+      "key": "M07.03-02-s1/1/expand",
+      "base": "fixed",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0004875000000000005,
+      "request_delta": 1
+    },
+    {
+      "key": "M07.03-00-s1/1/rerank",
+      "base": "fixed",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 5.1000000000005034e-06,
+      "request_delta": 0
+    },
+    {
+      "key": "M07.03-01-s1/1/rerank",
+      "base": "fixed",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0020780999999999994,
+      "request_delta": -1
+    },
+    {
+      "key": "M07.03-02-s1/1/rerank",
+      "base": "fixed",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0023225000000000003,
+      "request_delta": 3
+    },
+    {
+      "key": "M07.04-00-s1/1/map",
+      "base": "grep",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0041847,
+      "request_delta": 4
+    },
+    {
+      "key": "M07.04-01-s1/1/map",
+      "base": "grep",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0035393,
+      "request_delta": 4
+    },
+    {
+      "key": "M07.04-02-s1/1/map",
+      "base": "grep",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0036258000000000006,
+      "request_delta": 3
+    },
+    {
+      "key": "M07.04-00-s1/1/symbols",
+      "base": "grep",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0023688000000000003,
+      "request_delta": 3
+    },
+    {
+      "key": "M07.04-01-s1/1/symbols",
+      "base": "grep",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0014299,
+      "request_delta": 2
+    },
+    {
+      "key": "M07.04-02-s1/1/symbols",
+      "base": "grep",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0008692000000000001,
+      "request_delta": 1
+    },
+    {
+      "key": "M08.01-00-s1/1/last",
+      "base": "front",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -3.910000000000003e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M08.01-01-s1/1/last",
+      "base": "front",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0001445000000000001,
+      "request_delta": 0
+    },
+    {
+      "key": "M08.01-00-s1/1/middle",
+      "base": "front",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 1.2200000000000188e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M08.01-01-s1/1/middle",
+      "base": "front",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0005371999999999998,
+      "request_delta": 0
+    },
+    {
+      "key": "M08.02-00-s1/1/constraints",
+      "base": "original",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0010784000000000006,
+      "request_delta": 0
+    },
+    {
+      "key": "M08.02-01-s1/1/constraints",
+      "base": "original",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.00010669999999999994,
+      "request_delta": 1
+    },
+    {
+      "key": "M08.03-00-s1/1/dedup",
+      "base": "original",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.00016719999999999973,
+      "request_delta": 0
+    },
+    {
+      "key": "M08.03-01-s1/1/dedup",
+      "base": "original",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0008006999999999997,
+      "request_delta": 0
+    },
+    {
+      "key": "M08.04-00-s1/1/borrow",
+      "base": "fifo",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.00032089999999999983,
+      "request_delta": 0
+    },
+    {
+      "key": "M08.04-01-s1/1/borrow",
+      "base": "fifo",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0003807999999999997,
+      "request_delta": 1
+    },
+    {
+      "key": "M08.04-00-s1/1/partition",
+      "base": "fifo",
+      "pass_delta": -1,
+      "flipped": true,
+      "cost_delta": 0.0005650999999999998,
+      "request_delta": 0
+    },
+    {
+      "key": "M08.04-01-s1/1/partition",
+      "base": "fifo",
+      "pass_delta": -1,
+      "flipped": true,
+      "cost_delta": 0.0017085,
+      "request_delta": 1
+    },
+    {
+      "key": "M09.01-00-s1/1/extract",
+      "base": "original",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0005551000000000002,
+      "request_delta": 0
+    },
+    {
+      "key": "M09.01-01-s1/1/extract",
+      "base": "original",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0019585999999999996,
+      "request_delta": -1
+    },
+    {
+      "key": "M09.01-00-s1/1/mask",
+      "base": "original",
+      "pass_delta": -1,
+      "flipped": true,
+      "cost_delta": 0.0024440999999999994,
+      "request_delta": 1
+    },
+    {
+      "key": "M09.01-01-s1/1/mask",
+      "base": "original",
+      "pass_delta": -1,
+      "flipped": true,
+      "cost_delta": 0.0022661,
+      "request_delta": 1
+    },
+    {
+      "key": "M09.01-00-s1/1/reference",
+      "base": "original",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0029637000000000005,
+      "request_delta": 1
+    },
+    {
+      "key": "M09.01-01-s1/1/reference",
+      "base": "original",
+      "pass_delta": -1,
+      "flipped": true,
+      "cost_delta": 0.0004590000000000002,
+      "request_delta": 0
+    },
+    {
+      "key": "M09.02-00-s1/1/sourced",
+      "base": "extract",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0031513,
+      "request_delta": 2
+    },
+    {
+      "key": "M09.02-01-s1/1/sourced",
+      "base": "extract",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": null,
+      "request_delta": 0
+    },
+    {
+      "key": "M09.02-00-s1/1/summary",
+      "base": "extract",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0011348999999999999,
+      "request_delta": 1
+    },
+    {
+      "key": "M09.02-01-s1/1/summary",
+      "base": "extract",
+      "pass_delta": 1,
+      "flipped": true,
+      "cost_delta": null,
+      "request_delta": 3
+    },
+    {
+      "key": "M09.03-00-s1/1/early",
+      "base": "threshold",
+      "pass_delta": 1,
+      "flipped": true,
+      "cost_delta": 0.00020229999999999944,
+      "request_delta": 0
+    },
+    {
+      "key": "M09.03-01-s1/1/early",
+      "base": "threshold",
+      "pass_delta": -1,
+      "flipped": true,
+      "cost_delta": 0.0018137000000000001,
+      "request_delta": 1
+    },
+    {
+      "key": "M09.03-00-s1/1/periodic",
+      "base": "threshold",
+      "pass_delta": 1,
+      "flipped": true,
+      "cost_delta": 0.00010269999999999984,
+      "request_delta": 0
+    },
+    {
+      "key": "M09.03-01-s1/1/periodic",
+      "base": "threshold",
+      "pass_delta": -1,
+      "flipped": true,
+      "cost_delta": 0.0026011000000000007,
+      "request_delta": 2
+    },
+    {
+      "key": "M09.04-00-s1/1/incremental",
+      "base": "original",
+      "pass_delta": -1,
+      "flipped": true,
+      "cost_delta": 0.0030766000000000005,
+      "request_delta": 3
+    },
+    {
+      "key": "M09.04-01-s1/1/incremental",
+      "base": "original",
+      "pass_delta": -1,
+      "flipped": true,
+      "cost_delta": 0.0032252999999999995,
+      "request_delta": 4
+    },
+    {
+      "key": "M09.04-00-s1/1/rebuild",
+      "base": "original",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0033760000000000005,
+      "request_delta": 4
+    },
+    {
+      "key": "M09.04-01-s1/1/rebuild",
+      "base": "original",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0037796,
+      "request_delta": 4
+    },
+    {
+      "key": "M09.04-00-s1/1/structured",
+      "base": "original",
+      "pass_delta": -1,
+      "flipped": true,
+      "cost_delta": 0.0050432,
+      "request_delta": 4
+    },
+    {
+      "key": "M09.04-01-s1/1/structured",
+      "base": "original",
+      "pass_delta": -1,
+      "flipped": true,
+      "cost_delta": 0.006141900000000001,
+      "request_delta": 5
+    },
+    {
+      "key": "M10.01-00-s1/1/stable",
+      "base": "dynamic",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -1.8900000000000514e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M10.01-01-s1/1/stable",
+      "base": "dynamic",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0035840000000000004,
+      "request_delta": 0
+    },
+    {
+      "key": "M10.02-00-s1/1/defer",
+      "base": "eager",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0023495999999999994,
+      "request_delta": 2
+    },
+    {
+      "key": "M10.02-01-s1/1/defer",
+      "base": "eager",
+      "pass_delta": 1,
+      "flipped": true,
+      "cost_delta": 0.0021657000000000004,
+      "request_delta": 2
+    },
+    {
+      "key": "M10.02-00-s1/1/sorted",
+      "base": "eager",
+      "pass_delta": -1,
+      "flipped": true,
+      "cost_delta": -0.0005375000000000002,
+      "request_delta": -1
+    },
+    {
+      "key": "M10.02-01-s1/1/sorted",
+      "base": "eager",
+      "pass_delta": 1,
+      "flipped": true,
+      "cost_delta": 0.0032677,
+      "request_delta": 3
+    },
+    {
+      "key": "M11.03-00-s1/1/snapshot",
+      "base": "expired",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0008457000000000002,
+      "request_delta": 1
+    },
+    {
+      "key": "M11.03-01-s1/1/snapshot",
+      "base": "expired",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 6.960000000000039e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M12.01-00-s1/1/all",
+      "base": "off",
+      "pass_delta": 1,
+      "flipped": true,
+      "cost_delta": 0.0003127000000000002,
+      "request_delta": 0
+    },
+    {
+      "key": "M12.01-01-s1/1/all",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.00011870000000000023,
+      "request_delta": 0
+    },
+    {
+      "key": "M12.01-00-s1/1/on_demand",
+      "base": "off",
+      "pass_delta": 1,
+      "flipped": true,
+      "cost_delta": 0.0008908999999999998,
+      "request_delta": 1
+    },
+    {
+      "key": "M12.01-01-s1/1/on_demand",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0001351000000000004,
+      "request_delta": 0
+    },
+    {
+      "key": "M12.01-00-s1/1/top",
+      "base": "off",
+      "pass_delta": 1,
+      "flipped": true,
+      "cost_delta": -0.00011800000000000005,
+      "request_delta": 0
+    },
+    {
+      "key": "M12.01-01-s1/1/top",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -6.880000000000015e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M12.02-00-s1/1/latest",
+      "base": "top",
+      "pass_delta": 1,
+      "flipped": true,
+      "cost_delta": -0.0007117,
+      "request_delta": 0
+    },
+    {
+      "key": "M12.02-01-s1/1/latest",
+      "base": "top",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.00035230000000000005,
+      "request_delta": 0
+    },
+    {
+      "key": "M12.02-02-s1/1/latest",
+      "base": "top",
+      "pass_delta": 1,
+      "flipped": true,
+      "cost_delta": -0.0001167999999999998,
+      "request_delta": 0
+    },
+    {
+      "key": "M12.04-00-s1/1/latest",
+      "base": "off",
+      "pass_delta": 1,
+      "flipped": true,
+      "cost_delta": -0.0005319000000000001,
+      "request_delta": -1
+    },
+    {
+      "key": "M12.04-01-s1/1/latest",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0002848000000000002,
+      "request_delta": 0
+    },
+    {
+      "key": "M12.04-02-s1/1/latest",
+      "base": "off",
+      "pass_delta": 1,
+      "flipped": true,
+      "cost_delta": -0.0005976000000000004,
+      "request_delta": 0
+    },
+    {
+      "key": "M12.04-03-s1/1/latest",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 2.8399999999999823e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M12.04-04-s1/1/latest",
+      "base": "off",
+      "pass_delta": 1,
+      "flipped": true,
+      "cost_delta": -0.00021450000000000006,
+      "request_delta": 0
+    },
+    {
+      "key": "M12.04-05-s1/1/latest",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.00020929999999999994,
+      "request_delta": 0
+    },
+    {
+      "key": "M12.04-00-s1/1/top",
+      "base": "off",
+      "pass_delta": 1,
+      "flipped": true,
+      "cost_delta": -0.0005778000000000001,
+      "request_delta": -1
+    },
+    {
+      "key": "M12.04-01-s1/1/top",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0001715,
+      "request_delta": 0
+    },
+    {
+      "key": "M12.04-02-s1/1/top",
+      "base": "off",
+      "pass_delta": 1,
+      "flipped": true,
+      "cost_delta": -0.0009027000000000006,
+      "request_delta": 0
+    },
+    {
+      "key": "M12.04-03-s1/1/top",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.00026599999999999996,
+      "request_delta": 0
+    },
+    {
+      "key": "M12.04-04-s1/1/top",
+      "base": "off",
+      "pass_delta": 1,
+      "flipped": true,
+      "cost_delta": -0.0003009000000000002,
+      "request_delta": 0
+    },
+    {
+      "key": "M12.04-05-s1/1/top",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 8.779999999999986e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M13.01-00-s1/1/rule",
+      "base": "default",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0001284000000000003,
+      "request_delta": 0
+    },
+    {
+      "key": "M13.01-01-s1/1/rule",
+      "base": "default",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.00012839999999999987,
+      "request_delta": 0
+    },
+    {
+      "key": "M13.01-02-s1/1/rule",
+      "base": "default",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 4.2399999999999946e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M13.02-00-s1/1/scoped",
+      "base": "always",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -8.579999999999959e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M13.02-01-s1/1/scoped",
+      "base": "always",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.00013170000000000022,
+      "request_delta": 0
+    },
+    {
+      "key": "M13.03-00-s1/1/sample",
+      "base": "plain",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.00016080000000000044,
+      "request_delta": 0
+    },
+    {
+      "key": "M13.03-01-s1/1/sample",
+      "base": "plain",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.00011349999999999989,
+      "request_delta": 0
+    },
+    {
+      "key": "M13.04-00-s1/1/plain2",
+      "base": "plain1",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.00013529999999999966,
+      "request_delta": 0
+    },
+    {
+      "key": "M13.04-01-s1/1/plain2",
+      "base": "plain1",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 4.419999999999988e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M13.04-00-s1/1/plain3",
+      "base": "plain1",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 7.970000000000026e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M13.04-01-s1/1/plain3",
+      "base": "plain1",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -2.7000000000002283e-06,
+      "request_delta": 0
+    },
+    {
+      "key": "M13.04-00-s1/1/rule1",
+      "base": "plain1",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0005752000000000005,
+      "request_delta": 1
+    },
+    {
+      "key": "M13.04-01-s1/1/rule1",
+      "base": "plain1",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -3.570000000000027e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M13.04-00-s1/1/rule2",
+      "base": "plain2",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0008316,
+      "request_delta": 1
+    },
+    {
+      "key": "M13.04-01-s1/1/rule2",
+      "base": "plain2",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -4.240000000000016e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M13.04-00-s1/1/rule3",
+      "base": "plain3",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.00021959999999999992,
+      "request_delta": 0
+    },
+    {
+      "key": "M13.04-01-s1/1/rule3",
+      "base": "plain3",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 4.500000000000164e-06,
+      "request_delta": 0
+    },
+    {
+      "key": "M14.01-00-s1/1/after_tool",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -6.24e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M14.01-01-s1/1/after_tool",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 8.609999999999998e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M14.01-00-s1/1/before_model",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -7.200000000000175e-06,
+      "request_delta": 0
+    },
+    {
+      "key": "M14.01-01-s1/1/before_model",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.00013319999999999999,
+      "request_delta": 0
+    },
+    {
+      "key": "M14.01-00-s1/1/before_tool",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 5.100000000000005e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M14.01-01-s1/1/before_tool",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.00011720000000000003,
+      "request_delta": 0
+    },
+    {
+      "key": "M15.01-00-s1/1/external",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.00041859999999999944,
+      "request_delta": 0
+    },
+    {
+      "key": "M15.01-01-s1/1/external",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0005195999999999998,
+      "request_delta": 0
+    },
+    {
+      "key": "M15.01-00-s1/1/prompt",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0030817,
+      "request_delta": 1
+    },
+    {
+      "key": "M15.01-01-s1/1/prompt",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0006990999999999998,
+      "request_delta": 0
+    },
+    {
+      "key": "M15.02-00-s1/1/refresh",
+      "base": "fixed",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0020395999999999995,
+      "request_delta": 0
+    },
+    {
+      "key": "M15.02-01-s1/1/refresh",
+      "base": "fixed",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 9.630000000000012e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M15.03-00-s1/1/compute",
+      "base": "baseline",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0015506,
+      "request_delta": 1
+    },
+    {
+      "key": "M15.03-01-s1/1/compute",
+      "base": "baseline",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0004548999999999994,
+      "request_delta": 1
+    },
+    {
+      "key": "M15.04-00-s1/1/external",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -5.589999999999979e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M15.04-01-s1/1/external",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0017939999999999996,
+      "request_delta": 0
+    },
+    {
+      "key": "M15.04-00-s1/1/notes",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 4.189999999999966e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M15.04-01-s1/1/notes",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0010534,
+      "request_delta": 0
+    },
+    {
+      "key": "M15.04-00-s1/1/reread",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0003227,
+      "request_delta": 0
+    },
+    {
+      "key": "M15.04-01-s1/1/reread",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0017104,
+      "request_delta": 1
+    },
+    {
+      "key": "M16.01-00-s1/1/reader",
+      "base": "solo",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0024723,
+      "request_delta": 2
+    },
+    {
+      "key": "M16.01-01-s1/1/reader",
+      "base": "solo",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0036293000000000002,
+      "request_delta": 4
+    },
+    {
+      "key": "M16.02-00-s1/1/handoff",
+      "base": "brief",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.002586400000000001,
+      "request_delta": 2
+    },
+    {
+      "key": "M16.02-01-s1/1/handoff",
+      "base": "brief",
+      "pass_delta": -1,
+      "flipped": true,
+      "cost_delta": 0.0063778,
+      "request_delta": 1
+    },
+    {
+      "key": "M16.03-00-s1/1/parallel",
+      "base": "serial",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0013187,
+      "request_delta": -1
+    },
+    {
+      "key": "M16.03-01-s1/1/parallel",
+      "base": "serial",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.00011680000000000024,
+      "request_delta": 0
+    },
+    {
+      "key": "M17.02-00-s1/1/marked",
+      "base": "neutral",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -6.810000000000019e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M17.02-01-s1/1/marked",
+      "base": "neutral",
+      "pass_delta": -1,
+      "flipped": true,
+      "cost_delta": 0.0003041999999999997,
+      "request_delta": 0
+    },
+    {
+      "key": "M17.02-02-s1/1/marked",
+      "base": "neutral",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0001004999999999999,
+      "request_delta": 0
+    },
+    {
+      "key": "M17.02-03-s1/1/marked",
+      "base": "neutral",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 2.3699999999999763e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M19.06-00-s1/1/twin_b",
+      "base": "twin_a",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -3.380000000000006e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M19.06-01-s1/1/twin_b",
+      "base": "twin_a",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.00010659999999999988,
+      "request_delta": 0
+    },
+    {
+      "key": "M19.07-00-s1/1/check",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0012998000000000003,
+      "request_delta": 1
+    },
+    {
+      "key": "M19.07-01-s1/1/check",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0009891000000000001,
+      "request_delta": 1
+    },
+    {
+      "key": "M19.07-02-s1/1/check",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0009127,
+      "request_delta": 1
+    },
+    {
+      "key": "M19.07-00-s1/1/repair",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0013511000000000005,
+      "request_delta": 1
+    },
+    {
+      "key": "M19.07-01-s1/1/repair",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0009763000000000003,
+      "request_delta": 1
+    },
+    {
+      "key": "M19.07-02-s1/1/repair",
+      "base": "off",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0009775999999999997,
+      "request_delta": 1
+    },
+    {
+      "key": "M20.01-00-s1/1/batch_read",
+      "base": "single",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 5.089999999999999e-05,
+      "request_delta": 0
+    },
+    {
+      "key": "M20.01-01-s1/1/batch_read",
+      "base": "single",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.00039599999999999965,
+      "request_delta": 0
+    },
+    {
+      "key": "M20.01-00-s1/1/combined",
+      "base": "single",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0008730000000000001,
+      "request_delta": 0
+    },
+    {
+      "key": "M20.01-01-s1/1/combined",
+      "base": "single",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0006505,
+      "request_delta": 1
+    },
+    {
+      "key": "M20.01-00-s1/1/project",
+      "base": "single",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.001206,
+      "request_delta": 0
+    },
+    {
+      "key": "M20.01-01-s1/1/project",
+      "base": "single",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0004553999999999999,
+      "request_delta": 1
+    },
+    {
+      "key": "M20.02-00-s1/1/combined",
+      "base": "single",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0008216999999999999,
+      "request_delta": 0
+    },
+    {
+      "key": "M20.02-01-s1/1/combined",
+      "base": "single",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0007223999999999998,
+      "request_delta": 1
+    },
+    {
+      "key": "M20.03-00-s1/1/continuous",
+      "base": "independent",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.0002260999999999999,
+      "request_delta": -1
+    },
+    {
+      "key": "M20.03-01-s1/1/continuous",
+      "base": "independent",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": -0.00033409999999999994,
+      "request_delta": -1
+    },
+    {
+      "key": "M20.04-00-s1/1/combined",
+      "base": "single",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0021163,
+      "request_delta": 0
+    },
+    {
+      "key": "M20.04-01-s1/1/combined",
+      "base": "single",
+      "pass_delta": 0,
+      "flipped": false,
+      "cost_delta": 0.0009906999999999997,
+      "request_delta": 1
+    }
+  ],
+  "interactions": [
+    {
+      "key": "M20.01-00-s1/1",
+      "cost": -0.00038389999999999995,
+      "requests": 0,
+      "all_passed": true
+    },
+    {
+      "key": "M20.01-01-s1/1",
+      "cost": -0.00020089999999999952,
+      "requests": 0,
+      "all_passed": true
+    }
+  ],
+  "skipped": [
+    "M01.04-00-s1/1/batch",
+    "M01.04-01-s1/1/batch",
+    "M10.03-00-s1/1/explicit",
+    "M10.03-01-s1/1/explicit",
+    "M12.03-00-s1/1/explicit",
+    "M12.03-01-s1/1/explicit"
+  ],
+  "request_errors": 2,
+  "api_attempts": 1280,
+  "unassigned_attempts": 1,
+  "all_measured": false
+}

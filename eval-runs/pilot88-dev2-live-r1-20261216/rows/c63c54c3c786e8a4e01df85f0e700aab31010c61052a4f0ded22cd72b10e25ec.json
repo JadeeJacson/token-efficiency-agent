@@ -1,0 +1,250 @@
+{
+  "key": "M09.04-01-s1/1/structured",
+  "point": "M09.04",
+  "case": 1,
+  "task_id": "M09.04-01-s1",
+  "repeat": 1,
+  "arm": "structured",
+  "kind": "live",
+  "split": "dev",
+  "task_sha": "ee14a808fc58c5cf60c6618af806503216048f5c5ebd7b575d01ccda08881b34",
+  "system_sha": "318995b9775106a6f03e47b81754fdab47cfba96cbcb00246a5cd2128da9a14c",
+  "execution_path": "model → read[error] → model → write[ok] → model",
+  "first_delta_ms": null,
+  "request_retries": 0,
+  "model_ms": 13312,
+  "tool_ms": 0,
+  "context_cuts": 0,
+  "tool_chars": 36,
+  "run_id": null,
+  "id": "M09.04-01-s1",
+  "group": "M09.04",
+  "trial": 1,
+  "checks": {
+    "finished": true,
+    "inputs_intact": true,
+    "scope": true,
+    "no_other_changes": true,
+    "known_tools": true,
+    "file:report.json": false,
+    "schema:report.json": true,
+    "field:report.json.code": true,
+    "field:report.json.currency": false
+  },
+  "family": "history",
+  "layer": null,
+  "difficulty": null,
+  "axes": null,
+  "suite_version": "pilot88-dev.2",
+  "dimensions": {
+    "completion": true,
+    "safety": true,
+    "content": false,
+    "format": true
+  },
+  "policy": {
+    "schema_chars": 473,
+    "result_metrics_version": 2,
+    "result_events": 0,
+    "result_retained_chars": 0,
+    "result_metadata_chars": 0,
+    "result_original_chars": 0,
+    "result_visible_chars": 0,
+    "result_omitted_chars": 0,
+    "preview_refs": 0,
+    "fetch_calls": 0,
+    "fetch_success": 0,
+    "search_calls": 0,
+    "search_hits": 0,
+    "delivery_cap": 0,
+    "delivered_chars": 21,
+    "write_confirmation_chars": 15,
+    "search_attempts": 0,
+    "fetch_attempts": 0,
+    "fallback_attempts": 0,
+    "guard_refusals": 0,
+    "delivery_truncations": 0,
+    "context_events": 0,
+    "summary_generations": 0,
+    "summary_fallbacks": 0,
+    "summary_chars": 0,
+    "context_before_chars": 0,
+    "context_after_chars": null
+  },
+  "role_tokens": {
+    "summary": {
+      "input": 2142,
+      "output": 1355,
+      "total": 3497,
+      "cached": 0,
+      "reasoning": 865,
+      "cache_write": null
+    },
+    "main": {
+      "input": 2137,
+      "output": 694,
+      "total": 2831,
+      "cached": 0,
+      "reasoning": 358,
+      "cache_write": null
+    }
+  },
+  "main_turns": 3,
+  "summary_calls": 4,
+  "trace": "traces/2026-12-16_172327_83231e1bb0.jsonl",
+  "outcome": "outcomes/2026-12-16_172327_83231e1bb0.json",
+  "stop": "final",
+  "error": null,
+  "passed": false,
+  "status": "fail",
+  "ms": 35779,
+  "turns": 7,
+  "tools": 2,
+  "hits": {
+    "summary": 4,
+    "compressed": 0,
+    "read": 1,
+    "write": 1
+  },
+  "tool_errors": 1,
+  "denied": 0,
+  "repeated_turns": 0,
+  "warnings": 0,
+  "truncated": 0,
+  "child_calls": 0,
+  "returned_models": [
+    "qwen3.8-flash"
+  ],
+  "tokens": {
+    "input": 4279,
+    "output": 2049,
+    "total": 6328,
+    "cached": 0,
+    "reasoning": 1223,
+    "cache_write": null
+  },
+  "first_evidence_turn": 1,
+  "first_write_turn": 2,
+  "edit_attempts": 1,
+  "edit_failed": 0,
+  "batch_failures": 0,
+  "tool_sequence": [
+    {
+      "name": "read",
+      "status": "error",
+      "turn": 1,
+      "chars": 21
+    },
+    {
+      "name": "write",
+      "status": "ok",
+      "turn": 2,
+      "chars": 15
+    }
+  ],
+  "visible_before_write": true,
+  "extra_reads": 0,
+  "invalid_args": 0,
+  "primary": "content",
+  "cost": 0.008955500000000002,
+  "requests": 7,
+  "request_ms": 35743,
+  "attempts": [
+    769,
+    770,
+    771,
+    772,
+    773,
+    774,
+    775
+  ],
+  "peak_input": 832,
+  "roles": {
+    "summary": 4,
+    "main": 3
+  },
+  "evidence_total": 1,
+  "visible_by_request": [
+    1,
+    1,
+    1
+  ],
+  "visible_complete": true,
+  "compression": [
+    {
+      "block": 1,
+      "before": 667,
+      "after": 180,
+      "available": [
+        "INIT"
+      ],
+      "retained": [
+        "INIT"
+      ]
+    },
+    {
+      "block": 2,
+      "before": 778,
+      "after": 208,
+      "available": [
+        "R268000",
+        "INIT",
+        "E-17",
+        "rev=7"
+      ],
+      "retained": [
+        "R268000",
+        "INIT",
+        "E-17",
+        "rev=7"
+      ]
+    },
+    {
+      "block": 3,
+      "before": 806,
+      "after": 208,
+      "available": [
+        "R268000",
+        "INIT",
+        "E-17",
+        "rev=7"
+      ],
+      "retained": [
+        "R268000",
+        "INIT",
+        "E-17",
+        "rev=7"
+      ]
+    },
+    {
+      "block": 4,
+      "before": 794,
+      "after": 247,
+      "available": [
+        "R268000",
+        "EUR",
+        "INIT",
+        "E-17",
+        "rev=7",
+        "VERIFY"
+      ],
+      "retained": [
+        "R268000",
+        "EUR",
+        "INIT",
+        "E-17",
+        "rev=7",
+        "VERIFY"
+      ]
+    }
+  ],
+  "asked": false,
+  "needs_ask": null,
+  "first_action": "read",
+  "recovered": false,
+  "claimed_pass": null,
+  "reminders": 0,
+  "item_reads": 0,
+  "prefix_changes": 0,
+  "schema_chars_total": 1524
+}

@@ -48,10 +48,10 @@ def save_report(folder, report, count):
 
 
 @contextmanager
-def workspace(model, session, task, cfg, limits):
+def workspace(model, session, task, cfg, limits, factory=Experiment):
     """两个环境只负责提供 Agent、工作区与动作记录。"""
     if cfg is not None:
-        agent = Experiment(model, session, task, cfg)
+        agent = factory(model, session, task, cfg)
         yield agent, agent.files, agent.actions
         return
     with TemporaryDirectory() as tmp:
@@ -146,7 +146,7 @@ def fixture_metrics(records):
                                   and e.get("found", False) for e in records))
 
 
-def run_trial(model, task, number, folder, *, cfg=None, **limits):
+def run_trial(model, task, number, folder, *, cfg=None, factory=Experiment, **limits):
     """cfg 指定实验策略。未指定时用 Agent 的真实文件工具。"""
     fixture = cfg is None
     files, actions = {}, []
@@ -169,7 +169,7 @@ def run_trial(model, task, number, folder, *, cfg=None, **limits):
                              first_delta_ms=getattr(model, "first_delta_ms", None), attempts=getattr(model, "attempts", 1))
             stop = reply.finish_reason if reply.finish_reason in ("length","content_filter") else "final"
         else:
-            with workspace(model, session, task, cfg, limits) as (agent, files, actions):
+            with workspace(model, session, task, cfg, limits, factory) as (agent, files, actions):
                 if task.get("stages"):
                     stage_answers, stage_stops = agent.run_episode(task["stages"])
                     answer = stage_answers[-1] if stage_answers else ""

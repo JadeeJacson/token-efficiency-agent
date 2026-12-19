@@ -1,0 +1,6 @@
+{
+  "router": "rule",
+  "load": "append",
+  "ranker": "bm25",
+  "top_k": 3
+}

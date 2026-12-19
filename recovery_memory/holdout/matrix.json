@@ -1,0 +1,17 @@
+{
+  "version": "recovery-memory-holdout.1",
+  "arms": [
+    "B",
+    "C"
+  ],
+  "cap": 8,
+  "trials": 224,
+  "jobs_sha": "61731d2b4fc9a335ee3f1f179f620559d85f56abb7d111e28c4c4bb67b71ee3d",
+  "requests_max": 1792,
+  "panels": {
+    "main": 96,
+    "repeat": 64,
+    "small": 32,
+    "linked": 32
+  }
+}

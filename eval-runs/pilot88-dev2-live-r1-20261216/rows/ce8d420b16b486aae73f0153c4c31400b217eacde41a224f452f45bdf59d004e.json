@@ -1,0 +1,35 @@
+{
+  "key": "M14.04-00-s1/1/mechanism",
+  "point": "M14.04",
+  "case": 0,
+  "task_id": "M14.04-00-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "独立事件",
+  "observed": [
+    "SessionStart",
+    "UserPromptSubmit",
+    "PreToolUse",
+    "PostToolUse",
+    "PreCompact",
+    "PostCompact",
+    "SubagentStop",
+    "Stop",
+    "Stop"
+  ],
+  "expected": [
+    "SessionStart",
+    "UserPromptSubmit",
+    "PreToolUse",
+    "PostToolUse",
+    "PreCompact",
+    "PostCompact",
+    "SubagentStop",
+    "Stop",
+    "Stop"
+  ],
+  "passed": true,
+  "ms": 0,
+  "status": "verified"
+}

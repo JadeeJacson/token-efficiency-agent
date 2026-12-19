@@ -1,0 +1,19 @@
+{
+  "key": "M18.03-00-s1/1/mechanism",
+  "point": "M18.03",
+  "case": 0,
+  "task_id": "M18.03-00-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "空白环境",
+  "observed": [
+    "|False"
+  ],
+  "expected": [
+    "|False"
+  ],
+  "passed": true,
+  "ms": 23,
+  "status": "verified"
+}

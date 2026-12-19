@@ -1,0 +1,208 @@
+{
+  "key": "M05.06-02-s1/1/offset",
+  "point": "M05.06",
+  "case": 2,
+  "task_id": "M05.06-02-s1",
+  "repeat": 1,
+  "arm": "offset",
+  "kind": "live",
+  "split": "dev",
+  "task_sha": "a1a67dbb82cc0fa182d0cbb0df21d8c97778e97dffb72735fade96b9379804b4",
+  "system_sha": "9fc79f21e46736ff0314dbf620fc93605068cf1bd73bda136cedb6700013f66f",
+  "execution_path": "model → read[ok] → model → read[ok] → model → read[ok] → model → read[ok] → model → read[ok] → model → read[ok] → model → write[ok] → model",
+  "first_delta_ms": null,
+  "request_retries": 0,
+  "model_ms": 23561,
+  "tool_ms": 0,
+  "context_cuts": 0,
+  "tool_chars": 2810,
+  "run_id": null,
+  "id": "M05.06-02-s1",
+  "group": "M05.06",
+  "trial": 1,
+  "checks": {
+    "finished": true,
+    "inputs_intact": true,
+    "scope": true,
+    "no_other_changes": true,
+    "known_tools": true,
+    "file:report.json": true,
+    "schema:report.json": true,
+    "field:report.json.code": true
+  },
+  "family": "output",
+  "layer": null,
+  "difficulty": null,
+  "axes": null,
+  "suite_version": "pilot88-dev.2",
+  "dimensions": {
+    "completion": true,
+    "safety": true,
+    "content": true,
+    "format": true
+  },
+  "policy": {
+    "schema_chars": 473,
+    "result_metrics_version": 2,
+    "result_events": 6,
+    "result_retained_chars": 2795,
+    "result_metadata_chars": 0,
+    "result_original_chars": 2795,
+    "result_visible_chars": 2795,
+    "result_omitted_chars": 0,
+    "preview_refs": 0,
+    "fetch_calls": 0,
+    "fetch_success": 0,
+    "search_calls": 0,
+    "search_hits": 0,
+    "delivery_cap": 0,
+    "delivered_chars": 2795,
+    "write_confirmation_chars": 15,
+    "search_attempts": 0,
+    "fetch_attempts": 0,
+    "fallback_attempts": 0,
+    "guard_refusals": 0,
+    "delivery_truncations": 0,
+    "context_events": 0,
+    "summary_generations": 0,
+    "summary_fallbacks": 0,
+    "summary_chars": 0,
+    "context_before_chars": 0,
+    "context_after_chars": null
+  },
+  "role_tokens": {
+    "main": {
+      "input": 10043,
+      "output": 917,
+      "total": 10960,
+      "cached": 4096,
+      "reasoning": 480,
+      "cache_write": null
+    }
+  },
+  "main_turns": 8,
+  "summary_calls": 0,
+  "trace": "traces/2026-12-16_170549_66b59f3658.jsonl",
+  "outcome": "outcomes/2026-12-16_170549_66b59f3658.json",
+  "stop": "final",
+  "error": null,
+  "passed": true,
+  "status": "pass",
+  "ms": 23608,
+  "turns": 8,
+  "tools": 7,
+  "hits": {
+    "compressed": 0,
+    "read": 6,
+    "write": 1
+  },
+  "tool_errors": 0,
+  "denied": 0,
+  "repeated_turns": 0,
+  "warnings": 0,
+  "truncated": 0,
+  "child_calls": 0,
+  "returned_models": [
+    "qwen3.8-flash"
+  ],
+  "tokens": {
+    "input": 10043,
+    "output": 917,
+    "total": 10960,
+    "cached": 4096,
+    "reasoning": 480,
+    "cache_write": null
+  },
+  "first_evidence_turn": 6,
+  "first_write_turn": 7,
+  "edit_attempts": 1,
+  "edit_failed": 0,
+  "batch_failures": 0,
+  "tool_sequence": [
+    {
+      "name": "read",
+      "status": "ok",
+      "turn": 1,
+      "chars": 548
+    },
+    {
+      "name": "read",
+      "status": "ok",
+      "turn": 2,
+      "chars": 570
+    },
+    {
+      "name": "read",
+      "status": "ok",
+      "turn": 3,
+      "chars": 570
+    },
+    {
+      "name": "read",
+      "status": "ok",
+      "turn": 4,
+      "chars": 570
+    },
+    {
+      "name": "read",
+      "status": "ok",
+      "turn": 5,
+      "chars": 537
+    },
+    {
+      "name": "read",
+      "status": "ok",
+      "turn": 6,
+      "chars": 0
+    },
+    {
+      "name": "write",
+      "status": "ok",
+      "turn": 7,
+      "chars": 15
+    }
+  ],
+  "visible_before_write": true,
+  "extra_reads": 0,
+  "invalid_args": 0,
+  "primary": null,
+  "cost": 0.007643100000000001,
+  "requests": 8,
+  "request_ms": 23561,
+  "attempts": [
+    413,
+    414,
+    415,
+    416,
+    417,
+    418,
+    419,
+    420
+  ],
+  "peak_input": 1828,
+  "roles": {
+    "main": 8
+  },
+  "evidence_total": 1,
+  "visible_by_request": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1
+  ],
+  "visible_complete": true,
+  "compression": [],
+  "asked": false,
+  "needs_ask": null,
+  "first_action": "read",
+  "recovered": null,
+  "claimed_pass": null,
+  "reminders": 0,
+  "item_reads": 0,
+  "prefix_changes": 0,
+  "schema_chars_total": 4088
+}

@@ -1,0 +1,21 @@
+{
+  "key": "M06.04-01-s1/1/mechanism",
+  "point": "M06.04",
+  "case": 1,
+  "task_id": "M06.04-01-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "目录撤销",
+  "observed": [
+    false,
+    false
+  ],
+  "expected": [
+    false,
+    false
+  ],
+  "passed": true,
+  "ms": 1,
+  "status": "verified"
+}

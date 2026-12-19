@@ -1,0 +1,15 @@
+{
+  "key": "M11.04-00-s1/1/mechanism",
+  "point": "M11.04",
+  "case": 0,
+  "task_id": "M11.04-00-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "只回退消息",
+  "observed": false,
+  "expected": false,
+  "passed": true,
+  "ms": 1,
+  "status": "verified"
+}

@@ -1,0 +1,15 @@
+{
+  "key": "M19.03-00-s1/1/mechanism",
+  "point": "M19.03",
+  "case": 0,
+  "task_id": "M19.03-00-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "独立算例",
+  "observed": 0.0002,
+  "expected": 0.0002,
+  "passed": true,
+  "ms": 0,
+  "status": "verified"
+}

@@ -1,0 +1,15 @@
+{
+  "key": "M04.05-01-s1/1/mechanism",
+  "point": "M04.05",
+  "case": 1,
+  "task_id": "M04.05-01-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "写前版本变化",
+  "observed": "new",
+  "expected": "new",
+  "passed": true,
+  "ms": 1,
+  "status": "verified"
+}

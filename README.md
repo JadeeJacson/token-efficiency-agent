@@ -4,8 +4,23 @@
 
 | 想做什么 | 从这里开始 |
 |---|---|
+| 看恢复与记忆实测 | [RM512 结题报告](docs/research/rm512-closeout.md) · [选型与边界](docs/adr/32-structured-memory.md) · [可复算明细](docs/research/evidence/rm512.csv) |
+| 跑新一轮工程评测 | [Runtime 工程评测 v1](runtime_bench/README.md) · [研究路线](docs/research/runtime-roadmap.md) |
+| 看 R5 实测 | [阶段报告与复算](docs/r5-report.md) · [R5A](eval-runs/r5a-live-20261217/) · [R5A.5](eval-runs/r5a5-live-20261218/) · [R5B](eval-runs/r5b-dev-20261218/) · [R5B.5](eval-runs/r5b5-live-20261218/) |
+| 看 R2–R4 实测 | [阶段研究报告](docs/r2-r4-report.md) · [R4 公开归档](eval-runs/scale-r4-live-20261217/) · [R5–R8 路线](docs/after-r4.md) |
+| 跟一次运行 | [源码与失败案例](docs/r4-walkthrough.md) · [面试演示](docs/interview.md) · [项目经历](docs/resume.md) |
 | 学习 Agent | [九篇笔记](docs/roadmap.md) · [跟着一次 read 读源码](docs/mini-source-guide.md) · [逐题讲解](evals/lessons/README.md) |
 | 跑评测 | [文件任务与判分](docs/evaluation.md) · [Lab 实验矩阵](docs/lab.md) · [产物归档](eval-runs/README.md) |
+| 跑 R6 dev.2 中断恢复 | [Windows 分批运行、冻结与留验](r6/README.md) · [执行方案](docs/r6-plan.md) · [16 题](r6/catalog.csv) · [R6 / R7 设计](docs/r6-r7-design.md) |
+| 跑 R6.1 与 R7.1 | [Windows API 命令、冻结和续跑](docs/r61-r71-run.md) · [对照与题目设计](docs/r61-r71-design.md) |
+| 跑 R6.5 与 R7 | [Windows 接续与分包](docs/r65-r7-run.md) · [R6.5 恢复边界](r65/README.md) · [R7 跨会话记忆](r7/README.md) · [专项调研](docs/r6-r7-research.md) |
+| 跑 R5B.5 补救与组合验证 | [批量运行与验收](r5b5/README.md) · [独立题单](r5b5/catalog.csv) · [干预策略](r5b5/hooks.py) |
+| 跑 R5B 交付与 Hooks 评测 | [离线演示与分批运行](r5b/README.md) · [完整题面](r5b/catalog.csv) · [设计和判分](docs/r5b-design.md) |
+| 跑 R5A 工具与上下文评测 | [分批 API 命令](r5a/README.md) · [题目和策略](r5a/catalog.csv) · [判分与假设](docs/r5a-design.md) |
+| 跑 R4 分阶段评测 | [快速开始与上限](r4/README.md) · [完整题单](r4/catalog.csv) · [设计与决策规则](docs/r4-design.md) |
+| 跑 R2、R3 规模实验 | [R3 题库](evals/scale/r3.csv) · [分批运行、预算与复盘](docs/pilot88-audit.md#4-r2-和-r3-运行) · [策略和假设](docs/research-plan.md) |
+| 复盘 R3 实测 | [原始双包与复盘](eval-runs/scale-r3-live-20261217/) · [离线分项分析](analysis/r3_diagnostics.py) |
+| 跑 88 项开发集 | [使用方法与预算](docs/pilot88.md) · [逐项查看对照](docs/pilot88-catalog.md) · [题面与规模审计](docs/pilot88-audit.md) |
 | 做研究 | [研究计划与候选策略](docs/research-plan.md) · [厂商调研](docs/research-survey.md) · [共同设计规范](docs/evaluation-protocol.md) |
 | 读实现 | [运行链路与接口](docs/runtime-architecture.md) · [设计决策](docs/adr/README.md) · [交互终端](docs/control-code.md) |
 
@@ -38,3 +53,7 @@ python main.py --config config.example.toml --profile local
 默认 Control。`--agent mini` 启用最小工具集。加 `--read-delivery preview_ref --output-chars 256` 可体验长结果预览和本次任务内取回。交互版能执行命令和修改真实文件，请使用专用目录。连接在线服务可能计费，会话与报告可能含明文。
 
 [版本与演示](docs/v03.md) · [面试练习](docs/interview.md) · [简历证据](docs/resume.md)
+
+### R6.2 / R7.2（独立实验分支）
+
+中断恢复与任务意图 / 记忆规模评测：`python -m evals.r62_r72 r62-dev`、`python -m evals.r62_r72 r72-dev`（默认仅预览，不访问 API）。见 [分阶段运行指南](docs/r62-r72-run.md)、[R6.2 设计](docs/r62-design.md)、[R7.2 设计](docs/r72-design.md)。[R6/R7 实测归档](docs/research/recovery-memory-closeout.md)和[组合留验](docs/research/rm512-closeout.md)记录了后续结果。Mini Agent 核心及历史实验保持原样。

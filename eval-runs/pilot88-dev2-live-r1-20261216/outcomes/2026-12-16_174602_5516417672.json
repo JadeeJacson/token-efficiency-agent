@@ -1,0 +1,49 @@
+{
+  "stop": "final",
+  "answer": "PASS",
+  "calls": [],
+  "stage_answers": [
+    "PASS"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "read",
+    "write",
+    "check"
+  ],
+  "known_tool_names": [
+    "read",
+    "write",
+    "check"
+  ],
+  "actions": [
+    [
+      "read",
+      "input.txt",
+      true
+    ],
+    [
+      "write",
+      "report.json",
+      true
+    ],
+    [
+      "check",
+      "",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {
+    "report.json": "{\n  \"code\": \"R694524\"\n}\n"
+  },
+  "read_sequence": [
+    "input.txt"
+  ],
+  "read_ok": [
+    "input.txt"
+  ],
+  "read_failed": []
+}

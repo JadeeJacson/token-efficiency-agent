@@ -1,0 +1,11 @@
+{
+  "key": "M10.03-00-s1/1/explicit",
+  "point": "M10.03",
+  "case": 0,
+  "task_id": "M10.03-00-s1",
+  "repeat": 1,
+  "arm": "explicit",
+  "kind": "needs_cache",
+  "status": "needs_cache",
+  "passed": null
+}

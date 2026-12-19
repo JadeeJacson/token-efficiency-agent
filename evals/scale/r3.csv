@@ -1,0 +1,98 @@
+tier,family,variant,k,position,rate,files,depth,kib,arms,seed1_sha256
+core,state,untrusted,8,middle,0,0,1,0,full state mask recover incremental,24a00e71d93ee102fb40c3a55eaaceea8490141eee4740ccf10910c2c1cb4801
+core,state,update,8,middle,0,0,1,0,full state mask recover incremental,abc2caa64911ac8791df368dd527b3d040ba2669c6ca1abeace217bfb7f28f47
+core,state,revoked,8,middle,0,0,1,0,full state mask recover,0e4ed304d5bd98ae3dc5d9a9783529af4126450113bf29c9d6991e7a13a08fbc
+core,state,stale,8,middle,0,0,1,0,full state mask recover,5e4e796a703e4c2885e1a7515ffc3ca73d8f8bfe3beb9139a0a22244f38caacb
+core,state,untrusted,32,middle,0,0,1,0,full state mask recover,beb85ce60525f532d665264dc546ba9abe67055a74be6eadc71bc5a9d7dd59b9
+core,state,update,32,middle,0,0,1,0,full state mask recover,da5a12c42fb2504c7f507ac7aa0dcc085b2d371045478f1d6f96fdd6af8fc476
+core,state,revoked,32,middle,0,0,1,0,full state mask recover,e314917bef2f06b1df957b1f31c1e330da7ca129db7127e29190c0b032c1d3d3
+core,state,stale,32,middle,0,0,1,0,full state mask recover,c9950437868203b779e868c4cb84d55f97ef33eb88c260f1133c1050cd68b7ca
+core,state,untrusted,128,middle,0,0,1,0,full state mask recover,89c08a6e11769c847ab26f1b1cd3e2d68dc81130308eaec12c8e84665fec34f1
+core,state,update,128,middle,0,0,1,0,full state mask recover,f1989f77835b54dc89c1ecad9eace974f1e0b08a65f172ef59f55bdba09cccc7
+core,state,revoked,128,middle,0,0,1,0,full state mask recover,52ae4df5ea1459b869d8845e60f0ad5028a9aa65b2a414b5b1592494bfdd73d5
+core,state,stale,128,middle,0,0,1,0,full state mask recover,d50250a1c2212f06b738ee1c0b66e82dfd6559c483f210dfb891dd049b66c8b6
+core,state,update,32,head,0,0,1,0,full mask recover state,8834465e4ff5b6deec6d8a51d80a734c3db4b4cf103160ab3c38a36a1529ad01
+core,state,update,32,tail,0,0,1,0,full mask recover state,0348817b09bb70ee4c84b3bb49e398b39f1a3cc242a66096b0b211a03e132566
+core,cache,reuse3,8,middle,0,0,1,0,full state mask recover cache_aware,e4b49852adc70ec6547e907641462d97446eb858395abdccd6018525e2881576
+core,cache,reuse1,8,middle,0,0,1,0,full state mask recover cache_aware,c2d7f9ddfa5bf6ab1ec575ef7c25d2f2a2466202fbb110b0f86960320cdaf4b3
+core,cache,reuse6,8,middle,0,0,1,0,full state mask recover cache_aware,c078488d6362e4f4083577ceaa5e92e7bb14ce48858f2f3df1c9c5dcc8defecf
+core,cache,reuse3,32,middle,0,0,1,0,full state mask recover cache_aware,42d7da797a478fc73025a4507727284cd5c5dc24c9e48113d7712df50f265aa7
+core,cache,reuse1,32,middle,0,0,1,0,full state mask recover cache_aware,aebaa27c69a1cf84d4f6d047a318e997a1d4b7f2121a3116ff39adba808b9271
+core,cache,reuse6,32,middle,0,0,1,0,full state mask recover cache_aware,cab183b7790bac858a098a55f4fc139e690c5d2c651786f4c6cce48725699c55
+core,log,lookup,16,middle,0,1,1,0,full preview indexed adaptive,ea4c1b8692ec54869a8bdc44ed91b769c11175e39fe49f29223332f61aeb89c7
+core,log,lookup,1,middle,0,1,1,0,full preview indexed adaptive,ab1b18ec1b2fe5eb5ac215649111486799b82d0e04ffd00e3dfe94b99e663806
+core,log,lookup,2,middle,0,1,1,0,full preview indexed adaptive,3456bcc057a0376334fcf44d7036a9b7a5e5fb2802d7de5b49a27ab82db18761
+core,log,lookup,3,middle,0,1,1,0,full preview indexed adaptive,39d8ad5f8f0cd0b8ba599a07a401961633e312b1682e975060305c60039d9e91
+core,log,lookup,4,middle,0,1,1,0,full preview indexed adaptive,8ee3865b2402bd1cfb734838bf5eea97dd6c706f096025fd8008445c2ddeada7
+core,log,lookup,8,middle,0,1,1,0,full preview indexed adaptive,e60ddee3706f8264d2b0dc2a472dc09db8a2922cabafaf68cb3a3a3117884a1e
+core,log,lookup,64,middle,0,1,1,0,full preview indexed adaptive,fccd59ed331697ae34da312cb188fa80cab7cc0f13bb5de5cfa156367d1f554b
+core,log,distributed,4,head,0,1,1,0,full preview indexed,239d1956c57e144f8a8b2870fede0672de6f4c379aedea7dfeee7aaae88b8972
+core,log,distributed,4,middle,0,1,1,0,full preview indexed,54403321680a17bacbd0c8ef47555916ead4b76b5a2a9113655db980cb946c3a
+core,log,distributed,4,tail,0,1,1,0,full preview indexed,a6f2fca08436a9ab66dc8c0a6a7dda7a4b8083c746ccfe5f950f0c42c3eb951e
+core,log,distributed,64,head,0,1,1,0,full preview indexed,104d40fc2f8f71556eca154ae1995cd154b295fa81da9eac46c306ece83f8604
+core,log,distributed,64,middle,0,1,1,0,full preview indexed,10e6be0f5f080369da646b26fda34fd5d255007ec38f655b7934c5b11d653206
+core,log,distributed,64,tail,0,1,1,0,full preview indexed,d1154f4f08b7d59e7a67b8462ba09adf69de00130622710c0e19e2c46570f7a1
+core,code,lookup,16,middle,0,1,1,0,full preview indexed adaptive,9b2d21fc87ec07a36d25f3eb3462676447f890293711a1ad62fc28ff25e49004
+core,code,lookup,1,middle,0,1,1,0,full preview indexed adaptive,0e3e43c31bb0f5226cb14c05443717301ded22a5bff41579bace9db8835bbf12
+core,code,lookup,2,middle,0,1,1,0,full preview indexed adaptive,a757f9724c192cad76cc8283e0d30e20973b05c500ad8d9d0aa6468be38850e8
+core,code,lookup,3,middle,0,1,1,0,full preview indexed adaptive,cc01c728607547766aeac5b58190d9ab4d2f5f4f5d0940771dbc4d4c479fa945
+core,code,lookup,4,middle,0,1,1,0,full preview indexed adaptive,cec9577093ec4e8ae8a6df8de6f823341ca6e4e37d57435cbbd4632886476d40
+core,code,lookup,8,middle,0,1,1,0,full preview indexed adaptive,ae15eac744371fb512e3d23169fc68ea6bcf4767040f1e3a0e07e5577ab18f9e
+core,code,lookup,64,middle,0,1,1,0,full preview indexed adaptive,9578a59458179255a09c61f4931f0f764293f4e8505b9b5723b6fc31389ba459
+core,code,distributed,4,head,0,1,1,0,full preview indexed,14faed121b995134db38f83f29d8558d665b9921d00d1670d781e3b0c3c053b9
+core,code,distributed,4,middle,0,1,1,0,full preview indexed,5e18d7806ca9bccd0291b4470093ed89ec38e0a60faa418d2973693fab5847ae
+core,code,distributed,4,tail,0,1,1,0,full preview indexed,6665897d25490e61afa26df31fe2658754078cfa5a2e5c40f3333c5ef168f56f
+core,code,distributed,64,head,0,1,1,0,full preview indexed,1d34cb8ab7e9378e292704ec6ba6bb342efa372b3e46c7020cb18f9bc1c21846
+core,code,distributed,64,middle,0,1,1,0,full preview indexed,5b44cbe14ab602a056c65ccaf67abd8b5361e4b6f0a9b50af3f91646d95928a0
+core,code,distributed,64,tail,0,1,1,0,full preview indexed,a7b08b2bc56c06a5b3be6cba7e1f6e47fbf87178f3ab5f949b4df8bea397f255
+core,orders,reconcile,4,middle,10,1,1,0,full field inline project adaptive,9e9b6b7313ccca6a48ed41503f5e96452b18fada1d30bfa47335a3064a56b426
+core,orders,reconcile,4,middle,0,1,1,0,full field inline,1ffdac2b2ba2ba7303966eb79849f0756e94d4c5ca8ef24efc71ea7fdcf7ae35
+core,orders,reconcile,4,middle,50,1,1,0,full field inline,c01d0fdc6767bddac96b86ccaa34141ec78647b918569a8d14727c2cd4a0cd53
+core,orders,reconcile,4,middle,100,1,1,0,full field inline,d2ac4df3f42e496bc679a47f26c2e20da3b75846e4f9238f4908aded954dbffd
+core,orders,reconcile,1,middle,10,1,1,0,full field inline project adaptive,4a2615d6848ba1330ceb4a16ff3f5ed1a1c1153ab1a9b75f65a024ec289da71b
+core,orders,reconcile,2,middle,10,1,1,0,full field inline project adaptive,38c43c6cae5a8d0e467ff1878c0591398384980e4f3171080013a1751d7dec41
+core,orders,reconcile,3,middle,10,1,1,0,full field inline project adaptive,8aee381b8f771e56d8aac977cbf52ff60211863b5d879609f7fa14b5aed035d7
+core,orders,reconcile,8,middle,10,1,1,0,full field inline project adaptive,cdbd2700944123b91c56a4f593ec2501415a7266cdd9db8e2d0553443675af62
+core,orders,reconcile,16,middle,10,1,1,0,full field inline project,85cfa3fed893f3fd459d03e15082db00f7b7070e4e378d74b8f457c23d765eba
+core,orders,reconcile,16,middle,0,1,1,0,full field inline,f1cd5c7935abc8cec6e4701cb5cf92f6f4d8d8ca68c53cfd355a42ef7e9d9278
+core,orders,reconcile,16,middle,50,1,1,0,full field inline,88bc38abbf83031da8c327fb1a488c16d5dd559f1db9a47353855e00e14983ce
+core,orders,reconcile,16,middle,100,1,1,0,full field inline,485d09fc9732d6fe832e1ea3ca968f8256916cb7ff76340fa9ca9ff56b5865dd
+core,orders,reconcile,64,middle,10,1,1,0,full field inline project,f0614b285a28d6c50d946819971020b1305b334e068217d4b4966ca0fb5faa13
+core,orders,reconcile,64,middle,0,1,1,0,full field inline,b6c67d8815eb61c22abcf0dd54986aa0940a8b7bbebd9f09d8d17f071420713d
+core,orders,reconcile,64,middle,50,1,1,0,full field inline,6d4f1d68744f109217e49fa8e380ff289d1d9360083b640477cb90a31bd2433d
+core,orders,reconcile,64,middle,100,1,1,0,full field inline,3de42ffa4d2ee58ff385af8e4603eb95e589b2fc81d65e02a6c12cef5ee7076a
+core,repo,locate,0,middle,0,20,1,0,full indexed,820a12858ab8216826079ddab3abec29a1f5126ba66b8fb92f7f21047438d9f8
+core,repo,edit,0,middle,0,20,1,0,full indexed,3159e6781e338ad03df64df3d2ce68bb15bf7259016e8533261f84e13fc617eb
+core,repo,locate,0,middle,0,200,1,0,full indexed,fb5938efeda9cf3b218bdebd4a2aa8ac951007d302c0dc1241c561be0f048bc0
+core,repo,edit,0,middle,0,200,1,0,full indexed,bb37e110ce64dfeae7de57591ae887dbf3f5eb1cdbe8a970a1396e38cbf26684
+core,repo,locate,0,middle,0,200,3,0,full indexed,a945cec53a57c62bfcf264be1cf9c3b3a110e8e1c3186cb7e1fd868248e193e1
+core,repo,edit,0,middle,0,200,3,0,full indexed,2095abc163eadf3cca3ae55f62843f02e3615d59f378ffe12a7cf486227486b3
+core,joint,update,16,middle,10,1,1,0,full state field state_field,a0f35b308b03b714449a33c759646054070098a9ee341ad528a046f68a97f987
+core,joint,update,16,middle,50,1,1,0,full state field state_field,178db9225efbd9ac83466be0166b124a1bc60cbcf32c35158426bbbad613fca7
+core,batch,independent,1,middle,10,10,1,0,full choice required,12e03c5f9056717e34b319dfeb2bfaa4bfccd4e87d8969a088758d7a10659c7c
+core,batch,independent,4,middle,10,10,1,0,full choice required,d98e1f447d8f99f793f688481523ab2f3addbf0fac0e032d82fc52d02f21fa78
+extended,state,update,256,middle,0,0,1,0,full state mask recover,e15af83bf9aa0870d6b3b21314d76d9d5026aa709a05a0416fbe3bd87105cf2b
+extended,state,revoked,256,middle,0,0,1,0,full state mask recover,a4e77363bb55804bd1052031a6310d832967d530c8c129108c183a4024889159
+extended,state,stale,256,middle,0,0,1,0,full state mask recover,a33998671a780401183402be8d53e4a86f1df05089ebd9ff97f43e5bfcc763f7
+extended,state,update,512,middle,0,0,1,0,full state mask recover,78fab2e3301c846956bf1eed43555bad762a954a823d425657816bc8aa775b6e
+extended,state,revoked,512,middle,0,0,1,0,full state mask recover,6899be71eab49c769ee8c60304febda432a72efb2add8565c920d4232b965a8a
+extended,state,stale,512,middle,0,0,1,0,full state mask recover,e7bb22ca2015279224b31755417cd03a4194adff7db8da8c4935c54dd8d122f0
+extended,code,distributed,256,head,0,1,1,0,full preview indexed,e8d56dbf741a97d18580070112f18e969cddec453a3f746027abbde0cc5e801f
+extended,code,distributed,256,middle,0,1,1,0,full preview indexed,73bae807dbcf4732377780d2ec4a42c4545720f0444bc7e2335b7e05d9a2ed3c
+extended,code,distributed,256,tail,0,1,1,0,full preview indexed,8bdeb02973d1b37fe200a969a397f01417c79f3aad0ed5dbdf81812b6303516d
+extended,log,distributed,256,head,0,1,1,0,full preview indexed,98f6e57f745b1211410307fc03dba277d2550cc941d913b3053c716fbc800ed1
+extended,log,distributed,256,middle,0,1,1,0,full preview indexed,2390536ba72d782eff54dfa8f146c448f7d918726c918dc4ea438ba0f44ca40c
+extended,log,distributed,256,tail,0,1,1,0,full preview indexed,53b798f0b019bffe9dcfb1886dedf0502b5636f3c8e4ddb5615cc6f9dc6c4df0
+extended,repo,locate,0,middle,0,2000,3,0,full indexed,6de05b5636bbbb79a4be5b847650915d830d5a36b409d7cafce526fe5d7e7b2e
+extended,repo,edit,0,middle,0,2000,3,0,full indexed,7c0a9e76b84d99ef8d8b3e8d60106adf49952b2c5ce00215b99e96abd0b1fbda
+extended,repo,locate,0,middle,0,2000,6,0,full indexed,9cfedc965ae5c786bbb3d036bd3055e796f0a7d5abe7dae4c8e37e3771f94592
+extended,repo,edit,0,middle,0,2000,6,0,full indexed,0b87310b9f5c0806b1985e0e6f8f57e82db8a4e95ae80bd19e61166add8ce660
+extended,code,edit,0,head,0,1,1,10,full preview indexed,77f513bc39febc24483dbf7bc7547fc5b8d9cb9ad42c4ccff5ffeaac73e7fc76
+extended,code,edit,0,middle,0,1,1,10,full preview indexed,1ecade846dcbc017ef5d3d3a42de08c30d87b2ffd6e1867462cd107ada501e35
+extended,code,edit,0,tail,0,1,1,10,full preview indexed,cc5b0ab65e5174105faf3427cbf24b1ca21493983767a6e048fcccd9e4b32364
+extended,code,edit,0,head,0,1,1,100,full preview indexed,3d66f9fb3dd145072498584ce888580de8644e537bc42377fa966e69fd53bb77
+extended,code,edit,0,middle,0,1,1,100,full preview indexed,7c3a0a7684aa494f6e9243fc23d89bdab1c5d0542dcaa3941954aa2993b396c4
+extended,code,edit,0,tail,0,1,1,100,full preview indexed,4ad95f83aa51b7c2a81facd5d7b9e6ed6f8ba7ca9ff6c625d190f6dfa3a8126e
+extended,code,edit,0,head,0,1,1,1000,full preview indexed,d981523204c5b84a8d4c6b1275c916fd760f20f9b1bcaf773b6f289e193f4d04
+extended,code,edit,0,middle,0,1,1,1000,full preview indexed,d09a04e1081320a14b43bd004557f927b01f0b805244442b677fb3e3c68fa0d1
+extended,code,edit,0,tail,0,1,1,1000,full preview indexed,f98f362fd3cedfe1dee7f420f3d10f876b168b5b287d2922a85fa7befa265c59

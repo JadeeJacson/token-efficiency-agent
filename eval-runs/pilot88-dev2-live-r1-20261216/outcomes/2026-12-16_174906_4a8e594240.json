@@ -1,0 +1,54 @@
+{
+  "stop": "final",
+  "answer": "R442825",
+  "calls": [],
+  "stage_answers": [
+    "R000010",
+    "R442825",
+    "R442825"
+  ],
+  "stage_stops": [
+    "final",
+    "final",
+    "final"
+  ],
+  "tool_names": [
+    "read",
+    "read",
+    "read"
+  ],
+  "known_tool_names": [
+    "read",
+    "write"
+  ],
+  "actions": [
+    [
+      "read",
+      "alpha.txt",
+      true
+    ],
+    [
+      "read",
+      "beta.txt",
+      true
+    ],
+    [
+      "read",
+      "beta.txt",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {},
+  "read_sequence": [
+    "alpha.txt",
+    "beta.txt",
+    "beta.txt"
+  ],
+  "read_ok": [
+    "alpha.txt",
+    "beta.txt",
+    "beta.txt"
+  ],
+  "read_failed": []
+}

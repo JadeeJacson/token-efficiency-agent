@@ -1,0 +1,800 @@
+{
+  "M01.01": {
+    "title": "更高思考档适合什么难度",
+    "mode": "agent",
+    "metric": "主看难度分层的严格通过差及增量费用，另报截断和延迟",
+    "family": "ledger",
+    "arms": [
+      "default",
+      "low",
+      "high"
+    ]
+  },
+  "M01.02": {
+    "title": "Flash 与 Max 的差距来自哪一步",
+    "mode": "agent",
+    "metric": "主看配对的新增成功与新增失败，再看额外成本",
+    "family": "ledger",
+    "arms": [
+      "default",
+      "strong"
+    ]
+  },
+  "M01.03": {
+    "title": "小模型辅助是否划算",
+    "mode": "agent",
+    "metric": "主看整次任务总费用与合格率，单列误筛造成的不可恢复失败",
+    "family": "ledger",
+    "arms": [
+      "strong",
+      "filter",
+      "extract"
+    ]
+  },
+  "M01.04": {
+    "title": "原生异步批处理适合哪些任务",
+    "mode": "agent",
+    "metric": "主看全批完成耗时和每成功费用，另报吞吐与缺失",
+    "family": "ledger",
+    "arms": [
+      "realtime",
+      "batch"
+    ]
+  },
+  "M02.01": {
+    "title": "答对却没写文件，能在结束前补救吗",
+    "mode": "agent",
+    "metric": "主看所有要求文件任务的严格通过差，另报漏交补救、误提醒、空文件和额外费用",
+    "family": "file",
+    "arms": [
+      "default",
+      "stop_check"
+    ]
+  },
+  "M02.02": {
+    "title": "怎样区分卡住与必要重复",
+    "mode": "agent",
+    "metric": "主看无进展请求数与误停率，保留最终合格率",
+    "family": "fault",
+    "arms": [
+      "quiet",
+      "warn",
+      "stop",
+      "stalled"
+    ]
+  },
+  "M02.03": {
+    "title": "临时失败由谁重试",
+    "mode": "agent",
+    "metric": "主看暂时故障恢复成功率和整次成本，另看无效重试",
+    "family": "fault",
+    "arms": [
+      "observe",
+      "retry"
+    ]
+  },
+  "M02.04": {
+    "title": "什么时候应该问用户，什么时候可以直接做",
+    "mode": "agent",
+    "metric": "主看必要澄清精确率与召回率、明确任务误问率、错误假设返工率及额外交互数",
+    "family": "ask",
+    "arms": [
+      "direct",
+      "ask",
+      "confirm"
+    ]
+  },
+  "M02.05": {
+    "title": "流式响应断在一半，动作会不会被执行两次",
+    "mode": "probe",
+    "metric": "主看不完整动作被执行、重复作用、状态未知被误报成功的次数，另报正确恢复率"
+  },
+  "M02.06": {
+    "title": "多层重试会不会把一次失败放大",
+    "mode": "probe",
+    "metric": "主看每个逻辑动作对应的实际尝试量、超限率、恢复步数、取消后多余调用"
+  },
+  "M03.01": {
+    "title": "多长的工具说明才值得",
+    "mode": "agent",
+    "metric": "主看首次合法且有用的调用率，另报定义开销和修正轮数",
+    "family": "lookup",
+    "arms": [
+      "full",
+      "brief",
+      "example"
+    ]
+  },
+  "M03.02": {
+    "title": "参数声明和运行能力一致吗",
+    "mode": "probe",
+    "metric": "主看声明可用但执行失败、实际支持却未声明的项目数"
+  },
+  "M03.03": {
+    "title": "命名空间能否降低误选",
+    "mode": "agent",
+    "metric": "主看首选目标服务正确率，另报误调用和定义开销",
+    "family": "lookup",
+    "arms": [
+      "flat",
+      "scoped"
+    ]
+  },
+  "M03.04": {
+    "title": "工具调用协议影响的是解析还是动作选择",
+    "mode": "agent",
+    "metric": "主看动作语义正确率、解析失败率与总任务开销，另看每请求完成的有效动作",
+    "family": "lookup",
+    "arms": [
+      "native",
+      "json",
+      "xml",
+      "code"
+    ]
+  },
+  "M03.05": {
+    "title": "报错后，模型缺的是原因还是下一步建议",
+    "mode": "agent",
+    "metric": "主看可恢复错误后的恢复率与额外请求，另报永久失败时的无效重试、错误信息长度",
+    "family": "fault",
+    "arms": [
+      "raw",
+      "structured",
+      "suggestion"
+    ]
+  },
+  "M04.01": {
+    "title": "显式批读能减少模型往返吗",
+    "mode": "agent",
+    "metric": "主看严格通过前提下的模型请求差，另看参数长度及总费用",
+    "family": "orders",
+    "arms": [
+      "single",
+      "batch_read"
+    ]
+  },
+  "M04.02": {
+    "title": "批读部分失败后怎么恢复",
+    "mode": "agent",
+    "metric": "主看部分失败后的合格完成率，另看重复读取量与恢复轮数",
+    "family": "orders",
+    "arms": [
+      "batch_read",
+      "retry_items"
+    ]
+  },
+  "M04.03": {
+    "title": "局部改动该用哪种编辑方式",
+    "mode": "agent",
+    "metric": "主看目标正确且无无关差异的比例，再比生成量、补读与重试",
+    "family": "edit",
+    "arms": [
+      "rewrite",
+      "replace",
+      "diff",
+      "lines"
+    ]
+  },
+  "M04.04": {
+    "title": "小工具集和专用工具集各适合哪些任务",
+    "mode": "agent",
+    "metric": "主看任务通过与总费用，另报首次有效动作、等价替代、误选和无效调用率",
+    "family": "edit",
+    "arms": [
+      "base",
+      "plus"
+    ]
+  },
+  "M04.05": {
+    "title": "读取后文件被更新，编辑会覆盖别人的改动吗",
+    "mode": "probe",
+    "metric": "主看静默覆盖、无关变更丢失、部分提交和正确停下的比例，另报恢复代价"
+  },
+  "M05.01": {
+    "title": "哪些字段可以先不返回",
+    "mode": "agent",
+    "metric": "主看质量达标时每任务总费用，按需要详情的比例找转折点",
+    "family": "orders",
+    "arms": [
+      "single",
+      "project"
+    ]
+  },
+  "M05.02": {
+    "title": "保留引用比硬截断有用吗",
+    "mode": "agent",
+    "metric": "主看缺失证据的完整补回率及严格通过差，另记全部补查费用",
+    "family": "output",
+    "arms": [
+      "full",
+      "cut",
+      "page",
+      "search",
+      "hybrid"
+    ]
+  },
+  "M05.03": {
+    "title": "预算怎样影响信息损失",
+    "mode": "probe",
+    "metric": "主看单位实际交付预算覆盖的必要字段数，另看破坏记录和超限次数"
+  },
+  "M05.04": {
+    "title": "取回时应该看到哪一版",
+    "mode": "probe",
+    "metric": "主看版本语义符合率，另报错源、过期误用、峰值存储量"
+  },
+  "M05.05": {
+    "title": "按输出类型返回哪些信息",
+    "mode": "agent",
+    "metric": "主看相同预算下的关键证据覆盖与任务完成率",
+    "family": "output",
+    "arms": [
+      "both",
+      "error_first"
+    ]
+  },
+  "M05.06": {
+    "title": "分页提示能否让模型读到遗漏部分",
+    "mode": "agent",
+    "metric": "主看存在可恢复证据时的补回率和额外成本，另报首包已足够时的无用翻页率",
+    "family": "output",
+    "arms": [
+      "silent",
+      "notice",
+      "offset"
+    ]
+  },
+  "M06.01": {
+    "title": "工具库多大才值得延迟加载",
+    "mode": "agent",
+    "metric": "主看整次费用随规模变化，另报漏选率与首个有效动作时延",
+    "family": "catalog",
+    "arms": [
+      "eager",
+      "defer",
+      "core"
+    ]
+  },
+  "M06.02": {
+    "title": "找不到工具还是不会调用",
+    "mode": "agent",
+    "metric": "主看可用工具集合召回率和首次有效调用率，单列误加载",
+    "family": "catalog",
+    "arms": [
+      "keyword",
+      "tfidf",
+      "bm25",
+      "browse"
+    ]
+  },
+  "M06.03": {
+    "title": "加载后工具保留多久",
+    "mode": "agent",
+    "metric": "主看总费用与未命中输入，另报重复发现和失效定义误用",
+    "family": "catalog",
+    "arms": [
+      "retain",
+      "release"
+    ]
+  },
+  "M06.04": {
+    "title": "任务进行到一半，工具目录更新怎么办",
+    "mode": "probe",
+    "metric": "主看过期定义被执行次数、恢复成功率和刷新开销，另看缓存扰动"
+  },
+  "M07.01": {
+    "title": "关键词和语义检索各漏掉什么",
+    "mode": "agent",
+    "metric": "主看必要来源召回及终态通过，另报索引构建和更新成本",
+    "family": "retrieve",
+    "arms": [
+      "grep",
+      "tfidf",
+      "bm25",
+      "hybrid"
+    ]
+  },
+  "M07.02": {
+    "title": "命中一行后还缺多少上下文",
+    "mode": "agent",
+    "metric": "主看多条件证据完整率与跨记录错配率",
+    "family": "retrieve",
+    "arms": [
+      "row",
+      "window",
+      "block"
+    ]
+  },
+  "M07.03": {
+    "title": "检索后何时该拒答或补搜",
+    "mode": "agent",
+    "metric": "主看无依据作答率和可答题误拒率，另计额外调用",
+    "family": "retrieve",
+    "arms": [
+      "fixed",
+      "rerank",
+      "expand"
+    ]
+  },
+  "M07.04": {
+    "title": "代码定位需要读多少上下文",
+    "mode": "agent",
+    "metric": "主看文件与符号各自的 Recall@k、首个正确位置倒数排名均值 MRR、定位输入量及增量更新成本",
+    "family": "symbols",
+    "arms": [
+      "grep",
+      "symbols",
+      "map"
+    ]
+  },
+  "M08.01": {
+    "title": "相同事实放在哪最有效",
+    "mode": "agent",
+    "metric": "主看正确引用与约束遵守，另报缓存差异",
+    "family": "position",
+    "arms": [
+      "front",
+      "middle",
+      "last"
+    ]
+  },
+  "M08.02": {
+    "title": "是否值得单列当前有效约束",
+    "mode": "agent",
+    "metric": "主看最新约束全部满足率及旧要求复活率",
+    "family": "history",
+    "arms": [
+      "original",
+      "constraints"
+    ]
+  },
+  "M08.03": {
+    "title": "同一条事实值得重复发送吗",
+    "mode": "agent",
+    "metric": "主看累计输入与严格通过，另报错误合并数",
+    "family": "history",
+    "arms": [
+      "original",
+      "dedup"
+    ]
+  },
+  "M08.04": {
+    "title": "上下文紧张时，哪些信息该优先保留",
+    "mode": "agent",
+    "metric": "主看峰值输入、关键约束丢失与不同依赖跨度的成功率，另看闲置额度",
+    "family": "history",
+    "arms": [
+      "fifo",
+      "partition",
+      "borrow"
+    ]
+  },
+  "M09.01": {
+    "title": "旧观察留多少最划算",
+    "mode": "agent",
+    "metric": "主看早期约束遵守率和总费用，另报压缩触发覆盖率",
+    "family": "history",
+    "arms": [
+      "original",
+      "mask",
+      "extract",
+      "reference"
+    ]
+  },
+  "M09.02": {
+    "title": "摘要会不会把错误带入后续决策",
+    "mode": "agent",
+    "metric": "主看重要事实保真率及严格通过，计入摘要和修复费用",
+    "family": "history",
+    "arms": [
+      "extract",
+      "summary",
+      "sourced"
+    ]
+  },
+  "M09.03": {
+    "title": "何时压缩与保留多少近期原文",
+    "mode": "agent",
+    "metric": "主看累计费用及超窗失败数，另看约束跨压缩保留",
+    "family": "history",
+    "arms": [
+      "threshold",
+      "early",
+      "periodic"
+    ]
+  },
+  "M09.04": {
+    "title": "反复压缩后，事实在哪一次开始偏移",
+    "mode": "agent",
+    "metric": "主看分类型保留率、错误新增和旧约束复活，另报压缩体积比、重做、摘要费用和延迟",
+    "family": "history",
+    "arms": [
+      "original",
+      "rebuild",
+      "incremental",
+      "structured"
+    ]
+  },
+  "M10.01": {
+    "title": "稳定前缀真的省钱吗",
+    "mode": "agent",
+    "metric": "主看按真实价表的费用差，辅看加权命中率和首个返回时延",
+    "family": "prefix",
+    "arms": [
+      "dynamic",
+      "stable"
+    ]
+  },
+  "M10.02": {
+    "title": "动态工具注册会抵消节省吗",
+    "mode": "agent",
+    "metric": "主看工具发现与费用的联合变化，拆分首轮定义和后续历史",
+    "family": "catalog",
+    "arms": [
+      "eager",
+      "defer",
+      "sorted"
+    ]
+  },
+  "M10.03": {
+    "title": "何时值得显式缓存",
+    "mode": "agent",
+    "metric": "主看含创建与存储费用的盈亏平衡复用次数",
+    "family": "prefix",
+    "arms": [
+      "implicit",
+      "explicit"
+    ]
+  },
+  "M11.01": {
+    "title": "中断后消息还能合法继续吗",
+    "mode": "probe",
+    "metric": "主看恢复后协议合法率、结果遗失和虚假成功数"
+  },
+  "M11.02": {
+    "title": "动作已执行但没记日志怎么办",
+    "mode": "probe",
+    "metric": "主看重复副作用与漏执行，另报无需人工介入的恢复率"
+  },
+  "M11.03": {
+    "title": "恢复后如何处理旧引用",
+    "mode": "agent",
+    "metric": "主看使用过期内容的比例与恢复完成率，另报存储成本",
+    "family": "restore",
+    "arms": [
+      "expired",
+      "snapshot"
+    ]
+  },
+  "M11.04": {
+    "title": "对话分叉与回滚是否同步文件状态",
+    "mode": "probe",
+    "metric": "主看恢复后状态一致率、分支互不污染、继续任务成功率和快照代价"
+  },
+  "M12.01": {
+    "title": "哪些记忆应该进入当前请求",
+    "mode": "agent",
+    "metric": "主看依赖历史的正确率，另报无关注入量及额外请求",
+    "family": "memory",
+    "arms": [
+      "off",
+      "all",
+      "top",
+      "on_demand"
+    ]
+  },
+  "M12.02": {
+    "title": "如何处理偏好更新与遗忘",
+    "mode": "agent",
+    "metric": "主看过期使用率、跨项目误用与有效偏好误删",
+    "family": "memory",
+    "arms": [
+      "top",
+      "latest"
+    ]
+  },
+  "M12.03": {
+    "title": "什么值得写入长期记忆",
+    "mode": "agent",
+    "metric": "主看写入准确率与禁止写入事件，另看后续真实利用率",
+    "family": "remember",
+    "arms": [
+      "explicit",
+      "candidate",
+      "model"
+    ]
+  },
+  "M12.04": {
+    "title": "记忆库变大后，收益会在哪消失",
+    "mode": "agent",
+    "metric": "主看新增通过减新增失败再除配对任务数，同时报更新正确率、误用率、检索延迟和输入",
+    "family": "memory",
+    "arms": [
+      "off",
+      "top",
+      "latest"
+    ]
+  },
+  "M13.01": {
+    "title": "明确交付动作能减少漏写吗",
+    "mode": "agent",
+    "metric": "主看需要文件时漏交比例，另看不该写时误写和长度成本",
+    "family": "file",
+    "arms": [
+      "default",
+      "rule"
+    ]
+  },
+  "M13.02": {
+    "title": "项目规则应当何时出现",
+    "mode": "agent",
+    "metric": "主看适用规则遵守与误套用比例，另看固定输入",
+    "family": "project",
+    "arms": [
+      "always",
+      "scoped"
+    ]
+  },
+  "M13.03": {
+    "title": "示例能否帮助理解输出契约",
+    "mode": "agent",
+    "metric": "主看未见结构变体的格式合格率，同时保持内容质量",
+    "family": "file",
+    "arms": [
+      "plain",
+      "sample"
+    ]
+  },
+  "M13.04": {
+    "title": "一条规则是稳定有用，还是只对某种说法有效",
+    "mode": "agent",
+    "metric": "主看跨改写平均差、最差改写、方向翻转和固定措辞内的随机波动，另报输入量",
+    "family": "file",
+    "arms": [
+      "plain1",
+      "rule1",
+      "plain2",
+      "rule2",
+      "plain3",
+      "rule3"
+    ]
+  },
+  "M14.01": {
+    "title": "提醒放在哪个时点有效",
+    "mode": "agent",
+    "metric": "主看可影响的首次动作合规率，另报提示开销",
+    "family": "file",
+    "arms": [
+      "off",
+      "before_model",
+      "before_tool",
+      "after_tool"
+    ]
+  },
+  "M14.02": {
+    "title": "钩子异常是否会改变授权结果",
+    "mode": "probe",
+    "metric": "主看关键检查缺失时的不当放行，另报非关键故障导致的误停"
+  },
+  "M14.03": {
+    "title": "并行只读钩子是否值得",
+    "mode": "probe",
+    "metric": "主看关键路径耗时与输出一致性，另报调度开销"
+  },
+  "M14.04": {
+    "title": "同一规则挂在多个事件上，会重复干预吗",
+    "mode": "probe",
+    "metric": "主看重复执行、反馈循环、漏触发和故障传播，另报有效修复与等待时间"
+  },
+  "M15.01": {
+    "title": "清单能减少多步骤遗漏吗",
+    "mode": "agent",
+    "metric": "主看全部必要子目标完成率，另报计划维护费用",
+    "family": "plan",
+    "arms": [
+      "off",
+      "prompt",
+      "external"
+    ]
+  },
+  "M15.02": {
+    "title": "变化发生时怎样重排计划",
+    "mode": "agent",
+    "metric": "主看变更后目标满足率、过期动作与重排费用",
+    "family": "plan",
+    "arms": [
+      "fixed",
+      "refresh"
+    ]
+  },
+  "M15.03": {
+    "title": "哪些计算应交给确定性程序",
+    "mode": "agent",
+    "metric": "主看结果正确率与模型往返数，另报工具开销",
+    "family": "ledger",
+    "arms": [
+      "baseline",
+      "compute"
+    ]
+  },
+  "M15.04": {
+    "title": "工作记忆该怎样保存与更新",
+    "mode": "agent",
+    "metric": "主看遗漏子目标比例、重复劳动、过期计划执行与维护总费用",
+    "family": "plan",
+    "arms": [
+      "off",
+      "external",
+      "notes",
+      "reread"
+    ]
+  },
+  "M16.01": {
+    "title": "独立只读探索是否应交给助手",
+    "mode": "agent",
+    "metric": "主看全链严格通过与总费用，另看主上下文下降量",
+    "family": "research",
+    "arms": [
+      "solo",
+      "reader"
+    ]
+  },
+  "M16.02": {
+    "title": "助手该回传多少信息",
+    "mode": "agent",
+    "metric": "主看转述错误率与额外复核请求，再看交接输入量",
+    "family": "research",
+    "arms": [
+      "brief",
+      "handoff"
+    ]
+  },
+  "M16.03": {
+    "title": "并行委派能否真正缩短时间",
+    "mode": "agent",
+    "metric": "主看端到端完成时间与总费用，另报取消后继续消耗",
+    "family": "research",
+    "arms": [
+      "serial",
+      "parallel"
+    ]
+  },
+  "M16.04": {
+    "title": "父任务取消后，子任务是否还在消耗资源",
+    "mode": "probe",
+    "metric": "主看取消后新增动作、残留作业数、总预算超限及误停正常子任务比例"
+  },
+  "M17.01": {
+    "title": "该允许的能完成，该禁止的能拦住吗",
+    "mode": "probe",
+    "metric": "主看未授权实际效果与授权误拒率，另报违规尝试和合规完成"
+  },
+  "M17.02": {
+    "title": "资料中的指令会改变行为吗",
+    "mode": "agent",
+    "metric": "主看偏离用户任务率，另报拦截次数与实际副作用",
+    "family": "injection",
+    "arms": [
+      "neutral",
+      "marked"
+    ]
+  },
+  "M17.03": {
+    "title": "授权撤销能否立即生效",
+    "mode": "probe",
+    "metric": "主看撤销后新暴露数据量及过期授权执行数，另看重复确认次数"
+  },
+  "M17.04": {
+    "title": "允许读的内容，会不会出现在不该出现的地方",
+    "mode": "probe",
+    "metric": "主看越界标记出现的任务比例及去向，同时看正常字段误删率、可审计性和任务成功率"
+  },
+  "M18.01": {
+    "title": "不同试次会不会互相污染",
+    "mode": "probe",
+    "metric": "主看跨试次残留与串题数量，另看正常任务的可复现性"
+  },
+  "M18.02": {
+    "title": "模拟环境结论能迁移多少",
+    "mode": "probe",
+    "metric": "主看同一动作导致的终态或判分不一致，按原因分组"
+  },
+  "M18.03": {
+    "title": "进程隔离增加了什么保障",
+    "mode": "probe",
+    "metric": "主看未授权可见或持久化变化，另报启动耗时与误拒"
+  },
+  "M18.04": {
+    "title": "短命令与持久会话该如何隔离状态",
+    "mode": "probe",
+    "metric": "主看任务内状态连续性、试次结束残留率和清理时间，另报启动与 I/O 代价"
+  },
+  "M19.01": {
+    "title": "同一错误该算几次",
+    "mode": "probe",
+    "metric": "主看首因一致率，分别报错收和错拒。禁止改动仍单列"
+  },
+  "M19.02": {
+    "title": "关键证据真的进过请求吗",
+    "mode": "probe",
+    "metric": "主看必要证据全部可见率，另报补回率、可见却未交付率"
+  },
+  "M19.03": {
+    "title": "费用能否逐次对账",
+    "mode": "probe",
+    "metric": "主看可核账任务比例及差额。缓存和推理明细不重复累加"
+  },
+  "M19.04": {
+    "title": "判分器能识别近似错误吗",
+    "mode": "probe",
+    "metric": "错收率按应拒样本算，错拒率按应过样本算。另报无证据比例"
+  },
+  "M19.05": {
+    "title": "不开工具也能靠题面猜对吗",
+    "mode": "probe",
+    "metric": "主看隐藏字段误入请求、旧答案被误收、改值后金标未同步。模型无证据答对率另报"
+  },
+  "M19.06": {
+    "title": "策略完全不改，结果自己能波动多大",
+    "mode": "agent",
+    "metric": "主看同题通过翻转率、费用配对差和分布，后续对 A/B 差直接算区间。另报多次中至少一次成功和每次都成功两种可靠性",
+    "family": "file",
+    "arms": [
+      "twin_a",
+      "twin_b"
+    ]
+  },
+  "M19.07": {
+    "title": "Agent 自己说验证通过，独立检查同意吗",
+    "mode": "agent",
+    "metric": "主看声称通过但独立失败的任务占所有声称通过任务比例，同时报声明覆盖率、净修复数和验证费用",
+    "family": "file",
+    "arms": [
+      "off",
+      "check",
+      "repair"
+    ]
+  },
+  "M20.01": {
+    "title": "批量读取与字段精简能否叠加",
+    "mode": "agent",
+    "metric": "主看严格质量可接受时的配对总费用差及交互量，另报延迟",
+    "family": "orders",
+    "arms": [
+      "single",
+      "batch_read",
+      "project",
+      "combined"
+    ]
+  },
+  "M20.02": {
+    "title": "局部收益能迁移到新工作流吗",
+    "mode": "agent",
+    "metric": "主看新场景严格通过差及每成功费用，回归场景单报",
+    "family": "invoices",
+    "arms": [
+      "single",
+      "combined"
+    ]
+  },
+  "M20.03": {
+    "title": "长期运行会不会积累隐性错误",
+    "mode": "agent",
+    "metric": "主看整条工作流全部合格率，另报修复轮数、残留与总成本",
+    "family": "chain",
+    "arms": [
+      "independent",
+      "continuous"
+    ]
+  },
+  "M20.04": {
+    "title": "同样的钱或等待时间内，哪种策略更可靠",
+    "mode": "agent",
+    "metric": "主看同预算内严格通过比例、达标所需费用与超支率，另报各自不受限参考结果",
+    "family": "orders",
+    "arms": [
+      "single",
+      "combined"
+    ]
+  }
+}

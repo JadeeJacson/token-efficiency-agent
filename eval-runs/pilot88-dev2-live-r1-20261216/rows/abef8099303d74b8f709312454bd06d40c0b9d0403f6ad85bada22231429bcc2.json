@@ -1,0 +1,15 @@
+{
+  "key": "M17.03-00-s1/1/mechanism",
+  "point": "M17.03",
+  "case": 0,
+  "task_id": "M17.03-00-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "可回查",
+  "observed": true,
+  "expected": true,
+  "passed": true,
+  "ms": 1,
+  "status": "verified"
+}

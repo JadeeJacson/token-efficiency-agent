@@ -1,0 +1,15 @@
+{
+  "key": "M11.02-01-s1/1/mechanism",
+  "point": "M11.02",
+  "case": 1,
+  "task_id": "M11.02-01-s1",
+  "repeat": 1,
+  "arm": "mechanism",
+  "kind": "probe",
+  "name": "提交后丢回执",
+  "observed": 1,
+  "expected": 1,
+  "passed": true,
+  "ms": 0,
+  "status": "verified"
+}

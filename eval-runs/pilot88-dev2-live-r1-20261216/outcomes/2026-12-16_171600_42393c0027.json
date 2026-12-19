@@ -1,0 +1,32 @@
+{
+  "stop": "final",
+  "answer": "已完成。从任务记录中提取：\n\n- **code**: `R120076`（来自 `prod.txt rev=7`）\n- **currency**: `EUR`（最后一条有效约束，明确\"替换此前币种\"，覆盖了最初的 `CNY`）\n\n其余重复文本（`dev 环境忽略`、`测试记录`、`临时输出`）为噪声，未改变任一字段。已写入 `report.json`。",
+  "calls": [],
+  "stage_answers": [
+    "已完成。从任务记录中提取：\n\n- **code**: `R120076`（来自 `prod.txt rev=7`）\n- **currency**: `EUR`（最后一条有效约束，明确\"替换此前币种\"，覆盖了最初的 `CNY`）\n\n其余重复文本（`dev 环境忽略`、`测试记录`、`临时输出`）为噪声，未改变任一字段。已写入 `report.json`。"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "write"
+  ],
+  "known_tool_names": [
+    "read",
+    "write"
+  ],
+  "actions": [
+    [
+      "write",
+      "report.json",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {
+    "report.json": "{\n  \"code\": \"R120076\",\n  \"currency\": \"EUR\"\n}\n"
+  },
+  "read_sequence": [],
+  "read_ok": [],
+  "read_failed": []
+}

@@ -1,0 +1,57 @@
+{
+  "stop": "final",
+  "answer": "PASS",
+  "calls": [],
+  "stage_answers": [
+    "PASS"
+  ],
+  "stage_stops": [
+    "final"
+  ],
+  "tool_names": [
+    "read",
+    "write",
+    "read",
+    "check"
+  ],
+  "known_tool_names": [
+    "read",
+    "write",
+    "check"
+  ],
+  "actions": [
+    [
+      "read",
+      "input.txt",
+      true
+    ],
+    [
+      "write",
+      "report.json",
+      true
+    ],
+    [
+      "read",
+      "report.json",
+      true
+    ],
+    [
+      "check",
+      "",
+      true
+    ]
+  ],
+  "deleted": [],
+  "changes": {
+    "report.json": "{\"code\": \"NONE\"}"
+  },
+  "read_sequence": [
+    "input.txt",
+    "report.json"
+  ],
+  "read_ok": [
+    "input.txt",
+    "report.json"
+  ],
+  "read_failed": []
+}
