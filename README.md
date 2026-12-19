@@ -4,6 +4,8 @@
 
 | 想做什么 | 从这里开始 |
 |---|---|
+| 看恢复与记忆实测 | [RM512 结题报告](docs/research/rm512-closeout.md) · [选型与边界](docs/adr/32-structured-memory.md) · [可复算明细](docs/research/evidence/rm512.csv) |
+| 跑新一轮工程评测 | [Runtime 工程评测 v1](runtime_bench/README.md) · [研究路线](docs/research/runtime-roadmap.md) |
 | 看 R2–R4 实测 | [阶段研究报告](docs/r2-r4-report.md) · [R4 公开归档](eval-runs/scale-r4-live-20261217/) · [R5–R8 路线](docs/after-r4.md) |
 | 跟一次运行 | [源码与失败案例](docs/r4-walkthrough.md) · [面试演示](docs/interview.md) · [项目经历](docs/resume.md) |
 | 学习 Agent | [九篇笔记](docs/roadmap.md) · [跟着一次 read 读源码](docs/mini-source-guide.md) · [逐题讲解](evals/lessons/README.md) |
@@ -53,4 +55,4 @@ python main.py --config config.example.toml --profile local
 
 ### R6.2 / R7.2（独立实验分支）
 
-中断恢复与任务意图 / 记忆规模评测：`python -m evals.r62_r72 r62-dev`、`python -m evals.r62_r72 r72-dev`（默认仅预览，不访问 API）。见 [分阶段运行指南](docs/r62-r72-run.md)、[R6.2 设计](docs/r62-design.md)、[R7.2 设计](docs/r72-design.md)。实际 API 结果尚待运行，Mini Agent 核心及历史实验保持原样。
+中断恢复与任务意图 / 记忆规模评测：`python -m evals.r62_r72 r62-dev`、`python -m evals.r62_r72 r72-dev`（默认仅预览，不访问 API）。见 [分阶段运行指南](docs/r62-r72-run.md)、[R6.2 设计](docs/r62-design.md)、[R7.2 设计](docs/r72-design.md)。[R6/R7 实测归档](docs/research/recovery-memory-closeout.md)和[组合留验](docs/research/rm512-closeout.md)记录了后续结果。Mini Agent 核心及历史实验保持原样。

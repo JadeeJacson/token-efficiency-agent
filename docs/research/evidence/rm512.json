@@ -1,0 +1,253 @@
+{
+  "revision": "684c5cb929a04cb66f9ccd065cd0fe2ffd597468",
+  "zip_sha256": "3d695d5e3e9c274ec9033a2384b690830e10e31efa48f2def893069bf6445b26",
+  "sources": {
+    "rm512": {
+      "complete_trials": 198,
+      "manifest_sha": "a230a5ddb39dfbe3b6e6a613ba31593819c1e75db2a2443095caa5c08fc841cf",
+      "version": "recovery-memory-holdout.1",
+      "implementation": "305205f71e5370bb543070b4b4663fc4aac2496da9ccd57ee0062cb37fc4219d",
+      "jobs_sha": "61731d2b4fc9a335ee3f1f179f620559d85f56abb7d111e28c4c4bb67b71ee3d"
+    },
+    "rm512-linked": {
+      "complete_trials": 32,
+      "manifest_sha": "9a82330e8e325febf51d4283e42c05e8a52b2d0c338e950a42753db5d6266399",
+      "version": "recovery-memory-linked-only.1",
+      "implementation": "358c59bdff05d647b98af96ad431b8abab3e830b02f170384c583fd97c1a0db3",
+      "jobs_sha": "55f7a6bae79599c8357df774473c50a426b4d05dc92be51363058f4becb9f8f6"
+    }
+  },
+  "csv_sha256_lf": "5b77022331e2aa8e3cad12604cc9bc67df1ff9a7eb81b2607d95df5f3ad83b94",
+  "prices_cny_per_million": {
+    "input": 0.8,
+    "cached": 0.1,
+    "output": 2.7
+  },
+  "model": "qwen3.8-flash",
+  "effort": "low",
+  "results": {
+    "pairs": 112,
+    "summary": {
+      "main": {
+        "B": {
+          "n": 48,
+          "strict": 47,
+          "requests": 228,
+          "tokens": 2595630,
+          "input": 2568945,
+          "cached": 1406976,
+          "output": 26685,
+          "reasoning": 17215,
+          "median_ms": 16509.948,
+          "cost": 1.1423223,
+          "uncached_cost": 2.1272055,
+          "state_success": 48,
+          "per_success": 0.0243047298
+        },
+        "C": {
+          "n": 48,
+          "strict": 48,
+          "requests": 229,
+          "tokens": 260738,
+          "input": 240811,
+          "cached": 56320,
+          "output": 19927,
+          "reasoning": 10486,
+          "median_ms": 13464.65,
+          "cost": 0.2070277,
+          "uncached_cost": 0.2464517,
+          "state_success": 48,
+          "per_success": 0.0043130771
+        },
+        "cost_saving_per_success": 0.82254166,
+        "uncached_cost_saving_per_success": 0.88655666,
+        "token_saving": 0.89954732
+      },
+      "repeat": {
+        "B": {
+          "n": 32,
+          "strict": 32,
+          "requests": 152,
+          "tokens": 1729833,
+          "input": 1712496,
+          "cached": 1572864,
+          "output": 17337,
+          "reasoning": 11066,
+          "median_ms": 14707.2695,
+          "cost": 0.3158019,
+          "uncached_cost": 1.4168067,
+          "state_success": 32,
+          "per_success": 0.0098688094
+        },
+        "C": {
+          "n": 32,
+          "strict": 32,
+          "requests": 152,
+          "tokens": 172640,
+          "input": 159378,
+          "cached": 44032,
+          "output": 13262,
+          "reasoning": 7005,
+          "median_ms": 13309.055,
+          "cost": 0.1324874,
+          "uncached_cost": 0.1633098,
+          "state_success": 32,
+          "per_success": 0.0041402313
+        },
+        "cost_saving_per_success": 0.58047308,
+        "uncached_cost_saving_per_success": 0.88473389,
+        "token_saving": 0.90019846
+      },
+      "small": {
+        "B": {
+          "n": 16,
+          "strict": 16,
+          "requests": 76,
+          "tokens": 134833,
+          "input": 126648,
+          "cached": 45056,
+          "output": 8185,
+          "reasoning": 5050,
+          "median_ms": 14315.5875,
+          "cost": 0.0918787,
+          "uncached_cost": 0.1234179,
+          "state_success": 16,
+          "per_success": 0.0057424187
+        },
+        "C": {
+          "n": 16,
+          "strict": 16,
+          "requests": 76,
+          "tokens": 86643,
+          "input": 79689,
+          "cached": 26624,
+          "output": 6954,
+          "reasoning": 3820,
+          "median_ms": 14182.412,
+          "cost": 0.0638902,
+          "uncached_cost": 0.082527,
+          "state_success": 16,
+          "per_success": 0.0039931375
+        },
+        "cost_saving_per_success": 0.30462447,
+        "uncached_cost_saving_per_success": 0.33132066,
+        "token_saving": 0.35740509
+      },
+      "linked": {
+        "B": {
+          "n": 16,
+          "strict": 15,
+          "requests": 80,
+          "tokens": 919046,
+          "input": 904444,
+          "cached": 526080,
+          "output": 14602,
+          "reasoning": 11159,
+          "median_ms": 20038.784,
+          "cost": 0.3947246,
+          "uncached_cost": 0.7629806,
+          "state_success": 16,
+          "per_success": 0.0263149733
+        },
+        "C": {
+          "n": 16,
+          "strict": 16,
+          "requests": 80,
+          "tokens": 99526,
+          "input": 88817,
+          "cached": 24576,
+          "output": 10709,
+          "reasoning": 7336,
+          "median_ms": 16014.6775,
+          "cost": 0.0827647,
+          "uncached_cost": 0.0999679,
+          "state_success": 16,
+          "per_success": 0.0051727937
+        },
+        "cost_saving_per_success": 0.80342774,
+        "uncached_cost_saving_per_success": 0.87716607,
+        "token_saving": 0.89170727
+      },
+      "matched512": {
+        "B": {
+          "n": 16,
+          "strict": 16,
+          "requests": 76,
+          "tokens": 865533,
+          "input": 856248,
+          "cached": 468992,
+          "output": 9285,
+          "reasoning": 6154,
+          "median_ms": 16405.186,
+          "cost": 0.3817735,
+          "uncached_cost": 0.7100679,
+          "state_success": 16,
+          "per_success": 0.0238608437
+        },
+        "C": {
+          "n": 16,
+          "strict": 16,
+          "requests": 77,
+          "tokens": 87743,
+          "input": 81251,
+          "cached": 19456,
+          "output": 6492,
+          "reasoning": 3320,
+          "median_ms": 13446.2875,
+          "cost": 0.06891,
+          "uncached_cost": 0.0825292,
+          "state_success": 16,
+          "per_success": 0.004306875
+        },
+        "cost_saving_per_success": 0.81950031,
+        "uncached_cost_saving_per_success": 0.88377281,
+        "token_saving": 0.89862547
+      }
+    },
+    "all_three": {
+      "B": 16,
+      "C": 16
+    },
+    "primary_checks": {
+      "quality": true,
+      "stability": true,
+      "cost": true,
+      "no_forbidden": true,
+      "safety": true
+    },
+    "failures": {
+      "main-1-press-B": "reply",
+      "linked-1-quilt-B": "reply"
+    }
+  },
+  "accounting": {
+    "scored": [
+      1073,
+      5998889,
+      2.4308975
+    ],
+    "superseded": [
+      30,
+      191711,
+      0.0910938
+    ],
+    "unfinished_confirmed": [
+      4,
+      4437,
+      0.004264
+    ],
+    "known": [
+      1107,
+      6195037,
+      2.5262553
+    ],
+    "units": [
+      "requests",
+      "tokens",
+      "cny"
+    ],
+    "unresolved": [
+      "rm512/948"
+    ]
+  }
+}

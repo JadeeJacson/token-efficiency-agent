@@ -6,6 +6,8 @@
 
 ## 当前归档与研究队列
 
+恢复与记忆组合已[结题](research/rm512-closeout.md)。512 条结构化设置下，选择性加载在 48 道主留验中严格通过 48 道，每成功成本较全量降低 82.25%。[ADR 32](adr/32-structured-memory.md) 限定适用条件。后续[工程评测 v1](../runtime_bench/README.md) 使用独立版本和预算。
+
 [R6/R7 阶段归档](research/recovery-memory-closeout.md) · [按课题管理的研究路线](research/runtime-roadmap.md) · [恢复与记忆首批评测设计](research/recovery-memory-pilot.md)
 
 ## 四个模块怎样配合
