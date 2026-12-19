@@ -4,6 +4,10 @@
 
 **目标是降低交付合格任务的总成本。** 先验收产物、权限与副作用，再比较整次任务的调用、费用与延迟。R2–R4 已完成一轮开发与留验。[阶段报告](r2-r4-report.md) 记录证据和局限，[后续路线](after-r4.md) 将上下文与 Hooks、中断恢复、跨会话记忆、工具可信度分别安排到 R5–R8。尚未更换默认策略。
 
+## 当前归档与研究队列
+
+[R6/R7 阶段归档](research/recovery-memory-closeout.md) · [按课题管理的研究路线](research/runtime-roadmap.md) · [恢复与记忆首批评测设计](research/recovery-memory-pilot.md)
+
 ## 四个模块怎样配合
 
 | 模块 | 负责的决策 | 先研究的取舍 | 优先参考 |
