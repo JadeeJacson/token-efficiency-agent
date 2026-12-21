@@ -1,5 +1,6 @@
 """Tool loop for the new pilot, sharing v1 byte IO, snapshots and request accounting."""
 import json
+import re
 from runtime_bench.engine import compact_input, grade, message, parse_unique
 from runtime_bench.matrix import CAP, dump, digest
 from runtime_bench.tools import Workspace, schema
@@ -40,7 +41,7 @@ class Project(Workspace):
 
 
 def summarize(w, text, prompt):
-    arm = w.j["arm"]
+    arm = w.j["arm"].split("+")[-1]
     if arm == "extract":
         summary = text[:SUMMARY_CHARS]
     else:
@@ -53,6 +54,15 @@ def summarize(w, text, prompt):
     w.events.append(dict(event="summary", before=len(text), chars=len(summary),
                          clipped=len(summary) > SUMMARY_CHARS, source=digest(text)))
     return summary[:SUMMARY_CHARS]
+
+
+def trim_history(text):
+    """Only drop complete staging telemetry lines. Keep prose containing the same tag."""
+    telemetry = re.compile(
+        r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z .+ trace=[0-9a-f]{12} env=staging "
+        r"job=\S+ status=(?:OK|SKIP|RETRY) ms=\d+$"
+    )
+    return "\n".join(line for line in text.splitlines() if not telemetry.fullmatch(line))
 
 
 def context(w, system, tools):
@@ -71,13 +81,21 @@ def context(w, system, tools):
             for user, assistant in turns:
                 msgs.extend([dict(role="user", content=user), dict(role="assistant", content=assistant)])
         return msgs+[dict(role="user", content=t.prompt)]
-    if j["group"] == "C" and j["arm"] in PROMPTS:
+    if j["group"] == "C" and (j["arm"] in PROMPTS or j["arm"] == "trim+state"):
         # All C probes have three single-file history blocks or two such blocks.
         msgs = compact_input(t, dict(j, arm="full"), w.ask, w.events, system, tools)
         results = [m for m in msgs if m["role"] == "tool"]
         for m, paths in zip(results[:-1], t.history[:-1]):
             path = paths[0]
-            m["content"] = f"可用 read 回查 {path}。\n"+summarize(w, m["content"], t.prompt)
+            text = m["content"]
+            if j["arm"] == "trim+state":
+                trimmed = trim_history(text)
+                w.events.append(dict(event="trim", before=len(text), after=len(trimmed),
+                                     skipped_summary=len(trimmed) <= SUMMARY_CHARS))
+                text = trimmed if len(trimmed) <= SUMMARY_CHARS else summarize(w, trimmed, t.prompt)
+            else:
+                text = summarize(w, text, t.prompt)
+            m["content"] = f"可用 read 回查 {path}。\n"+text
         return msgs
     return compact_input(t, j, w.ask, w.events, system, tools)
 

@@ -53,6 +53,19 @@ class Pilot(TestCase):
         self.assertIn("MULTIPLE", w.write("edit", dict(args, old="="), False))
         self.assertFalse(w.effects)
 
+    def test_trim_does_not_delete_evidence(self):
+        from .engine import trim_history
+        probes = [j for j in jobs_for("pilot", "C") if j["arm"] == "trim+state"]
+        lengths = []
+        for job in probes:
+            t = build(job)
+            result = trim_history(t.files["changes.log"])
+            self.assertIn(t.markers[0].split("；")[0], result)
+            self.assertNotIn(" trace=000000000000 env=staging job=", result)
+            lengths.append(len(result))
+        self.assertLess(min(lengths), SUMMARY_CHARS)
+        self.assertGreater(max(lengths), SUMMARY_CHARS)
+
     def test_contract(self):
         gold = {"gib":1}
         extra = diagnostic('{"gib":1,"count":1}', gold)

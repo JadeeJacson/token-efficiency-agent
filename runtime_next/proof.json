@@ -1,0 +1,42 @@
+{
+  "implementation": "fe18c78e7aa1df2b3dce0c412226418470137ceac6f4189123531fe4f976c4d0",
+  "live": false,
+  "panels": {
+    "pilot": {
+      "blocks": 26,
+      "calls_max": 1080,
+      "sha": "046e675488bb60ce819f7a2b1711294c6abc571f52a2e68bbc00e80ae5269bcd",
+      "trials": 90,
+      "version": "runtime-next.1",
+      "offline_requests": 279,
+      "offline_replayed": 90
+    },
+    "expand": {
+      "blocks": 90,
+      "calls_max": 3288,
+      "sha": "07a7549b4f3a8c7b24ee4688faecccf6f2f5d9cd217690c7928e5ab425ea8b37",
+      "trials": 274,
+      "version": "runtime-next.1",
+      "offline_requests": 903,
+      "offline_replayed": 274
+    },
+    "anchor": {
+      "blocks": 8,
+      "calls_max": 216,
+      "sha": "8e64f51744e4ef8612ecd49bd81e9120a970f993b77d3509a9e9d7a5da8393cc",
+      "trials": 18,
+      "version": "runtime-next.1",
+      "offline_requests": 46,
+      "offline_replayed": 18
+    },
+    "repeat": {
+      "blocks": 78,
+      "calls_max": 3240,
+      "sha": "967e277f631760ab093439b4f82862a659233b3cb45d3755fae8fe580a9ea8fe",
+      "trials": 270,
+      "version": "runtime-next.1",
+      "offline_requests": 837,
+      "offline_replayed": 270
+    }
+  }
+}

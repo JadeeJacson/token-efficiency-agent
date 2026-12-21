@@ -9,7 +9,7 @@ TASKS = {"T": range(1, len(CASES)+1), "C": (2, 3, 4, 6), "E": range(1, 9),
          "F": (3, 4, 5, 6), "L": range(1, 7), "H": (2, 3, 4, 5)}
 PILOT = {"T": (1, 3, 4, 6, 9, 10, 11, 12), "C": (2, 3, 4, 6), "E": (3, 6, 7, 8),
          "R": (5,), "D": (5,), "P": (3, 6), "F": (3, 5), "L": (3, 4), "H": (4,)}
-ARMS = {"T": ("extract", *PROMPTS), "C": ("reserve", "plain", "state", "revision"),
+ARMS = {"T": ("extract", *PROMPTS), "C": ("reserve", "plain", "state", "revision", "trim+state"),
         "E": ("write+safe", "choice+safe", "edit+safe"),
         "R": ("write+safe", "choice+safe"),
         "D": ("solo", "cited", "cited+required"),
