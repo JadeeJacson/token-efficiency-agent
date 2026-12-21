@@ -15,6 +15,15 @@ def export(root, out):
     for p in sorted((root/"rows").glob("*.json")):
         r = load(p)
         j, data = r["job"], r["data"]
+        if j["group"]=="X" and j["pair"] not in excluded and data["needs_review"]:
+            from .reuse import get
+            m,qs,history=get(j)
+            q,rule=qs["review"]
+            code=secrets.token_hex(12)
+            key[code]=dict(job=j["key"],arm=j["arm"],sha=digest(r))
+            cases.append(dict(code=code,history=[line for _,line in history],
+                 request=q["prompt"],final=data["outputs"]["review"],rubric=rule["review"],
+                 checks=[None]*3,notes=""))
         if j["group"] != "T" or j["pair"] in excluded:
             continue
         t = build(j)

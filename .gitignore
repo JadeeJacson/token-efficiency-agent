@@ -28,3 +28,8 @@ sessions/
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
+
+# Local evaluation corpora and receipts
+/bank/
+/TEA-V2-Unified-*.zip
+/*-results.zip

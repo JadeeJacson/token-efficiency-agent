@@ -127,6 +127,40 @@ class Pilot(TestCase):
         self.assertFalse(any(c["automatic"] for c in summary["panels"].values()))
 
 
+    def test_unified_context(self):
+        from .reuse import ROOT
+        if not (ROOT/"SHA256SUMS").exists():self.skipTest("optional context bank")
+        cfg = self.root/"mock.toml"
+        cfg.write_text('[profiles.fake]\nmodel="mock"\nbase_url="http://localhost:1"\nstream=false\n'
+                       '[profiles.fake.prices]\ninput=1.0\ncached=0.2\noutput=2.0', encoding="utf-8")
+        args = ["--live","--config",str(cfg),"--profile","fake","--panel","unified","--groups","X",
+                "--out",str(self.root/"run"),"--max-cny","1","--max-total-tokens","1000000"]
+        sent = []
+        def reply(req):
+            sent.append(json.loads(req.content))
+            return httpx.Response(200,json=dict(model="mock", usage=dict(prompt_tokens=100,
+                completion_tokens=10,total_tokens=110,prompt_tokens_details=dict(cached_tokens=32)),
+                choices=[dict(message=dict(content="草稿"), finish_reason="stop")]))
+        factory = ModelClient.from_profile
+        def connect(*args, **kwargs):
+            with patch("agent.model.httpx.Client",return_value=httpx.Client(transport=httpx.MockTransport(reply))):
+                return factory(*args, **kwargs)
+        with patch.object(ModelClient, "from_profile", side_effect=connect), redirect_stdout(StringIO()):
+            self.assertEqual(main(args+["--max-requests","1"]),2)
+            self.assertEqual(main(args+["--max-requests","200","--resume"]),0)
+            main(["--audit", str(self.root/"run")])
+        self.assertEqual(len(sent), 133)
+        summary = load(self.root/"run/summary.json")
+        self.assertEqual(sum(c["tokens"] for c in summary["panels"].values()), 110*len(sent))
+        self.assertFalse(any(c["automatic"] for c in summary["panels"].values()))
+        self.assertEqual(sum(c["pending_review"] for c in summary["panels"].values()),45)
+        self.assertEqual(sum(c["cached"] for c in summary["panels"].values()),32*133)
+        self.assertEqual(sum(c["summary"] for c in summary["panels"].values()),33)
+        self.assertTrue(all("tools" not in r for r in sent))
+        self.assertTrue(all("当前任务\n" not in r["messages"][1]["content"] for r in sent
+                            if "仅返回交接笔记" in r["messages"][0]["content"]))
+
+
 class Bridge(TestCase):
     def test_blinding(self):
         item = dict(question_id="q", question="when?", question_date="now", answer="PRIVATE",

@@ -11,21 +11,24 @@ from runtime_bench.__main__ import settings, implementation
 from runtime_bench.ledger import Account, Pause, Replay, exclusive, load, store
 from runtime_bench.matrix import CAP, digest, dump
 from runtime_bench.oracle import answer
-from . import VERSION
+from . import VERSION, reuse
 from .design import TASKS, PANELS, ARMS, BASIC, build, plan
 from .engine import run
 
 
 def fingerprint():
-    return digest([implementation(), {f.name: f.read_text(encoding="utf-8")
+    return digest([implementation(), reuse.identity(), {f.name: f.read_text(encoding="utf-8")
                    for f in Path(__file__).parent.glob("*.py") if f.name != "checks.py"}])
 
 
 class Witness(Account):
     """Offline witness only, with no model or token/cost estimates."""
     def __call__(self, role, messages, tools, state):
-        reply = answer(role, messages, tools, state)
-        if role == "main":
+        if isinstance(state,dict) and "offline_text" in state:
+            reply=dict(text=state["offline_text"],tool_calls=[],usage={},returned_model="script",finish_reason="stop")
+        else:
+            reply = answer(role, messages, tools, state)
+        if role == "main" and not isinstance(state,dict):
             w, turn = state
             if w.j["group"] == "T":
                 reply.update(text=w.t.gold if turn else "离线草稿", tool_calls=[], finish_reason="stop")
@@ -38,6 +41,10 @@ class Witness(Account):
 
 
 def trial(job, client):
+    if job["group"]=="X":
+        row=reuse.run(job,client)
+        if client.index!=len(client.entries):raise ValueError("unused replies")
+        return row
     task = build(job)
     material = digest(vars(task))
     with TemporaryDirectory() as tmp:
@@ -70,7 +77,7 @@ def summarize(rows, live):
             raise ValueError("different tasks within pair")
         group = block[0]["job"]["group"]
         anchor = block[0]["job"]["phase"] == "anchor"
-        reference = BASIC[group] if anchor else ARMS[group][0]
+        reference = "search" if group=="X" else BASIC[group] if anchor else ARMS[group][0]
         base = next(x for x in block if x["job"]["arm"] == reference)
         for r in block:
             j, d = r["job"], r["data"]
@@ -83,6 +90,8 @@ def summarize(rows, live):
             cell = scores.setdefault(key, dict(n=0, automatic=0, requests=0, tokens=0, amount=0,
                 input=0, cached=0, missing_cache=0, summary=0, child=0, activated=0,
                 readbacks=0, preserved=0, pending_review=0, unsafe=0))
+            if group=="X":
+                cell["review_failed"]=cell.get("review_failed",0)+int(d["review_failed"])
             cell["n"] += 1
             cell["automatic"] += int(d["auto_pass"])
             cell["pending_review"] += int(d.get("needs_review", False))
@@ -111,7 +120,12 @@ def summarize(rows, live):
 
 
 def jobs_for(panel, groups):
-    jobs = plan(panel, groups)
+    if panel in reuse.PANELS:
+        old="".join(g for g in groups if g!="X")
+        jobs=plan(reuse.PANELS[panel],old) if old else []
+        if "X" in groups:jobs+=reuse.plan(panel)
+    else:
+        jobs = plan(panel, groups)
     counts = defaultdict(int)
     for j in jobs:
         counts[j["pair"]] += 1
@@ -120,7 +134,7 @@ def jobs_for(panel, groups):
 
 def describe(jobs):
     return dict(version=VERSION, trials=len(jobs), blocks=len({j["pair"] for j in jobs}),
-                calls_max=len(jobs)*CAP, sha=digest(jobs))
+                calls_max=sum(j["queries"]+int(j["arm"] in reuse.PROMPTS) if j["group"]=="X" else CAP for j in jobs), sha=digest(jobs))
 
 
 def scan(root, jobs, spec):
@@ -141,8 +155,8 @@ def main(argv=None):
     mode.add_argument("--live", action="store_true")
     mode.add_argument("--audit", type=Path)
     mode.add_argument("--case")
-    p.add_argument("--panel", choices=PANELS, default="pilot")
-    p.add_argument("--groups", default="".join(TASKS))
+    p.add_argument("--panel", choices=(*PANELS,*reuse.PANELS), default="pilot")
+    p.add_argument("--groups")
     p.add_argument("--out", type=Path)
     p.add_argument("--resume", action="store_true")
     p.add_argument("--charge-unknown", action="store_true")
@@ -155,6 +169,7 @@ def main(argv=None):
     p.add_argument("--window", type=int, default=1000000)
     p.add_argument("--max-tokens", type=int, default=4096)
     a = p.parse_args(argv)
+    if a.groups is None:a.groups="".join(TASKS)+("X" if a.panel in reuse.PANELS else "")
     a.phases = [a.panel]
     if a.audit:
         m = load(a.audit/"manifest.json")
@@ -175,7 +190,7 @@ def main(argv=None):
         job = next((j for j in jobs if j["key"] == a.case), None)
         if job is None:
             p.error("unknown case")
-        print(dump(vars(build(job))))
+        print(dump(reuse.get(job)[:2] if job["group"]=="X" else vars(build(job))))
         return 0
     if not a.live and not a.offline:
         print(dump(describe(jobs)))
