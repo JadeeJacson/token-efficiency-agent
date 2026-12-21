@@ -50,6 +50,7 @@ def parse_args():
                         help="bash 命令超时秒数（默认 60）")
     parser.add_argument("--verbose", action=argparse.BooleanOptionalAction, default=None,
                         help="一开始就显示工具输出全文")
+    parser.add_argument("--candidate", action="store_true", help="启用 Control 第一轮候选策略")
     parser.add_argument("--agent", choices=("mini", "control"), default="control")
     parser.add_argument("--no-edit", dest="edit", action="store_false", help="不注册局部编辑")
     parser.add_argument("--no-search", dest="search", action="store_false", help="不注册 grep")
@@ -66,6 +67,10 @@ def parse_args():
     args = parser.parse_args()
     if min(args.context_chars, args.output_chars) < 1 or args.keep_recent < 0:
         parser.error("字符预算必须为正，keep-recent 不能为负")
+    if args.candidate:
+        if args.agent != "control":
+            parser.error("--candidate 只用于 control")
+        args.read_delivery = "preview_ref"
     try:
         read_policy(args.read_delivery, args.output_chars)
     except ValueError as exc:
@@ -86,7 +91,7 @@ def build_agent(profile, args, session, ui):
     ctx = ToolContext(cwd=Path(args.cwd).resolve(), confirm=confirm, timeout=args.timeout,
                       output_chars=args.output_chars)
     return workspace(model, session, Policy(trust_mode=args.trust), ctx, ui, preset=args.agent,
-                     read_delivery=args.read_delivery,
+                     read_delivery=args.read_delivery, candidate=getattr(args, "candidate", False),
                      edit=args.edit, search=args.search, memory=args.memory,
                      context_chars=args.context_chars, keep_recent=args.keep_recent)
 

@@ -25,9 +25,15 @@ class ControlAgent(Agent):
 
 
 def workspace(model, session, policy, ctx, ui=None, *, preset="control", edit=True, search=True, memory=False,
-              context_chars=MAX_CONTEXT_CHARS, keep_recent=6, read_delivery="legacy"):
+              context_chars=MAX_CONTEXT_CHARS, keep_recent=6, read_delivery="legacy", candidate=False):
     if preset not in ("mini", "control"):
         raise ValueError("未知 Agent 预设")
+    cls = ControlAgent
+    if candidate:
+        if preset != "control":
+            raise ValueError("候选仅支持 control")
+        from .candidate import Candidate
+        cls, read_delivery = Candidate, "preview_ref"
     limits = dict(context_chars=context_chars, keep_recent=keep_recent, read_delivery=read_delivery)
     prompt = SYSTEM_PROMPT
     if read_delivery == "preview_ref":
@@ -50,8 +56,10 @@ def workspace(model, session, policy, ctx, ui=None, *, preset="control", edit=Tr
         extra = ([EditTool()] if edit else []) + ([GrepTool()] if search else [])
         tools.extend(extra)
         prompt += "".join(f"\n- {tool.name}: {tool.description}" for tool in extra)
-        agent = ControlAgent(model, session, policy, ctx, ui, system_prompt=prompt, **limits)
+        agent = cls(model, session, policy, ctx, ui, system_prompt=prompt, **limits)
         agent.memory = ProjectMemory(session.dir, ctx.cwd, memory)
     for tool in tools:
         agent.register(tool)
+    if candidate:
+        agent.install()
     return agent

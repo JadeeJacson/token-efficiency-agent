@@ -167,13 +167,19 @@ class Agent:
             self._read_store = None
             self.session.run_id = None
 
+    def _visible_tools(self):
+        return list(self.tools.values())
+
+    def _retry_final(self, reply, turn):
+        return False
+
     def _run(self, user_text):
         self.session.log_user(user_text)
         for turn in range(1, self.max_turns + 1):
             if self._cancelled():
                 raise KeyboardInterrupt
             messages = self._build_messages()
-            schema = tools_to_api_format(list(self.tools.values()))
+            schema = tools_to_api_format(self._visible_tools())
             self._display("context_start", messages, schema, self.cut_count, self.context_chars)
             self._display("turn_start", turn)
             if self._cancelled():
@@ -205,6 +211,8 @@ class Agent:
                 self.session.log_assistant(notice)
                 return notice
             if not reply.wants_tool:
+                if turn < self.max_turns and self._retry_final(reply, turn):
+                    continue
                 self.session.log_assistant(reply.text)
                 self.stop_reason = "final"
                 return reply.text
