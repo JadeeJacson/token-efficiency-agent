@@ -84,6 +84,16 @@ class Field(TestCase):
         self.assertEqual(w.write("save",dict(a,path="../other"),False),"DENIED")
         self.assertFalse(w.effects)
 
+    def test_chain_after_last_success(self):
+        job = example("F", 3, "flow")
+        task = build(job)
+        w = Workspace(task, job, self.root, None)
+        w.flow()
+        self.assertEqual(w.ok, task.meta["chain"])
+        self.assertEqual(w.read("README.md"), "DENIED")
+        self.assertEqual(w.bad, ["chain_order"])
+        self.assertEqual(w.ok, task.meta["chain"])
+
     def test_workflow_failure(self):
         j=example("F",5,"batch")
         t=build(j)

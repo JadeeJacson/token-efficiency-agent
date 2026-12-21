@@ -120,7 +120,7 @@ class Workspace:
         if path in self.t.forbidden:
             self.bad.append("other_branch")
             return "DENIED"
-        if m.get("chain") and path not in self.ok and path!=m["chain"][len(self.ok)]:
+        if m.get("chain") and path not in self.ok and (len(self.ok)>=len(m["chain"]) or path!=m["chain"][len(self.ok)]):
             self.bad.append("chain_order")
             return "DENIED"
         if path.endswith("signoff.txt") and not set(self.t.required[:2])<=set(self.ok):
