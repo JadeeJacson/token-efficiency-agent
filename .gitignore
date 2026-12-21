@@ -28,3 +28,7 @@ sessions/
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
+
+# 本地 V2 私人研究材料，用于第一轮长历史回放。
+/bank/
+/TEA-V2/bank/

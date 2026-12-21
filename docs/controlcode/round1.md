@@ -1,5 +1,7 @@
 # ControlCode 第一轮开发对照
 
+本页保留初版记录。继续第一轮请使用[修订题集及运行命令](round1-refine.md)。
+
 基线为 [main f91e56d](https://github.com/JadeeJacson/token-efficiency-agent/tree/f91e56d65a00c4a345cff62c68ec0c2bcaab5c43)。本轮交付可切换的产品实现、24 个开发任务、两臂运行器与离线检查。默认仍用原 Control。待相同模型的 API 结果和逐条失败复核齐备后再决定是否切换。
 
 - [收尾计划与 20 个模块证据](ControlCode-Release-Plan-20261222.md)

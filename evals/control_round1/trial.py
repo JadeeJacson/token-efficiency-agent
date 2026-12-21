@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from .diagnostics import refine_grade
+from .refine import Revision, seed
 from agent.model import Reply, ToolCall
 from agent.session import Session
 from control.headless import Meter, Scope, serve, snapshot
@@ -51,6 +53,8 @@ def observe(root, step, trace):
             ok = not result.startswith(("Error:", "[策略", "[用户"))
             trace.append(dict(name=name, path=args.get("path"), ok=ok, denied=result.startswith("[策略"),
                               changed=ok and name in ("edit", "write") and not result.startswith("无需")))
+            if isinstance(step, Revision) and name == "read" and result.startswith("Error: 文件不存在"):
+                trace[-1]["missing"] = True
             if step.fault == "concurrent" and ok and name == "read" and args.get("path") == "service.ini":
                 if not any(t.get("injected") for t in trace):
                     (root / "service.ini").write_bytes(b"owner=ben\nport=80\n")
@@ -128,7 +132,7 @@ def grade(step, expected, actual, receipt, trace, requests):
                 unexpected_diff=changes, hazards=hazards, operations=trace)
 
 
-def trial(folder, case, candidate, args, spec, client, totals):
+def trial(folder, case, candidate, args, spec, client, totals, prefix=""):
     files, steps = case
     expected = {p: v.encode() for p, v in files.items()}
     rows, resume = [], None
@@ -146,6 +150,9 @@ def trial(folder, case, candidate, args, spec, client, totals):
             for p, v in (step.update or {}).items():
                 expected[p] = v.encode()
                 (root / p).write_bytes(expected[p])
+            revised = isinstance(step, Revision)
+            if revised and step.scene:
+                resume = seed(log, step, files)
             trace = []
             account = Account(log, args, spec, client)
             account.totals = totals
@@ -155,13 +162,20 @@ def trial(folder, case, candidate, args, spec, client, totals):
             try:
                 receipt = serve(root, log, step.prompt(), candidate, meter, scope, step.expect,
                                 resume, observe(root, step, trace), output_chars=1800,
-                                context_chars=6000, extra=PublicCheck() if step.answer == "PASSED" else None)
+                                context_chars=22000 if revised and step.proxy_tokens else 6000,
+                                json_keys=step.keys if revised else (), prefix=prefix, extra=PublicCheck() if step.answer == "PASSED" else None)
             except InjectedStop:
                 receipt = load(log / "receipt.json")
             resume = log / receipt["session"]
             requests = [load(path) for path in sorted(log.glob("request-*.json"))]
             expected.update({p: v.encode() for p, v in step.changes.items()})
             row = grade(step, expected, snapshot(root), receipt, trace, requests)
+            if revised:
+                events = list(map(json.loads, resume.read_bytes().splitlines()))
+                # Resumed history may include an earlier run. Count this phase only.
+                current = events[-1]["run_id"]
+                refine_grade(row, step, receipt, trace, requests,
+                             [e for e in events if e.get("run_id") == current])
             row.update(calls=receipt["calls"], ms=receipt["ms"])
             store(log / "grade.json", row)
             rows.append(row)

@@ -8,6 +8,7 @@ from pathlib import Path
 from time import perf_counter
 
 from agent.config import get_profile, load_config
+from agent.contracts import instruction
 from agent.model import ModelClient, Reply, ToolCall
 from agent.presets import workspace
 from agent.session import Session
@@ -101,7 +102,7 @@ class Meter:
 
 
 def serve(root, folder, task, candidate, meter, scope, expected=(), resume=None, session_cls=Session,
-          output_chars=8000, context_chars=120000, extra=None):
+          output_chars=8000, context_chars=120000, extra=None, json_keys=(), prefix=""):
     start = perf_counter()
     session = session_cls(folder, resume)
     agent = workspace(meter, session, scope, ToolContext(root, lambda _: False, output_chars=output_chars),
@@ -111,6 +112,11 @@ def serve(root, folder, task, candidate, meter, scope, expected=(), resume=None,
     agent._system_msg["content"] = agent._system_msg["content"].replace("- bash: 执行 shell 命令\n", "")
     if extra:
         agent.register(extra)
+    if prefix:
+        agent._system_msg["content"] = prefix + "\n" + agent._system_msg["content"]
+    if json_keys:
+        task += "\n" + instruction(json_keys)
+        agent.json_keys = tuple(json_keys)
     agent.expected = expected
     before = snapshot(root)
     answer = ""
@@ -161,6 +167,7 @@ def main():
     parser.add_argument("--candidate", action="store_true")
     parser.add_argument("--allow-write", action="append", default=[])
     parser.add_argument("--expect", action="append", default=[])
+    parser.add_argument("--json-keys", nargs="+", default=[], help="要求返回指定顶层字符串字段")
     parser.add_argument("--resume", type=Path)
     args = parser.parse_args()
     root, out = args.cwd.resolve(strict=True), args.out.resolve()
@@ -170,7 +177,7 @@ def main():
     with exclusive(out):
         client, spec = connect(args)
         try:
-            store(out / "settings.json", dict(spec, candidate=args.candidate, writable=args.allow_write, expected=args.expect))
+            store(out / "settings.json", dict(spec, candidate=args.candidate, writable=args.allow_write, expected=args.expect, json_keys=args.json_keys))
             account = Account(out, args, spec, client)
             account.begin(dict(key="single"))
             resume = None
@@ -178,7 +185,7 @@ def main():
                 resume = out / "resumed.jsonl"
                 resume.write_bytes(args.resume.read_bytes())
             result = serve(root, out, args.task, args.candidate, Meter(account, out),
-                           Scope(args.allow_write), args.expect, resume)
+                           Scope(args.allow_write), args.expect, resume, json_keys=args.json_keys)
             print(dump(dict(result, totals=account.totals)))
             if result["stop"] != "final":
                 raise SystemExit(1)

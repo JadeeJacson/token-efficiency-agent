@@ -18,7 +18,12 @@ class VersionRead(ReadTool):
 
     def run(self, args, ctx):
         try:
-            path = workspace_file(ctx.cwd, args.get("path"))
+            name = args.get("path")
+            if isinstance(name, str):
+                target = (ctx.cwd / name).resolve()
+                if target.is_relative_to(ctx.cwd.resolve()) and not target.exists():
+                    return "Error: 文件不存在，已明确授权新建时可使用 write"
+            path = workspace_file(ctx.cwd, name)
             before = version(path.read_bytes())
             result = super().run(args, ctx)
             if before != version(path.read_bytes()):

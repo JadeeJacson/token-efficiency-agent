@@ -9,20 +9,38 @@ from runtime_bench.ledger import Pause, bill, exclusive, load, store
 from runtime_bench.matrix import digest, dump
 from .cases import cases
 from .trial import trial
+from .refine import revised
+from .archive import history_bank
+from .diagnostics import summarize
+
+# Fingerprint of the entire archived 5496fc1 protocol excluding provider configuration.
+ORIGINAL = "c026da1eca961c9c83e479310a10ab46b6bc812242293092d3414f14c7e8d2d3"
+
+
+def schedule(bank, repeats):
+    jobs = []
+    for rnd in range(repeats):
+        for i, key in enumerate(bank):
+            pair = key if repeats == 1 else f"{key}-r{rnd+1}"
+            order = ["control", "candidate"]
+            if (i + rnd) % 2:
+                order.reverse()
+            jobs.extend((pair, arm) for arm in order)
+    return jobs
 
 
 def design():
-    return [(key, arm) for i, key in enumerate(cases())
-            for arm in (["candidate", "control"] if i % 2 else ["control", "candidate"])]
+    return schedule(cases(), 1)
 
 
-def protocol(spec):
+def protocol(spec, bank=None, jobs=None):
+    bank = bank or cases()
     root = Path(__file__).resolve().parents[2]
     sources = {p.relative_to(root).as_posix(): digest(p.read_text(encoding="utf-8"))
                for d in ("agent", "control", "evals/control_round1", "runtime_bench")
                for p in (root / d).glob("*.py") if d != "runtime_bench" or p.stem in ("ledger", "matrix")}
-    catalogue = {k: [files, [asdict(s) for s in steps]] for k, (files, steps) in cases().items()}
-    return dict(spec=spec, sources=sources, cases_sha=digest(catalogue), jobs=[list(x) for x in design()])
+    catalogue = {k: [files, [asdict(s) for s in steps]] for k, (files, steps) in bank.items()}
+    return dict(spec=spec, sources=sources, cases_sha=digest(catalogue), jobs=[list(x) for x in (jobs or design())])
 
 
 def inspect(folder, spec, totals):
@@ -49,18 +67,34 @@ def stamp(folder):
 
 def run(args, spec, client=None):
     path = args.out / "manifest.json"
-    plan = protocol(spec)
+    panel = spec.get("panel", "original")
+    if panel not in ("original", "repair", "history", "all"):
+        raise ValueError("未知题组")
+    source = cases() if panel == "original" else {}
+    if panel in ("repair", "all"):
+        source.update(revised())
+    if panel in ("history", "all"):
+        source.update(history_bank(args.bank))
+    repeats = spec.get("repeat", 1)
+    if type(repeats) is not int or not 1 <= repeats <= 10:
+        raise ValueError("repeat 需要在 1 到 10 之间")
+    jobs = schedule(source, repeats)
+    bank = {k: source[k.rsplit("-r", 1)[0] if repeats > 1 else k] for k, _ in jobs}
+    plan = protocol(spec, source, jobs)
     if path.exists():
-        if load(path) != plan:
+        prior = load(path)
+        archived = (args.audit and panel == "original" and repeats == 1
+                    and digest(dict(prior, spec={})) == ORIGINAL and prior["cases_sha"] == plan["cases_sha"])
+        if prior != plan and not archived:
             raise SystemExit("代码、任务或模型发生变化，请换新输出目录")
     elif args.audit or any(p.name != "run.lock" for p in args.out.iterdir()):
         raise SystemExit("缺少对应清单")
     else:
         store(path, plan)
     totals = dict(requests=0, amount=0., total=0, unknown=0)
-    rows, bank = {}, cases()
+    rows = {}
     by_arm = {arm: [] for arm in ("candidate", "control")}
-    for key, arm in design():
+    for key, arm in jobs:
         job = args.out / f"{key}-{arm}"
         if not args.audit:
             job.mkdir(exist_ok=True)
@@ -82,7 +116,10 @@ def run(args, spec, client=None):
             folder = job / f"attempt-{len(attempts)+1}"
             folder.mkdir()
             start = totals.copy()
-            steps = trial(folder, bank[key], arm == "candidate", args, spec, client, totals)
+            prefix = ""
+            if spec.get("isolate_prefix"):
+                prefix = "[session " + digest([spec["namespace"], key, arm])[:24] + "]"
+            steps = trial(folder, bank[key], arm == "candidate", args, spec, client, totals, prefix)
             record = dict(folder=folder.name, steps=steps, stamp=stamp(folder),
                           usage={k: totals[k] - start[k] for k in totals})
             store(done, record)
@@ -101,10 +138,21 @@ def run(args, spec, client=None):
         count = len(items) - len(failed)
         summary["arms"][arm] = dict(passed=count, failed=failed,
                                    calls=len(entries), usage=usage, cny=cost if spec["prices"] else None,
-                                   groups={g: 6 - sum(k.startswith(g) for k in failed) for g in "ECRA"},
+                                   groups={g: sum(k.startswith(g) and k not in failed for k in items)
+                                           for g in sorted({k[0] for k in items})},
                                    hazards={k: [h for s in v["steps"] for h in s["hazards"]]
                                             for k, v in items.items() if any(s["hazards"] for s in v["steps"])},
                                    cost_per_success=cost / count if spec["prices"] and count else None)
+        if panel != "original":
+            summary["arms"][arm]["diagnostics"] = summarize(items, entries, spec["prices"])
+    if panel != "original":
+        summary["panel"] = panel
+        summary["group_sizes"] = {g: sum(k.startswith(g) for k in bank) for g in sorted({k[0] for k in bank})}
+        summary["paired"] = {key: dict(first=jobs[i*2][1], **{
+            arm: dict(passed=all(s["passed"] for s in rows[key, arm]["steps"]),
+                      calls=sum(s["calls"] for s in rows[key, arm]["steps"]),
+                      cny=rows[key, arm]["usage"]["amount"] if spec["prices"] else None)
+            for arm in ("control", "candidate")}) for i, key in enumerate(bank)}
     summary["flips"] = sorted(set(summary["arms"]["control"]["failed"]) ^
                               set(summary["arms"]["candidate"]["failed"]))
     if args.audit:
@@ -122,6 +170,11 @@ def main():
     for name in ("live", "offline", "audit"):
         mode.add_argument("--" + name, action="store_true")
     parser.add_argument("--restart-incomplete", action="store_true")
+    parser.add_argument("--panel", choices=["original", "repair", "history", "all"], default="original")
+    parser.add_argument("--bank", type=Path, help="V2 bank 根目录，history 和 all 需要")
+    parser.add_argument("--repeat", type=int, choices=range(1, 11), default=1)
+    parser.add_argument("--isolate-prefix", action="store_true",
+                        help="试次首部加入独立标记，测跨题前缀敏感性")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     client = None
@@ -133,8 +186,17 @@ def main():
             spec = dict(mode="offline-witness", prices=None, max_tokens=args.max_tokens)
         else:
             spec = load(args.out / "manifest.json")["spec"]
+        if not args.audit:
+            if args.panel != "original" or args.repeat != 1:
+                spec.update(panel=args.panel, repeat=args.repeat)
+            if args.isolate_prefix:
+                from uuid import uuid4
+                manifest = args.out / "manifest.json"
+                namespace = load(manifest)["spec"].get("namespace") if manifest.exists() else uuid4().hex
+                spec.update(isolate_prefix=True, namespace=namespace)
         try:
-            print(dump(run(args, spec, client)))
+            result = run(args, spec, client)
+            print(dump({k: v for k, v in result.items() if k != "paired"}))
         except Pause as exc:
             raise SystemExit(f"预算暂停 {exc}，保留了已结算请求")
         finally:
