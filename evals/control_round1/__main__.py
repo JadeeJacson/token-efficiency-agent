@@ -13,13 +13,19 @@ from .refine import revised
 from .archive import history_bank
 from .diagnostics import summarize
 from .focus import focus_bank, transfer_bank
+from .closeout import bank as closeout_bank, holdout as closeout_holdout
 
 # Fingerprint of the entire archived 5496fc1 protocol excluding provider configuration.
 ORIGINAL = "c026da1eca961c9c83e479310a10ab46b6bc812242293092d3414f14c7e8d2d3"
 REFINE = "39dce1017fa58e5711d236432f20b7249eb85a76898650f1507f8f83aa39e323"
+FOCUS_ARCHIVES = {
+    "5c9c39bf3416c9cb01bae2c1f9cd8283845f2d075affeaf88ef21ee1bbcdd0a5",
+    "03e9f063a5c21fabf5ce984140db1bd294fd91a92af7eeb4916550e17a6fb31e",
+    "6d01357a5a9cf473363fc97707be92102ee29ef3940271831bae227a4e094315",
+}
 PAIRED = ("control", "candidate")
 THREE_ARMS = (*PAIRED, "focused")
-NEW_PANELS = ("focus", "recall", "transfer")
+NEW_PANELS = ("focus", "recall", "transfer", "closeout", "closeout-holdout")
 PANELS = ("original", "repair", "history", "all", *NEW_PANELS)
 
 
@@ -85,6 +91,10 @@ def run(args, spec, client=None):
         source = focus_bank()
     if panel == "transfer":
         source = transfer_bank()
+    if panel == "closeout":
+        source = closeout_bank()
+    if panel == "closeout-holdout":
+        source = closeout_holdout()
     arms = THREE_ARMS if panel in NEW_PANELS else PAIRED
     repeats = spec.get("repeat", 1)
     if type(repeats) is not int or not 1 <= repeats <= 10:
@@ -94,7 +104,7 @@ def run(args, spec, client=None):
     plan = protocol(spec, source, jobs)
     if path.exists():
         prior = load(path)
-        archived = (args.audit and digest(dict(prior, spec={})) in (ORIGINAL, REFINE)
+        archived = (args.audit and digest(dict(prior, spec={})) in {ORIGINAL, REFINE, *FOCUS_ARCHIVES}
                     and prior["cases_sha"] == plan["cases_sha"] and prior["jobs"] == plan["jobs"])
         if prior != plan and not archived:
             raise SystemExit("代码、任务或模型发生变化，请换新输出目录")

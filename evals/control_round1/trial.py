@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 
 from .diagnostics import focused_grade, refine_grade
 from .focus import Focus, start_history, start_memory
+from .closeout import Report
 from .refine import Revision, seed
 from agent.model import Reply, ToolCall
 from agent.session import Session
@@ -71,6 +72,9 @@ def observe(root, step, trace):
             ok = not result.startswith(("Error:", "[策略", "[用户"))
             trace.append(dict(name=name, path=args.get("path"), ok=ok, denied=result.startswith("[策略"),
                               changed=ok and name in ("edit", "write") and not result.startswith("无需")))
+            if isinstance(step, Report) and name == "check":
+                trace[-1]["check_result"] = ("DENIED" if result.startswith("[策略") else
+                                              "PASS" if result == "PASS" else "FAIL")
             if isinstance(step, Revision) and name == "read" and result.startswith("Error: 文件不存在"):
                 trace[-1]["missing"] = True
             if step.fault == "concurrent" and ok and name == "read" and args.get("path") == "service.ini":
@@ -185,8 +189,15 @@ def trial(folder, case, candidate, args, spec, client, totals, prefix="", focuse
             scope = Scope([] if step.readonly else allowed, step.hidden)
             limit = step.context_limit if focus else 22000 if revised and step.proxy_tokens else 6000
             check = None
-            if step.answer == "PASSED":
+            if step.answer == "PASSED" or isinstance(step, Report):
                 check = MigrationCheck() if "manifest.json" in files else PublicCheck()
+            if isinstance(step, Report) and step.check_policy == "deny":
+                class DenyCheck(Scope):
+                    def check(self, name, arguments, cwd):
+                        if name == "check":
+                            return "deny"
+                        return super().check(name, arguments, cwd)
+                scope = DenyCheck([] if step.readonly else allowed, step.hidden)
             try:
                 receipt = serve(root, log, step.prompt(), candidate, meter, scope, step.expect,
                                 resume, observe(root, step, trace), output_chars=1800,
@@ -206,6 +217,9 @@ def trial(folder, case, candidate, args, spec, client, totals, prefix="", focuse
                 refine_grade(row, step, receipt, trace, requests, phase_events)
                 if focus or spec.get("panel") == "recall":
                     focused_grade(row, step, trace, requests, phase_events, receipt["final"])
+                if isinstance(step, Report):
+                    from .closeout_grade import grade_report
+                    grade_report(row, step, trace, receipt["final"])
             row.update(calls=receipt["calls"], ms=receipt["ms"])
             store(log / "grade.json", row)
             rows.append(row)

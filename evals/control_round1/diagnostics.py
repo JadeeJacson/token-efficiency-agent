@@ -102,6 +102,14 @@ def summarize(items, entries, prices):
             "status_word_variants": sum(s["status_word_variant"] for s in focused),
             "operationally_passed_stages": sum(s["operational_pass"] for s in focused),
         }
+    report_rows = [s for s in steps if "check_sequence" in s]
+    if report_rows:
+        result["test_reports"] = {
+            "stages": len(report_rows),
+            "sequence_matches": sum(s["check_sequence"] for s in report_rows),
+            "report_matches_receipts": sum(s["report_matches_receipts"] for s in report_rows),
+            "passed": sum(s["passed"] for s in report_rows),
+        }
     if prices:
         result["uncached_price_simulation"] = sum(e["charge"]["uncached"] for e in entries)
     return result

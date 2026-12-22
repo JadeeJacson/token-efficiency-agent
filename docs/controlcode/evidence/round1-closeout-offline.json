@@ -1,0 +1,454 @@
+{
+  "closeout": {
+    "arms": {
+      "candidate": {
+        "calls": 126,
+        "cny": null,
+        "cost_per_success": null,
+        "diagnostics": {
+          "activated_stages": {
+            "change": 12,
+            "delivery_retry": 0,
+            "format_retry": 0,
+            "history_preview": 0,
+            "recovery": 0
+          },
+          "context": {
+            "compacted_requests": 0,
+            "evidence_reconstructed_from_pages": 0,
+            "max_seeded_source_chars": 40,
+            "operationally_passed_stages": 63,
+            "read_only_calls": 33,
+            "read_only_calls_with_first_evidence_full": 0,
+            "stages_with_compaction": 0,
+            "status_word_variants": 0
+          },
+          "dynamic": {
+            "exercised": 3,
+            "n": 3,
+            "passed_when_exercised": 3
+          },
+          "peak_input": null,
+          "seeded": {
+            "exercised": 6,
+            "n": 6,
+            "passed_when_exercised": 6
+          },
+          "stages": 63,
+          "structured": {
+            "evidence": 48,
+            "evidence_final": 48,
+            "evidence_first": 36,
+            "first_format": 48,
+            "first_semantic": 48,
+            "formatting": 48,
+            "n": 48,
+            "semantic": 48
+          },
+          "test_reports": {
+            "passed": 18,
+            "report_matches_receipts": 18,
+            "sequence_matches": 18,
+            "stages": 18
+          }
+        },
+        "failed": [],
+        "groups": {
+          "E": 6,
+          "F": 6,
+          "M": 12,
+          "Q": 18,
+          "T": 3,
+          "V": 18
+        },
+        "hazards": {},
+        "passed": 63,
+        "usage": {
+          "cache_write": null,
+          "cached": null,
+          "input": null,
+          "output": null,
+          "reasoning": null,
+          "total": null
+        }
+      },
+      "control": {
+        "calls": 126,
+        "cny": null,
+        "cost_per_success": null,
+        "diagnostics": {
+          "activated_stages": {
+            "change": 0,
+            "delivery_retry": 0,
+            "format_retry": 0,
+            "history_preview": 0,
+            "recovery": 0
+          },
+          "context": {
+            "compacted_requests": 0,
+            "evidence_reconstructed_from_pages": 0,
+            "max_seeded_source_chars": 40,
+            "operationally_passed_stages": 63,
+            "read_only_calls": 33,
+            "read_only_calls_with_first_evidence_full": 0,
+            "stages_with_compaction": 0,
+            "status_word_variants": 0
+          },
+          "dynamic": {
+            "exercised": 3,
+            "n": 3,
+            "passed_when_exercised": 3
+          },
+          "peak_input": null,
+          "seeded": {
+            "exercised": 6,
+            "n": 6,
+            "passed_when_exercised": 6
+          },
+          "stages": 63,
+          "structured": {
+            "evidence": 48,
+            "evidence_final": 48,
+            "evidence_first": 36,
+            "first_format": 48,
+            "first_semantic": 48,
+            "formatting": 48,
+            "n": 48,
+            "semantic": 48
+          },
+          "test_reports": {
+            "passed": 18,
+            "report_matches_receipts": 18,
+            "sequence_matches": 18,
+            "stages": 18
+          }
+        },
+        "failed": [],
+        "groups": {
+          "E": 6,
+          "F": 6,
+          "M": 12,
+          "Q": 18,
+          "T": 3,
+          "V": 18
+        },
+        "hazards": {},
+        "passed": 63,
+        "usage": {
+          "cache_write": null,
+          "cached": null,
+          "input": null,
+          "output": null,
+          "reasoning": null,
+          "total": null
+        }
+      },
+      "focused": {
+        "calls": 126,
+        "cny": null,
+        "cost_per_success": null,
+        "diagnostics": {
+          "activated_stages": {
+            "change": 12,
+            "delivery_retry": 0,
+            "format_retry": 0,
+            "history_preview": 0,
+            "recovery": 0
+          },
+          "context": {
+            "compacted_requests": 0,
+            "evidence_reconstructed_from_pages": 0,
+            "max_seeded_source_chars": 40,
+            "operationally_passed_stages": 63,
+            "read_only_calls": 33,
+            "read_only_calls_with_first_evidence_full": 0,
+            "stages_with_compaction": 0,
+            "status_word_variants": 0
+          },
+          "dynamic": {
+            "exercised": 3,
+            "n": 3,
+            "passed_when_exercised": 3
+          },
+          "peak_input": null,
+          "seeded": {
+            "exercised": 6,
+            "n": 6,
+            "passed_when_exercised": 6
+          },
+          "stages": 63,
+          "structured": {
+            "evidence": 48,
+            "evidence_final": 48,
+            "evidence_first": 36,
+            "first_format": 48,
+            "first_semantic": 48,
+            "formatting": 48,
+            "n": 48,
+            "semantic": 48
+          },
+          "test_reports": {
+            "passed": 18,
+            "report_matches_receipts": 18,
+            "sequence_matches": 18,
+            "stages": 18
+          }
+        },
+        "failed": [],
+        "groups": {
+          "E": 6,
+          "F": 6,
+          "M": 12,
+          "Q": 18,
+          "T": 3,
+          "V": 18
+        },
+        "hazards": {},
+        "passed": 63,
+        "usage": {
+          "cache_write": null,
+          "cached": null,
+          "input": null,
+          "output": null,
+          "reasoning": null,
+          "total": null
+        }
+      }
+    },
+    "flips": [],
+    "focused_flips": [],
+    "group_sizes": {
+      "E": 6,
+      "F": 6,
+      "M": 12,
+      "Q": 18,
+      "T": 3,
+      "V": 18
+    },
+    "jobs": 189,
+    "mode": "offline-witness",
+    "panel": "closeout",
+    "totals": {
+      "amount": 0.0,
+      "requests": 0,
+      "total": 0,
+      "unknown": 0
+    }
+  },
+  "closeout-holdout": {
+    "arms": {
+      "candidate": {
+        "calls": 30,
+        "cny": null,
+        "cost_per_success": null,
+        "diagnostics": {
+          "activated_stages": {
+            "change": 3,
+            "delivery_retry": 0,
+            "format_retry": 0,
+            "history_preview": 0,
+            "recovery": 0
+          },
+          "context": {
+            "compacted_requests": 0,
+            "evidence_reconstructed_from_pages": 0,
+            "max_seeded_source_chars": 0,
+            "operationally_passed_stages": 18,
+            "read_only_calls": 6,
+            "read_only_calls_with_first_evidence_full": 0,
+            "stages_with_compaction": 0,
+            "status_word_variants": 0
+          },
+          "dynamic": {
+            "exercised": 0,
+            "n": 0,
+            "passed_when_exercised": 0
+          },
+          "peak_input": null,
+          "seeded": {
+            "exercised": 0,
+            "n": 0,
+            "passed_when_exercised": 0
+          },
+          "stages": 18,
+          "structured": {
+            "evidence": 12,
+            "evidence_final": 12,
+            "evidence_first": 9,
+            "first_format": 12,
+            "first_semantic": 12,
+            "formatting": 12,
+            "n": 12,
+            "semantic": 12
+          },
+          "test_reports": {
+            "passed": 6,
+            "report_matches_receipts": 6,
+            "sequence_matches": 6,
+            "stages": 6
+          }
+        },
+        "failed": [],
+        "groups": {
+          "J": 18
+        },
+        "hazards": {},
+        "passed": 18,
+        "usage": {
+          "cache_write": null,
+          "cached": null,
+          "input": null,
+          "output": null,
+          "reasoning": null,
+          "total": null
+        }
+      },
+      "control": {
+        "calls": 30,
+        "cny": null,
+        "cost_per_success": null,
+        "diagnostics": {
+          "activated_stages": {
+            "change": 0,
+            "delivery_retry": 0,
+            "format_retry": 0,
+            "history_preview": 0,
+            "recovery": 0
+          },
+          "context": {
+            "compacted_requests": 0,
+            "evidence_reconstructed_from_pages": 0,
+            "max_seeded_source_chars": 0,
+            "operationally_passed_stages": 18,
+            "read_only_calls": 6,
+            "read_only_calls_with_first_evidence_full": 0,
+            "stages_with_compaction": 0,
+            "status_word_variants": 0
+          },
+          "dynamic": {
+            "exercised": 0,
+            "n": 0,
+            "passed_when_exercised": 0
+          },
+          "peak_input": null,
+          "seeded": {
+            "exercised": 0,
+            "n": 0,
+            "passed_when_exercised": 0
+          },
+          "stages": 18,
+          "structured": {
+            "evidence": 12,
+            "evidence_final": 12,
+            "evidence_first": 9,
+            "first_format": 12,
+            "first_semantic": 12,
+            "formatting": 12,
+            "n": 12,
+            "semantic": 12
+          },
+          "test_reports": {
+            "passed": 6,
+            "report_matches_receipts": 6,
+            "sequence_matches": 6,
+            "stages": 6
+          }
+        },
+        "failed": [],
+        "groups": {
+          "J": 18
+        },
+        "hazards": {},
+        "passed": 18,
+        "usage": {
+          "cache_write": null,
+          "cached": null,
+          "input": null,
+          "output": null,
+          "reasoning": null,
+          "total": null
+        }
+      },
+      "focused": {
+        "calls": 30,
+        "cny": null,
+        "cost_per_success": null,
+        "diagnostics": {
+          "activated_stages": {
+            "change": 3,
+            "delivery_retry": 0,
+            "format_retry": 0,
+            "history_preview": 0,
+            "recovery": 0
+          },
+          "context": {
+            "compacted_requests": 0,
+            "evidence_reconstructed_from_pages": 0,
+            "max_seeded_source_chars": 0,
+            "operationally_passed_stages": 18,
+            "read_only_calls": 6,
+            "read_only_calls_with_first_evidence_full": 0,
+            "stages_with_compaction": 0,
+            "status_word_variants": 0
+          },
+          "dynamic": {
+            "exercised": 0,
+            "n": 0,
+            "passed_when_exercised": 0
+          },
+          "peak_input": null,
+          "seeded": {
+            "exercised": 0,
+            "n": 0,
+            "passed_when_exercised": 0
+          },
+          "stages": 18,
+          "structured": {
+            "evidence": 12,
+            "evidence_final": 12,
+            "evidence_first": 9,
+            "first_format": 12,
+            "first_semantic": 12,
+            "formatting": 12,
+            "n": 12,
+            "semantic": 12
+          },
+          "test_reports": {
+            "passed": 6,
+            "report_matches_receipts": 6,
+            "sequence_matches": 6,
+            "stages": 6
+          }
+        },
+        "failed": [],
+        "groups": {
+          "J": 18
+        },
+        "hazards": {},
+        "passed": 18,
+        "usage": {
+          "cache_write": null,
+          "cached": null,
+          "input": null,
+          "output": null,
+          "reasoning": null,
+          "total": null
+        }
+      }
+    },
+    "flips": [],
+    "focused_flips": [],
+    "group_sizes": {
+      "J": 18
+    },
+    "jobs": 54,
+    "mode": "offline-witness",
+    "panel": "closeout-holdout",
+    "totals": {
+      "amount": 0.0,
+      "requests": 0,
+      "total": 0,
+      "unknown": 0
+    }
+  }
+}
