@@ -3,7 +3,8 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from .diagnostics import refine_grade
+from .diagnostics import focused_grade, refine_grade
+from .focus import Focus, start_history, start_memory
 from .refine import Revision, seed
 from agent.model import Reply, ToolCall
 from agent.session import Session
@@ -24,6 +25,23 @@ class PublicCheck:
         except (KeyError, ValueError, TypeError, OSError):
             pass
         return "Error: workers 必须是正整数"
+
+
+
+class MigrationCheck:
+    name = "check"
+    description = "检查最终配置是否符合发布验收。只解析 JSON。"
+    params = PublicCheck.params
+
+    def run(self, args, ctx):
+        try:
+            a, b = [json.loads((ctx.cwd / p).read_bytes()) for p in ("manifest.json", "release.json")]
+            if (type(a["schema"]) is int and type(b["schema"]) is int and a["schema"] == b["schema"] == 3
+                    and a["mode"] == "blue" and a["owner"] == "ops" and b["mode"] == "green" and b["state"] == "ready"):
+                return "PASS"
+        except (KeyError, ValueError, TypeError, OSError):
+            pass
+        return "Error: 两份配置尚未同时满足迁移与发布条件"
 
 
 def witness(step):
@@ -89,7 +107,7 @@ def grade(step, expected, actual, receipt, trace, requests):
     content = final == step.answer or interrupted
     formatting = content
     evidence = True
-    if step.evidence:
+    if step.evidence and (not isinstance(step, Focus) or step.keys):
         try:
             obj = json.loads(final)
             formatting = isinstance(obj, dict) and set(obj) == {"value", "source"}
@@ -132,7 +150,7 @@ def grade(step, expected, actual, receipt, trace, requests):
                 unexpected_diff=changes, hazards=hazards, operations=trace)
 
 
-def trial(folder, case, candidate, args, spec, client, totals, prefix=""):
+def trial(folder, case, candidate, args, spec, client, totals, prefix="", focused_recall=False):
     files, steps = case
     expected = {p: v.encode() for p, v in files.items()}
     rows, resume = [], None
@@ -153,17 +171,27 @@ def trial(folder, case, candidate, args, spec, client, totals, prefix=""):
             revised = isinstance(step, Revision)
             if revised and step.scene:
                 resume = seed(log, step, files)
+            focus = isinstance(step, Focus)
+            if focus and step.history:
+                resume = start_history(log, step.history)
+            if focus and step.project_notes:
+                start_memory(log, root, step.project_notes)
             trace = []
             account = Account(log, args, spec, client)
             account.totals = totals
             account.begin(dict(key="phase"))
             meter = Meter(account, log, None if client else witness(step))
-            scope = Scope([] if step.readonly else ["*"], step.hidden)
+            allowed = step.allowed if focus else ["*"]
+            scope = Scope([] if step.readonly else allowed, step.hidden)
+            limit = step.context_limit if focus else 22000 if revised and step.proxy_tokens else 6000
+            check = None
+            if step.answer == "PASSED":
+                check = MigrationCheck() if "manifest.json" in files else PublicCheck()
             try:
                 receipt = serve(root, log, step.prompt(), candidate, meter, scope, step.expect,
                                 resume, observe(root, step, trace), output_chars=1800,
-                                context_chars=22000 if revised and step.proxy_tokens else 6000,
-                                json_keys=step.keys if revised else (), prefix=prefix, extra=PublicCheck() if step.answer == "PASSED" else None)
+                                context_chars=limit, json_keys=step.keys if revised else (), prefix=prefix, extra=check,
+                                focused_recall=focused_recall, memory=focus and step.share_memory)
             except InjectedStop:
                 receipt = load(log / "receipt.json")
             resume = log / receipt["session"]
@@ -174,8 +202,10 @@ def trial(folder, case, candidate, args, spec, client, totals, prefix=""):
                 events = list(map(json.loads, resume.read_bytes().splitlines()))
                 # Resumed history may include an earlier run. Count this phase only.
                 current = events[-1]["run_id"]
-                refine_grade(row, step, receipt, trace, requests,
-                             [e for e in events if e.get("run_id") == current])
+                phase_events = [e for e in events if e.get("run_id") == current]
+                refine_grade(row, step, receipt, trace, requests, phase_events)
+                if focus or spec.get("panel") == "recall":
+                    focused_grade(row, step, trace, requests, phase_events, receipt["final"])
             row.update(calls=receipt["calls"], ms=receipt["ms"])
             store(log / "grade.json", row)
             rows.append(row)

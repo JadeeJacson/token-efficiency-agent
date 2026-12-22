@@ -102,14 +102,17 @@ class Meter:
 
 
 def serve(root, folder, task, candidate, meter, scope, expected=(), resume=None, session_cls=Session,
-          output_chars=8000, context_chars=120000, extra=None, json_keys=(), prefix=""):
+          output_chars=8000, context_chars=120000, extra=None, json_keys=(), prefix="", focused_recall=False, memory=False):
     start = perf_counter()
     session = session_cls(folder, resume)
     agent = workspace(meter, session, scope, ToolContext(root, lambda _: False, output_chars=output_chars),
-                      candidate=candidate, context_chars=context_chars)
+                      candidate=candidate, context_chars=context_chars, memory=memory)
     # Both arms get the same file-only interface. Never execute model-supplied commands.
     del agent.tools["bash"]
     agent._system_msg["content"] = agent._system_msg["content"].replace("- bash: 执行 shell 命令\n", "")
+    if focused_recall:
+        from agent.candidate import FOCUSED_RECALL
+        agent._system_msg["content"] += FOCUSED_RECALL
     if extra:
         agent.register(extra)
     if prefix:
@@ -165,11 +168,14 @@ def main():
     parser.add_argument("--task", required=True)
     parser.add_argument("--cwd", type=Path, required=True)
     parser.add_argument("--candidate", action="store_true")
+    parser.add_argument("--focused-recall", action="store_true", help="在候选预设上启用按需回查提示")
     parser.add_argument("--allow-write", action="append", default=[])
     parser.add_argument("--expect", action="append", default=[])
     parser.add_argument("--json-keys", nargs="+", default=[], help="要求返回指定顶层字符串字段")
     parser.add_argument("--resume", type=Path)
     args = parser.parse_args()
+    if args.focused_recall and not args.candidate:
+        parser.error("--focused-recall 需要 --candidate")
     root, out = args.cwd.resolve(strict=True), args.out.resolve()
     if not root.is_dir() or out.is_relative_to(root) or args.config.resolve().is_relative_to(root):
         parser.error("工作区必须为目录，输出与配置需置于工作区外")
@@ -177,7 +183,7 @@ def main():
     with exclusive(out):
         client, spec = connect(args)
         try:
-            store(out / "settings.json", dict(spec, candidate=args.candidate, writable=args.allow_write, expected=args.expect, json_keys=args.json_keys))
+            store(out / "settings.json", dict(spec, candidate=args.candidate, focused_recall=args.focused_recall, writable=args.allow_write, expected=args.expect, json_keys=args.json_keys))
             account = Account(out, args, spec, client)
             account.begin(dict(key="single"))
             resume = None
@@ -185,7 +191,8 @@ def main():
                 resume = out / "resumed.jsonl"
                 resume.write_bytes(args.resume.read_bytes())
             result = serve(root, out, args.task, args.candidate, Meter(account, out),
-                           Scope(args.allow_write), args.expect, resume, json_keys=args.json_keys)
+                           Scope(args.allow_write), args.expect, resume, json_keys=args.json_keys,
+                           focused_recall=args.focused_recall)
             print(dump(dict(result, totals=account.totals)))
             if result["stop"] != "final":
                 raise SystemExit(1)

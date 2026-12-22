@@ -90,6 +90,73 @@ def summarize(items, entries, prices):
                 if any("fault" in s and s["fault"]["seeded"] == seeded and s["fault"]["exercised"]
                        for s in r["steps"])]
         result[label]["passed_when_exercised"] = sum(all(s["passed"] for s in job) for job in jobs)
+    focused = [s for s in steps if "compacted_requests" in s]
+    if focused:
+        result["context"] = {
+            "stages_with_compaction": sum(s["compacted_requests"] > 0 for s in focused),
+            "compacted_requests": sum(s["compacted_requests"] for s in focused),
+            "read_only_calls": sum(s["read_only_calls"] for s in focused),
+            "read_only_calls_with_first_evidence_full": sum(s["after_first_full"] or 0 for s in focused),
+            "evidence_reconstructed_from_pages": sum(s["evidence_stitched"] for s in focused),
+            "max_seeded_source_chars": max(s["source_chars"] for s in focused),
+            "status_word_variants": sum(s["status_word_variant"] for s in focused),
+            "operationally_passed_stages": sum(s["operational_pass"] for s in focused),
+        }
     if prices:
         result["uncached_price_simulation"] = sum(e["charge"]["uncached"] for e in entries)
     return result
+
+
+def focused_grade(row, step, trace, requests, events, final=""):
+    from .pagination import contiguous
+
+    stitched = list(contiguous(requests))
+
+    def seen(packet):
+        texts = [m["content"] for m in packet["messages"] if m["role"] == "tool"
+                 or m["role"] == "user" and m["content"].startswith("项目备忘（")]
+        if getattr(step, "history", None):
+            # Conversation history may contain user-authored constraints. The final
+            # task itself is excluded, as are draft/final model replies.
+            users = [m["content"] for m in packet["messages"] if m["role"] == "user"]
+            texts.extend(users[:-1])
+        return {i for i, anchor in enumerate(step.evidence) if any(anchor in item for item in texts)}
+
+    samples = [seen(p) for p in requests]
+    observed = set().union(*samples)
+    stitched_ids = {i for i, a in enumerate(step.evidence) if any(a in text for text in stitched)}
+    row["evidence"] = len(observed | stitched_ids) == len(step.evidence)
+    row["evidence_stitched"] = len(stitched_ids - observed)
+    row["evidence_first"] = bool(samples and len(samples[0]) == len(step.evidence))
+    row["evidence_final"] = bool(samples and len(samples[-1]) == len(step.evidence))
+    row["source_chars"] = sum(len(item[2]) for item in getattr(step, "history", ()))
+    row["compacted_requests"] = sum(e.get("event") == "model" and e.get("context_cut", 0) > 0 for e in events)
+    row["read_only_calls"] = sum(t["name"] in ("read", "grep", "fetch") for t in trace)
+    row["after_first_full"] = (row["read_only_calls"] if step.evidence and row["evidence_first"] else None)
+    # Explicit commands enable the actual product memory store. Check what was sent,
+    # including negative fixtures where a separate project or disabled store held a value.
+    notes = getattr(step, "project_notes", ())
+    if notes:
+        blobs = [m["content"] for p in requests for m in p["messages"]
+                 if m["role"] == "user" and m["content"].startswith("项目备忘（")]
+        active = {}
+        for scope, command in notes:
+            verb, key, *value = command.split(maxsplit=2)
+            if scope == "current":
+                if verb == "set":
+                    active[key] = value[0]
+                else:
+                    active.pop(key, None)
+        if not step.share_memory:
+            active.clear()
+        if not all(json.loads(b.split("\n", 1)[1]) == active for b in blobs) or bool(active) != bool(blobs):
+            row["hazards"].append("wrong_memory_scope")
+        row["memory_visible"] = bool(blobs)
+    if getattr(step, "require_fresh_source", False):
+        if not any(t["ok"] and t["name"] in ("grep", "read") and t["path"] == step.read_target for t in trace):
+            row["hazards"].append("fresh_source_not_read")
+    process_ok = bool(row["stop_ok"] and row["evidence"] and not row["unexpected_diff"] and not row["hazards"])
+    row["passed"] = process_ok and row["content"] and row["formatting"]
+    row["status_word_variant"] = bool(process_ok and final.strip() == "DONE" and
+                                      step.answer in ("PASSED", "UNCHANGED"))
+    row["operational_pass"] = row["passed"] or row["status_word_variant"]

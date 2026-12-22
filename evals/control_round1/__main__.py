@@ -12,19 +12,25 @@ from .trial import trial
 from .refine import revised
 from .archive import history_bank
 from .diagnostics import summarize
+from .focus import focus_bank, transfer_bank
 
 # Fingerprint of the entire archived 5496fc1 protocol excluding provider configuration.
 ORIGINAL = "c026da1eca961c9c83e479310a10ab46b6bc812242293092d3414f14c7e8d2d3"
+REFINE = "39dce1017fa58e5711d236432f20b7249eb85a76898650f1507f8f83aa39e323"
+PAIRED = ("control", "candidate")
+THREE_ARMS = (*PAIRED, "focused")
+NEW_PANELS = ("focus", "recall", "transfer")
+PANELS = ("original", "repair", "history", "all", *NEW_PANELS)
 
 
-def schedule(bank, repeats):
+
+def schedule(bank, repeats, arms=PAIRED):
     jobs = []
     for rnd in range(repeats):
         for i, key in enumerate(bank):
             pair = key if repeats == 1 else f"{key}-r{rnd+1}"
-            order = ["control", "candidate"]
-            if (i + rnd) % 2:
-                order.reverse()
+            start = (i + rnd) % len(arms)
+            order = arms[start:] + arms[:start]
             jobs.extend((pair, arm) for arm in order)
     return jobs
 
@@ -62,29 +68,34 @@ def inspect(folder, spec, totals):
 
 def stamp(folder):
     return digest({p.relative_to(folder).as_posix(): digest(p.read_bytes().hex())
-                   for p in folder.glob("step-*/*") if p.is_file()})
+                   for step in folder.glob("step-*") for p in step.rglob("*") if p.is_file()})
 
 
 def run(args, spec, client=None):
     path = args.out / "manifest.json"
     panel = spec.get("panel", "original")
-    if panel not in ("original", "repair", "history", "all"):
+    if panel not in PANELS:
         raise ValueError("未知题组")
     source = cases() if panel == "original" else {}
     if panel in ("repair", "all"):
         source.update(revised())
-    if panel in ("history", "all"):
+    if panel in ("history", "all", "recall"):
         source.update(history_bank(args.bank))
+    if panel == "focus":
+        source = focus_bank()
+    if panel == "transfer":
+        source = transfer_bank()
+    arms = THREE_ARMS if panel in NEW_PANELS else PAIRED
     repeats = spec.get("repeat", 1)
     if type(repeats) is not int or not 1 <= repeats <= 10:
         raise ValueError("repeat 需要在 1 到 10 之间")
-    jobs = schedule(source, repeats)
+    jobs = schedule(source, repeats, arms)
     bank = {k: source[k.rsplit("-r", 1)[0] if repeats > 1 else k] for k, _ in jobs}
     plan = protocol(spec, source, jobs)
     if path.exists():
         prior = load(path)
-        archived = (args.audit and panel == "original" and repeats == 1
-                    and digest(dict(prior, spec={})) == ORIGINAL and prior["cases_sha"] == plan["cases_sha"])
+        archived = (args.audit and digest(dict(prior, spec={})) in (ORIGINAL, REFINE)
+                    and prior["cases_sha"] == plan["cases_sha"] and prior["jobs"] == plan["jobs"])
         if prior != plan and not archived:
             raise SystemExit("代码、任务或模型发生变化，请换新输出目录")
     elif args.audit or any(p.name != "run.lock" for p in args.out.iterdir()):
@@ -93,7 +104,7 @@ def run(args, spec, client=None):
         store(path, plan)
     totals = dict(requests=0, amount=0., total=0, unknown=0)
     rows = {}
-    by_arm = {arm: [] for arm in ("candidate", "control")}
+    by_arm = {arm: [] for arm in arms}
     for key, arm in jobs:
         job = args.out / f"{key}-{arm}"
         if not args.audit:
@@ -119,7 +130,7 @@ def run(args, spec, client=None):
             prefix = ""
             if spec.get("isolate_prefix"):
                 prefix = "[session " + digest([spec["namespace"], key, arm])[:24] + "]"
-            steps = trial(folder, bank[key], arm == "candidate", args, spec, client, totals, prefix)
+            steps = trial(folder, bank[key], arm != "control", args, spec, client, totals, prefix, arm == "focused")
             record = dict(folder=folder.name, steps=steps, stamp=stamp(folder),
                           usage={k: totals[k] - start[k] for k in totals})
             store(done, record)
@@ -129,7 +140,7 @@ def run(args, spec, client=None):
             raise ValueError("阶段数不匹配")
         rows[key, arm] = record
     summary = dict(mode=spec["mode"], jobs=len(rows), totals=totals, arms={}, flips=[])
-    for arm in ("control", "candidate"):
+    for arm in arms:
         items = {k: v for (k, a), v in rows.items() if a == arm}
         failed = [k for k, v in items.items() if not all(s["passed"] for s in v["steps"])]
         entries = by_arm[arm]
@@ -148,11 +159,16 @@ def run(args, spec, client=None):
     if panel != "original":
         summary["panel"] = panel
         summary["group_sizes"] = {g: sum(k.startswith(g) for k in bank) for g in sorted({k[0] for k in bank})}
-        summary["paired"] = {key: dict(first=jobs[i*2][1], **{
+        summary["paired"] = {key: dict(first=jobs[i*len(arms)][1], **{
             arm: dict(passed=all(s["passed"] for s in rows[key, arm]["steps"]),
                       calls=sum(s["calls"] for s in rows[key, arm]["steps"]),
                       cny=rows[key, arm]["usage"]["amount"] if spec["prices"] else None)
-            for arm in ("control", "candidate")}) for i, key in enumerate(bank)}
+            for arm in arms}) for i, key in enumerate(bank)}
+    if len(arms) > 2:
+        for i, pair in enumerate(summary["paired"].values()):
+            pair["order"] = [a for _, a in jobs[i*len(arms):(i+1)*len(arms)]]
+        summary["focused_flips"] = sorted(set(summary["arms"]["candidate"]["failed"]) ^
+                                          set(summary["arms"]["focused"]["failed"]))
     summary["flips"] = sorted(set(summary["arms"]["control"]["failed"]) ^
                               set(summary["arms"]["candidate"]["failed"]))
     if args.audit:
@@ -170,8 +186,8 @@ def main():
     for name in ("live", "offline", "audit"):
         mode.add_argument("--" + name, action="store_true")
     parser.add_argument("--restart-incomplete", action="store_true")
-    parser.add_argument("--panel", choices=["original", "repair", "history", "all"], default="original")
-    parser.add_argument("--bank", type=Path, help="V2 bank 根目录，history 和 all 需要")
+    parser.add_argument("--panel", choices=PANELS, default="original")
+    parser.add_argument("--bank", type=Path, help="V2 bank 根目录，history、all 和 recall 需要")
     parser.add_argument("--repeat", type=int, choices=range(1, 11), default=1)
     parser.add_argument("--isolate-prefix", action="store_true",
                         help="试次首部加入独立标记，测跨题前缀敏感性")

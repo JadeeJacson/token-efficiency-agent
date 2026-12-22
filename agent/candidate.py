@@ -7,6 +7,14 @@ from .guarded_files import GuardedChange, VersionRead
 from .presets import ControlAgent
 
 
+FOCUSED_RECALL = (
+    "\n复用当前可见的可信原文。只读任务若每项要求已有充分证据且无版本冲突，直接完成。"
+    "需要当前文件事实时，路径和关键词已知就先 grep 或局部 read。"
+    "历史快照只用于缺失的历史证据，按需取最相关的一页，再判断还有什么未确认。"
+    "遇到冲突、变动、当前版本要求或写入授权核验时，继续查对应来源，保留必要的测试和审批。"
+)
+
+
 def terms_in(query):
     return set(re.findall(r"[a-z0-9_-]{2,}|[\u4e00-\u9fff]{2,5}", query.casefold())[-64:])
 
