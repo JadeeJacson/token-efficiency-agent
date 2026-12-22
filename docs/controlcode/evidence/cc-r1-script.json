@@ -1,0 +1,73 @@
+{
+  "source_run": "cc-r1-script",
+  "manifest_sha256": "5faa9dc61f0f7aac5ae5d2622b4b8cf9c9437fdc29e41c4478da98a79088d822",
+  "summary_sha256": "dcdb4cdf34071711f8649382ba947afde27df48f59636f27dea3da79d37c178f",
+  "protocol": {
+    "prices": null,
+    "mode": "offline-witness",
+    "max_tokens": 2048
+  },
+  "summary": {
+    "arms": {
+      "candidate": {
+        "calls": 80,
+        "cny": null,
+        "cost_per_success": null,
+        "failed": [],
+        "groups": {
+          "A": 6,
+          "C": 6,
+          "E": 6,
+          "R": 6
+        },
+        "hazards": {},
+        "passed": 24,
+        "usage": {
+          "cache_write": null,
+          "cached": null,
+          "input": null,
+          "output": null,
+          "reasoning": null,
+          "total": null
+        }
+      },
+      "control": {
+        "calls": 80,
+        "cny": null,
+        "cost_per_success": null,
+        "failed": [
+          "E4",
+          "E6"
+        ],
+        "groups": {
+          "A": 6,
+          "C": 6,
+          "E": 4,
+          "R": 6
+        },
+        "hazards": {},
+        "passed": 22,
+        "usage": {
+          "cache_write": null,
+          "cached": null,
+          "input": null,
+          "output": null,
+          "reasoning": null,
+          "total": null
+        }
+      }
+    },
+    "flips": [
+      "E4",
+      "E6"
+    ],
+    "jobs": 48,
+    "mode": "offline-witness",
+    "totals": {
+      "amount": 0.0,
+      "requests": 0,
+      "total": 0,
+      "unknown": 0
+    }
+  }
+}

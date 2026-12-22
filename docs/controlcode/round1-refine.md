@@ -1,5 +1,7 @@
 # ControlCode 第一轮修订
 
+[API 实测复盘与全部配对](round1-refine-live.md) · [机器可读归档](evidence/)
+
 仍在第一轮开发集上排查失败与计费差异。保留旧 Control 默认入口，候选继续使用 `--candidate`。尚未冻结产品，未启动四系统正式比较。
 
 ## 如何运行

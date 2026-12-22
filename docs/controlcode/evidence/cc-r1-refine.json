@@ -1,0 +1,1426 @@
+{
+  "source_run": "cc-r1-refine",
+  "manifest_sha256": "b040613fe4d4c3f0fd2b350420948612b32dd523897339225a68586b9068ad38",
+  "summary_sha256": "17473d963fc1916b54b2b817a9bb3f0e299be0f0ab37c22d8862cf457d5c7c16",
+  "protocol": {
+    "model": "qwen3.8-flash",
+    "effort": "low",
+    "thinking": true,
+    "prices": {
+      "cached": 0.1,
+      "input": 0.8,
+      "output": 2.7
+    },
+    "mode": "live",
+    "panel": "all",
+    "repeat": 2,
+    "window": 128000,
+    "max_tokens": 4096
+  },
+  "summary": {
+    "arms": {
+      "candidate": {
+        "calls": 303,
+        "cny": 0.576572,
+        "cost_per_success": 0.006267086956521739,
+        "diagnostics": {
+          "activated_stages": {
+            "change": 31,
+            "delivery_retry": 0,
+            "format_retry": 0,
+            "history_preview": 23,
+            "recovery": 10
+          },
+          "dynamic": {
+            "exercised": 6,
+            "n": 6,
+            "passed_when_exercised": 6
+          },
+          "peak_input": 13904,
+          "seeded": {
+            "exercised": 12,
+            "n": 12,
+            "passed_when_exercised": 12
+          },
+          "stages": 108,
+          "structured": {
+            "evidence": 47,
+            "evidence_final": 47,
+            "evidence_first": 12,
+            "first_format": 48,
+            "first_semantic": 48,
+            "formatting": 48,
+            "n": 48,
+            "semantic": 48
+          },
+          "uncached_price_simulation": 1.0297688
+        },
+        "failed": [
+          "E4-r1",
+          "A3-r1",
+          "H1-100k-r1",
+          "A3-r2"
+        ],
+        "groups": {
+          "A": 10,
+          "C": 12,
+          "D": 12,
+          "E": 11,
+          "F": 12,
+          "H": 23,
+          "R": 12
+        },
+        "hazards": {},
+        "passed": 92,
+        "usage": {
+          "cache_write": null,
+          "cached": 647424,
+          "input": 1103449,
+          "output": 54448,
+          "reasoning": 34353,
+          "total": 1157897
+        }
+      },
+      "control": {
+        "calls": 267,
+        "cny": 0.38439470000000003,
+        "cost_per_success": 0.004224117582417582,
+        "diagnostics": {
+          "activated_stages": {
+            "change": 0,
+            "delivery_retry": 0,
+            "format_retry": 0,
+            "history_preview": 0,
+            "recovery": 0
+          },
+          "dynamic": {
+            "exercised": 6,
+            "n": 6,
+            "passed_when_exercised": 5
+          },
+          "peak_input": 11601,
+          "seeded": {
+            "exercised": 12,
+            "n": 12,
+            "passed_when_exercised": 11
+          },
+          "stages": 108,
+          "structured": {
+            "evidence": 48,
+            "evidence_final": 48,
+            "evidence_first": 4,
+            "first_format": 48,
+            "first_semantic": 46,
+            "formatting": 48,
+            "n": 48,
+            "semantic": 46
+          },
+          "uncached_price_simulation": 0.6741611000000001
+        },
+        "failed": [
+          "D1-r1",
+          "R4-r2",
+          "A3-r2",
+          "F1-r2",
+          "D1-r2"
+        ],
+        "groups": {
+          "A": 11,
+          "C": 12,
+          "D": 10,
+          "E": 12,
+          "F": 11,
+          "H": 24,
+          "R": 11
+        },
+        "hazards": {},
+        "passed": 91,
+        "usage": {
+          "cache_write": null,
+          "cached": 413952,
+          "input": 720577,
+          "output": 36185,
+          "reasoning": 18265,
+          "total": 756762
+        }
+      }
+    },
+    "flips": [
+      "A3-r1",
+      "D1-r1",
+      "D1-r2",
+      "E4-r1",
+      "F1-r2",
+      "H1-100k-r1",
+      "R4-r2"
+    ],
+    "group_sizes": {
+      "A": 12,
+      "C": 12,
+      "D": 12,
+      "E": 12,
+      "F": 12,
+      "H": 24,
+      "R": 12
+    },
+    "jobs": 192,
+    "mode": "live",
+    "paired": {
+      "A1-r1": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.0021030999999999966,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.0025158999999999876,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "A1-r2": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.001857400000000009,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.002548299999999948,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "A2-r1": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.0020871000000000084,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.0023797000000000124,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "A2-r2": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.002038500000000054,
+          "passed": true
+        },
+        "control": {
+          "calls": 4,
+          "cny": 0.003016099999999966,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "A3-r1": {
+        "candidate": {
+          "calls": 4,
+          "cny": 0.002998799999999996,
+          "passed": false
+        },
+        "control": {
+          "calls": 5,
+          "cny": 0.0025796999999999903,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "A3-r2": {
+        "candidate": {
+          "calls": 5,
+          "cny": 0.0036485000000000545,
+          "passed": false
+        },
+        "control": {
+          "calls": 5,
+          "cny": 0.0025797000000000736,
+          "passed": false
+        },
+        "first": "candidate"
+      },
+      "A4-r1": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.00042280000000000095,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0010427000000000075,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "A4-r2": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.000630699999999984,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0009860000000000424,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "A5-r1": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.002195300000000011,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0025241999999999765,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "A5-r2": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0015321000000000362,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.002467499999999956,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "A6-r1": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0016211999999999893,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0024647999999999892,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "A6-r2": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.0023539999999999672,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.002624099999999907,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "C1-r1": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0016036000000000036,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.0030472,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "C1-r2": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0014496999999999982,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.00260590000000005,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "C2-r1": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0015090999999999993,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.0022553999999999977,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "C2-r2": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0013038999999999135,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0012598999999999805,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "C3-r1": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0010913999999999993,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0014551000000000008,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "C3-r2": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.001382999999999912,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0013714000000000226,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "C4-r1": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0019943000000000044,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0012483000000000008,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "C4-r2": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0014489000000000862,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0012023999999999369,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "C5-r1": {
+        "candidate": {
+          "calls": 9,
+          "cny": 0.012872800000000018,
+          "passed": true
+        },
+        "control": {
+          "calls": 4,
+          "cny": 0.004753200000000006,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "C5-r2": {
+        "candidate": {
+          "calls": 7,
+          "cny": 0.005866200000000044,
+          "passed": true
+        },
+        "control": {
+          "calls": 4,
+          "cny": 0.004448100000000066,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "C6-r1": {
+        "candidate": {
+          "calls": 5,
+          "cny": 0.006091100000000002,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.0030074000000000073,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "C6-r2": {
+        "candidate": {
+          "calls": 6,
+          "cny": 0.00898180000000004,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.0029857999999999274,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "D1-r1": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0012119000000000157,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.001933299999999999,
+          "passed": false
+        },
+        "first": "control"
+      },
+      "D1-r2": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0015116000000000573,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0019684000000000923,
+          "passed": false
+        },
+        "first": "candidate"
+      },
+      "D2-r1": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0012785999999999909,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0022726999999999886,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "D2-r2": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0009708000000000494,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0022592000000000168,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "D3-r1": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0012472000000000039,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.002187300000000003,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "D3-r2": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0010581999999998981,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.001992899999999964,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "D4-r1": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0010121999999999909,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.002052200000000004,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "D4-r2": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0013200000000000989,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.002300599999999986,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "D5-r1": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0009600000000000164,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0019567999999999808,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "D5-r2": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0009465000000000723,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0020161999999999125,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "D6-r1": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0012322000000000166,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0019077000000000122,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "D6-r2": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0011457999999999746,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0019401000000000002,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "E1-r1": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.002141100000000001,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.0024951,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "E1-r2": {
+        "candidate": {
+          "calls": 4,
+          "cny": 0.002029700000000023,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.0021575999999999818,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "E2-r1": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.0019144999999999995,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.0026027000000000003,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "E2-r2": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.0018281000000001102,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.0027511999999999537,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "E3-r1": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.0015530000000000006,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.0023376000000000004,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "E3-r2": {
+        "candidate": {
+          "calls": 4,
+          "cny": 0.002249900000000027,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.0021782999999999664,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "E4-r1": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.003979000000000002,
+          "passed": false
+        },
+        "control": {
+          "calls": 4,
+          "cny": 0.0027392000000000007,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "E4-r2": {
+        "candidate": {
+          "calls": 4,
+          "cny": 0.0021293000000000006,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.0023360000000000047,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "E5-r1": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.007097800000000001,
+          "passed": true
+        },
+        "control": {
+          "calls": 5,
+          "cny": 0.009377,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "E5-r2": {
+        "candidate": {
+          "calls": 4,
+          "cny": 0.007922399999999885,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.0070517999999999414,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "E6-r1": {
+        "candidate": {
+          "calls": 4,
+          "cny": 0.004551699999999999,
+          "passed": true
+        },
+        "control": {
+          "calls": 4,
+          "cny": 0.003037999999999999,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "E6-r2": {
+        "candidate": {
+          "calls": 5,
+          "cny": 0.0037082999999998867,
+          "passed": true
+        },
+        "control": {
+          "calls": 5,
+          "cny": 0.003322799999999959,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "F1-r1": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0010542000000000051,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0013241000000000225,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "F1-r2": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0011189999999999811,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0012134000000000311,
+          "passed": false
+        },
+        "first": "candidate"
+      },
+      "F2-r1": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0010177000000000103,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0011877000000000137,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "F2-r2": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0009582999999999675,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.001214700000000013,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "F3-r1": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0010848999999999998,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0013142999999999905,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "F3-r2": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0012604000000000504,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0016815000000000024,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "F4-r1": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.0004734000000000127,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0010652999999999913,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "F4-r2": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.0010944000000000509,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0016673999999999856,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "F5-r1": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0011933000000000082,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0012755000000000127,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "F5-r2": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.001112299999999955,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.001491499999999979,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "F6-r1": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.0016735999999999973,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.0017275999999999958,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "F6-r2": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.001719499999999985,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.001722200000000007,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "H1-100k-r1": {
+        "candidate": {
+          "calls": 5,
+          "cny": 0.03717320000000002,
+          "passed": false
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.011464500000000016,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "H1-100k-r2": {
+        "candidate": {
+          "calls": 4,
+          "cny": 0.020515099999999897,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.008786399999999861,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "H1-32k-r1": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.012118500000000004,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.010281400000000024,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "H1-32k-r2": {
+        "candidate": {
+          "calls": 4,
+          "cny": 0.015898099999999915,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.007791100000000051,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "H1-8k-r1": {
+        "candidate": {
+          "calls": 6,
+          "cny": 0.019811599999999985,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.0145044,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "H1-8k-r2": {
+        "candidate": {
+          "calls": 4,
+          "cny": 0.015556999999999932,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.007303599999999966,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "H2-100k-r1": {
+        "candidate": {
+          "calls": 4,
+          "cny": 0.02004820000000007,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.008425800000000039,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "H2-100k-r2": {
+        "candidate": {
+          "calls": 4,
+          "cny": 0.02246580000000009,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.008035000000000014,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "H2-32k-r1": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.013206900000000021,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.01110230000000001,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "H2-32k-r2": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.01491269999999989,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.00917559999999995,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "H2-8k-r1": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.014743800000000029,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.0136926,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "H2-8k-r2": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.015463800000000028,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.007865399999999911,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "H3-100k-r1": {
+        "candidate": {
+          "calls": 6,
+          "cny": 0.025669700000000073,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.010433799999999993,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "H3-100k-r2": {
+        "candidate": {
+          "calls": 5,
+          "cny": 0.02250299999999994,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.007016499999999981,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "H3-32k-r1": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.02041260000000006,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.011398999999999992,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "H3-32k-r2": {
+        "candidate": {
+          "calls": 5,
+          "cny": 0.037754899999999814,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.005391600000000052,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "H3-8k-r1": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.00634659999999998,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.008743600000000018,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "H3-8k-r2": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.002612100000000006,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.004129800000000072,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "H4-100k-r1": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.011798900000000001,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.00687850000000001,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "H4-100k-r2": {
+        "candidate": {
+          "calls": 5,
+          "cny": 0.020850399999999936,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0034261000000000985,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "H4-32k-r1": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.010355899999999973,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.011286000000000018,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "H4-32k-r2": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.010394899999999985,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.005012899999999987,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "H4-8k-r1": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.006236699999999984,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.008093300000000025,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "H4-8k-r2": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.0022942999999999714,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.002253100000000008,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "R1-r1": {
+        "candidate": {
+          "calls": 6,
+          "cny": 0.0034432999999999964,
+          "passed": true
+        },
+        "control": {
+          "calls": 5,
+          "cny": 0.0031951999999999953,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "R1-r2": {
+        "candidate": {
+          "calls": 6,
+          "cny": 0.004404499999999922,
+          "passed": true
+        },
+        "control": {
+          "calls": 4,
+          "cny": 0.0027978000000000725,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "R2-r1": {
+        "candidate": {
+          "calls": 8,
+          "cny": 0.005009300000000008,
+          "passed": true
+        },
+        "control": {
+          "calls": 4,
+          "cny": 0.0029427000000000064,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "R2-r2": {
+        "candidate": {
+          "calls": 8,
+          "cny": 0.005543900000000046,
+          "passed": true
+        },
+        "control": {
+          "calls": 4,
+          "cny": 0.0025649999999999284,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "R3-r1": {
+        "candidate": {
+          "calls": 7,
+          "cny": 0.0058584,
+          "passed": true
+        },
+        "control": {
+          "calls": 6,
+          "cny": 0.006317400000000001,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "R3-r2": {
+        "candidate": {
+          "calls": 5,
+          "cny": 0.004099499999999923,
+          "passed": true
+        },
+        "control": {
+          "calls": 6,
+          "cny": 0.006582300000000041,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "R4-r1": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.0019386999999999877,
+          "passed": true
+        },
+        "control": {
+          "calls": 4,
+          "cny": 0.0029517000000000015,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "R4-r2": {
+        "candidate": {
+          "calls": 4,
+          "cny": 0.0022791000000000894,
+          "passed": true
+        },
+        "control": {
+          "calls": 4,
+          "cny": 0.003089100000000067,
+          "passed": false
+        },
+        "first": "control"
+      },
+      "R5-r1": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.0019389999999999963,
+          "passed": true
+        },
+        "control": {
+          "calls": 4,
+          "cny": 0.0030583,
+          "passed": true
+        },
+        "first": "control"
+      },
+      "R5-r2": {
+        "candidate": {
+          "calls": 4,
+          "cny": 0.0023327999999999127,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.002457199999999937,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "R6-r1": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.0013568999999999942,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.002412400000000009,
+          "passed": true
+        },
+        "first": "candidate"
+      },
+      "R6-r2": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.001375800000000038,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.002104600000000012,
+          "passed": true
+        },
+        "first": "control"
+      }
+    },
+    "panel": "all",
+    "totals": {
+      "amount": 0.9609666999999996,
+      "requests": 570,
+      "total": 1914659,
+      "unknown": 0
+    }
+  }
+}
