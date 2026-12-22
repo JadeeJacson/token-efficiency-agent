@@ -1,6 +1,6 @@
 # ControlCode 第一轮专项对照
 
-[原始汇总](evidence/) · [API 逐对复盘](round1-refine-live.md)
+[原始汇总](evidence/) · [修订版 API 逐对复盘](round1-refine-live.md) · [专项 API 与提示复测](round1-focus-live.md)
 
 修订批次中，旧版通过 91/96，候选 92/96。H 组双方的答案内容均正确，候选费用近两倍。本次保持模型、工作区和题面一致，比较回查决策，新增压缩、项目记忆与恢复任务。
 
