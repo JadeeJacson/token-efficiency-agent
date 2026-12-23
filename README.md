@@ -4,6 +4,7 @@
 
 | 想做什么 | 从这里开始 |
 |---|---|
+| 看 ControlCode 收尾结果 | [四批 API 实测](docs/controlcode/round1-closeout-live.md) · [621 次明细](docs/controlcode/evidence/round1-closeout/trials.csv) · [修复和留验计划](docs/controlcode/round1-closeout-plan.md) |
 | 跑 ControlCode 第一轮 | [第一轮收尾专项](docs/controlcode/round1-closeout.md) · [第一轮专项三臂对照](docs/controlcode/round1-focus.md) · [第一轮修订 · 48 题与 API 命令](docs/controlcode/round1-refine.md) · [原版 24 题](docs/controlcode/round1.md) · [收尾计划](docs/controlcode/ControlCode-Release-Plan-20261222.md) · [待研究课题](docs/controlcode/ControlCode-Research-Backlog-20261222.md) |
 | 看恢复与记忆实测 | [RM512 结题报告](docs/research/rm512-closeout.md) · [选型与边界](docs/adr/32-structured-memory.md) · [可复算明细](docs/research/evidence/rm512.csv) |
 | 跑新一轮工程评测 | [Runtime 工程评测 v1](runtime_bench/README.md) · [研究路线](docs/research/runtime-roadmap.md) |

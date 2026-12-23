@@ -1,5 +1,7 @@
 # ControlCode 第一轮收尾专项评测
 
+[收尾专项设计](round1-closeout.md) · [四批实测](round1-closeout-live.md) · [逐次明细](evidence/round1-closeout/trials.csv) · [归档与复算](evidence/round1-closeout/) · [修复和留验计划](round1-closeout-plan.md)
+
 本题集验证第一轮专项结果中暴露的题意歧义、测试回执报告及按需回查。冻结基线为 candidate e6a53f2。control、candidate、focused 三臂沿用原产品入口和原预览策略。focused 在 candidate 上追加现有的按需回查提示。该批次衡量提示能否改变回查决策，后续可以决定是否修改产品实现。
 
 ## 配对与预算
