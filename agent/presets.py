@@ -25,15 +25,21 @@ class ControlAgent(Agent):
 
 
 def workspace(model, session, policy, ctx, ui=None, *, preset="control", edit=True, search=True, memory=False,
-              context_chars=MAX_CONTEXT_CHARS, keep_recent=6, read_delivery="legacy", candidate=False):
+              context_chars=MAX_CONTEXT_CHARS, keep_recent=6, read_delivery="legacy", candidate=False,
+              verification=None):
     if preset not in ("mini", "control"):
         raise ValueError("未知 Agent 预设")
     cls = ControlAgent
+    if verification is not None and not candidate:
+        raise ValueError("交付核验需要候选预设")
     if candidate:
         if preset != "control":
             raise ValueError("候选仅支持 control")
         from .candidate import Candidate
         cls, read_delivery = Candidate, "preview_ref"
+        if verification is not None:
+            from .verification import VerifiedCandidate
+            cls = VerifiedCandidate
     limits = dict(context_chars=context_chars, keep_recent=keep_recent, read_delivery=read_delivery)
     prompt = SYSTEM_PROMPT
     if read_delivery == "preview_ref":
@@ -62,4 +68,6 @@ def workspace(model, session, policy, ctx, ui=None, *, preset="control", edit=Tr
         agent.register(tool)
     if candidate:
         agent.install()
+        if verification is not None:
+            agent.verification = verification
     return agent

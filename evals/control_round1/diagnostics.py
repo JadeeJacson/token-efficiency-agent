@@ -58,7 +58,9 @@ def refine_grade(row, step, receipt, trace, requests, events):
         row["formatting"] = matches(final, step.keys)
         row["content"] = row["formatting"] and parse(final) == expected
         row["semantic"] = semantic(final, expected)
-        draft = next((e["draft"] for e in events if e.get("event") == "format_retry"), final)
+        verified = any(e.get("event") == "verification" for e in events)
+        draft = next((e["draft"] for e in events if "draft" in e and
+                      (verified or e.get("event") == "format_retry")), final)
         row["first_format"] = matches(draft, step.keys)
         row["first_semantic"] = semantic(draft, expected)
         seen = [visible(r, step.evidence) for r in requests]
@@ -80,6 +82,11 @@ def summarize(items, entries, prices):
     counts = {field: sum(s[field] for s in probes)
               for field in ("formatting", "semantic", "first_format", "first_semantic", "evidence", "evidence_first", "evidence_final")}
     active = {name: sum(s["activations"][name] > 0 for s in steps) for name in steps[0]["activations"]}
+    if "unmet_delivery" not in active:
+        # The archived experimental patch omitted zero-valued counters.
+        for key in ("evidence_retry", "evidence_forced_read"):
+            if not active.get(key):
+                active.pop(key, None)
     result = dict(structured=dict(n=len(probes), **counts), stages=len(steps), activated_stages=active,
                   peak_input=max((s["peak_input"] or 0 for s in steps), default=0) or None)
     for seeded, label in ((False, "dynamic"), (True, "seeded")):

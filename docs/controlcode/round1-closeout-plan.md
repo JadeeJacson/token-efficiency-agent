@@ -2,6 +2,8 @@
 
 2026-12-23 · 待验证提案，未启动新一轮 API 评测
 
+已完成[交付核验、补读对照和离线复现](round1-verification.md)。下文保留提案原文。
+
 [四批实测](round1-closeout-live.md) · [机器归档](evidence/round1-closeout/) · [原题与验收](round1-closeout.md) · [产品路线](ControlCode-Release-Plan-20261222.md)
 
 本轮要决定两件事。第一，候选版能否如实报告实际完成的修改和检查。第二，明确要求读取当前文件时，是否值得省掉一次提醒。保留原版和旧候选作为对照，混合门保持实验状态。focused 暂不进入默认配置。既有 621 次严格成绩原样保留。

@@ -128,14 +128,22 @@ class Candidate(ControlAgent):
     def _retry_final(self, reply, turn):
         if self.reminder:
             return False
+        return self._retry_format(reply, turn) or self._retry_delivery(reply, turn)
+
+    def _retry_format(self, reply, turn):
         if self.json_keys and not matches(reply.text, self.json_keys):
             self.format_draft = reply.text
             self.reminder = "仅重排上一份答复，禁止调用工具或补造证据。" + instruction(self.json_keys)
             self._meta(event="format_retry", turn=turn, draft=reply.text, keys=list(self.json_keys))
             return True
-        if not self.changed:
+        return False
+
+    def _retry_delivery(self, reply, turn, defects=()):
+        if not self.changed and not defects:
             return False
-        defects = [self.issue] if self.issue else []
+        defects = list(defects)
+        if self.issue and self.changed:
+            defects.append(self.issue)
         for name in self.expected:
             path = (self.ctx.cwd / name).resolve()
             if not path.is_relative_to(self.ctx.cwd.resolve()):

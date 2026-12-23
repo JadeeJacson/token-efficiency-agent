@@ -173,6 +173,9 @@ class Agent:
     def _retry_final(self, reply, turn):
         return False
 
+    def _final_text(self, reply):
+        return reply.text
+
     def _run(self, user_text):
         self.session.log_user(user_text)
         for turn in range(1, self.max_turns + 1):
@@ -213,9 +216,10 @@ class Agent:
             if not reply.wants_tool:
                 if turn < self.max_turns and self._retry_final(reply, turn):
                     continue
-                self.session.log_assistant(reply.text)
+                final = self._final_text(reply)
+                self.session.log_assistant(final)
                 self.stop_reason = "final"
-                return reply.text
+                return final
 
             # 只比较同一用户任务内相邻两轮的工具名和参数。调用 ID 每次都可能变化。
             sig = self._signature(reply.tool_calls)

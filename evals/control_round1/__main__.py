@@ -14,6 +14,7 @@ from .archive import history_bank
 from .diagnostics import summarize
 from .focus import focus_bank, transfer_bank
 from .closeout import bank as closeout_bank, holdout as closeout_holdout
+from .verification import development, holdout, verification_bank, arm_metrics, compare_cases, counterexamples
 
 # Fingerprint of the entire archived 5496fc1 protocol excluding provider configuration.
 ORIGINAL = "c026da1eca961c9c83e479310a10ab46b6bc812242293092d3414f14c7e8d2d3"
@@ -23,10 +24,19 @@ FOCUS_ARCHIVES = {
     "03e9f063a5c21fabf5ce984140db1bd294fd91a92af7eeb4916550e17a6fb31e",
     "6d01357a5a9cf473363fc97707be92102ee29ef3940271831bae227a4e094315",
 }
+# Source, cases and schedule from evidence/round1-closeout/index.json, audit only.
+CLOSEOUT_ARCHIVES = {
+    "ba3fa4dfa42aad4e22e5ac55b13e8b16e8672b4e3a3be536e4add5ab2538ebc2",
+    "96d54bc587e9554ac96cd720e217acf5f9587737a0d5143a0cce655ea6e59079",
+    "f502a8ed7c7f2e7332e6b9d6770833515a77643311afd6c0190c3b47789ed11a",
+    "1aa963e3d7a9e7bec0bd5998d88f0e22d2aa933d91840c1b1dabb4b50c0e54fb",
+}
 PAIRED = ("control", "candidate")
 THREE_ARMS = (*PAIRED, "focused")
 NEW_PANELS = ("focus", "recall", "transfer", "closeout", "closeout-holdout")
-PANELS = ("original", "repair", "history", "all", *NEW_PANELS)
+EVIDENCE_ARMS = ("off", "remind", "direct")
+EXPERIMENTS = {"verification": verification_bank, "evidence": development, "evidence-holdout": holdout}
+PANELS = ("original", "repair", "history", "all", *NEW_PANELS, *EXPERIMENTS)
 
 
 
@@ -96,6 +106,13 @@ def run(args, spec, client=None):
     if panel == "closeout-holdout":
         source = closeout_holdout()
     arms = THREE_ARMS if panel in NEW_PANELS else PAIRED
+    if panel in EXPERIMENTS:
+        source = EXPERIMENTS[panel]()
+        if panel == "verification" and spec["mode"] == "offline-misses":
+            counterexamples(source)
+        arms = (*PAIRED, "verified") if panel == "verification" else EVIDENCE_ARMS
+        if client is not None:
+            spec = dict(spec, limits=dict(requests=args.max_requests, tokens=args.max_total_tokens, cny=args.max_cny))
     repeats = spec.get("repeat", 1)
     if type(repeats) is not int or not 1 <= repeats <= 10:
         raise ValueError("repeat 需要在 1 到 10 之间")
@@ -104,7 +121,8 @@ def run(args, spec, client=None):
     plan = protocol(spec, source, jobs)
     if path.exists():
         prior = load(path)
-        archived = (args.audit and digest(dict(prior, spec={})) in {ORIGINAL, REFINE, *FOCUS_ARCHIVES}
+        known = {ORIGINAL, REFINE, *FOCUS_ARCHIVES, *CLOSEOUT_ARCHIVES}
+        archived = (args.audit and digest(dict(prior, spec={})) in known
                     and prior["cases_sha"] == plan["cases_sha"] and prior["jobs"] == plan["jobs"])
         if prior != plan and not archived:
             raise SystemExit("代码、任务或模型发生变化，请换新输出目录")
@@ -140,7 +158,9 @@ def run(args, spec, client=None):
             prefix = ""
             if spec.get("isolate_prefix"):
                 prefix = "[session " + digest([spec["namespace"], key, arm])[:24] + "]"
-            steps = trial(folder, bank[key], arm != "control", args, spec, client, totals, prefix, arm == "focused")
+            mode = arm if arm in EVIDENCE_ARMS else "off" if arm == "verified" else None
+            steps = trial(folder, bank[key], arm != "control", args, spec, client, totals, prefix,
+                          arm == "focused", verification_mode=mode)
             record = dict(folder=folder.name, steps=steps, stamp=stamp(folder),
                           usage={k: totals[k] - start[k] for k in totals})
             store(done, record)
@@ -166,6 +186,8 @@ def run(args, spec, client=None):
                                    cost_per_success=cost / count if spec["prices"] and count else None)
         if panel != "original":
             summary["arms"][arm]["diagnostics"] = summarize(items, entries, spec["prices"])
+        if panel in EXPERIMENTS:
+            summary["arms"][arm]["verification"] = arm_metrics(items, usage, cost if spec["prices"] else None)
     if panel != "original":
         summary["panel"] = panel
         summary["group_sizes"] = {g: sum(k.startswith(g) for k in bank) for g in sorted({k[0] for k in bank})}
@@ -177,10 +199,12 @@ def run(args, spec, client=None):
     if len(arms) > 2:
         for i, pair in enumerate(summary["paired"].values()):
             pair["order"] = [a for _, a in jobs[i*len(arms):(i+1)*len(arms)]]
-        summary["focused_flips"] = sorted(set(summary["arms"]["candidate"]["failed"]) ^
-                                          set(summary["arms"]["focused"]["failed"]))
-    summary["flips"] = sorted(set(summary["arms"]["control"]["failed"]) ^
-                              set(summary["arms"]["candidate"]["failed"]))
+        summary[arms[2] + "_flips"] = sorted(set(summary["arms"][arms[1]]["failed"]) ^
+                                            set(summary["arms"][arms[2]]["failed"]))
+    summary["flips"] = sorted(set(summary["arms"][arms[0]]["failed"]) ^
+                              set(summary["arms"][arms[1]]["failed"]))
+    if panel in EXPERIMENTS:
+        summary["by_case"] = compare_cases(source, rows, arms, repeats)
     if args.audit:
         if summary != load(args.out / "summary.json"):
             raise ValueError("汇总不一致")
@@ -196,12 +220,16 @@ def main():
     for name in ("live", "offline", "audit"):
         mode.add_argument("--" + name, action="store_true")
     parser.add_argument("--restart-incomplete", action="store_true")
+    parser.add_argument("--inject-misses", action="store_true",
+                        help="仅供 verification 和 evidence 离线复现漏改、错误报告和漏读")
     parser.add_argument("--panel", choices=PANELS, default="original")
     parser.add_argument("--bank", type=Path, help="V2 bank 根目录，history、all 和 recall 需要")
     parser.add_argument("--repeat", type=int, choices=range(1, 11), default=1)
     parser.add_argument("--isolate-prefix", action="store_true",
                         help="试次首部加入独立标记，测跨题前缀敏感性")
     args = parser.parse_args()
+    if args.inject_misses and (not args.offline or args.panel not in ("verification", "evidence")):
+        parser.error("--inject-misses 仅支持 --offline --panel verification 或 evidence")
     args.out.mkdir(parents=True, exist_ok=True)
     client = None
     with exclusive(args.out):
@@ -210,6 +238,8 @@ def main():
             spec["mode"] = "live"
         elif args.offline:
             spec = dict(mode="offline-witness", prices=None, max_tokens=args.max_tokens)
+            if args.inject_misses:
+                spec["mode"] = "offline-misses"
         else:
             spec = load(args.out / "manifest.json")["spec"]
         if not args.audit:

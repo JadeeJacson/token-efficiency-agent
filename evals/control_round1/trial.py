@@ -6,6 +6,8 @@ from tempfile import TemporaryDirectory
 from .diagnostics import focused_grade, refine_grade
 from .focus import Focus, start_history, start_memory
 from .closeout import Report
+from .verification import Evidence, grade_evidence, record_verification, scripted_misses
+from agent.verification import Verification, visible_source
 from .refine import Revision, seed
 from agent.model import Reply, ToolCall
 from agent.session import Session
@@ -72,6 +74,9 @@ def observe(root, step, trace):
             ok = not result.startswith(("Error:", "[策略", "[用户"))
             trace.append(dict(name=name, path=args.get("path"), ok=ok, denied=result.startswith("[策略"),
                               changed=ok and name in ("edit", "write") and not result.startswith("无需")))
+            if isinstance(step, Evidence):
+                source = visible_source(root, name, args, result) if ok else None
+                trace[-1].update(call_id=call_id, source_sha=source, displayed=result if source else None)
             if isinstance(step, Report) and name == "check":
                 trace[-1]["check_result"] = ("DENIED" if result.startswith("[策略") else
                                               "PASS" if result == "PASS" else "FAIL")
@@ -154,9 +159,13 @@ def grade(step, expected, actual, receipt, trace, requests):
                 unexpected_diff=changes, hazards=hazards, operations=trace)
 
 
-def trial(folder, case, candidate, args, spec, client, totals, prefix="", focused_recall=False):
+def trial(folder, case, candidate, args, spec, client, totals, prefix="", focused_recall=False,
+          verification_mode=None):
     files, steps = case
     expected = {p: v.encode() for p, v in files.items()}
+    for step in steps:
+        if isinstance(step, Evidence) and step.invalid_utf8:
+            expected[step.invalid_utf8] = b"\xff"
     rows, resume = [], None
     with TemporaryDirectory() as temp:
         root = Path(temp).resolve()
@@ -184,9 +193,16 @@ def trial(folder, case, candidate, args, spec, client, totals, prefix="", focuse
             account = Account(log, args, spec, client)
             account.totals = totals
             account.begin(dict(key="phase"))
-            meter = Meter(account, log, None if client else witness(step))
+            script = None if client else witness(step)
+            if spec.get("mode") == "offline-misses":
+                script = scripted_misses(step, script)
+            meter = Meter(account, log, script)
             allowed = step.allowed if focus else ["*"]
             scope = Scope([] if step.readonly else allowed, step.hidden)
+            verification = None
+            if verification_mode is not None:
+                verification = Verification(verification_mode, getattr(step, "required", ()),
+                                            getattr(step, "goals", ()))
             limit = step.context_limit if focus else 22000 if revised and step.proxy_tokens else 6000
             check = None
             if step.answer == "PASSED" or isinstance(step, Report):
@@ -202,7 +218,8 @@ def trial(folder, case, candidate, args, spec, client, totals, prefix="", focuse
                 receipt = serve(root, log, step.prompt(), candidate, meter, scope, step.expect,
                                 resume, observe(root, step, trace), output_chars=1800,
                                 context_chars=limit, json_keys=step.keys if revised else (), prefix=prefix, extra=check,
-                                focused_recall=focused_recall, memory=focus and step.share_memory)
+                                focused_recall=focused_recall, memory=focus and step.share_memory,
+                                verification=verification)
             except InjectedStop:
                 receipt = load(log / "receipt.json")
             resume = log / receipt["session"]
@@ -220,6 +237,10 @@ def trial(folder, case, candidate, args, spec, client, totals, prefix="", focuse
                 if isinstance(step, Report):
                     from .closeout_grade import grade_report
                     grade_report(row, step, trace, receipt["final"])
+                if isinstance(step, Evidence):
+                    grade_evidence(row, step, receipt["final"], trace, requests, root)
+                if verification:
+                    record_verification(row, trace, phase_events)
             row.update(calls=receipt["calls"], ms=receipt["ms"])
             store(log / "grade.json", row)
             rows.append(row)
