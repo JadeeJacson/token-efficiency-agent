@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 412" width="1040" height="412" role="img">
+<title>ControlCode RC1 开发回归实测</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#8795a4"/></marker></defs>
+<rect width="1040" height="412" rx="20" fill="#f8f5ef"/>
+<g font-family="Inter, Noto Sans CJK SC, Microsoft YaHei, Segoe UI, Arial, sans-serif" fill="#222b36">
+<text x="34" y="44" text-anchor="start" font-size="29" font-weight="700" fill="#222b36">ControlCode RC1 · 交付质量与整次成本</text>
+<text x="34" y="70" text-anchor="start" font-size="16" font-weight="400" fill="#516171">14 道开发回归题 × 每组 3 遍；42 次/组。不是外部留出榜单。</text>
+<rect x="34" y="94" width="972" height="251" rx="12" fill="#ffffff" stroke="#d6dbe0" stroke-width="1.2"/>
+<text x="48" y="124" text-anchor="start" font-size="17" font-weight="700" fill="#385f7b">策略</text>
+<text x="264" y="124" text-anchor="start" font-size="17" font-weight="700" fill="#385f7b">严格通过 · 0–100%</text>
+<text x="646" y="124" text-anchor="start" font-size="17" font-weight="700" fill="#385f7b">每成功模型费用 · 基线=100</text>
+<text x="48" y="170" text-anchor="start" font-size="17" font-weight="600" fill="#222b36">原版 Control</text>
+<rect x="264" y="152" width="236" height="17" rx="8.5" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
+<rect x="264" y="152" width="157.33333333333331" height="17" rx="8.5" fill="#7d8c9c" stroke="#7d8c9c" stroke-width="1.2"/>
+<text x="510" y="167" text-anchor="start" font-size="16" font-weight="700" fill="#222b36">28/42</text>
+<text x="264" y="191" text-anchor="start" font-size="14" font-weight="400" fill="#516171">66.7%</text>
+<rect x="646" y="152" width="218" height="17" rx="8.5" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
+<rect x="646" y="152" width="167.69230769230768" height="17" rx="8.5" fill="#7d8c9c" stroke="#7d8c9c" stroke-width="1.2"/>
+<path d="M813.6923076923076 150L813.6923076923076 171" fill="none" stroke="#444d55" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="983" y="167" text-anchor="end" font-size="16" font-weight="700" fill="#222b36">100.0</text>
+<text x="646" y="191" text-anchor="start" font-size="14" font-weight="400" fill="#516171">¥0.002603 / 严格成功</text>
+<text x="48" y="231" text-anchor="start" font-size="17" font-weight="600" fill="#222b36">仅核验</text>
+<rect x="264" y="213" width="236" height="17" rx="8.5" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
+<rect x="264" y="213" width="185.42857142857142" height="17" rx="8.5" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
+<text x="510" y="228" text-anchor="start" font-size="16" font-weight="700" fill="#222b36">33/42</text>
+<text x="264" y="252" text-anchor="start" font-size="14" font-weight="400" fill="#516171">78.6%</text>
+<rect x="646" y="213" width="218" height="17" rx="8.5" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
+<rect x="646" y="213" width="206.06492977467641" height="17" rx="8.5" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
+<path d="M813.6923076923076 211L813.6923076923076 232" fill="none" stroke="#444d55" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="983" y="228" text-anchor="end" font-size="16" font-weight="700" fill="#222b36">122.9</text>
+<text x="646" y="252" text-anchor="start" font-size="14" font-weight="400" fill="#516171">¥0.003199 / 严格成功</text>
+<text x="48" y="292" text-anchor="start" font-size="17" font-weight="600" fill="#222b36">核验 + 直接补读</text>
+<rect x="264" y="274" width="236" height="17" rx="8.5" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
+<rect x="264" y="274" width="224.76190476190476" height="17" rx="8.5" fill="#b45d23" stroke="#b45d23" stroke-width="1.2"/>
+<text x="510" y="289" text-anchor="start" font-size="16" font-weight="700" fill="#222b36">40/42</text>
+<text x="264" y="313" text-anchor="start" font-size="14" font-weight="400" fill="#516171">95.2%</text>
+<rect x="646" y="274" width="218" height="17" rx="8.5" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
+<rect x="646" y="274" width="191.46211957093504" height="17" rx="8.5" fill="#b45d23" stroke="#b45d23" stroke-width="1.2"/>
+<path d="M813.6923076923076 272L813.6923076923076 293" fill="none" stroke="#444d55" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="983" y="289" text-anchor="end" font-size="16" font-weight="700" fill="#222b36">114.2</text>
+<text x="646" y="313" text-anchor="start" font-size="14" font-weight="400" fill="#516171">¥0.002973 / 严格成功</text>
+<text x="34" y="369" text-anchor="start" font-size="15" font-weight="600" fill="#222b36">组合相对仅核验费用/成功 −7.09%；相对原版 +14.17%。多文件题 C2 仍为 1/3。</text>
+<text x="34" y="392" text-anchor="start" font-size="14" font-weight="400" fill="#516171">真实模型：Qwen3.8 Flash · low；数据参考已冻结的 RC1 开发分支。</text>
+</g>
+</svg>

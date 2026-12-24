@@ -1,0 +1,75 @@
+{
+  "price_basis": "Archived configured model prices, not provider invoices; per strict success includes failed scored trials.",
+  "r4": {
+    "revision": "f91e56d65a00c4a345cff62c68ec0c2bcaab5c43",
+    "data": "eval-runs/scale-r4-live-20261217/trials.csv",
+    "phase": "holdout",
+    "arms": {
+      "full": {
+        "trials": 48,
+        "passed": 48,
+        "tokens": 690306,
+        "requests": 144,
+        "model_fee_cny": "0.3730350000000000174"
+      },
+      "adaptive": {
+        "trials": 48,
+        "passed": 48,
+        "tokens": 308558,
+        "requests": 171,
+        "model_fee_cny": "0.2158773000000000113"
+      }
+    },
+    "execution_revision": "d6bd3ed46864352997802a0e4353d7bec8b886e7"
+  },
+  "rm512": {
+    "revision": "f91e56d65a00c4a345cff62c68ec0c2bcaab5c43",
+    "data": "docs/research/evidence/rm512.csv",
+    "phase": "main",
+    "arms": {
+      "B": {
+        "trials": 48,
+        "passed": 47,
+        "tokens": 2595630,
+        "requests": 228,
+        "model_fee_cny": "1.1423223"
+      },
+      "C": {
+        "trials": 48,
+        "passed": 48,
+        "tokens": 260738,
+        "requests": 229,
+        "model_fee_cny": "0.2070277"
+      }
+    }
+  },
+  "rc1": {
+    "revision": "fbcbb952b636f545d1ac07ff907038546307596b",
+    "execution_revision": "5cd3acd",
+    "data": "docs/controlcode/evidence/round1-release-live.csv",
+    "phase": "development regression; 14 cases x 3 repetitions x 3 arms",
+    "arms": {
+      "control": {
+        "trials": 42,
+        "passed": 28,
+        "tokens": 133677,
+        "requests": 107,
+        "model_fee_cny": "0.0728977"
+      },
+      "verified": {
+        "trials": 42,
+        "passed": 33,
+        "tokens": 178677,
+        "requests": 113,
+        "model_fee_cny": "0.1055749"
+      },
+      "direct": {
+        "trials": 42,
+        "passed": 40,
+        "tokens": 198340,
+        "requests": 124,
+        "model_fee_cny": "0.1189010"
+      }
+    }
+  }
+}
