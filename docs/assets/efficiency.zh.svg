@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 402" width="1040" height="402" role="img">
+<title>每次严格成功的模型费用</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#8795a4"/></marker></defs>
+<rect width="1040" height="402" rx="20" fill="#f8f5ef"/>
+<g font-family="Inter, Noto Sans CJK SC, Microsoft YaHei, Segoe UI, Arial, sans-serif" fill="#222b36">
+<text x="34" y="44" text-anchor="start" font-size="29" font-weight="700" fill="#222b36">实验选型：在合格交付前提下比较费用</text>
+<text x="34" y="70" text-anchor="start" font-size="16" font-weight="400" fill="#516171">两个独立的真实模型留出实验，各自以全文或全量基线为 100%。</text>
+<rect x="34" y="94" width="477" height="264" rx="12" fill="#ffffff" stroke="#d6dbe0" stroke-width="1.2"/>
+<text x="52" y="127" text-anchor="start" font-size="19" font-weight="700" fill="#222b36">R4 · 文件结果路由</text>
+<text x="52" y="165" text-anchor="start" font-size="32" font-weight="700" fill="#b45d23">-42.13%</text>
+<text x="224" y="164" text-anchor="start" font-size="14" font-weight="400" fill="#516171">每成功模型费用</text>
+<text x="52" y="187" text-anchor="start" font-size="16" font-weight="600" fill="#222b36">全文</text>
+<text x="493" y="187" text-anchor="end" font-size="16" font-weight="600" fill="#222b36">48/48  |  100.0%</text>
+<rect x="52" y="199" width="441" height="15" rx="7.5" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
+<rect x="52" y="199" width="441" height="15" rx="7.5" fill="#7d8c9c" stroke="#7d8c9c" stroke-width="1.2"/>
+<text x="52" y="232" text-anchor="start" font-size="13" font-weight="400" fill="#516171">¥0.00777 / 严格成功</text>
+<text x="52" y="250" text-anchor="start" font-size="16" font-weight="600" fill="#222b36">动态路由</text>
+<text x="493" y="250" text-anchor="end" font-size="16" font-weight="600" fill="#222b36">48/48  |  57.9%</text>
+<rect x="52" y="262" width="441" height="15" rx="7.5" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
+<rect x="52" y="262" width="255.2089999597893" height="15" rx="7.5" fill="#b45d23" stroke="#b45d23" stroke-width="1.2"/>
+<text x="52" y="295" text-anchor="start" font-size="13" font-weight="400" fill="#516171">¥0.00450 / 严格成功</text>
+<text x="52" y="337" text-anchor="start" font-size="13" font-weight="400" fill="#516171">2K 多数更贵 · 配对耗时 +7.8%</text>
+<rect x="529" y="94" width="477" height="264" rx="12" fill="#ffffff" stroke="#d6dbe0" stroke-width="1.2"/>
+<text x="547" y="127" text-anchor="start" font-size="19" font-weight="700" fill="#222b36">RM512 · 选择性记忆</text>
+<text x="547" y="165" text-anchor="start" font-size="32" font-weight="700" fill="#b45d23">-82.25%</text>
+<text x="719" y="164" text-anchor="start" font-size="14" font-weight="400" fill="#516171">每成功模型费用</text>
+<text x="547" y="187" text-anchor="start" font-size="16" font-weight="600" fill="#222b36">全量加载</text>
+<text x="988" y="187" text-anchor="end" font-size="16" font-weight="600" fill="#222b36">47/48  |  100.0%</text>
+<rect x="547" y="199" width="441" height="15" rx="7.5" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
+<rect x="547" y="199" width="441" height="15" rx="7.5" fill="#7d8c9c" stroke="#7d8c9c" stroke-width="1.2"/>
+<text x="547" y="232" text-anchor="start" font-size="13" font-weight="400" fill="#516171">¥0.02430 / 严格成功</text>
+<text x="547" y="250" text-anchor="start" font-size="16" font-weight="600" fill="#222b36">选择性加载</text>
+<text x="988" y="250" text-anchor="end" font-size="16" font-weight="600" fill="#222b36">48/48  |  17.7%</text>
+<rect x="547" y="262" width="441" height="15" rx="7.5" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
+<rect x="547" y="262" width="78.25912941229458" height="15" rx="7.5" fill="#b45d23" stroke="#b45d23" stroke-width="1.2"/>
+<text x="547" y="295" text-anchor="start" font-size="13" font-weight="400" fill="#516171">¥0.00431 / 严格成功</text>
+<text x="547" y="337" text-anchor="start" font-size="13" font-weight="400" fill="#516171">512 条有效设置 · 主字段已知</text>
+<text x="34" y="385" text-anchor="start" font-size="14" font-weight="400" fill="#516171">费用按各自实验价表计算，包含计分失败；不是服务商账单。</text>
+</g>
+</svg>
