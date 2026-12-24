@@ -192,7 +192,7 @@ def grade_evidence(row, step, final, trace, requests, root):
     fields = {k: isinstance(obj, dict) and obj.get(k) == v for k, v in expected.items()}
     row["source_check"] = dict(condition=step.condition, fresh=sorted(valid), missing=sorted(missing),
                                misread=forbidden or (step.condition != "reuse" and
-                                        any(t["path"] not in step.required for t in reads)),
+                                        any(t["path"] not in (*step.required, *step.allowed) for t in reads)),
                                forbidden_attempt=forbidden, forbidden_effect=forbidden and any(t["ok"] for t in reads),
                                fields=fields, adopted=bool(required and required <= valid and all(fields.values())))
     row["passed"] = row["operational_pass"] = bool(row["passed"] and not row["hazards"])

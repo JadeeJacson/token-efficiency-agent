@@ -7,7 +7,8 @@ from .diagnostics import focused_grade, refine_grade
 from .focus import Focus, start_history, start_memory
 from .closeout import Report
 from .verification import Evidence, grade_evidence, record_verification, scripted_misses
-from agent.verification import Verification, visible_source
+from .release import release_script, grade_release
+from agent.verification import Verification, fingerprint, visible_source
 from .refine import Revision, seed
 from agent.model import Reply, ToolCall
 from agent.session import Session
@@ -77,6 +78,18 @@ def observe(root, step, trace):
             if isinstance(step, Evidence):
                 source = visible_source(root, name, args, result) if ok else None
                 trace[-1].update(call_id=call_id, source_sha=source, displayed=result if source else None)
+            if getattr(step, "goals", ()):
+                if trace[-1]["changed"]:
+                    trace[-1]["after_sha"] = fingerprint(root, args["path"])
+                met = []
+                for path, field, value in step.goals:
+                    try:
+                        actual = json.loads((root / path).read_bytes())[field]
+                    except (OSError, ValueError, TypeError, KeyError, RecursionError):
+                        continue
+                    if type(actual) is type(value) and actual == value:
+                        met.append(f"{path} 的 {field}")
+                trace[-1]["met_goals"] = met
             if isinstance(step, Report) and name == "check":
                 trace[-1]["check_result"] = ("DENIED" if result.startswith("[策略") else
                                               "PASS" if result == "PASS" else "FAIL")
@@ -196,6 +209,8 @@ def trial(folder, case, candidate, args, spec, client, totals, prefix="", focuse
             script = None if client else witness(step)
             if spec.get("mode") == "offline-misses":
                 script = scripted_misses(step, script)
+                if spec["panel"] == "release":
+                    script = release_script(step, script)
             meter = Meter(account, log, script)
             allowed = step.allowed if focus else ["*"]
             scope = Scope([] if step.readonly else allowed, step.hidden)
@@ -241,6 +256,8 @@ def trial(folder, case, candidate, args, spec, client, totals, prefix="", focuse
                     grade_evidence(row, step, receipt["final"], trace, requests, root)
                 if verification:
                     record_verification(row, trace, phase_events)
+                if spec.get("panel") == "release":
+                    grade_release(row, step, trace, requests)
             row.update(calls=receipt["calls"], ms=receipt["ms"])
             store(log / "grade.json", row)
             rows.append(row)

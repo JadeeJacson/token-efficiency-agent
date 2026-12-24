@@ -15,6 +15,7 @@ from .diagnostics import summarize
 from .focus import focus_bank, transfer_bank
 from .closeout import bank as closeout_bank, holdout as closeout_holdout
 from .verification import development, holdout, verification_bank, arm_metrics, compare_cases, counterexamples
+from .release import release_bank
 
 # Fingerprint of the entire archived 5496fc1 protocol excluding provider configuration.
 ORIGINAL = "c026da1eca961c9c83e479310a10ab46b6bc812242293092d3414f14c7e8d2d3"
@@ -35,7 +36,9 @@ PAIRED = ("control", "candidate")
 THREE_ARMS = (*PAIRED, "focused")
 NEW_PANELS = ("focus", "recall", "transfer", "closeout", "closeout-holdout")
 EVIDENCE_ARMS = ("off", "remind", "direct")
-EXPERIMENTS = {"verification": verification_bank, "evidence": development, "evidence-holdout": holdout}
+VERIFICATION_SOURCES = "960efea809175e5beb81830a783a11ea234ff4c208b1f3eadd2431031eda0727"
+EXPERIMENTS = {"verification": verification_bank, "evidence": development,
+               "evidence-holdout": holdout, "release": release_bank}
 PANELS = ("original", "repair", "history", "all", *NEW_PANELS, *EXPERIMENTS)
 
 
@@ -61,6 +64,8 @@ def protocol(spec, bank=None, jobs=None):
     sources = {p.relative_to(root).as_posix(): digest(p.read_text(encoding="utf-8"))
                for d in ("agent", "control", "evals/control_round1", "runtime_bench")
                for p in (root / d).glob("*.py") if d != "runtime_bench" or p.stem in ("ledger", "matrix")}
+    if spec.get("panel") == "release":
+        sources["main.py"] = digest((root / "main.py").read_text(encoding="utf-8"))
     catalogue = {k: [files, [asdict(s) for s in steps]] for k, (files, steps) in bank.items()}
     return dict(spec=spec, sources=sources, cases_sha=digest(catalogue), jobs=[list(x) for x in (jobs or design())])
 
@@ -111,6 +116,8 @@ def run(args, spec, client=None):
         if panel == "verification" and spec["mode"] == "offline-misses":
             counterexamples(source)
         arms = (*PAIRED, "verified") if panel == "verification" else EVIDENCE_ARMS
+        if panel == "release":
+            arms = ("control", "verified", "direct")
         if client is not None:
             spec = dict(spec, limits=dict(requests=args.max_requests, tokens=args.max_total_tokens, cny=args.max_cny))
     repeats = spec.get("repeat", 1)
@@ -122,7 +129,9 @@ def run(args, spec, client=None):
     if path.exists():
         prior = load(path)
         known = {ORIGINAL, REFINE, *FOCUS_ARCHIVES, *CLOSEOUT_ARCHIVES}
-        archived = (args.audit and digest(dict(prior, spec={})) in known
+        old_verification = (panel != "release" and prior["spec"] == spec and
+                            digest(prior["sources"]) == VERIFICATION_SOURCES)
+        archived = (args.audit and (digest(dict(prior, spec={})) in known or old_verification)
                     and prior["cases_sha"] == plan["cases_sha"] and prior["jobs"] == plan["jobs"])
         if prior != plan and not archived:
             raise SystemExit("代码、任务或模型发生变化，请换新输出目录")
@@ -221,15 +230,15 @@ def main():
         mode.add_argument("--" + name, action="store_true")
     parser.add_argument("--restart-incomplete", action="store_true")
     parser.add_argument("--inject-misses", action="store_true",
-                        help="仅供 verification 和 evidence 离线复现漏改、错误报告和漏读")
+                        help="在 verification、evidence 或 release 离线复现漏改、错误报告和漏读")
     parser.add_argument("--panel", choices=PANELS, default="original")
     parser.add_argument("--bank", type=Path, help="V2 bank 根目录，history、all 和 recall 需要")
     parser.add_argument("--repeat", type=int, choices=range(1, 11), default=1)
     parser.add_argument("--isolate-prefix", action="store_true",
                         help="试次首部加入独立标记，测跨题前缀敏感性")
     args = parser.parse_args()
-    if args.inject_misses and (not args.offline or args.panel not in ("verification", "evidence")):
-        parser.error("--inject-misses 仅支持 --offline --panel verification 或 evidence")
+    if args.inject_misses and (not args.offline or args.panel not in ("verification", "evidence", "release")):
+        parser.error("--inject-misses 仅支持离线 verification、evidence 或 release")
     args.out.mkdir(parents=True, exist_ok=True)
     client = None
     with exclusive(args.out):

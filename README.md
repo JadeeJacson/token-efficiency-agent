@@ -4,6 +4,7 @@
 
 | 想做什么 | 从这里开始 |
 |---|---|
+| 看第一轮候选版 RC1 | [组合方案、84 次离线回归与收尾命令](docs/controlcode/round1-release.md) · [上一版 225 次实测明细](docs/controlcode/evidence/round1-verification-live.csv) |
 | 复现交付核验与补读 | [V3、V6、Q6b 与三种补读策略的离线结果](docs/controlcode/round1-verification.md) · [候选实现](agent/verification.py) |
 | 看 ControlCode 收尾结果 | [四批 API 实测](docs/controlcode/round1-closeout-live.md) · [621 次明细](docs/controlcode/evidence/round1-closeout/trials.csv) · [修复和留验计划](docs/controlcode/round1-closeout-plan.md) |
 | 跑 ControlCode 第一轮 | [第一轮收尾专项](docs/controlcode/round1-closeout.md) · [第一轮专项三臂对照](docs/controlcode/round1-focus.md) · [第一轮修订 · 48 题与 API 命令](docs/controlcode/round1-refine.md) · [原版 24 题](docs/controlcode/round1.md) · [收尾计划](docs/controlcode/ControlCode-Release-Plan-20261222.md) · [待研究课题](docs/controlcode/ControlCode-Research-Backlog-20261222.md) |

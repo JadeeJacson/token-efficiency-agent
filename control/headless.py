@@ -13,6 +13,7 @@ from agent.model import ModelClient, Reply, ToolCall
 from agent.presets import workspace
 from agent.session import Session
 from agent.tools import ToolContext
+from control.verification import add_verification, task_contract
 from runtime_bench.ledger import Account, Pause, exclusive, store
 from runtime_bench.matrix import digest, dump
 
@@ -135,8 +136,6 @@ def serve(root, folder, task, candidate, meter, scope, expected=(), resume=None,
                       calls=meter.count, totals=meter.account.totals.copy(), ms=round((perf_counter() - start) * 1000))
         if verification:
             result["unmet"] = getattr(agent, "unmet", [])
-            if result["unmet"] and result["stop"] == "final":
-                result["stop"] = "incomplete"
         store(folder / "receipt.json", result)
     return result
 
@@ -173,11 +172,7 @@ def main():
     parser.add_argument("--task", required=True)
     parser.add_argument("--cwd", type=Path, required=True)
     parser.add_argument("--candidate", action="store_true")
-    parser.add_argument("--verification", choices=("off", "remind", "direct"),
-                        help="启用交付核验并选择补读时机，off 只核验")
-    parser.add_argument("--require-read", action="append", default=[], help="明确要求核查的当前文件，可重复")
-    parser.add_argument("--require-json", action="append", nargs=3, default=[], metavar=("FILE", "KEY", "JSON"),
-                        help="检查文件顶层字段的目标值，写权限仍由 --allow-write 指定")
+    add_verification(parser)
     parser.add_argument("--focused-recall", action="store_true", help="在候选预设上启用按需回查提示")
     parser.add_argument("--allow-write", action="append", default=[])
     parser.add_argument("--expect", action="append", default=[])
@@ -186,19 +181,7 @@ def main():
     args = parser.parse_args()
     if args.focused_recall and not args.candidate:
         parser.error("--focused-recall 需要 --candidate")
-    verification = None
-    if args.verification:
-        from agent.verification import Verification
-        from agent.contracts import parse
-        if not args.candidate:
-            parser.error("--verification 需要 --candidate")
-        try:
-            goals = tuple((p, k, parse(v)) for p, k, v in args.require_json)
-            verification = Verification(args.verification, tuple(args.require_read), goals)
-        except ValueError as exc:
-            parser.error(str(exc))
-    elif args.require_read or args.require_json:
-        parser.error("指定核验目标需要 --verification")
+    verification = task_contract(parser, args)
     root, out = args.cwd.resolve(strict=True), args.out.resolve()
     if not root.is_dir() or out.is_relative_to(root) or args.config.resolve().is_relative_to(root):
         parser.error("工作区必须为目录，输出与配置需置于工作区外")

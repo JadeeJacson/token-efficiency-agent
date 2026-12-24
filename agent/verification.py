@@ -19,7 +19,7 @@ def safe_name(name):
 
 @dataclass(frozen=True)
 class Verification:
-    mode: str
+    mode: str = "direct"
     reads: tuple = ()
     # Explicit public top-level JSON postconditions. They never authorize a write.
     goals: tuple = ()
@@ -79,18 +79,32 @@ def visible_source(root, tool, args, result):
 
 
 class VerifiedCandidate(Candidate):
+    preset = "control-verified"
+
     def _run(self, user_text):
+        # Consume the explicit contract once. A later user turn has its own authorization.
+        self.contract = self.verification
+        self.verification = Verification(mode=self.contract.mode)
         task = user_text.removesuffix("\n" + instruction(self.json_keys)) if self.json_keys else user_text
-        self.targets = self.verification.targets(task)
+        self.targets = self.contract.targets(task)
+        self.delivery_active = False
+        self.write_denied = False
         self.sources, self.failed_reads = {}, set()
+        self.source_edits = {}
         self.retries, self.checks = set(), []
         self.stale = False
         self.unmet = []
         self.host_reading = False
-        self._meta(event="verification", mode=self.verification.mode, targets=self.targets)
-        return super()._run(user_text)
+        self._meta(event="verification", mode=self.contract.mode, targets=self.targets)
+        answer = super()._run(user_text)
+        if self.stop_reason == "final" and self.unmet:
+            self.stop_reason = "incomplete"
+        return answer
 
     def _execute(self, tc, turn):
+        if tc.name in ("edit", "write") and self._blocked_sources():
+            self._meta(event="write_waiting_for_source", call_id=tc.id, turn=turn)
+            return "Error: 缺少已送达的当前来源回执，请先核对来源。无法取得证据时停止修改。"
         result = super()._execute(tc, turn)
         name = tc.arguments.get("path")
         if tc.name == "check" and "check" in self.tools:
@@ -101,12 +115,20 @@ class VerifiedCandidate(Candidate):
                 self.issue = None
         if tc.name in ("write", "edit") and result.startswith("已写入"):
             self.stale = True
+            if self.contract.goals and name in self.sources:
+                self.source_edits[name] = self.versions[(self.ctx.cwd / name).resolve()]
+        if tc.name in ("write", "edit") and result.startswith(("[策略", "[用户拒绝")):
+            self.write_denied = True
+            self.delivery_active = False
+            if self.format_draft is None:
+                self.reminder = None
         if tc.name in ("read", "grep"):
             source = None
             if isinstance(name, str) and name in self.targets:
                 source = visible_source(self.ctx.cwd, tc.name, tc.arguments, result)
                 if source:
                     self.failed_reads.discard(name)
+                    self.source_edits.pop(name, None)
                     self.sources[name] = (source, len(self.session.messages), result)
                 elif result.startswith(("Error:", "[策略", "[用户")):
                     self.failed_reads.add(name)
@@ -116,6 +138,13 @@ class VerifiedCandidate(Candidate):
         return result
 
     def _build_messages(self):
+        if self.delivery_active:
+            defects = self._delivery_defects(self._defects())
+            updated = self._delivery_message(defects) if defects else None
+            if updated != self.reminder:
+                self._meta(event="delivery_refresh", defects=defects)
+                self.reminder = updated
+            self.delivery_active = bool(defects)
         messages = super()._build_messages()
         # Message positions preserve duplicate model call IDs and exclude earlier runs.
         start = next(i for i, msg in enumerate(messages) if msg["role"] == "user"
@@ -123,29 +152,36 @@ class VerifiedCandidate(Candidate):
         self.sent = messages[start:]
         return messages
 
-    def _missing(self):
-        missing = []
-        for name in self.targets:
-            if (name in self.failed_reads or not self._plain_path(name)
-                    or self.policy.check("read", {"path": name}, self.ctx.cwd) != "allow"):
-                continue
-            item = self.sources.get(name)
-            if item:
-                sha, index, result = item
-                pos = index - self.current
-                if (pos < len(self.sent) and self.sent[pos]["content"] == result
-                        and fingerprint(self.ctx.cwd, name) == sha):
-                    continue
-            missing.append(name)
-        return missing
+    def _can_read(self, name):
+        return (self._plain_path(name)
+                and self.policy.check("read", {"path": name}, self.ctx.cwd) == "allow")
+
+    def _has_source(self, name):
+        item = self.sources.get(name)
+        if not item or not self._can_read(name):
+            return False
+        sha, index, result = item
+        pos = index - self.current
+        # A guarded edit of the source itself advances its known version.
+        expected = self.source_edits.get(name, sha)
+        return (0 <= pos < len(self.sent) and self.sent[pos]["role"] == "tool"
+                and self.sent[pos]["content"] == result and fingerprint(self.ctx.cwd, name) == expected)
+
+    def _blocked_sources(self):
+        # A combined task must see its sources before writing. An ambiguous
+        # instruction never grants permission to fill in a missing source.
+        if self.contract.mode == "off" or not self.contract.goals:
+            return []
+        return [name for name in self.contract.reads if not self._has_source(name)]
 
     def _recover(self, reply, turn):
-        if self.verification.mode == "off" or "host" in self.retries:
+        if self.contract.mode == "off" or "host" in self.retries:
             return False
-        missing = self._missing()
+        missing = [name for name in self.targets if name not in self.failed_reads
+                   and self._can_read(name) and not self._has_source(name)]
         if not missing:
             return False
-        if self.verification.mode == "remind" and "remind" not in self.retries:
+        if self.contract.mode == "remind" and "remind" not in self.retries:
             self.retries.add("remind")
             self.reminder = "缺少当前文件的有效回执，请按原授权核对 " + "、".join(missing)
             self._meta(event="evidence_retry", paths=missing, draft=reply.text, turn=turn)
@@ -166,7 +202,7 @@ class VerifiedCandidate(Candidate):
             finally:
                 self.host_reading = False
         self.reminder = "仅按成功且可见的当前回执作答。缺少有效回执时报告未知，不得重复补读。"
-        unavailable = [name for name in missing if name not in self.sources]
+        unavailable = [name for name in missing if name not in self.sources or name in self.failed_reads]
         if unavailable:
             self.reminder += "未取得当前证据：" + "、".join(unavailable)
         return True
@@ -180,9 +216,8 @@ class VerifiedCandidate(Candidate):
 
     def _defects(self):
         defects = []
-        for name, key, wanted in self.verification.goals:
-            args = {"path": name}
-            if not self._plain_path(name) or self.policy.check("read", args, self.ctx.cwd) != "allow":
+        for name, key, wanted in self.contract.goals:
+            if not self._can_read(name):
                 defects.append(f"{name} 无法核验")
                 continue
             try:
@@ -198,19 +233,23 @@ class VerifiedCandidate(Candidate):
         if self.format_draft is not None:
             return False
         self.reminder = None
+        self.delivery_active = False
         if self._recover(reply, turn):
             return True
         defects = self._defects()
-        if defects and any(self.policy.check("edit", {"path": name}, self.ctx.cwd) != "allow"
-                           for name, _, _ in self.verification.goals):
+        if self.write_denied or self._blocked_sources() or (defects and any(
+                self.policy.check("edit", {"path": name}, self.ctx.cwd) == "deny"
+                for name, _, _ in self.contract.goals)):
             return False
         if "delivery" not in self.retries and self._retry_delivery(reply, turn, defects):
             self.retries.add("delivery")
+            self.delivery_active = True
             return True
         return self._retry_format(reply, turn)
 
     def _final_text(self, reply):
         self.unmet = self._defects()
+        self.unmet.extend(f"{name} 缺少当前来源回执" for name in self._blocked_sources())
         if self.unmet:
             self._meta(event="unmet_delivery", defects=self.unmet, draft=reply.text)
         if (set(self.json_keys) == {"timeline", "status"} and "check" in self.tools

@@ -138,9 +138,9 @@ class Candidate(ControlAgent):
             return True
         return False
 
-    def _retry_delivery(self, reply, turn, defects=()):
+    def _delivery_defects(self, defects=()):
         if not self.changed and not defects:
-            return False
+            return []
         defects = list(defects)
         if self.issue and self.changed:
             defects.append(self.issue)
@@ -155,9 +155,17 @@ class Candidate(ControlAgent):
                     json.loads(path.read_bytes())
                 except (OSError, ValueError):
                     defects.append(f"无法解析 JSON 文件 {name}")
+        return defects
+
+    @staticmethod
+    def _delivery_message(defects):
+        return "；".join(defects) + "。仅按原授权检查一次，无法处理请如实报告。"
+
+    def _retry_delivery(self, reply, turn, defects=()):
+        defects = self._delivery_defects(defects)
         if not defects:
             return False
-        self.reminder = "；".join(defects) + "。仅按原授权检查一次，无法处理请如实报告。"
+        self.reminder = self._delivery_message(defects)
         self._meta(event="delivery_retry", turn=turn, defects=defects, draft=reply.text)
         return True
 
