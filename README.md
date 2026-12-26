@@ -4,7 +4,8 @@
 
 | 想做什么 | 从这里开始 |
 |---|---|
-| 接手第二轮评测集 | [下一批选题与验收计划](docs/controlcode/round2-handoff.md) · [三题实测与明细](docs/controlcode/round2-pilot.md) · [历史校准与缓存复核](docs/controlcode/round2-calibration-review.md) |
+| 查看四方 Dev12 实测 | [结果、费用与长流程分析](docs/controlcode/round2-dev12.md) · [新版 TEA 策略](docs/adr/40-tea-write-receipts.md) · [单组复测](evals/control_round2/pilot/README.md#单独复测新版-tea) |
+| 回看第二轮评测设计 | [下一批选题与验收计划](docs/controlcode/round2-handoff.md) · [三题实测与明细](docs/controlcode/round2-pilot.md) · [历史校准与缓存复核](docs/controlcode/round2-calibration-review.md) |
 | 跑四系统首批三题 | [Linux 无 Docker 安装、预检、实测与续跑](evals/control_round2/pilot/README.md) · [ADR-39](docs/adr/39-four-agent-pilot.md) |
 | 只测 TEA 长上下文缓存 | [无镜像 O、A、AB 对照](evals/cache_ab/README.md) · [ADR-38](docs/adr/38-cache-history.md) |
 | 准备 ControlCode 第二轮 | [四系统离线接入与预检材料](docs/controlcode/round2-preflight.md) · [运行入口](evals/control_round2/__main__.py) · [自建评测集与运行说明](docs/controlcode/round2-selfset.md) |
@@ -31,6 +32,19 @@
 | 跑 88 项开发集 | [使用方法与预算](docs/pilot88.md) · [逐项查看对照](docs/pilot88-catalog.md) · [题面与规模审计](docs/pilot88-audit.md) |
 | 做研究 | [研究计划与候选策略](docs/research-plan.md) · [厂商调研](docs/research-survey.md) · [共同设计规范](docs/evaluation-protocol.md) |
 | 读实现 | [运行链路与接口](docs/runtime-architecture.md) · [设计决策](docs/adr/README.md) · [交互终端](docs/control-code.md) |
+
+## 四款编程 Agent 的同模型评测
+
+在自建 Dev12 上使用 qwen3.8-flash（low），四个 Agent 各跑 12 题，共结算 48 次试验、931 次模型请求。每题所有轮次通过才算成功，费用包含失败前的消耗。
+
+| 历史版本 | 工程主集 | 边界题 | 长消息 | 整题通过 | 模型费用（元） |
+|---|---:|---:|---:|---:|---:|
+| Pi | 8/8 | 2/2 | 2/2 | 12/12 | 1.0872 |
+| DeepSeek Harness | 8/8 | 2/2 | 1/2 | 11/12 | 1.3970 |
+| TEA | 7/8 | 2/2 | 1/2 | 10/12 | 1.6198 |
+| MiniMax Code | 7/8 | 2/2 | 1/2 | 10/12 | 1.5638 |
+
+TEA 两次未完成均因累计 Token 预算停止。工程主集上，TEA 比 Pi 多发出 88 次请求，其中 68 次来自两道长流程题。新版候选合并独立小读取并在本地核对写后内容，已通过离线预检，实际收益待单组复测。[查看分析、数据及适用范围](docs/controlcode/round2-dev12.md)
 
 ## 离线跑通
 

@@ -89,3 +89,23 @@ python -B -m evals.control_round2.pilot.campaign plan --pack "$PACK" --selection
 - 题序按清单固定，四系统逐题轮换。预算上限按每题四次计算。每次请求数、费用、时间和累计 Token 约束沿用原协议。每组开始前检查四系统剩余预留，首次任务失败终止该试次。
 - setup、check、report 和后续获准运行的 live 都必须带同一份 `--selection` 和 `--pack`。省略清单会回到公开三题。新清单按摘要使用独立的预检回执和 campaign 目录，底层依赖共用，每个 trial 的账本与快照使用唯一目录。
 - 不发布清单、投放文件、原始结果或明细。正式汇报先核对 coverage、版本、账本和系统顺序。原有 PRIMARY 排除边界与上下文压力题，按研究设计分别解读各组。不同后端分开报告。
+
+## 单独复测新版 TEA
+
+有冻结私有清单时，对 plan、setup、check、live、report 一致传入 `--tea-only`。该模式只安排 TEA，开启稳定轮次、稳定历史、批量读取提示与写后字节校验。使用独立的预检回执和 `tea-only-<清单摘要>` 账本。仓库入口共用上面的安装环境，私有单组便携包已单独携带 Python 依赖。
+
+```bash
+PILOT=evals.control_round2.pilot.campaign
+python -B -m "$PILOT" plan --pack "$PACK" --selection "$SELECTION" --tea-only
+python -B -m "$PILOT" setup --pack "$PACK" --selection "$SELECTION" --tea-only
+python -B -m "$PILOT" check --pack "$PACK" --selection "$SELECTION" --tea-only
+```
+
+冻结版计量器要求全局上限至少容纳四份最大单题配额。Dev12 的全批预算上限为 12 元，每题开始前仅为 TEA 预留 1 元。以下第一条会计费，需已有预算授权。第二条仅在主持端离线比较两份完整结果。
+
+```bash
+python -B -m "$PILOT" live --pack "$PACK" --selection "$SELECTION" --tea-only --budget 12 --confirm-live
+python -B -m evals.control_round2.pilot.compare "$NEW_RESULTS" --baseline "$FOUR_SYSTEM_RESULTS" > comparison.md
+```
+
+`versions.json` 记录候选开关。新增的六个操作计数写入 `rounds.csv`，缺失轮次留空。客户端自报计数仅供诊断。比较工具核对计划、价格、模型、TEA 账本和逐轮请求，按历史通过进度报告差异。[验收目标与口径](../../../docs/controlcode/round2-dev12.md)列出了需要单独检查的退步情形。带题号的对比报告保留在主持端。

@@ -65,3 +65,39 @@ class SelectionTests(unittest.TestCase):
             runner.campaign(rt,header,Decimal(48),report_only=True)
             self.assertEqual(starts,runner.schedule(plan))
             self.assertFalse(runner.BATCH.exists())
+
+
+class SingleCandidateTests(unittest.TestCase):
+    def test_tea_only_schedule_and_journals(self):
+        cases = [dict(id=str(i), rounds=2, group="context_pressure" if i<2 else "long_horizon")
+                 for i in range(12)]
+        plan = dict(cases=runtime.build_schedule(cases, ("tea",)), planned_trials=12, selection_sha256="a"*64)
+        self.assertEqual(runner.schedule(plan), [(str(i),"tea") for i in range(12)])
+        solo = SimpleNamespace(plan=plan, tea_only=True)
+        full = SimpleNamespace(plan=plan, tea_only=False)
+        self.assertNotEqual(runner.batch_path(solo), runner.batch_path(full))
+        self.assertNotEqual(runner.receipt_path(solo), runner.receipt_path(full))
+        cfg = runner.config(12, plan)
+        self.assertEqual((cfg.global_max_requests, cfg.global_max_total_tokens), (960,19200000))
+
+    def test_diagnostics_are_counts_only(self):
+        from evals.control_round2.pilot.native import OPERATION_FIELDS, operation_counts
+        counts = dict.fromkeys(OPERATION_FIELDS, 0)
+        self.assertEqual(operation_counts({"operations":counts}), counts)
+        for bad in (None, {}, dict(counts, raw="private"), dict(counts, read_batches=True),
+                    dict(counts, verified_writes=-1)):
+            with self.assertRaises(ValueError):
+                operation_counts({"operations":bad})
+
+    def test_comparison_hides_savings_when_progress_regresses(self):
+        from evals.control_round2.pilot.compare import render
+        old = dict(case="example", group="long_horizon", planned_turns="2", passed_turns="2",
+                   passed="1", cost="0.2", total="200", requests="4", reason="pass")
+        new = dict(old, passed_turns="1", passed="0", reason="budget", requests="2")
+        version = dict(environment=dict(backend="offline", code="stub"))
+        output = StringIO()
+        with contextlib.redirect_stdout(output):
+            render(dict(versions=version, trials=[old]), dict(versions=version, trials=[new], turns={}))
+        self.assertIn("原通过题回退 example",output.getvalue())
+        self.assertIn("未达到历史进度",output.getvalue())
+        self.assertNotIn("-50.0%",output.getvalue())

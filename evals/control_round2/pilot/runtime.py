@@ -81,7 +81,7 @@ def build_schedule(rows, systems):
 
 
 class Runtime:
-    def __init__(self, archive, folder, selection=None):
+    def __init__(self, archive, folder, selection=None, *, tea_only=False):
         unpack(archive, folder)
         self.modules = folder / "evals/control_round2"
         # Keep the original package separate from this checkout's older scorer.
@@ -100,8 +100,10 @@ class Runtime:
         bank = {c["id"]: c for c in cases}
         self.cases = {cid: bank[cid] for cid in expected_cases}
         rows = {r["id"]: r for r in self.host.build_plan(cases, "dev")["cases"]}
-        self.plan = dict(cases=build_schedule([rows[c] for c in self.cases], self.live.SYSTEMS),
-                         pilot=selection is None, planned_trials=len(self.cases)*len(self.live.SYSTEMS))
+        self.tea_only = tea_only
+        self.systems = ("tea",) if tea_only else self.live.SYSTEMS
+        self.plan = dict(cases=build_schedule([rows[c] for c in self.cases], self.systems),
+                         pilot=selection is None, planned_trials=len(self.cases)*len(self.systems))
         if selection is not None:
             self.plan["selection_sha256"] = digest(selection)
         for cid, expected in expected_cases.items():

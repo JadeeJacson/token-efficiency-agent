@@ -24,6 +24,12 @@ BATCH_READS = (
     "命令、写入、编辑及其后续核验不要与这些读取混发。"
 )
 
+WRITE_RECEIPTS = (
+    "\n写入回执中的字节核对只确认当时落盘内容。已核对或内容一致时，无须仅为确认落盘重读。"
+    "复用本轮仍有效的证据，完成必要测试和用户要求的核验后直接答复。"
+    "状态未知、冲突或有外部改动时先核实，禁止盲目重放。"
+)
+
 
 def terms_in(query):
     return set(re.findall(r"[a-z0-9_-]{2,}|[\u4e00-\u9fff]{2,5}", query.casefold())[-64:])
@@ -69,6 +75,7 @@ class Candidate(ControlAgent):
     stable_requests = False
     stable_history = False
     batch_reads = False
+    verify_writes = False
 
     def install(self):
         self.register(VersionRead(self, excerpt))
@@ -91,8 +98,13 @@ class Candidate(ControlAgent):
                 "需核实摘要以外的信息时按索引回查，历史内容不能替代当前版本。")
         if self.batch_reads:
             self._system_msg["content"] += BATCH_READS
+        if self.verify_writes:
+            self._system_msg["content"] += WRITE_RECEIPTS
 
     def _run(self, user_text):
+        self.operations = dict(read_batches=0, verified_writes=0, unverified_writes=0,
+                               unchanged_writes=0, rereads_after_write=0, version_conflicts=0)
+        self.confirmed_writes = {}
         self.query = user_text
         self.format_draft = None
         self.versions, self.changed, self.failed = {}, set(), set()
@@ -102,7 +114,18 @@ class Candidate(ControlAgent):
         self.uncertain = any(m["role"] == "tool" and m["content"].startswith(
             ("[interrupted:", "[用户按 Ctrl+C")) for m in self.session.messages)
         self._meta(event="candidate", uncertain=self.uncertain, expected=list(self.expected))
-        return super()._run(user_text)
+        try:
+            return super()._run(user_text)
+        finally:
+            if self.verify_writes and not self.session.write_failed:
+                self._meta(event="operations", batch_reads=self.batch_reads,
+                           verify_writes=True, counts=self.operations.copy())
+
+    def _run_tools(self, calls, turn):
+        # Count requests for a batch, including any individually denied reads.
+        if len(calls) > 1 and all(tc.name == "read" for tc in calls):
+            self.operations["read_batches"] += 1
+        return super()._run_tools(calls, turn)
 
     def _visible_tools(self):
         if self.format_draft is not None:
@@ -133,6 +156,7 @@ class Candidate(ControlAgent):
                 self.failed.add(signature)
             elif tc.name == "bash":
                 self.versions.clear()
+                self.confirmed_writes.clear()
                 if not result.endswith("[exit code: 0]"):
                     self.failed.add(signature)
                 if re.search(r"\b(pytest|unittest|npm test|go test|cargo test)\b", str(tc.arguments.get("command"))):

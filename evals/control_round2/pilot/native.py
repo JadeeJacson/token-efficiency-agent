@@ -19,6 +19,36 @@ import uuid
 from .runtime import HERE, ROOT, WORK, sha
 
 
+TEA_FLAGS = dict(stable_requests=True, stable_history=True, batch_reads=True, verify_writes=True)
+OPERATION_FIELDS = ("read_batches", "verified_writes", "unverified_writes", "unchanged_writes",
+                    "rereads_after_write", "version_conflicts")
+
+
+def candidate_client(src):
+    """Extend only the pinned in-memory entry point. Preserve both source hash checks."""
+    entry = 'exec(compile(source,str(f),"exec"),'
+    result = 'result=fixture.turn(system,turn,json.load(sys.stdin))'
+    if src.count(entry) != 1 or src.count(result) != 1:
+        raise ValueError("Unexpected frozen TEA adapter")
+    options = ", ".join(f"{k}={v}" for k, v in TEA_FLAGS.items())
+    setup = f'''assert source.count("candidate=candidate, context_chars=")==1
+source=source.replace("candidate=candidate, context_chars=", "candidate=candidate, {options}, context_chars=")
+assert source.count("result = dict(final=answer,")==1
+source=source.replace("result = dict(final=answer,", "result = dict(operations=agent.operations, final=answer,")
+'''
+    receipt = 'result["operations"]=json.loads((probe.HOME/f"turn{turn}/receipt.json").read_bytes())["operations"]'
+    return src.replace(entry, setup + entry).replace(result, result + "\n        " + receipt)
+
+
+def operation_counts(row):
+    # Treat client diagnostics as untrusted. Never export arbitrary keys or text.
+    counts = row.get("operations")
+    if not isinstance(counts, dict) or set(counts) != set(OPERATION_FIELDS) or not all(
+            type(v) is int and 0 <= v <= 1_000_000 for v in counts.values()):
+        raise ValueError("Invalid TEA counters")
+    return counts
+
+
 def sandbox():
     if (platform.machine() != "x86_64" or not shutil.which("bwrap") or not os.getuid()
             or not Path("/usr/bin/python3").exists()):
@@ -119,6 +149,8 @@ class Native:
             if module == "accounting_live_client":
                 src = src.replace('set(os.listdir("/sys/class/net"))', '{n for _,n in __import__("socket").if_nameindex()}')
                 src = src.replace('os.getuid()==1000', 'os.getuid()!=0')
+                if rt.tea_only:
+                    src = candidate_client(src)
             (self.public / (module + ".py")).write_text(src, "utf8")
         shutil.copyfile(HERE / "client.py", self.public / "client.py")
         for module in ("agent", "control", "runtime_bench"):
@@ -152,6 +184,8 @@ class Native:
 
     def trial(self, a, *, case, grader, synthetic_fixture=None, secret_provider=None,
               quiet=True, trial_started=None):
+        if self.rt.tea_only and a.system != "tea":
+            raise ValueError("TEA-only trial")
         self.rt.live.validate_runtime(a)
         if a.live and (synthetic_fixture or not secret_provider):
             raise ValueError("Missing live credential or mixed modes")
@@ -198,6 +232,8 @@ class Native:
                             if not a.live:
                                 print("Probe error:", reason, proc.stderr.decode(errors="replace")[-500:])
                             break
+                        if self.rt.tea_only:
+                            result["operations"] = operation_counts(row)
                         previous = out / f"step{n+1}"
                         after = self.adapter.save_snapshot(previous, row)
                         scope = self.adapter.changed(before, after) <= set(payload["allowed_paths"])

@@ -2,6 +2,13 @@
 
 [项目主页](../README.md) · [现场演示](interview.md) · [架构决策](adr/README.md) · [离线数据](offline-check.md)
 
+## 编程 Agent 同模型评测
+
+- 搭建多轮编程任务评测流程，按轮验收工作区、写入范围和代码语义。完成 4 款 Agent 在 12 道开发题上的 48 次试验，核对 931 条计费记录。
+- 通过同题比较和逐轮用量分析，定位 TEA 两次预算停止，发现两道长流程题占工程主集相对 Pi 额外请求的 77.3%。实现独立读取合并提示、写后字节校验与单组复测工具。
+
+[实测证据](controlcode/round2-dev12.md) · [实现取舍](adr/40-tea-write-receipts.md)。新版尚未完成真实模型复测，不能将优化目标写成已实现的降幅。
+
 ## 研究方向 · 可直接核验的实测经历
 
 **Token Efficiency Agent｜Agent 上下文与工具调用效率评测**　Python · JSONL · 配对实验 · Bootstrap

@@ -12,6 +12,13 @@ def version(raw):
     return sha256(raw).hexdigest()
 
 
+def invalidate(owner, path, *, conflict=True):
+    owner.versions.pop(path, None)
+    owner.confirmed_writes.pop(path, None)
+    if conflict:
+        owner.operations["version_conflicts"] += 1
+
+
 class VersionRead(ReadTool):
     def __init__(self, owner, excerpt):
         self.owner, self.excerpt = owner, excerpt
@@ -27,10 +34,12 @@ class VersionRead(ReadTool):
             before = version(path.read_bytes())
             result = super().run(args, ctx)
             if before != version(path.read_bytes()):
-                self.owner.versions.pop(path, None)
+                invalidate(self.owner, path, conflict=self.owner.verify_writes)
                 return "Error: 读取时文件已变化，请重读"
             if not result.startswith("Error:") and (not path.stat().st_size or
                                                     (ctx.delivery or {}).get("read_data")):
+                if self.owner.verify_writes and self.owner.confirmed_writes.get(path) == before:
+                    self.owner.operations["rereads_after_write"] += 1
                 self.owner.versions[path] = before
                 self.owner._meta(event="version", path=args["path"], sha256=before)
             ref = (ctx.delivery or {}).get("ref")
@@ -91,6 +100,18 @@ class GuardedChange:
         self.params["additionalProperties"] = False
         self.params["properties"]["eol"] = {"type": "string", "enum": ["preserve", "lf", "crlf", "exact"]}
 
+    def _matches_written_bytes(self, path, data, args, ctx):
+        # No new permission prompts or disclosure on a write-only grant.
+        try:
+            if self.owner.policy.check("read", {"path": args["path"]}, ctx.cwd) != "allow":
+                return False
+            if (ctx.cwd / args["path"]).resolve() != path or not path.is_file():
+                return False
+            with path.open("rb") as stream:
+                return stream.read(len(data) + 1) == data
+        except (OSError, RuntimeError, ValueError):
+            return False
+
     def run(self, args, ctx):
         try:
             if (set(args) - set(self.params["properties"]) or not args.get("path")
@@ -104,22 +125,42 @@ class GuardedChange:
             if path.exists():
                 raw = workspace_file(root, args["path"]).read_bytes()
                 if self.owner.versions.get(path) != version(raw):
+                    if self.owner.verify_writes and path in self.owner.versions:
+                        invalidate(self.owner, path)
                     raise ValueError("缺少当前版本或文件已变化，请先重新 read")
-            elif self.name == "edit" or path in self.owner.versions:
+            elif self.name == "edit" or path in self.owner.versions or (
+                    self.owner.verify_writes and path in self.owner.changed):
+                if self.owner.verify_writes and path in self.owner.versions:
+                    invalidate(self.owner, path)
                 raise ValueError("原文件不存在，请核实状态")
             data = transform((raw or b"").decode("utf-8"), args, self.name == "edit")
             if raw == data:
+                if self.owner.verify_writes:
+                    self.owner.operations["unchanged_writes"] += 1
                 return "无需重复写入，内容一致"
             if raw is None:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 with path.open("xb") as stream:
                     stream.write(data)
             else:
-                atomic_write(path, data, raw)
+                try:
+                    atomic_write(path, data, raw)
+                except ValueError:
+                    if self.owner.verify_writes:
+                        invalidate(self.owner, path)
+                    raise
             self.owner.versions[path] = version(data)
             self.owner.changed.add(path)
             self.owner._meta(event="change", path=args["path"], before=version(raw) if raw is not None else None,
                              after=version(data), eol=args.get("eol", "preserve"))
+            if self.owner.verify_writes:
+                if not self._matches_written_bytes(path, data, args, ctx):
+                    invalidate(self.owner, path, conflict=False)
+                    self.owner.operations["unverified_writes"] += 1
+                    return "Error: 写入已执行，当前内容未确认。请先核实状态，勿盲目重写"
+                self.owner.confirmed_writes[path] = self.owner.versions[path]
+                self.owner.operations["verified_writes"] += 1
+                return "已写入 " + args["path"] + "（字节已核对）"
             return "已写入 " + args["path"]
         except (OSError, ValueError, RuntimeError) as exc:
             return f"Error: {exc}"

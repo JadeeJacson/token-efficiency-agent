@@ -1,0 +1,7 @@
+scope,system,passed_turns,task_requests,tools,multi_tool_replies,output_tokens,total_tokens,task_cost_cny
+long_horizon,tea,17,130,136,15,61070,1749028,0.4097706
+long_horizon,pi,17,63,46,0,25773,669724,0.1801143
+interrupted_pressure,tea,6,36,30,0,15171,3280995,0.5001745
+interrupted_pressure,pi,6,19,16,2,9760,1598432,0.2745952
+all,tea,44,296,302,37,151696,7923101,1.5725464
+all,pi,44,188,156,8,82878,4918065,1.0138018

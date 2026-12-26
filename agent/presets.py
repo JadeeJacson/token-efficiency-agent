@@ -26,7 +26,8 @@ class ControlAgent(Agent):
 
 def workspace(model, session, policy, ctx, ui=None, *, preset="control", edit=True, search=True, memory=False,
               context_chars=MAX_CONTEXT_CHARS, keep_recent=6, read_delivery="legacy", candidate=False,
-              verification=None, stable_requests=None, batch_reads=False, stable_history=None):
+              verification=None, stable_requests=None, batch_reads=False, stable_history=None,
+              verify_writes=False):
     if preset not in ("mini", "control"):
         raise ValueError("未知 Agent 预设")
     cls = ControlAgent
@@ -36,10 +37,10 @@ def workspace(model, session, policy, ctx, ui=None, *, preset="control", edit=Tr
         stable_requests = candidate
     if stable_history is None:
         stable_history = candidate
-    if any(type(flag) is not bool for flag in (stable_requests, batch_reads, stable_history)):
-        raise TypeError("轮次标签和批量读取开关需要布尔值")
-    if (stable_requests or batch_reads or stable_history) and not candidate:
-        raise ValueError("轮次标签和批量读取需要候选预设")
+    if any(type(flag) is not bool for flag in (stable_requests, batch_reads, stable_history, verify_writes)):
+        raise TypeError("候选策略开关需要布尔值")
+    if (stable_requests or batch_reads or stable_history or verify_writes) and not candidate:
+        raise ValueError("候选策略需要候选预设")
     if verification is not None and not candidate:
         raise ValueError("交付核验需要候选预设")
     if candidate:
@@ -80,6 +81,7 @@ def workspace(model, session, policy, ctx, ui=None, *, preset="control", edit=Tr
         agent.stable_requests = stable_requests
         agent.stable_history = stable_history
         agent.batch_reads = batch_reads
+        agent.verify_writes = verify_writes
         agent.install()
         if verification is not None:
             agent.verification = verification

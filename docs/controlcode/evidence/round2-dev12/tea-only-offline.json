@@ -1,0 +1,65 @@
+{
+  "mode": "offline_only",
+  "provider_requests": 0,
+  "preflight": {
+    "environment": {
+      "code": "e826edacd722beef935afb5e4aec29b9a76c508b15e3645c355f1b8a00ce8623",
+      "manifest": "fa8d842c87c39b4bffa62895a2e654010bc1c570dff6054865566445c8a169b4",
+      "backend": "bubblewrap",
+      "dependencies": "8e5c14fb2e7752a5226ecf7eed415b9bc6e2ca01748abad95b98d028ccc53caf",
+      "python": "Python 3.13.5",
+      "bwrap": "bubblewrap 0.12.0",
+      "tea_flags": {
+        "stable_requests": true,
+        "stable_history": true,
+        "batch_reads": true,
+        "verify_writes": true
+      }
+    },
+    "capabilities": {
+      "tea": {
+        "write": true,
+        "external_delete": true,
+        "delete": true,
+        "read": true,
+        "list": true,
+        "search": true,
+        "five_turns": true,
+        "ten_turns": true,
+        "late_history": true,
+        "large_prompt": true,
+        "history_bytes": 174489,
+        "continuous_history": true,
+        "declared": [
+          "bash",
+          "edit",
+          "fetch",
+          "grep",
+          "read",
+          "write"
+        ],
+        "ptc": false,
+        "bash": true,
+        "title_caps": [],
+        "output_cap": 12288,
+        "strict_output_cap": true,
+        "qwen_offline_wire_checked": true,
+        "turn_trace": true,
+        "ok": true
+      }
+    }
+  },
+  "simulated_turns": 10,
+  "simulated_operations": {
+    "read_batches": 0,
+    "rereads_after_write": 0,
+    "unchanged_writes": 0,
+    "unverified_writes": 0,
+    "verified_writes": 1,
+    "version_conflicts": 0
+  },
+  "reference_turns": 47,
+  "negative_examples_rejected": 294,
+  "planned_trials": 12,
+  "sandbox_zip_sha256": "c58359eeb37df03a266e89bad14523d3d9186dde1027b362678b693e8a6f09b3"
+}

@@ -67,8 +67,106 @@ def test_defaults_and_invalid_flags(tmp_path):
     control = workspace(*args, candidate=True, stable_requests=False, stable_history=False)
     assert not control.stable_requests and not control.stable_history
     assert STABLE_REQUESTS not in control._system_msg["content"]
-    for name in ("stable_requests", "stable_history", "batch_reads"):
+    for name in ("stable_requests", "stable_history", "batch_reads", "verify_writes"):
         with pytest.raises(ValueError):
             workspace(*args, **{name:True})
         with pytest.raises(TypeError):
             workspace(*args, candidate=True, **{name:"false"})
+
+
+class Allow:
+    def check(self, name, args, cwd):
+        return "allow"
+
+
+def efficient(tmp_path, *groups, policy=None):
+    replies = [Reply("", list(g)) for g in groups]
+    model = Recorder(*replies, Reply("ok", []))
+    agent = workspace(model, Session(tmp_path / "logs"), policy or Allow(),
+                      ToolContext(tmp_path, lambda _: False), candidate=True,
+                      batch_reads=True, verify_writes=True)
+    assert agent.run("update") == "ok"
+    return agent, [m["content"] for m in agent.session.messages if m["role"] == "tool"]
+
+
+def test_batch_and_verified_receipt(tmp_path):
+    (tmp_path / "a").write_bytes(b"one")
+    (tmp_path / "b").write_bytes(b"two\r\n")
+    a, results = efficient(tmp_path,
+        [ToolCall("a", "read", {"path": "a"}), ToolCall("b", "read", {"path": "b"})],
+        [ToolCall("c", "edit", {"path": "b", "old": "two", "new": "one"})])
+    assert len(a.model.requests) == 3
+    assert a.operations["read_batches"] == a.operations["verified_writes"] == 1
+    assert results[-1] == "已写入 b（字节已核对）"
+    assert (tmp_path / "b").read_bytes() == b"one\r\n"
+    assert BATCH_READS in a.model.requests[0][0][0]["content"]
+    assert "必要测试" in a.model.requests[0][0][0]["content"]
+
+
+def test_counts_and_fresh_turn(tmp_path):
+    write = {"path": "a", "content": "one"}
+    a, results = efficient(tmp_path, [ToolCall("a", "write", write)],
+                           [ToolCall("b", "write", write)], [ToolCall("c", "read", {"path":"a"})])
+    assert a.operations["verified_writes"] == a.operations["unchanged_writes"] == 1
+    assert a.operations["rereads_after_write"] == 1
+    assert "内容一致" in results[1]
+    a.model = Recorder(Reply("", [ToolCall("d", "write", dict(write, content="changed"))]), Reply("ok", []))
+    a.run("next")
+    assert not any(a.operations.values())
+    assert "请先重新 read" in a.session.messages[-2]["content"]
+    assert (tmp_path / "a").read_bytes() == b"one"
+
+
+def test_intervening_writer_is_not_overwritten(tmp_path, monkeypatch):
+    from agent import guarded_files
+    original = guarded_files.atomic_write
+
+    def race(path, data, before):
+        original(path, data, before)
+        path.write_bytes(b"peer")
+
+    monkeypatch.setattr(guarded_files, "atomic_write", race)
+    path = tmp_path / "a"
+    path.write_bytes(b"before")
+    a, results = efficient(tmp_path, [ToolCall("a", "read", {"path":"a"})],
+        [ToolCall("b", "write", {"path":"a", "content":"one"})],
+        [ToolCall("c", "write", {"path":"a", "content":"two"})])
+    assert a.operations["unverified_writes"] == 1 and not a.operations["verified_writes"]
+    assert "未确认" in results[1] and "请先重新 read" in results[2]
+    assert path not in a.versions and path.read_bytes() == b"peer"
+
+
+def test_denied_read_never_becomes_a_receipt(tmp_path):
+    class WriteOnly:
+        def check(self, name, args, cwd):
+            return "allow" if name == "write" else "deny"
+    a, results = efficient(tmp_path, [ToolCall("a", "write", {"path":"a","content":"x"})],
+                           policy=WriteOnly())
+    assert results[0].startswith("Error:") and a.operations["unverified_writes"] == 1
+    assert not a.versions
+
+
+def test_version_conflict_rejects_stale_write(tmp_path):
+    path = tmp_path / "a"
+    path.write_bytes(b"before")
+
+    class Concurrent(Allow):
+        def check(self, name, args, cwd):
+            if name == "write":
+                path.write_bytes(b"peer")
+            return "allow"
+
+    a, results = efficient(tmp_path, [ToolCall("a", "read", {"path":"a"})],
+                           [ToolCall("b", "write", {"path":"a", "content":"overwrite"})],
+                           policy=Concurrent())
+    assert path.read_bytes() == b"peer" and "请先重新 read" in results[1]
+    assert path not in a.versions and a.operations["version_conflicts"] == 1
+
+
+def test_shell_invalidates_verified_version(tmp_path):
+    a, results = efficient(tmp_path,
+        [ToolCall("a", "write", {"path":"a", "content":"x"})],
+        [ToolCall("b", "bash", {"command":"echo ok"})],
+        [ToolCall("c", "write", {"path":"a", "content":"y"})])
+    assert "请先重新 read" in results[-1]
+    assert not a.versions and not a.confirmed_writes

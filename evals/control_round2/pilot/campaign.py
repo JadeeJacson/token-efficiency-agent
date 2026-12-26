@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from . import CASES, load
-from .native import Native, precheck, grade_test
+from .native import Native, precheck, grade_test, OPERATION_FIELDS, TEA_FLAGS
 from .runtime import WORK, Runtime, environment, install, sha
 
 BATCH = WORK / "runs/campaigns/pilot"
@@ -32,12 +32,14 @@ def write(path, data):
 
 def batch_path(rt):
     key = rt.plan.get("selection_sha256")
-    return BATCH.with_name("dev-" + key) if key else BATCH
+    prefix = "tea-only-" if getattr(rt, "tea_only", False) else "dev-"
+    return BATCH.with_name(prefix + key) if key else BATCH
 
 
 def receipt_path(rt):
     key = rt.plan.get("selection_sha256")
-    return WORK / ("preflight-" + key + ".json") if key else RECEIPT
+    prefix = "tea-only-preflight-" if getattr(rt, "tea_only", False) else "preflight-"
+    return WORK / (prefix + key + ".json") if key else RECEIPT
 
 
 def config(budget, plan=None):
@@ -63,13 +65,13 @@ def check(rt, env):
                                   grade_test(rt.core, files, script))
         print(cid, "reference turns", len(result["turns"]), "negatives rejected",
               sum(t["negatives"] for t in result["turns"]), flush=True)
-    for system in rt.live.SYSTEMS:
+    for system in rt.systems:
         print("Offline native probe", system, flush=True)
         checks[system] = rt.audit.capability(system, 12288)
         if not checks[system]["ok"]:
             raise ValueError(f"Offline probe failed: {checks[system]}")
     write(receipt_path(rt), dict(environment=env, capabilities=checks))
-    print("All four offline probes passed. No provider requests.")
+    print("Offline probes passed. No provider requests.")
 
 
 def schedule(plan):
@@ -130,7 +132,8 @@ def export(rt, header, completed, status):
             rt.host.journal_write(journal, row)
             key = dict(case=row["case"], system=row["system"])
             for t in report["rounds"]:
-                rounds.append(dict(**key, turn=t["round"], status=t["status"], client_ms=t["client_ms"],
+                counts = {k: t.get("operations", {}).get(k) for k in OPERATION_FIELDS} if rt.tea_only else {}
+                rounds.append(dict(**key, **counts, turn=t["round"], status=t["status"], client_ms=t["client_ms"],
                                    write_scope=t.get("write_scope"), issues="|".join(
                                        i.split(":")[0] for i in t.get("issues", []))))
             kinds = {e["seq"]: e["kind"] for e in events if e["event"] == "pending"}
@@ -187,7 +190,8 @@ def campaign(rt, header, budget, *, report_only=False, stop_after=None):
         else:
             if report_only or (stop_after and list(rt.cases).index(cid) > list(rt.cases).index(stop_after)):
                 break
-            remaining = 4 - index % 4
+            width = len(rt.plan["cases"][0]["system_order"])
+            remaining = width - index % width
             if spent + remaining * quota[2] > budget:
                 print("Insufficient group reservation. Spent", spent, "need", remaining * quota[2])
                 break
@@ -233,9 +237,10 @@ def main():
     parser.add_argument("action", choices=("plan", "setup", "check", "live", "report"), nargs="?", default="plan")
     parser.add_argument("--pack", type=Path, help="Original cloud handoff ZIP, outside the checkout")
     parser.add_argument("--selection", type=Path, help="Host-only Dev selection JSON; requires --pack")
+    parser.add_argument("--tea-only", action="store_true", help="Run the efficient TEA candidate alone on a frozen selection")
     parser.add_argument("--budget", type=Decimal, help="Campaign CNY cap, including already settled trials")
     parser.add_argument("--confirm-live", action="store_true")
-    parser.add_argument("--stop-after", help="Pause after all four trials for this case")
+    parser.add_argument("--stop-after", help="Pause after this case")
     args = parser.parse_args()
     selection = None
     if args.selection:
@@ -245,7 +250,9 @@ def main():
         if not isinstance(selection, dict) or not selection.get("cases"):
             parser.error("Invalid Dev selection")
     ids = list(CASES) if selection is None else [c["id"] for c in selection["cases"]]
-    max_cost = 4 * len(ids)
+    if args.tea_only and (selection is None or len(ids) < 4):
+        parser.error("--tea-only requires a frozen selection of at least four cases (release budget floor)")
+    max_cost = len(ids) if args.tea_only else 4 * len(ids)
     if args.stop_after and args.stop_after not in ids:
         parser.error("Unknown stop case")
     if args.action == "live":
@@ -267,10 +274,16 @@ def main():
     WORK.mkdir(parents=True, exist_ok=True)
     with (WORK / "lock").open("a") as lock, TemporaryDirectory(dir=WORK) as temp:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        rt = Runtime(args.pack, Path(temp), selection)
+        rt = Runtime(args.pack, Path(temp), selection, tea_only=args.tea_only)
         if selection is None:
             for cid in CASES:
                 load(cid)
+        if rt.tea_only:
+            # The frozen release checks the highest per-trial reservation against
+            # global caps. Reject incompatible selections before any paid trial.
+            cfg = config(args.budget or max_cost, rt.plan)
+            for group in {r["group"] for r in rt.plan["cases"]}:
+                rt.host.limits(rt.host.for_group(cfg, group))
         if args.action == "plan":
             cfg = config(max_cost, rt.plan)
             print(json.dumps(dict(plan=rt.plan, rounds=sum(r["rounds"] * len(r["system_order"])
@@ -289,6 +302,8 @@ def main():
         rt.native = Native(rt)
         if args.action != "report" and env != environment():
             raise ValueError("Installation changed. Use the original checkout for this campaign.")
+        if rt.tea_only:
+            env["tea_flags"] = TEA_FLAGS
         if args.action == "setup":
             print("Installed", env)
             return
@@ -299,11 +314,11 @@ def main():
             parser.error("Run check before starting a campaign")
         receipt = json.loads(receipt_path(rt).read_bytes())
         capabilities = receipt["capabilities"]
-        if receipt["environment"] != env or not all(capabilities.get(s, {}).get("ok") for s in rt.live.SYSTEMS):
+        if receipt["environment"] != env or not all(capabilities.get(s, {}).get("ok") for s in rt.systems):
             raise ValueError("Missing or mismatched probes")
         cfg = config(args.budget, rt.plan)
         header = dict(event="header", environment=env, plan=rt.plan,
-                      capabilities={s: {"delete": capabilities[s]["delete"]} for s in rt.live.SYSTEMS},
+                      capabilities={s: {"delete": capabilities[s]["delete"]} for s in rt.systems},
                       private_pack_sha256=rt.freeze["pack_sha256"], endpoint_sha256=sha(ENDPOINT.encode()),
                       model=cfg.model, reasoning_effort=cfg.reasoning_effort, max_output_tokens=cfg.max_output_tokens,
                       prices={k: getattr(cfg, "price_" + k) for k in ("input", "cached", "output")})
