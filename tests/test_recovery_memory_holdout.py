@@ -10,13 +10,14 @@ import unittest
 from unittest.mock import patch
 import httpx
 
+from evals.provenance import sources
 from evals.r62_r72_refine.__main__ import Script
 from recovery_memory.holdout import runtime
 from recovery_memory.holdout.__main__ import frozen, implementation, main, parser, trial
 from recovery_memory.holdout.grading import grade
 from recovery_memory.holdout.plan import plan
 from recovery_memory.holdout.report import audit, compare, replay
-from recovery_memory.setting_retest.__main__ import implementation as previous
+from recovery_memory.setting_retest import runtime as previous_runtime
 
 
 class HoldoutTests(unittest.TestCase):
@@ -35,7 +36,11 @@ class HoldoutTests(unittest.TestCase):
             return row,client.calls
 
     def test_frozen_order_and_anchors(self):
-        self.assertEqual(previous(),"e7067861fe2a92b90955b0a09a28f39358c84267c8ec8ff33d968f2b546d0743")
+        previous_dir = Path(previous_runtime.__file__).parent
+        previous_files = (*previous_dir.glob("*.py"), previous_dir / "matrix.json")
+        # The setting experiment's own sources are frozen at 56e5258.
+        self.assertEqual(sources(*(f"recovery_memory/setting_retest/{p.name}" for p in previous_files)),
+                         "00dc3576ca1a6f505b1a92b710bff871db3af266a4b93d0cd17d73aeebe0f448")
         self.assertEqual(frozen(self.jobs)["requests_max"],1792)
         self.assertEqual(len({j["key"] for j in self.jobs}),224)
         self.assertEqual(len({j["pair"] for j in self.jobs}),64)

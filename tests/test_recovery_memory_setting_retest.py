@@ -2,14 +2,15 @@
 from collections import Counter
 from copy import deepcopy
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import httpx
 import pytest
 
+from evals.provenance import sources
 from evals.r62_r72_refine.__main__ import Script
 from recovery_memory import runtime as pilot
-from recovery_memory.__main__ import implementation as pilot_implementation
 from recovery_memory.plan import CAP, plan as pilot_plan
 from recovery_memory.setting_retest import runtime
 from recovery_memory.setting_retest.__main__ import frozen, implementation, main, parser, trial
@@ -39,7 +40,12 @@ def test_frozen_pairs_and_immutable_historical_fixtures():
             assert replay["pair"] == originals[name]["pair"]
             assert replay["arm"] == originals[name]["arm"]
     assert Counter(j["contract"] for j in jobs[::2]) == {"original": 7, "scalar": 7}
-    assert pilot_implementation() == "31b50b6170695bc72fd1aee75f81b22ba609126ae1fed983ec30e486ccecdcf7"
+    pilot_dir = Path(pilot.__file__).parent
+    pilot_files = (*pilot_dir.glob("*.py"), pilot_dir / "matrix.json")
+    # The pilot's own sources are frozen at 2e4ec03.
+    assert sources(*(f"recovery_memory/{p.name}" for p in pilot_files)) == (
+        "f34cae775c4e71dcefec4196617529380394bf7e9f369e7adcde5b1a1ee85328"
+    )
 
 
 def test_exactly_one_model_visible_schema_change(tmp_path):
