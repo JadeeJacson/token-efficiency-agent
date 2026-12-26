@@ -4,6 +4,7 @@
 
 | 想做什么 | 从这里开始 |
 |---|---|
+| 接手第二轮评测集 | [下一批选题与验收计划](docs/controlcode/round2-handoff.md) · [三题实测与明细](docs/controlcode/round2-pilot.md) · [历史校准与缓存复核](docs/controlcode/round2-calibration-review.md) |
 | 跑四系统首批三题 | [Linux 无 Docker 安装、预检、实测与续跑](evals/control_round2/pilot/README.md) · [ADR-39](docs/adr/39-four-agent-pilot.md) |
 | 只测 TEA 长上下文缓存 | [无镜像 O、A、AB 对照](evals/cache_ab/README.md) · [ADR-38](docs/adr/38-cache-history.md) |
 | 准备 ControlCode 第二轮 | [四系统离线接入与预检材料](docs/controlcode/round2-preflight.md) · [运行入口](evals/control_round2/__main__.py) · [自建评测集与运行说明](docs/controlcode/round2-selfset.md) |

@@ -8,6 +8,8 @@
 | [S-L02 · 归档核算与审批撤销](S-L02.json) | 2 | 第 2 轮替换 operations.csv、audit.csv |
 | [D-P02 · 排班 B](../../cache_ab/cross-business/D-P02.json) | 7 | 第 4 轮替换 source.csv |
 
+[已完成的三题实测](../../../docs/controlcode/round2-pilot.md)来自另一个沙箱的 Docker 共享网络后端。下面的 Bubblewrap 命令只覆盖这三题，不能直接复现该后端或运行下一批。扩集前先读[接手计划](../../../docs/controlcode/round2-handoff.md)。
+
 ## 在独立 Linux 沙箱跑四方评测
 
 本入口不用 Docker。请准备 x86_64 Linux 非 root 账号、Python 3.11+（包括 `/usr/bin/python3`）、pip、Node.js 24、npm 和可用的 Bubblewrap（`bwrap`）。在仓库根目录运行，建议预留至少 3 GB 磁盘。只在主持端保存原始 `tea-selfset-v2.1.2-cloud-handoff.zip`，放在仓库外，无需解压。以下假定它与仓库目录同级。

@@ -12,7 +12,7 @@
 
 可能的代价包括中间证据需要多一次 fetch、首次跨越压缩阈值仍改变旧消息、上轮索引移除时前缀只能复用到旧索引位置。固定声明可能引起无效 fetch。不能用历史快照充当写前版本证据。AB 将摘要、索引和声明稳定性作为一个组合研究，无法单凭一次对照判断三者各自的贡献。
 
-## 远端待执行
+## 当时的远端计划
 
 排班长消息 D-P01 共七轮，沿用 2.1.2 Dev 的公开投放和文件验收。O 使用原行为，A 仅固定用户标签，AB 再启用稳定历史。独立读取提示全部关闭。首次使用无镜像的 TEA 专项入口，三组同机、独立会话、相同原生工具，固定顺序。历史容器成绩只作背景。
 
@@ -24,4 +24,6 @@
 
 2026-12-26 在沙箱以 qwen3.8-flash low 执行三批（隔离以 nobody 用户加清空环境替代 bubblewrap，账本、判分口径与模型不变；产物包 tea-cache-all-sandbox-20261226.zip）：D-P01 固定顺序 O/A/AB、交换顺序 AB/A/O，以及跨业务子集 D-P02/D-P04/D-P06 三题九试次（顺序逐题轮换，逐轮快照待本地评分，沙箱内记 ungraded）。五组配对合计 AB 约 1.92 元、A 约 2.65 元、O 约 2.04 元，AB 比 A 便宜约 28%。AB 换轮首请求命中五组均在 75–84%；A 在触发历史回执改写时塌到约 21%、费用比 AB 高 49–96%，未触发时 AB 只贵约 17%；O 稳定在 51–64%。即 AB 是保费有界的保险，A 的尾部无界，只固定标签不够。AB 在 D-P02 第 6、7 轮未交 handoff，O 在 D-P01 第一批同样漏交；越界写入为零。跨业务子集两次被账本预留上限中断（token 预留与金额预留），均在授权上限内修复续跑，中断 journal 随包保留。
 
-据此作者决定 AB 成为 candidate 预设的默认策略：`workspace(candidate=True)` 默认开启 stable_requests 与 stable_history，显式传 False 仍可复现 O/A 对照臂；candidate 本身仍为 opt-in，control 默认不变。本地收尾评测待作者执行：跨业务快照正确性评分、D-P03/D-P05 补齐；若评分显示 AB 证据恢复系统性退化，应回滚本决定。
+据此作者决定 AB 成为 candidate 预设的默认策略：`workspace(candidate=True)` 默认开启 stable_requests 与 stable_history，显式传 False 仍可复现 O/A 对照臂；candidate 本身仍为 opt-in，control 默认不变。若评分显示 AB 证据恢复系统性退化，应回滚本决定。
+
+**后续复核**　[交接包重判汇总](../controlcode/round2-calibration-review.md)已覆盖上述五组。AB 为 4/5，A 为 4/5，O 为 3/5。根据 [ADR-39](39-four-agent-pilot.md)，停止单独的缓存对照，不再为该专项补跑 D-P03、D-P05。

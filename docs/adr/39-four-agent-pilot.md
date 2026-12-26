@@ -2,7 +2,7 @@
 
 [决策索引](README.md) · [校准交接](36-selfset-calibration.md) · [AB 候选](38-cache-history.md) · [公开题面与离线预览](../../evals/control_round2/pilot/README.md)
 
-**状态**　已确认选题、TEA 候选和公开范围。已完成离线检查，尚未启动这批四方实测。
+**状态**　已确认选题、TEA 候选和公开范围。已完成离线检查。另一个沙箱用 `docker-sandbox-hostnet` 完成了 [12 次四方试验](../controlcode/round2-pilot.md)。运行器补丁未随报表提供，候选开关仍需核实。下一批见[接手计划](../controlcode/round2-handoff.md)。
 
 ## 来源与决定
 
