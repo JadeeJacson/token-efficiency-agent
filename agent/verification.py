@@ -147,9 +147,8 @@ class VerifiedCandidate(Candidate):
             self.delivery_active = bool(defects)
         messages = super()._build_messages()
         # Message positions preserve duplicate model call IDs and exclude earlier runs.
-        start = next(i for i, msg in enumerate(messages) if msg["role"] == "user"
-                     and msg["content"].startswith("[当前用户请求"))
-        self.sent = messages[start:]
+        start = max(i for i, msg in enumerate(messages) if msg["role"] == "user")
+        self.sent = [m for m in messages[start:] if m["role"] != "system"]
         return messages
 
     def _can_read(self, name):

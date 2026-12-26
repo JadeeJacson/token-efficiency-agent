@@ -1,0 +1,169 @@
+{
+  "mode": "synthetic only",
+  "dev_projection_sha256": "66e411ded8a350658f307636c785787549b0065ec25d447e9e228accdf8144ed",
+  "lock_sha256": "981afae3e4064c04375fdd06545cb113d8e1a4da2a858a09e14a5f27db4e81b9",
+  "runs": [
+    {
+      "mode": "offline-transport",
+      "image": "sha256:41da312daff24c404eccf8d01bfd820a54ca9716e4987014113b9f18e8a2712b",
+      "started": "20261224T123318889139Z",
+      "versions": {
+        "tea": "RC1",
+        "pi": "1.11.0",
+        "dsh": "0.3.0-rc.4",
+        "mcode": "0.9.2"
+      },
+      "source_sha256": "d5eb9dc8dc1b0ba6b058c8a1aa4c38bc0ac485f0f0202a1047996ecb1e8d4fb1",
+      "systems": {
+        "tea": true,
+        "pi": true,
+        "dsh": true,
+        "mcode": true
+      },
+      "files": {
+        "dsh.json": "353ab8d5f12aa8ab0f6ce83ff421ec9b068afcb0bae88f6eaf8ca0af5c4cd576",
+        "mcode.json": "0f7636b9aca4182f694fd1f002297d3261e224d019d8ddd840ffd6b5e32488d9",
+        "pi.json": "4d9e928eb3cf270d451f53d93bb7dc3dd82120a560999c4ef109f9f581731d1b",
+        "tea.json": "a33ecf6bf353f0b578a0d58e6558c9012cd16a1d90a8a367bec649f5bfde81f1"
+      },
+      "observed": {
+        "dsh": {
+          "task": 4,
+          "other": [
+            "session_title"
+          ],
+          "tools": 23,
+          "ms": 3226
+        },
+        "mcode": {
+          "task": 4,
+          "other": [
+            "provider_ping"
+          ],
+          "tools": 17,
+          "ms": 6065
+        },
+        "pi": {
+          "task": 4,
+          "other": [],
+          "tools": 2,
+          "ms": 1168
+        },
+        "tea": {
+          "task": 4,
+          "other": [],
+          "tools": 4,
+          "ms": 800
+        }
+      }
+    },
+    {
+      "mode": "offline-transport",
+      "image": "sha256:41da312daff24c404eccf8d01bfd820a54ca9716e4987014113b9f18e8a2712b",
+      "started": "20261224T123342179096Z",
+      "versions": {
+        "tea": "RC1",
+        "pi": "1.11.0",
+        "dsh": "0.3.0-rc.4",
+        "mcode": "0.9.2"
+      },
+      "source_sha256": "d5eb9dc8dc1b0ba6b058c8a1aa4c38bc0ac485f0f0202a1047996ecb1e8d4fb1",
+      "systems": {
+        "tea": true,
+        "pi": true,
+        "dsh": true,
+        "mcode": true
+      },
+      "files": {
+        "dsh.json": "0bb4e2537f3fe4649fec2d7112b0f4a5bb72367d59edc819f96885db861ee2dd",
+        "mcode.json": "d12b73e5983626810a698de034c11b78c16f6003650d4b02c420617980b66948",
+        "pi.json": "fa378569af205680bfc240afa62c475f1e860c18c977757c767a5b5d8307843e",
+        "tea.json": "1b68508a26f342603b880478c571b08313b7c9f1b7a788250235e340a07ef394"
+      },
+      "observed": {
+        "dsh": {
+          "task": 4,
+          "other": [
+            "session_title"
+          ],
+          "tools": 23,
+          "ms": 3212
+        },
+        "mcode": {
+          "task": 4,
+          "other": [
+            "provider_ping"
+          ],
+          "tools": 17,
+          "ms": 5774
+        },
+        "pi": {
+          "task": 4,
+          "other": [],
+          "tools": 2,
+          "ms": 1122
+        },
+        "tea": {
+          "task": 4,
+          "other": [],
+          "tools": 4,
+          "ms": 784
+        }
+      }
+    },
+    {
+      "mode": "offline-transport",
+      "image": "sha256:41da312daff24c404eccf8d01bfd820a54ca9716e4987014113b9f18e8a2712b",
+      "started": "20261224T124247761289Z",
+      "versions": {
+        "tea": "RC1",
+        "pi": "1.11.0",
+        "dsh": "0.3.0-rc.4",
+        "mcode": "0.9.2"
+      },
+      "source_sha256": "d5eb9dc8dc1b0ba6b058c8a1aa4c38bc0ac485f0f0202a1047996ecb1e8d4fb1",
+      "systems": {
+        "tea": true,
+        "pi": true,
+        "dsh": true,
+        "mcode": true
+      },
+      "files": {
+        "dsh.json": "983bdc607985de5a29dd33552e0e7a9ee02cde3cf47ca84116fab9fbd069cf89",
+        "mcode.json": "72120ed18e2d1f021b2e095cb17c3c8a8f9a0a53e1d8d17f416698e6df1afb79",
+        "pi.json": "884a280340c2111e3a14c9235f27a92a297d6bbbd2365e6892201371b6a66a77",
+        "tea.json": "35d4a13b2d69b5e39fc408405cfc3d41ecd432a2ac29cf0a1d12ae4b9c5d0d8f"
+      },
+      "observed": {
+        "dsh": {
+          "task": 4,
+          "other": [
+            "session_title"
+          ],
+          "tools": 23,
+          "ms": 4105
+        },
+        "mcode": {
+          "task": 4,
+          "other": [
+            "provider_ping"
+          ],
+          "tools": 17,
+          "ms": 6635
+        },
+        "pi": {
+          "task": 4,
+          "other": [],
+          "tools": 2,
+          "ms": 1639
+        },
+        "tea": {
+          "task": 4,
+          "other": [],
+          "tools": 4,
+          "ms": 943
+        }
+      }
+    }
+  ]
+}

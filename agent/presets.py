@@ -26,10 +26,14 @@ class ControlAgent(Agent):
 
 def workspace(model, session, policy, ctx, ui=None, *, preset="control", edit=True, search=True, memory=False,
               context_chars=MAX_CONTEXT_CHARS, keep_recent=6, read_delivery="legacy", candidate=False,
-              verification=None):
+              verification=None, stable_requests=False, batch_reads=False, stable_history=False):
     if preset not in ("mini", "control"):
         raise ValueError("未知 Agent 预设")
     cls = ControlAgent
+    if any(type(flag) is not bool for flag in (stable_requests, batch_reads, stable_history)):
+        raise TypeError("轮次标签和批量读取开关需要布尔值")
+    if (stable_requests or batch_reads or stable_history) and not candidate:
+        raise ValueError("轮次标签和批量读取需要候选预设")
     if verification is not None and not candidate:
         raise ValueError("交付核验需要候选预设")
     if candidate:
@@ -67,6 +71,9 @@ def workspace(model, session, policy, ctx, ui=None, *, preset="control", edit=Tr
     for tool in tools:
         agent.register(tool)
     if candidate:
+        agent.stable_requests = stable_requests
+        agent.stable_history = stable_history
+        agent.batch_reads = batch_reads
         agent.install()
         if verification is not None:
             agent.verification = verification

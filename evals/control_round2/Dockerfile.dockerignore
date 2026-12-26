@@ -1,0 +1,11 @@
+**
+!agent/*.py
+!control/*.py
+!runtime_bench/*.py
+!evals/control_round2/package.json
+!evals/control_round2/wheels.txt
+!evals/control_round2/probe.py
+!eval-runs/local/cc-r2-prep/wheels/*.whl
+!eval-runs/local/cc-r2-prep/npm/*.tgz
+!eval-runs/local/cc-r2-prep/npm/package-lock.json
+!eval-runs/local/cc-r2-prep/better_sqlite3.node

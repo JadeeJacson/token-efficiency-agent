@@ -1,0 +1,13 @@
+FROM tea-r2:probe AS meter
+USER root
+RUN mkdir -p /relay/tea /relay/pi /relay/dsh /relay/mcode /journal && chown -R 1000:1000 /relay /journal
+USER 1000:1000
+COPY accounting_ledger.py accounting_meter_server.py accounting_recovery.py accounting_crash.py /opt/
+CMD ["python","/opt/accounting_meter_server.py"]
+
+FROM tea-r2:probe AS contestant
+USER root
+RUN mkdir -p /relay && chown 1000:1000 /relay
+USER 1000:1000
+COPY accounting_meter_client.py /opt/
+CMD ["python","/opt/accounting_meter_client.py"]

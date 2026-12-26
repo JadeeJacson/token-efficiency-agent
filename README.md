@@ -4,6 +4,8 @@
 
 | 想做什么 | 从这里开始 |
 |---|---|
+| 只测 TEA 长上下文缓存 | [无镜像 O、A、AB 对照](evals/cache_ab/README.md) · [ADR-38](docs/adr/38-cache-history.md) |
+| 准备 ControlCode 第二轮 | [四系统离线接入与预检材料](docs/controlcode/round2-preflight.md) · [运行入口](evals/control_round2/__main__.py) · [自建评测集与运行说明](docs/controlcode/round2-selfset.md) |
 | 看 ControlCode 第一轮结论 | [RC1 实测与冻结决定](docs/controlcode/round1-release.md) · [本轮 126 次明细](docs/controlcode/evidence/round1-release-live.csv) · [上一版 225 次明细](docs/controlcode/evidence/round1-verification-live.csv) |
 | 复现交付核验与补读 | [V3、V6、Q6b 与三种补读策略的离线结果](docs/controlcode/round1-verification.md) · [候选实现](agent/verification.py) |
 | 看 ControlCode 收尾结果 | [四批 API 实测](docs/controlcode/round1-closeout-live.md) · [621 次明细](docs/controlcode/evidence/round1-closeout/trials.csv) · [修复和留验计划](docs/controlcode/round1-closeout-plan.md) |
