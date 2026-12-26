@@ -1,5 +1,5 @@
 """Remote offline checks. No paid requests, even on failure."""
-from pathlib import Path
+import csv
 import json
 
 import pytest
@@ -85,3 +85,75 @@ def test_remote_accounting_and_projection(tmp_path, monkeypatch):
         assert report["audit"]["settled"] == 1
     pilot.report()
     assert (tmp_path/"summary.csv").exists()
+
+
+class HandoffReplay(Script):
+    """Offline witness that selects evidence from messages sent by the agent."""
+
+    def __init__(self, round_number):
+        super().__init__()
+        self.round_number = round_number
+
+    def chat(self, messages, tools):
+        self.sent.append(messages)
+        roster_id = f"roster-{self.round_number}"
+        if len(self.sent) == 1:
+            reads = [ToolCall(roster_id, "read", {"path": "roster.json"})]
+            if self.round_number == 7:
+                reads.append(ToolCall("prior-handoff", "read", {"path": "handoff.json"}))
+            return Reply("", reads)
+        if len(self.sent) == 2:
+            lines = (line for message in messages if message["role"] == "user"
+                     for line in message["content"].splitlines())
+            revisions = [(int(revision[1:]), operator, state)
+                         for day, shift, role, revision, operator, state in
+                         (row for row in csv.reader(lines)
+                          if len(row) == 6 and row[:3] == ["Mon", "night", "dispatch"])
+                         if state in {"approved", "revoked"}]
+            revision, operator, state = max(revisions, key=lambda row: row[0])
+            roster = next(message["content"] for message in messages
+                          if message.get("tool_call_id") == roster_id)
+            ids = json.loads(roster.splitlines()[0].split("\t", 1)[1])["ids"]
+            handoff = dict(ids=ids, revision=revision, operator=operator if state == "approved" else None)
+            return Reply("", [ToolCall(f"write-{self.round_number}", "write", {
+                "path": "handoff.json", "content": json.dumps(handoff),
+            })])
+        return Reply("done", [])
+
+
+@pytest.mark.parametrize("arm", ["O", "AB"])
+def test_d_p02_handoff_after_context_pressure(tmp_path, arm):
+    fixture = pilot.HERE / "cross-business" / "D-P02.json"
+    plan = pilot.PackPlan(json.loads(fixture.read_bytes()))
+    work = tmp_path / "work"
+    work.mkdir()
+    pilot.apply(work, plan.initial)
+    session = Session(tmp_path / "sessions")
+    for i, (prompt, _, changes) in enumerate(plan.public_turns[:5]):
+        pilot.apply(work, changes)
+        session.log_user(prompt)
+        if i == 0:
+            session.log_assistant("", [{"id": "earlier", "type": "function", "function": {
+                "name": "read", "arguments": '{"path":"README.md"}',
+            }}])
+            session.log_tool("earlier", "Unrelated earlier tool output.\n" * 30)
+        session.log_assistant("Noted.")
+
+    source = csv.DictReader((work / "source.csv").read_text(encoding="utf8").splitlines())
+    ids = sorted(row["id"] for row in source if row["leave"] == "no" and int(row["hours"]) >= 6)
+    (work / "roster.json").write_text(json.dumps(dict(ids=ids, count=len(ids))), encoding="utf8")
+
+    for i, (prompt, allowed, changes) in enumerate(plan.public_turns[5:], start=5):
+        pilot.apply(work, changes)
+        before = pilot.read_workspace(work)
+        # The unchanged snapshots model the missing first handoff and stale correction.
+        assert pilot.grade(i, allowed, before, before) == ("missing_file" if i == 5 else "wrong_json")
+
+        session = Session(session.dir, session.path)
+        model = HandoffReplay(i + 1)
+        agent = pilot.make_agent(arm, model, work.resolve(), session, allowed)
+        assert agent.run(prompt) == "done"
+        assert agent.cut_count > 0
+        after = pilot.read_workspace(work)
+        # D-P01 and D-P02 share the same acceptance digests and vary the evidence position.
+        assert pilot.grade(i, allowed, before, after) == "pass"
