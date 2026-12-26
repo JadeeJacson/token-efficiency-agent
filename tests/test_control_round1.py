@@ -88,7 +88,8 @@ def test_history_and_ref_lifetime(tmp_path):
     model = Script(action("read", path="log.txt"), Reply("ok", []))
     agent = build(tmp_path, model)
     agent.run("find T17")
-    assert "fetch" not in model.history[0][1] and "fetch" in model.history[1][1]
+    # AB 默认保持 fetch 声明可见（ADR-38），工具表不随引用出现而变化。
+    assert "fetch" in model.history[0][1] and "fetch" in model.history[1][1]
     view = model.history[1][0][-1]["content"]
     assert "T17 approved" in view and len(view) <= 400
     ref = view.split("fetch ")[1].split("]")[0]
@@ -107,10 +108,13 @@ def test_pressure_retains_pair_and_original(tmp_path):
         agent.session.log_tool("a", f"line-{i}" * 400)
     agent.run("new decision")
     sent = model.history[0][0]
-    assert "fetch result-" in sent[2]["content"]
+    # AB 默认：历史回执只留固定摘要，引用移到本轮末尾的回查索引。
+    assert sent[2]["content"].startswith("[历史回执 1，原文见本轮回查索引]")
+    assert "result-" not in sent[2]["content"]
     assert sent[4]["content"] == "line-1" * 400
     assert agent.session.messages[1]["content"] == "line-0" * 400
-    assert "当前" in sent[-1]["content"]
+    assert sent[-2]["content"].startswith("[用户请求 #1]")
+    assert "1 -> result-" in sent[-1]["content"]
 
 
 def test_scope_and_revocation(tmp_path):

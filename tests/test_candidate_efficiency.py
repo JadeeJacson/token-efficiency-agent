@@ -58,10 +58,16 @@ def test_resume_and_per_call_scope(tmp_path, stable, batch):
 def test_defaults_and_invalid_flags(tmp_path):
     args = None, Session(tmp_path / "logs"), Scope(), ToolContext(tmp_path, lambda _: False)
     original = workspace(*args, candidate=True)
-    assert not original.stable_requests and not original.batch_reads
-    assert STABLE_REQUESTS not in original._system_msg["content"]
+    # AB 是 candidate 默认策略（ADR-38）；batch_reads 仍默认关闭。
+    assert original.stable_requests and original.stable_history
+    assert not original.batch_reads
+    assert STABLE_REQUESTS in original._system_msg["content"]
     assert BATCH_READS not in original._system_msg["content"]
-    for name in ("stable_requests", "batch_reads"):
+    # 显式关闭仍可复现 O/A 对照臂。
+    control = workspace(*args, candidate=True, stable_requests=False, stable_history=False)
+    assert not control.stable_requests and not control.stable_history
+    assert STABLE_REQUESTS not in control._system_msg["content"]
+    for name in ("stable_requests", "stable_history", "batch_reads"):
         with pytest.raises(ValueError):
             workspace(*args, **{name:True})
         with pytest.raises(TypeError):

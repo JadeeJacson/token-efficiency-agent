@@ -26,10 +26,16 @@ class ControlAgent(Agent):
 
 def workspace(model, session, policy, ctx, ui=None, *, preset="control", edit=True, search=True, memory=False,
               context_chars=MAX_CONTEXT_CHARS, keep_recent=6, read_delivery="legacy", candidate=False,
-              verification=None, stable_requests=False, batch_reads=False, stable_history=False):
+              verification=None, stable_requests=None, batch_reads=False, stable_history=None):
     if preset not in ("mini", "control"):
         raise ValueError("未知 Agent 预设")
     cls = ControlAgent
+    # AB（固定轮次标签 + 稳定历史）是 candidate 的默认策略，见 ADR-38；
+    # 显式传 False 仍可复现 O/A 对照臂。
+    if stable_requests is None:
+        stable_requests = candidate
+    if stable_history is None:
+        stable_history = candidate
     if any(type(flag) is not bool for flag in (stable_requests, batch_reads, stable_history)):
         raise TypeError("轮次标签和批量读取开关需要布尔值")
     if (stable_requests or batch_reads or stable_history) and not candidate:

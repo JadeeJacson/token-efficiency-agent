@@ -13,4 +13,4 @@
 
 每个 JSON 采用同一结构。`initial` 是初始工作区文件，`turns` 按顺序给出用户消息 `prompt`、允许写入的路径 `allowed_paths` 和本轮开始前的外部文件更新 `external_changes_before`。参评端逐轮接收当轮输入。交付验收使用评测负责人的本地评分材料。
 
-回归按同题配对比较 O、A 和 AB，交换试验顺序，并逐题记录失败轮次和写入范围。判定与指标见 [ADR-38](../../../docs/adr/38-cache-history.md)。当前 `python -m evals.cache_ab --live` 入口只执行 D-P01。这批新增题面的真实请求尚未运行。
+回归按同题配对比较 O、A 和 AB，交换试验顺序，并逐题记录失败轮次和写入范围。判定与指标见 [ADR-38](../../../docs/adr/38-cache-history.md)。当前 `python -m evals.cache_ab --live` 入口只执行 D-P01。2026-12-26 沙箱已运行 D-P02、D-P04、D-P06 子集（逐轮快照待本地评分），D-P03、D-P05 待本地收尾补齐。
