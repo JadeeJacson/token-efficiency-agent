@@ -10,7 +10,7 @@ from pathlib import Path
 import tempfile
 import zipfile
 
-from r4.audit import collect, describe
+from evals.r4.audit import collect, describe
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "eval-runs" / "scale-r4-live-20261217"

@@ -41,6 +41,7 @@ class Counter:
 @dataclass(frozen=True)
 class Spec:
     family: str
+    # 冻结清单通过 asdict 序列化该字段。键 k 表示以 1024 为单位的规模。
     k: int
     variant: str
     arms: tuple
