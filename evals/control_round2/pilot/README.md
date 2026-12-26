@@ -8,7 +8,7 @@
 | [S-L02 · 归档核算与审批撤销](S-L02.json) | 2 | 第 2 轮替换 operations.csv、audit.csv |
 | [D-P02 · 排班 B](../../cache_ab/cross-business/D-P02.json) | 7 | 第 4 轮替换 source.csv |
 
-[已完成的三题实测](../../../docs/controlcode/round2-pilot.md)来自另一个沙箱的 Docker 共享网络后端。下面的 Bubblewrap 命令只覆盖这三题，不能直接复现该后端或运行下一批。扩集前先读[接手计划](../../../docs/controlcode/round2-handoff.md)。
+[已完成的三题实测](../../../docs/controlcode/round2-pilot.md)来自另一个沙箱的 Docker 共享网络后端。默认 Bubblewrap 命令只覆盖这三题，无法直接复现该后端。私有开发集使用下方的独立清单入口。扩集前先读[接手计划](../../../docs/controlcode/round2-handoff.md)。
 
 ## 在独立 Linux 沙箱跑四方评测
 
@@ -75,3 +75,17 @@ python -m evals.control_round2.pilot S-L02 2 eval-runs/local/pilot/l02-2 --previ
 ```
 
 预览入口只负责准备文件，沿用 v2.1.2 的写入范围提示。它不会验证上一轮成绩、运行模型、记账或判分。正式验收由主持端使用冻结的 v2.1.2 评分器完成。S-N05 需要隔离执行语义测试，仅凭公开样例或静态文件检查不能判通过。
+
+## 用私有清单运行其他冻结 Dev 题
+
+将主持端的 JSON 清单和原交接包保存在仓库之外。所有 campaign 子命令都支持同一组参数。以下命令只生成计划。
+
+```bash
+python -B -m evals.control_round2.pilot.campaign plan --pack "$PACK" --selection "$SELECTION"
+```
+
+清单包含 `version=dev-selection-v1`、冻结题库摘要 `pack`、判分核心摘要 `core` 以及有序 `cases`。每项记录 id、group、family、source、rounds、sha256 和 public_sha256。两个题目摘要分别取自原版载入后的完整对象和公开投放对象。清单不能提供可执行代码或替换题面。来源、轮数、内容、公开投影和就绪状态由冻结库核验。已完成的三道探索题不能重复纳入。
+
+- 题序按清单固定，四系统逐题轮换。预算上限按每题四次计算。每次请求数、费用、时间和累计 Token 约束沿用原协议。每组开始前检查四系统剩余预留，首次任务失败终止该试次。
+- setup、check、report 和后续获准运行的 live 都必须带同一份 `--selection` 和 `--pack`。省略清单会回到公开三题。新清单按摘要使用独立的预检回执和 campaign 目录，底层依赖共用，每个 trial 的账本与快照使用唯一目录。
+- 不发布清单、投放文件、原始结果或明细。正式汇报先核对 coverage、版本、账本和系统顺序。原有 PRIMARY 排除边界与上下文压力题，按研究设计分别解读各组。不同后端分开报告。

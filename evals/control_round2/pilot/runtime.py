@@ -47,8 +47,41 @@ def unpack(archive, folder):
                 dest.write_bytes(data)
 
 
+def selection_cases(selection, cases, freeze):
+    """Only select records already authenticated by the original release."""
+    if (selection.get("version") != "dev-selection-v1"
+            or selection.get("pack") != freeze["pack_sha256"]
+            or selection.get("core") != freeze["grading_core_sha256"]):
+        raise ValueError("Wrong Dev release")
+    bank = {c["id"]: c for c in cases}
+    rows = selection["cases"]
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("Empty selection")
+    selected = {}
+    for row in rows:
+        cid = row["id"]
+        if cid not in bank or cid in selected or cid in CASES:
+            raise ValueError("Unknown, duplicate or pilot case")
+        c = bank[cid]
+        if (c["split"] != "dev" or digest(c) != row["sha256"]
+                or len(c["turns"]) != row["rounds"] or c["group"] != row["group"]
+                or c["family"] != row["family"] or c.get("source_id") != row["source"]):
+            raise ValueError("Case fingerprint or metadata mismatch")
+        selected[cid] = row["public_sha256"]
+    return selected
+
+
+def build_schedule(rows, systems):
+    result = []
+    for i, row in enumerate(rows):
+        offset = i % len(systems)
+        order = systems[offset:] + systems[:offset]
+        result.append(dict(row, system_order=list(order)))
+    return result
+
+
 class Runtime:
-    def __init__(self, archive, folder):
+    def __init__(self, archive, folder, selection=None):
         unpack(archive, folder)
         self.modules = folder / "evals/control_round2"
         # Keep the original package separate from this checkout's older scorer.
@@ -62,18 +95,22 @@ class Runtime:
         self.summary = importlib.import_module(name + ".summary_v2")
         cases = self.host.load_cases("dev")
         self.freeze = self.host.require_freeze(cases, "dev")
-        self.cases = {c["id"]: c for c in cases if c["id"] in CASES}
+        expected_cases = ({cid: entry[1] for cid, entry in CASES.items()} if selection is None
+                          else selection_cases(selection, cases, self.freeze))
+        bank = {c["id"]: c for c in cases}
+        self.cases = {cid: bank[cid] for cid in expected_cases}
         rows = {r["id"]: r for r in self.host.build_plan(cases, "dev")["cases"]}
-        self.plan = dict(cases=[], pilot=True, planned_trials=12)
-        for i, (cid, (_, expected)) in enumerate(CASES.items()):
+        self.plan = dict(cases=build_schedule([rows[c] for c in self.cases], self.live.SYSTEMS),
+                         pilot=selection is None, planned_trials=len(self.cases)*len(self.live.SYSTEMS))
+        if selection is not None:
+            self.plan["selection_sha256"] = digest(selection)
+        for cid, expected in expected_cases.items():
             c = self.cases[cid]
             public = dict(id=cid, initial=c["initial"], turns=[
                 {k: t[k] for k in ("prompt", "allowed_paths", "external_changes_before")}
                 for t in c["turns"]])
             if digest(public) != expected or rows[cid]["status"] != "ready":
                 raise ValueError(f"Public projection mismatch: {cid}")
-            order = self.live.SYSTEMS[i:] + self.live.SYSTEMS[:i]
-            self.plan["cases"].append(dict(rows[cid], system_order=list(order)))
 
 
 def install():

@@ -30,20 +30,35 @@ def write(path, data):
     temp.replace(path)
 
 
-def config(budget):
+def batch_path(rt):
+    key = rt.plan.get("selection_sha256")
+    return BATCH.with_name("dev-" + key) if key else BATCH
+
+
+def receipt_path(rt):
+    key = rt.plan.get("selection_sha256")
+    return WORK / ("preflight-" + key + ".json") if key else RECEIPT
+
+
+def config(budget, plan=None):
+    requests, tokens = 960, 24000000
+    if plan and plan.get("selection_sha256"):
+        requests = plan["planned_trials"] * 80
+        tokens = sum(len(r["system_order"]) * (3600000 if r["group"].startswith("context_")
+                     else 1200000) for r in plan["cases"])
     return SimpleNamespace(endpoint=ENDPOINT, model="qwen3.8-flash", reasoning_effort="low",
                            confirm_live=True, max_output_tokens=12288, max_requests=80,
                            trial_timeout=1200, max_cost="1", price_input="0.8", price_cached="0.1",
                            price_output="2.7", max_total_tokens=1200000, context_total_tokens=3600000,
-                           global_max_cost=str(budget), global_max_requests=960,
-                           global_max_total_tokens=24000000)
+                           global_max_cost=str(budget), global_max_requests=requests,
+                           global_max_total_tokens=tokens)
 
 
 def check(rt, env):
-    if RECEIPT.exists():
-        write(RECEIPT, dict(environment=env, capabilities={}))
+    if receipt_path(rt).exists():
+        write(receipt_path(rt), dict(environment=env, capabilities={}))
     checks = {}
-    for cid in CASES:
+    for cid in rt.cases:
         result = rt.core.selftest(rt.cases[cid], test_runner=lambda files, script:
                                   grade_test(rt.core, files, script))
         print(cid, "reference turns", len(result["turns"]), "negatives rejected",
@@ -53,7 +68,7 @@ def check(rt, env):
         checks[system] = rt.audit.capability(system, 12288)
         if not checks[system]["ok"]:
             raise ValueError(f"Offline probe failed: {checks[system]}")
-    write(RECEIPT, dict(environment=env, capabilities=checks))
+    write(receipt_path(rt), dict(environment=env, capabilities=checks))
     print("All four offline probes passed. No provider requests.")
 
 
@@ -105,7 +120,7 @@ def account(rt, row, quota):
 
 def export(rt, header, completed, status):
     # Use a fresh directory so stale CSVs never enter the allowlisted ZIP.
-    with TemporaryDirectory(dir=BATCH.parent) as temp:
+    with TemporaryDirectory(dir=batch_path(rt).parent) as temp:
         dest = Path(temp)
         journal = dest / "campaign.jsonl"
         rounds, usage = [], []
@@ -135,9 +150,9 @@ def export(rt, header, completed, status):
             for name in EXPORTS:
                 if (dest / name).exists():
                     z.write(dest / name, name)
-                    (dest / name).replace(BATCH / name)
-        (dest / "results.zip").replace(BATCH / "results.zip")
-    print(BATCH / "results.zip")
+                    (dest / name).replace(batch_path(rt) / name)
+        (dest / "results.zip").replace(batch_path(rt) / "results.zip")
+    print(batch_path(rt) / "results.zip")
 
 
 def key_input():
@@ -150,14 +165,14 @@ def key_input():
 
 
 def campaign(rt, header, budget, *, report_only=False, stop_after=None):
-    BATCH.mkdir(parents=True, exist_ok=True)
-    journal = BATCH / "campaign.jsonl"
+    batch_path(rt).mkdir(parents=True, exist_ok=True)
+    journal = batch_path(rt) / "campaign.jsonl"
     events = read_journal(journal, header)
     if not journal.exists():
         if report_only:
             raise ValueError("No live campaign")
         rt.host.journal_write(journal, header)
-    a = config(budget)
+    a = config(budget, rt.plan)
     queue = schedule(rt.plan)
     completed, spent, key = [], Decimal(0), None
     for index, (cid, system) in enumerate(queue):
@@ -170,14 +185,14 @@ def campaign(rt, header, budget, *, report_only=False, stop_after=None):
                     or not re.fullmatch(r"tea-r2-trial-[0-9a-f]{32}", started["trial"])):
                 raise ValueError("Journal order changed")
         else:
-            if report_only or (stop_after and list(CASES).index(cid) > list(CASES).index(stop_after)):
+            if report_only or (stop_after and list(rt.cases).index(cid) > list(rt.cases).index(stop_after)):
                 break
             remaining = 4 - index % 4
             if spent + remaining * quota[2] > budget:
                 print("Insufficient group reservation. Spent", spent, "need", remaining * quota[2])
                 break
             key = key or key_input()
-            print(f"[{index+1}/12] {cid} {system}  settled CNY {spent}", flush=True)
+            print(f"[{index+1}/{len(queue)}] {cid} {system}  settled CNY {spent}", flush=True)
 
             def begin(path):
                 nonlocal started
@@ -217,16 +232,28 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("plan", "setup", "check", "live", "report"), nargs="?", default="plan")
     parser.add_argument("--pack", type=Path, help="Original cloud handoff ZIP, outside the checkout")
-    parser.add_argument("--budget", type=Decimal, help="New pilot CNY cap, including already settled trials")
+    parser.add_argument("--selection", type=Path, help="Host-only Dev selection JSON; requires --pack")
+    parser.add_argument("--budget", type=Decimal, help="Campaign CNY cap, including already settled trials")
     parser.add_argument("--confirm-live", action="store_true")
-    parser.add_argument("--stop-after", choices=CASES, help="Pause after all four trials for this case")
+    parser.add_argument("--stop-after", help="Pause after all four trials for this case")
     args = parser.parse_args()
+    selection = None
+    if args.selection:
+        if not args.pack:
+            parser.error("--selection requires --pack")
+        selection = json.loads(args.selection.read_bytes())
+        if not isinstance(selection, dict) or not selection.get("cases"):
+            parser.error("Invalid Dev selection")
+    ids = list(CASES) if selection is None else [c["id"] for c in selection["cases"]]
+    max_cost = 4 * len(ids)
+    if args.stop_after and args.stop_after not in ids:
+        parser.error("Unknown stop case")
     if args.action == "live":
-        if not args.confirm_live or args.budget is None or not args.budget.is_finite() or not 4 <= args.budget <= 12:
-            parser.error("Live mode requires --confirm-live and --budget 4..12 CNY")
+        if not args.confirm_live or args.budget is None or not args.budget.is_finite() or not 4 <= args.budget <= max_cost:
+            parser.error(f"Live mode requires --confirm-live and --budget 4..{max_cost} CNY")
     elif args.confirm_live or args.budget is not None or args.stop_after:
         parser.error("Run options are only available in live mode")
-    if args.action == "plan":
+    if args.action == "plan" and selection is None:
         for cid in CASES:
             print(cid, len(load(cid).public_turns), "turns")
         print("12 trials, 44 turns max. qwen3.8-flash low. CNY 1 per trial, reserve 4 per case.")
@@ -240,12 +267,19 @@ def main():
     WORK.mkdir(parents=True, exist_ok=True)
     with (WORK / "lock").open("a") as lock, TemporaryDirectory(dir=WORK) as temp:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        rt = Runtime(args.pack, Path(temp))
-        for cid in CASES:
-            load(cid)
+        rt = Runtime(args.pack, Path(temp), selection)
+        if selection is None:
+            for cid in CASES:
+                load(cid)
+        if args.action == "plan":
+            cfg = config(max_cost, rt.plan)
+            print(json.dumps(dict(plan=rt.plan, rounds=sum(r["rounds"] * len(r["system_order"])
+                             for r in rt.plan["cases"]), requests=cfg.global_max_requests,
+                             tokens=cfg.global_max_total_tokens, cny=max_cost), indent=2))
+            return
         if args.action != "report":
             precheck()
-        if args.action == "setup" and not (BATCH / "campaign.jsonl").exists():
+        if args.action == "setup" and not (batch_path(rt) / "campaign.jsonl").exists():
             if not ENVIRONMENT.exists():
                 install()
             write(ENVIRONMENT, environment())
@@ -261,19 +295,19 @@ def main():
         if args.action == "check":
             check(rt, env)
             return
-        if not RECEIPT.exists():
+        if not receipt_path(rt).exists():
             parser.error("Run check before starting a campaign")
-        receipt = json.loads(RECEIPT.read_bytes())
+        receipt = json.loads(receipt_path(rt).read_bytes())
         capabilities = receipt["capabilities"]
         if receipt["environment"] != env or not all(capabilities.get(s, {}).get("ok") for s in rt.live.SYSTEMS):
             raise ValueError("Missing or mismatched probes")
-        cfg = config(args.budget)
+        cfg = config(args.budget, rt.plan)
         header = dict(event="header", environment=env, plan=rt.plan,
                       capabilities={s: {"delete": capabilities[s]["delete"]} for s in rt.live.SYSTEMS},
                       private_pack_sha256=rt.freeze["pack_sha256"], endpoint_sha256=sha(ENDPOINT.encode()),
                       model=cfg.model, reasoning_effort=cfg.reasoning_effort, max_output_tokens=cfg.max_output_tokens,
                       prices={k: getattr(cfg, "price_" + k) for k in ("input", "cached", "output")})
-        campaign(rt, header, args.budget or Decimal(12), report_only=args.action == "report",
+        campaign(rt, header, args.budget or Decimal(max_cost), report_only=args.action == "report",
                  stop_after=args.stop_after)
 
 

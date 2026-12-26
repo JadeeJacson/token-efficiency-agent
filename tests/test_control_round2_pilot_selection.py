@@ -1,0 +1,67 @@
+"""Exercise only synthetic Dev metadata. No private task identifiers or prompts."""
+import contextlib
+from decimal import Decimal
+from io import StringIO
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from evals.control_round2.pilot import campaign as runner, runtime
+
+
+class SelectionTests(unittest.TestCase):
+    def test_private_selection_binds_metadata_and_case(self):
+        case = dict(id="example", split="dev", group="repository", family="routes", turns=[{}])
+        row = dict(id="example", group="repository", family="routes", rounds=1, source=None,
+                   sha256=runtime.digest(case), public_sha256="test")
+        release = dict(pack_sha256="pack", grading_core_sha256="core")
+        selection = dict(version="dev-selection-v1", pack="pack", core="core", cases=[row])
+        check = lambda **kw: runtime.selection_cases({**selection, **kw}, [case], release)
+        self.assertEqual(check(), {"example": "test"})
+        for bad in (dict(pack="other"), dict(core="other"), dict(cases=[]),
+                    dict(cases=[row, row]), dict(cases=[dict(row, id="unknown")]),
+                    dict(cases=[dict(row, rounds=2)]), dict(cases=[dict(row, sha256="bad")])):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                check(**bad)
+
+    def test_rotation_reservation_pause_and_resume(self):
+        systems = ["tea", "pi", "dsh", "mcode"]
+        rows = runtime.build_schedule([dict(id=f"fake-{i}", rounds=2,
+                     group="context_pressure" if i<2 else "repository") for i in range(12)], systems)
+        self.assertEqual([r["system_order"][0] for r in rows], systems * 3)
+        plan = dict(cases=rows, planned_trials=48, selection_sha256="a"*64)
+        conf = runner.config(48, plan)
+        self.assertEqual((conf.global_max_requests, conf.global_max_total_tokens), (3840, 76800000))
+        starts = []
+
+        def trial(system, case, trial_started, **kwargs):
+            starts.append((case["id"], system))
+            trial_started(Path(f"tea-r2-trial-{len(starts):032x}"))
+
+        def journal(path, event):
+            with path.open("a") as f:
+                print(json.dumps(event), file=f)
+
+        def account(rt, started, quota):
+            return dict(started, event="settled", usage=["1", "1", "1"]), {"rounds":[]}, []
+
+        rt = SimpleNamespace(plan=plan, cases={r["id"]: r for r in rows},
+                native=SimpleNamespace(trial=trial, grade=None),
+                host=SimpleNamespace(journal_write=journal, for_group=lambda cfg,g:cfg,
+                        trial_config=lambda cfg,s:s, limits=lambda a:((80,1200000,Decimal(1)),None)))
+        header = dict(event="header", plan=plan)
+        with TemporaryDirectory() as temp, patch.object(runner,"BATCH",Path(temp)/"pilot"), \
+                patch.object(runner,"account",side_effect=account), patch.object(runner,"export"), \
+                patch.object(runner,"key_input",return_value="stub"), contextlib.redirect_stdout(StringIO()):
+            self.assertNotEqual(runner.receipt_path(rt), runner.RECEIPT)
+            runner.campaign(rt,header,Decimal(48),stop_after="fake-3")
+            self.assertEqual(len(starts),16)
+            runner.campaign(rt,header,Decimal(19))
+            self.assertEqual(len(starts),16)
+            runner.campaign(rt,header,Decimal(48))
+            runner.campaign(rt,header,Decimal(48),report_only=True)
+            self.assertEqual(starts,runner.schedule(plan))
+            self.assertFalse(runner.BATCH.exists())
