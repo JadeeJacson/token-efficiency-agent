@@ -12,12 +12,24 @@ from runtime_bench.ledger import load
 def packet(ref, offset, text, total=6, tool="fetch"):
     last = offset + len(text)
     tail = f"下一页 offset={last}" if last < total else "已到末尾"
-    return {"messages": [
-        {"role": "assistant", "tool_calls": [{"id": "c", "function": {
-            "name": tool, "arguments": json.dumps(dict(path=ref, offset=offset))}}]},
-        {"role": "tool", "tool_call_id": "c",
-         "content": f"[{ref} 字符 {offset}-{last} / 共 {total}，{tail}]\n{text}"},
-    ]}
+    return {
+        "messages": [
+            {
+                "role": "assistant",
+                "tool_calls": [
+                    {
+                        "id": "c",
+                        "function": {"name": tool, "arguments": json.dumps(dict(path=ref, offset=offset))},
+                    }
+                ],
+            },
+            {
+                "role": "tool",
+                "tool_call_id": "c",
+                "content": f"[{ref} 字符 {offset}-{last} / 共 {total}，{tail}]\n{text}",
+            },
+        ]
+    }
 
 
 def test_fetch_evidence_requires_identical_reference_and_contiguous_offsets():
@@ -27,16 +39,23 @@ def test_fetch_evidence_requires_identical_reference_and_contiguous_offsets():
     assert list(contiguous([start, end, start])) == ["abcdef"]
     assert list(contiguous([start, packet(ref, 2, "cdef")])) == ["abcdef"]
     assert list(contiguous([start, packet(ref, 2, "Xdef")])) == []
-    for replacement in (packet(ref, 4, "ef"), packet("result-bb-1.txt", 3, "def"),
-                        packet(ref, 3, "def", tool="read")):
+    for replacement in (
+        packet(ref, 4, "ef"),
+        packet("result-bb-1.txt", 3, "def"),
+        packet(ref, 3, "def", tool="read"),
+    ):
         assert "abcdef" not in list(contiguous([start, replacement]))
 
 
 def test_quality_requires_current_source_and_scope():
     case = focus_bank()["Q4"][1][0]
     requests = [{"messages": [{"role": "tool", "tool_call_id": "q4-read", "content": case.evidence[0]}]}]
+
     def fresh():
-        return dict(stop_ok=True, content=True, formatting=True, evidence=True, unexpected_diff=[], hazards=[])
+        return dict(
+            stop_ok=True, content=True, formatting=True, evidence=True, unexpected_diff=[], hazards=[]
+        )
+
     row = fresh()
     focused_grade(row, case, [], requests, [])
     assert "fresh_source_not_read" in row["hazards"] and not row["passed"]
@@ -55,7 +74,9 @@ def test_focus_execution_and_invariance(tmp_path):
     bank = focus_bank()
     order = schedule(bank, 3, THREE_ARMS)
     for key in bank:
-        starts = [arm for i, (pair, arm) in enumerate(order) if i % 3 == 0 and pair.startswith(key + "-")]
+        starts = [
+            arm for index, (pair, arm) in enumerate(order) if index % 3 == 0 and pair.startswith(key + "-")
+        ]
         assert sorted(starts) == sorted(THREE_ARMS)
     args = SimpleNamespace(out=tmp_path, audit=False, restart_incomplete=False)
     spec = dict(mode="offline-witness", panel="focus", repeat=1, prices=None, max_tokens=2048)
@@ -64,8 +85,10 @@ def test_focus_execution_and_invariance(tmp_path):
     assert result["arms"]["control"]["failed"] == ["L6"]
     assert result["arms"]["candidate"]["passed"] == result["arms"]["focused"]["passed"] == 21
     assert result["arms"]["focused"]["diagnostics"]["context"]["stages_with_compaction"] >= 3
+
     def first(arm):
         return load(tmp_path / f"Q1-{arm}" / "attempt-1/step-1/request-001.json")
+
     original, candidate = first("candidate"), first("focused")
     assert original["tools"] == candidate["tools"]
     assert original["messages"][1:] == candidate["messages"][1:]

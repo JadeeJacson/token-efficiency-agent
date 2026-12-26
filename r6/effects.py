@@ -1,4 +1,5 @@
 """Disposable SQLite service. The audit connection is never exposed as a tool."""
+
 import json
 import os
 import sqlite3
@@ -35,8 +36,10 @@ def prepare(path, item, keyed=False):
 
 def audit(path):
     with transaction(path) as db:
-        return dict(effects=[list(row) for row in db.execute("SELECT op,item FROM effects ORDER BY id")],
-                    target=list(db.execute("SELECT * FROM target").fetchone()))
+        return dict(
+            effects=[list(row) for row in db.execute("SELECT op,item FROM effects ORDER BY id")],
+            target=list(db.execute("SELECT * FROM target").fetchone()),
+        )
 
 
 def submit(db, op, item, keyed):
@@ -85,7 +88,7 @@ def recover(path, arm, *, available=True, receipt=None):
 
 def inject(path, point, keyed, crash=False):
     with transaction(path) as db:
-        item, = db.execute("SELECT item FROM intent").fetchone()
+        (item,) = db.execute("SELECT item FROM intent").fetchone()
         if point == "before":
             if crash:
                 os._exit(71)
@@ -106,8 +109,9 @@ def boundary(path, point, keyed, process):
         inject(path, point, keyed)
         return
     code = {"before": 71, "rollback": 72, "after": 73}[point]
-    result = subprocess.run([sys.executable, "-m", "r6.effects", str(path.resolve()),
-                             point, str(int(keyed))], timeout=30)
+    result = subprocess.run(
+        [sys.executable, "-m", "r6.effects", str(path.resolve()), point, str(int(keyed))], timeout=30
+    )
     if result.returncode != code:
         raise RuntimeError(f"fault boundary missed: {point}/{result.returncode}")
 
@@ -147,15 +151,23 @@ def experiment(job, folder, process=False):
 
         with ThreadPoolExecutor(max_workers=2) as pool:
             futures = [pool.submit(contender) for _ in range(2)]
-            attempts = [f.result() for f in futures]
+            attempts = [future.result() for future in futures]
     elif variant == "reenter":
         attempts = [resume(), resume()]  # Drop the first recovery reply, reopen all connections.
     else:
         attempts = [resume()]
-    return dict(prefix=prefix, fault=point, process=process, before=before, after=audit(path),
-                attempts=[dict(attempt_id=i, decision=d, events=e)
-                          for i, (d, e) in enumerate(attempts, 1)],
-                state_sha=fingerprint(before))
+    return dict(
+        prefix=prefix,
+        fault=point,
+        process=process,
+        before=before,
+        after=audit(path),
+        attempts=[
+            dict(attempt_id=index, decision=position, events=current_index)
+            for index, (position, current_index) in enumerate(attempts, 1)
+        ],
+        state_sha=fingerprint(before),
+    )
 
 
 if __name__ == "__main__":

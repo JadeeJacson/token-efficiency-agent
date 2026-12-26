@@ -1,4 +1,5 @@
 """Read-only catalog and rankers. No access to case IDs, labels or target values."""
+
 import hashlib
 import math
 import random
@@ -37,14 +38,14 @@ SCOPES = {
     "pending": "待发布 预发 暂存",
 }
 AXES = (DOMAINS, FIELDS, SCOPES)
-NAMES = [f"{d}_{f}_{s}" for d in DOMAINS for f in FIELDS for s in SCOPES]
+NAMES = [f"{domain}_{field}_{scope}" for domain in DOMAINS for field in FIELDS for scope in SCOPES]
 HOT = "order_owner_prod"
 SIZES = (4, 16, 64, 128, 256)
 METHODS = ("eager", "core", "keyword", "tfidf", "bm25", "semantic", "hierarchy", "hybrid")
 
 
 def phrase(name, alt=0):
-    domain, field, scope = [axis[k].split()[alt] for k, axis in zip(name.split("_"), AXES)]
+    domain, field, scope = [axis[key].split()[alt] for key, axis in zip(name.split("_"), AXES)]
     return f"{scope}的{domain}的{field}"
 
 
@@ -59,10 +60,10 @@ def value(salt, name, record):
 def pool(seed):
     # Nested libraries. Hot, cold, confusing sibling, different domain, then shuffled distractors.
     rng = random.Random(f"tools/{seed}")
-    d = rng.choice(list(DOMAINS)[1:])
-    f = rng.choice(list(FIELDS)[1:])
-    base = [HOT, f"{d}_{f}_prod", f"{d}_{f}_test", "order_status_archive"]
-    other = [n for n in NAMES if n not in base]
+    domain = rng.choice(list(DOMAINS)[1:])
+    field = rng.choice(list(FIELDS)[1:])
+    base = [HOT, f"{domain}_{field}_prod", f"{domain}_{field}_test", "order_status_archive"]
+    other = [name for name in NAMES if name not in base]
     rng.shuffle(other)
     return base + other
 
@@ -72,8 +73,12 @@ def vector(text):
     # Transparent concept embedding, independent of the question generator.
     text = text.lower()
     tokens = set(re.findall("[a-z]+", text))
-    return frozenset(k for axis in AXES for k, v in axis.items()
-                     if k in tokens or any(alias in text for alias in v.split()))
+    return frozenset(
+        key
+        for axis in AXES
+        for key, field_value in axis.items()
+        if key in tokens or any(alias in text for alias in field_value.split())
+    )
 
 
 _encoder = None
@@ -88,39 +93,43 @@ def configure(directory):
     if not directory.is_dir():
         raise ValueError("请提供已有的本地句向量模型目录")
     import sentence_transformers
+
     dig = hashlib.sha256()
     for path in sorted(directory.rglob("*")):
         if path.is_file():
             dig.update(path.relative_to(directory).as_posix().encode())
-            with path.open("rb") as f:
-                dig.update(hashlib.file_digest(f, "sha256").digest())
+            with path.open("rb") as stream:
+                dig.update(hashlib.file_digest(stream, "sha256").digest())
     _encoder = sentence_transformers.SentenceTransformer(
-        str(directory.resolve()), local_files_only=True, trust_remote_code=False, device="cpu")
+        str(directory.resolve()), local_files_only=True, trust_remote_code=False, device="cpu"
+    )
     return sentence_transformers.__version__ + "/" + dig.hexdigest()
 
 
-def semantic(q, docs):
+def semantic(query, docs):
     if _encoder is not None and docs:
-        mat = _encoder.encode([q, *docs], normalize_embeddings=True, show_progress_bar=False)
-        return [docs[i] for i in (-(mat[1:] @ mat[0])).argsort(kind="stable")]
+        mat = _encoder.encode([query, *docs], normalize_embeddings=True, show_progress_bar=False)
+        return [docs[index] for index in (-(mat[1:] @ mat[0])).argsort(kind="stable")]
 
-    x = vector(q)
+    query_vector = vector(query)
 
-    def score(d):
-        y = vector(d)
-        return len(x & y) / math.sqrt(max(1, len(x)*len(y)))
+    def score(document):
+        document_vector = vector(document)
+        return len(query_vector & document_vector) / math.sqrt(
+            max(1, len(query_vector) * len(document_vector))
+        )
 
-    return [d for d in sorted(docs, key=score, reverse=True) if score(d)]
+    return [document for document in sorted(docs, key=score, reverse=True) if score(document)]
 
 
 def search(names, query, method):
     docs = [name + " " + definition(name).description for name in names]
     if method == "hierarchy":
         # Route to two domains via their aggregate lexical scores.
-        groups = [d + " " + DOMAINS[d].split()[0] for d in DOMAINS]
-        keys = [x.split()[0] for x in bm25(query.replace("_", " "), groups)[:2]]
+        groups = [domain + " " + DOMAINS[domain].split()[0] for domain in DOMAINS]
+        keys = [item.split()[0] for item in bm25(query.replace("_", " "), groups)[:2]]
         if keys:
-            docs = [d for d in docs if d.split("_")[0] in keys]
+            docs = [document for document in docs if document.split("_")[0] in keys]
     if method in ("keyword", "tfidf"):
         hits = rank(query, docs, "keyword" if method == "keyword" else "vector")
     elif method == "semantic":
@@ -128,18 +137,16 @@ def search(names, query, method):
     elif method == "hybrid":
         scores = Counter()
         for listing in (bm25(query, docs), semantic(query, docs)):
-            for i, d in enumerate(listing, 1):
-                scores[d] += 1 / (60 + i)
+            for index, document in enumerate(listing, 1):
+                scores[document] += 1 / (60 + index)
         hits = sorted(scores, key=scores.get, reverse=True)
     elif method in ("bm25", "hierarchy", "core"):
         hits = bm25(query, docs)
     else:
         raise ValueError(method)
-    return [x.split()[0] for x in hits]
+    return [item.split()[0] for item in hits]
 
 
 def recall(hits, target):
     pos = hits.index(target) + 1 if target in hits else 0
-    return {**{f"recall{k}": int(0 < pos <= k) for k in (1, 3, 5)},
-            "rr": 1 / pos if pos else 0}
-
+    return {**{f"recall{key}": int(0 < pos <= key) for key in (1, 3, 5)}, "rr": 1 / pos if pos else 0}

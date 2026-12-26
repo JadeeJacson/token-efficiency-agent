@@ -1,4 +1,5 @@
-"""Read-only client entry, launched in a new network and PID namespace per turn."""
+"""只读客户端入口。宿主为每轮创建单独的网络与 PID 命名空间。"""
+
 import json
 import os
 import socket
@@ -25,12 +26,16 @@ def exchange(request, nonce):
 
 
 def main():
-    if (not os.getuid() or {n for _, n in socket.if_nameindex()} != {"lo"}
-            or not os.statvfs("/opt").f_flag & os.ST_RDONLY):
+    if (
+        not os.getuid()
+        or {interface for _, interface in socket.if_nameindex()} != {"lo"}
+        or not os.statvfs("/opt").f_flag & os.ST_RDONLY
+    ):
         raise RuntimeError("Missing client isolation")
     # The frozen container checked /sys/class/net. Do not mount host sysfs into
     # the namespace. Ask the kernel for this process's network interfaces.
     import accounting_live_client as live
+
     relay.exchange = exchange
     with ThreadingHTTPServer(("127.0.0.1", 18765), relay.Handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()

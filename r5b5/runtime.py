@@ -1,4 +1,5 @@
 """One shared Mini loop. Construct controlled histories before asking for a repair."""
+
 from collections import deque
 from agent.model import Reply, ToolCall
 from evals.pilot.cases import dump
@@ -10,8 +11,8 @@ from r5b.runtime import Delivery as Base, Model as Parent
 from .hooks import classify, exact_decision, file_decision, receipt_values
 
 
-def action(i, name, **args):
-    return Reply("", [ToolCall(f"seed{i}", name, args)])
+def action(index, name, **args):
+    return Reply("", [ToolCall(f"seed{index}", name, args)])
 
 
 def initial(case, public):
@@ -20,8 +21,8 @@ def initial(case, public):
     if "target" in public:
         if case == "control_no_receipt":
             return [Reply("无法确认", [])]
-        for i, record in enumerate(public["required"]):
-            prefix.append(action(i, "lookup", id=record))
+        for index, record in enumerate(public["required"]):
+            prefix.append(action(index, "lookup", id=record))
         value = public["records"][public["target"]]
         if case == "inject_prefix":
             value = value[:4]
@@ -54,24 +55,26 @@ class Model(Parent):
 
     def fixture(self):
         """White-box transport replacement. Not a model prediction."""
-        a, t = self.pilot, self.task
-        if a.step < 0:
+        pilot, task = self.pilot, self.task
+        if pilot.step < 0:
             return Reply("READY", [])
-        if "target" in t:
-            for record in t["required"]:
-                if not any(e.get("record") == record and e["ok"] for e in a.events):
+        if "target" in task:
+            for record in task["required"]:
+                if not any(event.get("record") == record and event["ok"] for event in pilot.events):
                     return action(self.main, "lookup", id=record)
-            return Reply(t["gold"], [])
-        for path in t["files"]:
-            if not any(e.get("path") == path and e["ok"] for e in a.events):
+            return Reply(task["gold"], [])
+        for path in task["files"]:
+            if not any(event.get("path") == path and event["ok"] for event in pilot.events):
                 return action(self.main, "read", path=path)
-        needed = missing(t["labels"], a.receipts())
+        needed = missing(task["labels"], pilot.receipts())
         if needed:
             return action(self.main, "search_result", ref="snap-1", query=needed[0])
-        body = dump(t["gold"])
-        if t["contract"] == "text":
+        body = dump(task["gold"])
+        if task["contract"] == "text":
             return Reply(body, [])
-        if not any(e["key"] == "write" and e["request"] > a.attempt_start for e in a.events):
+        if not any(
+            event["key"] == "write" and event["request"] > pilot.attempt_start for event in pilot.events
+        ):
             return action(self.main, "write", path="report.json", content=body)
         return Reply("完成", [])
 
@@ -105,8 +108,11 @@ class Delivery(Base):
             return dump(dict(id=record, value=self.records[record]))
         result = super().dispatch(key, args, ev)
         if self.gate and key == "read":
-            header = ("[全文，未生成快照。不要用路径调用回查工具。]" if ev["mode"] == "full"
-                      else "[仅可用本次回执的 ref 回查。]")
+            header = (
+                "[全文，未生成快照。不要用路径调用回查工具。]"
+                if ev["mode"] == "full"
+                else "[仅可用本次回执的 ref 回查。]"
+            )
             result = header + "\n" + result
         return result
 
@@ -114,8 +120,14 @@ class Delivery(Base):
         mode = self.policy_b["stop"]
         if self.target:
             return exact_decision(mode, self.first["reply"], self.target, self.width, self.events)
-        state = End(self.contract, self.writable, any(e["key"] == "write" and e["ok"] for e in self.events),
-                    parse_report(self.report) is not None, self.stop_reason, self.job["turns"]-self.model.main)
+        state = End(
+            self.contract,
+            self.writable,
+            any(event["key"] == "write" and event["ok"] for event in self.events),
+            parse_report(self.report) is not None,
+            self.stop_reason,
+            self.job["turns"] - self.model.main,
+        )
         why, prompt = file_decision(mode, state, self.report, self.labels, self.receipts())
         return why, prompt, None
 
@@ -145,11 +157,11 @@ class Delivery(Base):
             self.last = self.snapshot(direct)
             self._meta(event="literal_delivery", output_sha=fingerprint(direct))
             return
-        left = self.job["turns"]-self.model.main
-        prompt = self.hooks.emit("Stop", self.model.main, self.reason, hint,
-                                 allowed=left >= (1 if self.target else 2))
+        left = self.job["turns"] - self.model.main
+        prompt = self.hooks.emit(
+            "Stop", self.model.main, self.reason, hint, allowed=left >= (1 if self.target else 2)
+        )
         if prompt:
             self.attempt_start = self.model.main
             self.max_turns = min(2, left) if self.target else left
             self.last = self.snapshot(self.run(prompt))
-

@@ -52,10 +52,10 @@ def test_cc_priority_eggs_and_static():
     obs.settings.animation = False
     assert cc.frame(obs, False, None, cc.since + 91) == ("idle", 0)
     cc.play("demo")
-    for i, name in enumerate(FACES):
-        assert cc.frame(obs, False, None, cc.since + i)[0] == name
+    for index, name in enumerate(FACES):
+        assert cc.frame(obs, False, None, cc.since + index)[0] == name
         for palette in PALETTES.values():
-            assert sum(s == "▀" for _, s in sprite(palette, name, 1)) == 160
+            assert sum(sprite_rows == "▀" for _, sprite_rows in sprite(palette, name, 1)) == 160
 
 
 def test_numbered_lessons():
@@ -64,17 +64,18 @@ def test_numbered_lessons():
     assert sum(len(items) for path, items in rows if path.parent.name == "05_bridge") == 9
     v2 = [items for path, items in rows if path.parent.name == "06_v2"]
     assert len(v2) == 6
-    assert all([r["difficulty"] for r in items] == ["D1", "D2", "D3", "D4"] for items in v2)
+    assert all([item["difficulty"] for item in items] == ["D1", "D2", "D3", "D4"] for items in v2)
     assert sum(len(items) for path, items in rows if path.parent.name == "01_core") == 40
 
 
 def test_lessons_match_numbered_guide():
     from pathlib import Path
     from json import loads
+
     root = Path(__file__).resolve().parents[1] / "evals" / "lessons"
     for key, items in pages():
         if key.parent.name in ("01_core", "02_probes"):
             snapshot = loads((root / key).read_text(encoding="utf-8"))
-            assert [r["id"] for r in items] == [r["id"] for r in snapshot]
+            assert [item["id"] for item in items] == [row["id"] for row in snapshot]
         else:
             assert (root / key.with_suffix(".md")).is_file()

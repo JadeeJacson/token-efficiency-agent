@@ -1,4 +1,5 @@
 """Verify the four public R5 snapshots and print results. No API or private files."""
+
 import argparse
 import csv
 from collections import Counter, defaultdict
@@ -17,8 +18,8 @@ EXPECTED = {
 
 
 def read(path):
-    with path.open(encoding="utf-8-sig", newline="") as f:
-        return list(csv.DictReader(f))
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        return list(csv.DictReader(stream))
 
 
 def require(condition, key):
@@ -27,35 +28,41 @@ def require(condition, key):
 
 
 def total(rows, name):
-    return sum(Decimal(r[name]) for r in rows)
+    return sum(Decimal(row[name]) for row in rows)
 
 
 def check(folder):
     rows = read(folder / "trials.csv")
     runs = read(folder / "runs.csv")
-    counts = Counter(r["batch"] for r in rows)
-    require(len(counts) == len(runs) and
-            counts == {r["batch"]: int(r["n"]) for r in runs}, folder)
-    require(len(rows) == len({r["key"] for r in rows}), folder)
+    counts = Counter(row["batch"] for row in rows)
+    require(len(counts) == len(runs) and counts == {row["batch"]: int(row["n"]) for row in runs}, folder)
+    require(len(rows) == len({row["key"] for row in rows}), folder)
     blocks = defaultdict(list)
-    for r in rows:
-        blocks[r["stage"], r["task_id"], r["repeat"]].append(r)
-        require(r["valid"] in ("0", "1"), r["key"])
+    for row in rows:
+        blocks[row["stage"], row["task_id"], row["repeat"]].append(row)
+        require(row["valid"] in ("0", "1"), row["key"])
     for block, group in blocks.items():
-        require(len({r["arm"] for r in group}) == len(group), block)
-        excluded = any(r.get("excluded_reason") in ("error", "interrupted") for r in group)
-        require(all(r["valid"] == str(int(not excluded)) for r in group), block)
-    valid = [r for r in rows if r["valid"] == "1"]
-    for r in valid:
-        fields = ("label", "protocol") if r.get("cohort") == "classification" else (
-            "result", "compliant", "finished", "process")
-        require(r["status"] == "measured" and all(r[f] in ("1", "0") for f in fields)
-                and r["passed"] == str(int(all(r[f] == "1" for f in fields))), r["key"])
-        inp, cached, out = (int(r[k]) for k in ("input", "cached", "output"))
-        require(0 <= cached <= inp and inp + out == int(r["total"]), r["key"])
+        require(len({record["arm"] for record in group}) == len(group), block)
+        excluded = any(record.get("excluded_reason") in ("error", "interrupted") for record in group)
+        require(all(record["valid"] == str(int(not excluded)) for record in group), block)
+    valid = [record for record in rows if record["valid"] == "1"]
+    for row in valid:
+        fields = (
+            ("label", "protocol")
+            if row.get("cohort") == "classification"
+            else ("result", "compliant", "finished", "process")
+        )
+        require(
+            row["status"] == "measured"
+            and all(row[field] in ("1", "0") for field in fields)
+            and row["passed"] == str(int(all(row[field] == "1" for field in fields))),
+            row["key"],
+        )
+        inp, cached, out = (int(row[key]) for key in ("input", "cached", "output"))
+        require(0 <= cached <= inp and inp + out == int(row["total"]), row["key"])
         # Prices in tenths of a yuan per million tokens.
         price = Decimal(8 * (inp - cached) + cached + 27 * out) / 10_000_000
-        require(price == Decimal(r["cost"]), r["key"])
+        require(price == Decimal(row["cost"]), row["key"])
     actual = len(rows), len(valid), total(valid, "requests"), total(valid, "total"), total(valid, "cost")
     expected = EXPECTED[folder.name]
     require(actual == (*expected[:4], Decimal(expected[4])), folder)
@@ -65,25 +72,34 @@ def check(folder):
 
 def breakdown(rows):
     groups = defaultdict(list)
-    for r in rows:
-        groups[r["stage"], r.get("cohort", "-"), r["arm"]].append(r)
+    for row in rows:
+        groups[row["stage"], row.get("cohort", "-"), row["arm"]].append(row)
     for key, items in sorted(groups.items()):
-        print(" ", *key, f'{total(items, "passed")}/{len(items)}',
-              "requests", total(items, "requests"), "CNY", total(items, "cost"))
+        print(
+            " ",
+            *key,
+            f"{total(items, 'passed')}/{len(items)}",
+            "requests",
+            total(items, "requests"),
+            "CNY",
+            total(items, "cost"),
+        )
 
 
 def holdout(rows, reference):
     arms = defaultdict(dict)
-    for r in rows:
-        if r["stage"] == "holdout":
-            arms[r["arm"]][r["task_id"], r["repeat"]] = r
-    a, b = arms["candidate"], arms[reference]
-    require(a and a.keys() == b.keys(), "holdout")
-    delta = [int(a[k]["passed"]) - int(b[k]["passed"]) for k in a]
-    expense = total(a.values(), "cost") / total(b.values(), "cost") - 1
-    delay = median(int(a[k]["ms"]) - int(b[k]["ms"]) for k in a)
-    print(f"  candidate vs {reference}  W/L/T {delta.count(1)}/{delta.count(-1)}/{delta.count(0)}"
-          f"  cost {expense:+.2%}  paired median {delay:+g} ms")
+    for row in rows:
+        if row["stage"] == "holdout":
+            arms[row["arm"]][row["task_id"], row["repeat"]] = row
+    candidate, control = arms["candidate"], arms[reference]
+    require(candidate and candidate.keys() == control.keys(), "holdout")
+    delta = [int(candidate[key]["passed"]) - int(control[key]["passed"]) for key in candidate]
+    expense = total(candidate.values(), "cost") / total(control.values(), "cost") - 1
+    delay = median(int(candidate[key]["ms"]) - int(control[key]["ms"]) for key in candidate)
+    print(
+        f"  candidate vs {reference}  W/L/T {delta.count(1)}/{delta.count(-1)}/{delta.count(0)}"
+        f"  cost {expense:+.2%}  paired median {delay:+g} ms"
+    )
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 """本地阅卷。默认只列失败项，指定题号可回看，--regrade 用当前判分器复核。"""
+
 import argparse
 import json
 from pathlib import Path
@@ -19,9 +20,16 @@ def regrade(task, data):
     files = {**task["files"], **data["changed"]}
     for name in data["deleted"]:
         files.pop(name, None)
-    return grade(task, data["answer"], files, list(map(tuple, data["actions"])),
-                 stop=data["stop"], tool_names=data["tool_names"], evidence=data.get("evidence", ()),
-                 read_delivery=data.get("read_delivery", "legacy"))
+    return grade(
+        task,
+        data["answer"],
+        files,
+        list(map(tuple, data["actions"])),
+        stop=data["stop"],
+        tool_names=data["tool_names"],
+        evidence=data.get("evidence", ()),
+        read_delivery=data.get("read_delivery", "legacy"),
+    )
 
 
 def render_trace(raw):
@@ -53,10 +61,13 @@ def main():
     show(report["summary"])
     if args.regrade:
         snapshot = args.folder / "tasks.json"
-        original = (json.loads(read_artifact(args.folder, "tasks.json"))
-                    if args.tasks is None and snapshot.exists() else load_cases(args.tasks or SUITE, archived=True))
-        cases = {t["id"]: t for t in original}
-        selected = [cases[k] for k in config["ids"]]
+        original = (
+            json.loads(read_artifact(args.folder, "tasks.json"))
+            if args.tasks is None and snapshot.exists()
+            else load_cases(args.tasks or SUITE, archived=True)
+        )
+        cases = {task["id"]: task for task in original}
+        selected = [cases[identifier] for identifier in config["ids"]]
         if digest(json.dumps(selected, sort_keys=True)) != config["suite_sha"]:
             raise SystemExit("题目内容变更，请用 --tasks 指定原题库")
     checked = changed = 0
@@ -65,7 +76,11 @@ def main():
             continue
         label = f"{row['id']} #{row['trial']}"
         if not row["passed"] or args.id:
-            print(label, row["status"], row["error"] or [k for k,v in row["checks"].items() if v is False])
+            print(
+                label,
+                row["status"],
+                row["error"] or [key for key, value in row["checks"].items() if value is False],
+            )
         if args.id:
             render_trace(read_artifact(args.folder, row["trace"]))
         if args.regrade and row["status"] != "error":
@@ -74,7 +89,14 @@ def main():
             checked += 1
             if checks != row["checks"]:
                 changed += 1
-                print(label, "判分项变更", row["passed"], "→", all(v is not False for v in checks.values()), checks)
+                print(
+                    label,
+                    "判分项变更",
+                    row["passed"],
+                    "→",
+                    all(value is not False for value in checks.values()),
+                    checks,
+                )
     if args.regrade:
         print(f"已复核 {checked} 条，判分项有变化 {changed} 条。原报告保留。")
 

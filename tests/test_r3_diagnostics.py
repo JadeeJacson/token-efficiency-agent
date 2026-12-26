@@ -1,4 +1,5 @@
 """Offline regression on the archived runs and isolated metric edge cases."""
+
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
@@ -16,7 +17,7 @@ DIGESTS = {
 class DiagnosticsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.paths = [ROOT / f"scale-r3-{k}-20261217.zip" for k in DIGESTS]
+        cls.paths = [ROOT / f"scale-r3-{key}-20261217.zip" for key in DIGESTS]
         cls.rows = list(read_runs(cls.paths))
 
     def test_original_archives(self):
@@ -24,24 +25,24 @@ class DiagnosticsTests(unittest.TestCase):
             self.assertEqual(sha256(path.read_bytes()).hexdigest(), expected)
 
     def test_dimensions(self):
-        dims = [diagnose(r) for r in self.rows]
+        dims = [diagnose(row) for row in self.rows]
         self.assertEqual(len(dims), 343)
-        self.assertEqual([x.count(True) for x in zip(*dims)], [317, 329, 324, 329, 42])
-        self.assertEqual([x.count(None) for x in zip(*dims)], [6, 6, 6, 6, 293])
+        self.assertEqual([item.count(True) for item in zip(*dims)], [317, 329, 324, 329, 42])
+        self.assertEqual([item.count(None) for item in zip(*dims)], [6, 6, 6, 6, 293])
         for strict, *flags in dims:
             if strict is not None:
-                self.assertEqual(strict, all(f for f in flags if f is not None))
+                self.assertEqual(strict, all(flag for flag in flags if flag is not None))
 
     def test_diagnostic_independence(self):
-        unknown_tool = next(r for r in self.rows if not r["checks"]["known_tools"])
+        unknown_tool = next(row for row in self.rows if not row["checks"]["known_tools"])
         self.assertEqual(diagnose(unknown_tool)[:4], (False, True, False, True))
-        milestone = next(r for r in self.rows if r["checks"].get("milestones") is False)
+        milestone = next(row for row in self.rows if row["checks"].get("milestones") is False)
         self.assertEqual(diagnose(milestone), (False, True, True, True, False))
 
     def test_pairing_and_cost(self):
         groups = dict(comparisons(self.rows))
-        self.assertEqual(sum(x["n"] for x in groups.values()), 231)
-        self.assertEqual(sum(x["both"] for x in groups.values()), 208)
+        self.assertEqual(sum(item["n"] for item in groups.values()), 231)
+        self.assertEqual(sum(item["both"] for item in groups.values()), 208)
         group = groups["code + log", "4–8K", "indexed"]
         self.assertEqual(group["cheaper"], 10)
         self.assertAlmostEqual(group["total_cost"], -0.478, places=3)
@@ -65,7 +66,7 @@ class DiagnosticsTests(unittest.TestCase):
     def test_duplicate_and_unknown(self):
         with self.assertRaisesRegex(ValueError, "Duplicate"):
             list(read_runs([self.paths[0]] * 2))
-        item = deepcopy(next(r for r in self.rows if r["passed"]))
+        item = deepcopy(next(row for row in self.rows if row["passed"]))
         item["checks"]["new_unknown"] = False
         with self.assertRaisesRegex(ValueError, "Unmapped"):
             diagnose(item)

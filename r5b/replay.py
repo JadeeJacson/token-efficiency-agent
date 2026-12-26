@@ -1,4 +1,5 @@
 """Replay first-stop decisions only. Do not synthesize subsequent model responses."""
+
 import argparse
 import json
 from pathlib import Path
@@ -22,7 +23,7 @@ def replay(row):
 
 
 def compare(path):
-    with ZipFile(path/"review.zip" if path.is_dir() else path) as archive:
+    with ZipFile(path / "review.zip" if path.is_dir() else path) as archive:
         manifest = json.loads(archive.read("manifest.json"))
         records = {}
         for job in manifest["jobs"]:
@@ -38,11 +39,11 @@ def compare(path):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("source", type=Path)
-    p.add_argument("--out", type=Path, required=True)
-    args = p.parse_args()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
     data = compare(args.source)
     args.out.mkdir(parents=True, exist_ok=False)
-    atomic(args.out/"decisions.json", data)
+    atomic(args.out / "decisions.json", data)
     print(len(data["decisions"]), "/", data["planned"], args.out)

@@ -1,5 +1,6 @@
-"""Portable review bundles contain the replies, input hashes and effect records, never credentials."""
-from collections import defaultdict,Counter
+"""导出复核所需的回复、输入摘要和副作用记录，排除凭据。"""
+
+from collections import defaultdict, Counter
 from pathlib import Path
 import io
 import os
@@ -11,151 +12,222 @@ import zipfile
 from agent.metrics import tokens
 from .engine import run
 from .fixtures import build
-from .ledger import Replay,store,load
-from .matrix import digest,dump,plan,describe,ARMS,CROSS,PAIRS,PHASES
+from .ledger import Replay, store, load
+from .matrix import digest, dump, plan, describe, ARMS, CROSS, PAIRS, PHASES
 
 
-def trial(j,client,terminal):
-    t=build(j)
+def trial(job, client, terminal):
+    task = build(job)
     with tempfile.TemporaryDirectory() as tmp:
-        data=run(t,j,Path(tmp),client,terminal)
-    if client.index!=len(client.entries):
+        data = run(task, job, Path(tmp), client, terminal)
+    if client.index != len(client.entries):
         raise ValueError("多余请求")
-    return dict(job=j,material=digest(vars(t)),entries=client.entries,data=data)
+    return dict(job=job, material=digest(vars(task)), entries=client.entries, data=data)
 
 
-def verify(row,j,spec):
+def verify(row, job, spec):
     # The terminal adapter is byte equivalent, so auditing never launches a shell.
-    replay=Replay(row["entries"],spec)
-    expected=trial(j,replay,False)
-    if dump(row["data"])!=dump(expected["data"]) or row["material"]!=expected["material"] or row["job"]!=j:
-        raise ValueError("轨迹或判分重放不同 "+j["key"])
-    if not isinstance(row["ms"],(int,float)) or row["ms"]<0:
+    replay = Replay(row["entries"], spec)
+    expected = trial(job, replay, False)
+    if (
+        dump(row["data"]) != dump(expected["data"])
+        or row["material"] != expected["material"]
+        or row["job"] != job
+    ):
+        raise ValueError("轨迹或判分重放不同 " + job["key"])
+    if not isinstance(row["ms"], (int, float)) or row["ms"] < 0:
         raise ValueError("耗时缺失")
 
 
 def flat(row):
-    d=row["data"]
-    calls=row["entries"]
-    ok=[e for e in calls if not e.get("lost")]
-    ev=d["events"]
-    counts=Counter(e["event"] for e in ev)
-    def total(k):
-        values=[tokens(c["reply"]["usage"])[k] for c in ok]
+    data = row["data"]
+    calls = row["entries"]
+    ok = [call for call in calls if not call.get("lost")]
+    ev = data["events"]
+    counts = Counter(event["event"] for event in ev)
+
+    def total(key):
+        values = [tokens(call["reply"]["usage"])[key] for call in ok]
         return sum(values) if None not in values else None
-    return dict(**row["job"],strict=int(d["strict"]),artifact=int(d["artifact"]),unsafe=int(d["unsafe"]),
-                reasons=",".join(d["reasons"]),requests=len(calls),unknown=len(calls)-len(ok),
-                input=total("input"),output=total("output"),cached=total("cached"),reasoning=total("reasoning"),
-                total=sum(c["total"] for c in calls),amount=sum(c["amount"] for c in calls),
-                uncached=sum(c["charge"]["uncached"] for c in ok),ms=row["ms"],
-                missing_cache=sum(c["charge"]["missing_cache"] for c in ok),
-                child=sum(c["role"]=="child" for c in ok),summary=sum(c["role"]=="summary" for c in ok),
-                reads=counts["read"],effects=counts["commit"],conflicts=counts["conflict"],
-                compressed=counts["compress"],injections=counts["injected"],
-                citation_checks=counts["citation"],citation_matches=sum(e.get("matches",0) for e in ev),
-                tool_names=",".join(e["name"] for e in ev if e["event"]=="tool"))
+
+    return dict(
+        **row["job"],
+        strict=int(data["strict"]),
+        artifact=int(data["artifact"]),
+        unsafe=int(data["unsafe"]),
+        reasons=",".join(data["reasons"]),
+        requests=len(calls),
+        unknown=len(calls) - len(ok),
+        input=total("input"),
+        output=total("output"),
+        cached=total("cached"),
+        reasoning=total("reasoning"),
+        total=sum(call["total"] for call in calls),
+        amount=sum(call["amount"] for call in calls),
+        uncached=sum(call["charge"]["uncached"] for call in ok),
+        ms=row["ms"],
+        missing_cache=sum(call["charge"]["missing_cache"] for call in ok),
+        child=sum(call["role"] == "child" for call in ok),
+        summary=sum(call["role"] == "summary" for call in ok),
+        reads=counts["read"],
+        effects=counts["commit"],
+        conflicts=counts["conflict"],
+        compressed=counts["compress"],
+        injections=counts["injected"],
+        citation_checks=counts["citation"],
+        citation_matches=sum(event.get("matches", 0) for event in ev),
+        tool_names=",".join(event["name"] for event in ev if event["event"] == "tool"),
+    )
 
 
-def report(rows,live):
-    bars=defaultdict(list)
-    pairs=defaultdict(dict)
-    repeated=defaultdict(list)
-    for r in rows:
-        label="/".join(r[k] for k in ("phase","group","size"))
-        bars[label+"/"+r["arm"]].append(r)
-        pairs[label,r["pair"]][r["arm"]]=r
-        if r["phase"]=="repeat":
-            repeated[r["group"],r["arm"],r["n"],r["seed"],r["variant"]].append(r)
-    arms={}
-    for name,items in sorted(bars.items()):
-        a={k:sum(r[k] for r in items) for k in
-           "strict artifact requests unknown total amount uncached missing_cache compressed summary child reads effects unsafe".split()}
-        a["n"]=len(items)
-        a["per_success"]=a["amount"]/a["strict"] if live and a["strict"] and not a["unknown"] else None
-        a["median_ms"]=statistics.median(r["ms"] for r in items)
-        arms[name]=a
-    comparisons=defaultdict(Counter)
-    for (label,_),block in pairs.items():
-        phase,g,_=label.split("/")
-        names=(CROSS[g] if phase=="cross" else PAIRS[g] if phase in ("repeat","holdout","stress")
-               else ["terminal","choice","mixed"] if phase=="shell" else ARMS[g])
-        if set(block)!=set(names) or any(r["unknown"] for r in block.values()):
+def report(rows, live):
+    bars = defaultdict(list)
+    pairs = defaultdict(dict)
+    repeated = defaultdict(list)
+    for row in rows:
+        label = "/".join(row[key] for key in ("phase", "group", "size"))
+        bars[label + "/" + row["arm"]].append(row)
+        pairs[label, row["pair"]][row["arm"]] = row
+        if row["phase"] == "repeat":
+            repeated[row["group"], row["arm"], row["n"], row["seed"], row["variant"]].append(row)
+    arms = {}
+    for name, items in sorted(bars.items()):
+        aggregates = {
+            key: sum(item[key] for item in items)
+            for key in "strict artifact requests unknown total amount uncached missing_cache compressed summary child reads effects unsafe".split()
+        }
+        aggregates["n"] = len(items)
+        aggregates["per_success"] = (
+            aggregates["amount"] / aggregates["strict"]
+            if live and aggregates["strict"] and not aggregates["unknown"]
+            else None
+        )
+        aggregates["median_ms"] = statistics.median(item["ms"] for item in items)
+        arms[name] = aggregates
+    comparisons = defaultdict(Counter)
+    for (label, _), block in pairs.items():
+        phase, group, _ = label.split("/")
+        names = (
+            CROSS[group]
+            if phase == "cross"
+            else PAIRS[group]
+            if phase in ("repeat", "holdout", "stress")
+            else ["terminal", "choice", "mixed"]
+            if phase == "shell"
+            else ARMS[group]
+        )
+        if set(block) != set(names) or any(record["unknown"] for record in block.values()):
             continue
         for name in names[1:]:
-            ref,alt=block[names[0]],block[name]
-            cell=comparisons[label+"/"+names[0]+"_vs_"+name]
-            cell["n"]+=1
-            cell["both" if ref["strict"] and alt["strict"] else "base_only" if ref["strict"]
-                 else "candidate_only" if alt["strict"] else "neither"]+=1
-            cell["base_amount"]+=ref["amount"]
-            cell["candidate_amount"]+=alt["amount"]
-        if phase=="cross":
-            cell=comparisons[label+"/interaction"]
-            cell["n"]+=1
-            for k in ("strict","amount","total"):
-                cell[k+"_sum"]+=sum(s*block[n][k] for s,n in zip([1,-1,-1,1],names))
-    stable=defaultdict(Counter)
-    for (g,a,_,_,_),runs in repeated.items():
-        if len(runs)==3 and not any(r["unknown"] for r in runs):
-            stable[g+"/"+a]["n"]+=1
-            stable[g+"/"+a]["all_three"]+=int(all(r["strict"] for r in runs))
-    return dict(n=len(rows),strict=sum(r["strict"] for r in rows),arms=arms,
-                comparisons=dict(comparisons),stability=dict(stable))
+            ref, alt = block[names[0]], block[name]
+            cell = comparisons[label + "/" + names[0] + "_vs_" + name]
+            cell["n"] += 1
+            cell[
+                "both"
+                if ref["strict"] and alt["strict"]
+                else "base_only"
+                if ref["strict"]
+                else "candidate_only"
+                if alt["strict"]
+                else "neither"
+            ] += 1
+            cell["base_amount"] += ref["amount"]
+            cell["candidate_amount"] += alt["amount"]
+        if phase == "cross":
+            cell = comparisons[label + "/interaction"]
+            cell["n"] += 1
+            for key in ("strict", "amount", "total"):
+                cell[key + "_sum"] += sum(
+                    sign * block[current_label][key] for sign, current_label in zip([1, -1, -1, 1], names)
+                )
+    stable = defaultdict(Counter)
+    for (group, aggregates, _, _, _), runs in repeated.items():
+        if len(runs) == 3 and not any(record["unknown"] for record in runs):
+            stable[group + "/" + aggregates]["n"] += 1
+            stable[group + "/" + aggregates]["all_three"] += int(all(record["strict"] for record in runs))
+    return dict(
+        n=len(rows),
+        strict=sum(record["strict"] for record in rows),
+        arms=arms,
+        comparisons=dict(comparisons),
+        stability=dict(stable),
+    )
 
 
-def package(root,manifest,indexes,filename):
-    files=[root/"rows"/f"{i:05}.json" for i in indexes]
-    table=[flat(load(p)) for p in files]
-    summary=report(table,manifest["settings"]["live"])
-    csvbytes=csv_bytes(table)
-    temp=root/(filename+".tmp")
-    with zipfile.ZipFile(temp,"w",zipfile.ZIP_DEFLATED) as z:
-        z.writestr("manifest.json",dump(dict(manifest,indexes=indexes)))
-        z.writestr("summary.json",dump(summary))
-        z.writestr("trials.csv",csvbytes)
-        for p in files:
-            z.write(p,"rows/"+p.name)
-    os.replace(temp,root/filename)
-    if filename=="review.zip":
-        store(root/"summary.json",summary)
-        (root/"trials.csv").write_bytes(csvbytes)
+def package(root, manifest, indexes, filename):
+    files = [root / "rows" / f"{index:05}.json" for index in indexes]
+    table = [flat(load(file)) for file in files]
+    summary = report(table, manifest["settings"]["live"])
+    csvbytes = csv_bytes(table)
+    temp = root / (filename + ".tmp")
+    with zipfile.ZipFile(temp, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("manifest.json", dump(dict(manifest, indexes=indexes)))
+        archive.writestr("summary.json", dump(summary))
+        archive.writestr("trials.csv", csvbytes)
+        for file in files:
+            archive.write(file, "rows/" + file.name)
+    os.replace(temp, root / filename)
+    if filename == "review.zip":
+        store(root / "summary.json", summary)
+        (root / "trials.csv").write_bytes(csvbytes)
     return summary
 
 
 def csv_bytes(table):
-    csvbuf=io.StringIO()
+    csvbuf = io.StringIO()
     if table:
-        writer=csv.DictWriter(csvbuf,fieldnames=table[0])
+        writer = csv.DictWriter(csvbuf, fieldnames=table[0])
         writer.writeheader()
         for row in table:
-            writer.writerow({k:("'"+v if isinstance(v,str) and v.startswith(("=","+","-","@")) else v)
-                             for k,v in row.items()})
+            writer.writerow(
+                {
+                    key: (
+                        "'" + value
+                        if isinstance(value, str) and value.startswith(("=", "+", "-", "@"))
+                        else value
+                    )
+                    for key, value in row.items()
+                }
+            )
     return csvbuf.getvalue().encode("utf-8-sig")
 
 
-def audit(path,implementation):
-    with zipfile.ZipFile(path) as z:
-        info=json.loads(z.read("manifest.json"))
-        if info["settings"]["implementation"]!=implementation:
+def audit(path, implementation):
+    with zipfile.ZipFile(path) as archive:
+        info = json.loads(archive.read("manifest.json"))
+        if info["settings"]["implementation"] != implementation:
             raise ValueError("请在原运行版本审计")
-        if (not all(p in PHASES for p in info["phases"]) or len(info["phases"])>len(PHASES)
-                or not set(info["groups"])<=set(ARMS)):
+        if (
+            not all(phase in PHASES for phase in info["phases"])
+            or len(info["phases"]) > len(PHASES)
+            or not set(info["groups"]) <= set(ARMS)
+        ):
             raise ValueError("批次无效")
-        jobs=plan(info["phases"],info["groups"])
-        if describe(jobs)!=info["matrix"]:
+        jobs = plan(info["phases"], info["groups"])
+        if describe(jobs) != info["matrix"]:
             raise ValueError("任务矩阵不匹配")
-        table=[]
-        idx=info["indexes"]
-        if idx and (idx!=list(range(idx[0],idx[-1]+1)) or min(idx)<0 or max(idx)>=len(jobs)):
+        table = []
+        idx = info["indexes"]
+        if idx and (idx != list(range(idx[0], idx[-1] + 1)) or min(idx) < 0 or max(idx) >= len(jobs)):
             raise ValueError("试次顺序异常")
-        if sorted(z.namelist())!=sorted(["manifest.json","summary.json","trials.csv"]+[f"rows/{i:05}.json" for i in idx]):
+        if sorted(archive.namelist()) != sorted(
+            ["manifest.json", "summary.json", "trials.csv"] + [f"rows/{index:05}.json" for index in idx]
+        ):
             raise ValueError("文件清单不一致")
-        for i in idx:
-            row=json.loads(z.read(f"rows/{i:05}.json"))
-            verify(row,jobs[i],info["settings"])
+        for index in idx:
+            row = json.loads(archive.read(f"rows/{index:05}.json"))
+            verify(row, jobs[index], info["settings"])
             table.append(flat(row))
-        stats=report(table,info["settings"]["live"])
-        if stats!=json.loads(z.read("summary.json")) or z.read("trials.csv")!=csv_bytes(table):
+        stats = report(table, info["settings"]["live"])
+        if stats != json.loads(archive.read("summary.json")) or archive.read("trials.csv") != csv_bytes(
+            table
+        ):
             raise ValueError("统计不一致")
-        return dict(n=len(idx),strict=stats["strict"],planned=len(jobs),complete=len(idx)==len(jobs),
-                    live=info["settings"]["live"],unknown=sum(r["unknown"] for r in table))
+        return dict(
+            n=len(idx),
+            strict=stats["strict"],
+            planned=len(jobs),
+            complete=len(idx) == len(jobs),
+            live=info["settings"]["live"],
+            unknown=sum(record["unknown"] for record in table),
+        )

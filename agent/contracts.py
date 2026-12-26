@@ -1,4 +1,5 @@
-"""Public response contracts. No reference answers or task identifiers."""
+"""解析公开的回复格式约束。拒绝重复字段和非标准数字。"""
+
 import json
 
 
@@ -24,9 +25,16 @@ def matches(text, keys):
         obj = parse(text)
     except (ValueError, RecursionError):
         return False
-    return isinstance(obj, dict) and set(obj) == set(keys) and all(isinstance(v, str) for v in obj.values())
+    return (
+        isinstance(obj, dict)
+        and set(obj) == set(keys)
+        and all(isinstance(value, str) for value in obj.values())
+    )
 
 
 def instruction(keys):
-    return ("仅返回一个 JSON 对象，顶层必须恰好包含这些键 " + json.dumps(list(keys), ensure_ascii=False)
-            + "。每个值都是字符串。不要外层包装、Markdown 围栏或解释。")
+    return (
+        "仅返回一个 JSON 对象，顶层必须恰好包含这些键 "
+        + json.dumps(list(keys), ensure_ascii=False)
+        + "。每个值都是字符串。不要外层包装、Markdown 围栏或解释。"
+    )

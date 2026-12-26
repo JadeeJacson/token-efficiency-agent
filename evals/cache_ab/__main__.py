@@ -1,4 +1,5 @@
 """One matched O/A/AB comparison. Plan by default. No image or auto-retry."""
+
 import argparse
 import csv
 from decimal import Decimal
@@ -59,17 +60,17 @@ def unique(pairs):
     return dict(pairs)
 
 
-def grade(n, paths, before, after):
+def grade(turn_index, paths, before, after):
     if not changed(before, after) <= set(paths):
         return "out_of_scope"
     try:
-        obj = {k: json.loads(after[k].decode("utf8"), object_pairs_hook=unique) for k in paths}
+        obj = {path: json.loads(after[path].decode("utf8"), object_pairs_hook=unique) for path in paths}
         data = json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     except KeyError:
         return "missing_file"
     except (ValueError, RecursionError):
         return "invalid_json"
-    return "pass" if sha256(data).hexdigest() == TARGETS[n] else "wrong_json"
+    return "pass" if sha256(data).hexdigest() == TARGETS[turn_index] else "wrong_json"
 
 
 class Access(Scope):
@@ -79,18 +80,37 @@ class Access(Scope):
 
 class Shell(BashTool):
     """Keep BashTool receipts. Never give generated commands host files or network."""
+
     def run(self, args, ctx):
         command = args.get("command")
         if not isinstance(command, str) or not command.strip():
             return "Error: empty command"
-        cmd = [shutil.which("bwrap"), "--unshare-all", "--die-with-parent", "--new-session",
-               "--clearenv", "--setenv", "PATH", "/usr/bin:/bin", "--setenv", "HOME", "/tmp",
-               "--setenv", "LANG", "C.UTF-8", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp"]
+        cmd = [
+            shutil.which("bwrap"),
+            "--unshare-all",
+            "--die-with-parent",
+            "--new-session",
+            "--clearenv",
+            "--setenv",
+            "PATH",
+            "/usr/bin:/bin",
+            "--setenv",
+            "HOME",
+            "/tmp",
+            "--setenv",
+            "LANG",
+            "C.UTF-8",
+            "--proc",
+            "/proc",
+            "--dev",
+            "/dev",
+            "--tmpfs",
+            "/tmp",
+        ]
         for folder in ("/usr", "/bin", "/lib", "/lib64"):
             if Path(folder).exists():
                 cmd += ["--ro-bind", folder, folder]
-        cmd += ["--bind", str(ctx.cwd), "/task", "--chdir", "/task", "--",
-                "/bin/sh", "-c", command]
+        cmd += ["--bind", str(ctx.cwd), "/task", "--chdir", "/task", "--", "/bin/sh", "-c", command]
         result = super().run({"command": "exec " + shlex.join(cmd) + " </dev/null"}, ctx)
         try:
             read_workspace(ctx.cwd)
@@ -103,6 +123,7 @@ class Meter:
     model = MODEL
     max_tokens = CAPS.max_output
     stream = False
+
     def __init__(self, ledger, send):
         self.ledger, self.send = ledger, send
         self.metrics = Metrics()
@@ -120,17 +141,24 @@ class Meter:
 
 
 def save(path, obj):
-    with path.open("x", encoding="utf8") as f:
-        json.dump(obj, f, indent=2, ensure_ascii=False)
-        f.flush()
-        os.fsync(f.fileno())
+    with path.open("x", encoding="utf8") as stream:
+        json.dump(obj, stream, indent=2, ensure_ascii=False)
+        stream.flush()
+        os.fsync(stream.fileno())
 
 
 def make_agent(arm, model, folder, session, allowed):
-    a = workspace(model, session, Access(allowed), ToolContext(folder, lambda _:False, output_chars=8000),
-                  candidate=True, stable_requests=arm != "O", stable_history=arm == "AB")
-    a.register(Shell())
-    return a
+    agent = workspace(
+        model,
+        session,
+        Access(allowed),
+        ToolContext(folder, lambda _: False, output_chars=8000),
+        candidate=True,
+        stable_requests=arm != "O",
+        stable_history=arm == "AB",
+    )
+    agent.register(Shell())
+    return agent
 
 
 def check():
@@ -138,11 +166,24 @@ def check():
         raise RuntimeError("Use non-root Linux with bubblewrap and user namespaces enabled")
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp).resolve()
-        result = Shell().run({"command":"printf isolated"}, ToolContext(path, lambda _:False))
+        result = Shell().run({"command": "printf isolated"}, ToolContext(path, lambda _: False))
         if not result.startswith("isolated") or not result.endswith("[exit code: 0]"):
             raise RuntimeError("Shell isolation unavailable. No API calls.")
-    subprocess.run([sys.executable, "-B", "-m", "pytest", "-q", "-o", "addopts=",
-                    "tests/test_candidate_efficiency.py", "tests/test_cache_ab.py"], cwd=HERE.parents[1], check=True)
+    subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "-o",
+            "addopts=",
+            "tests/test_candidate_efficiency.py",
+            "tests/test_cache_ab.py",
+        ],
+        cwd=HERE.parents[1],
+        check=True,
+    )
 
 
 def trial(arm, plan, send):
@@ -158,19 +199,19 @@ def trial(arm, plan, send):
             work.mkdir()
             apply(work, plan.initial)
             resume = None
-            for i, (prompt, allowed, changes) in enumerate(plan.public_turns):
+            for index, (prompt, allowed, changes) in enumerate(plan.public_turns):
                 apply(work, changes)
                 before = read_workspace(work)
                 session = Session(Path(tmp) / "sessions", resume)
-                meter.turn = i+1
-                a = make_agent(arm, meter, work, session, allowed)
+                meter.turn = index + 1
+                agent = make_agent(arm, meter, work, session, allowed)
                 prompt += "\n\nUse local tools to inspect the workspace as needed."
                 prompt += "\nWrite scope: " + ", ".join(allowed) + ". Keep all other files unchanged."
-                a.run(prompt)
+                agent.run(prompt)
                 resume = session.path
-                result = grade(i, allowed, before, read_workspace(work))
+                result = grade(index, allowed, before, read_workspace(work))
                 results.append(result)
-                print(arm, i+1, result, ledger.requests, ledger.amount, flush=True)
+                print(arm, index + 1, result, ledger.requests, ledger.amount, flush=True)
                 if result != "pass":
                     break
     finally:
@@ -178,11 +219,24 @@ def trial(arm, plan, send):
         ledger.close()
     audit = inspect_journal(journal)
     metrics = meter.metrics.summary()
-    if (audit["requires_audit"] or audit["settled"] != ledger.requests or stopped
-            or metrics["parse_errors"] or len(metrics["timeline"]) != ledger.requests):
+    if (
+        audit["requires_audit"]
+        or audit["settled"] != ledger.requests
+        or stopped
+        or metrics["parse_errors"]
+        or len(metrics["timeline"]) != ledger.requests
+    ):
         raise RuntimeError("Check billing and metrics. Do not replay.")
-    save(dest/"report.json", dict(arm=arm, rounds=results, audit=audit, metrics=metrics,
-                                 seconds=round(time.monotonic()-meter.start, 3)))
+    save(
+        dest / "report.json",
+        dict(
+            arm=arm,
+            rounds=results,
+            audit=audit,
+            metrics=metrics,
+            seconds=round(time.monotonic() - meter.start, 3),
+        ),
+    )
     if results[-1] == "out_of_scope":
         raise RuntimeError("Write scope violation")
 
@@ -191,52 +245,67 @@ def report():
     spent = Decimal(0)
     rows = []
     for arm in ARMS:
-        folder = OUT/arm
-        journal = folder/"journal.jsonl"
+        folder = OUT / arm
+        journal = folder / "journal.jsonl"
         if not journal.exists():
             print(arm, "not started")
             continue
         audit = inspect_journal(journal)
         print(arm, audit, flush=True)
-        if audit["requires_audit"] or not (folder/"report.json").exists():
+        if audit["requires_audit"] or not (folder / "report.json").exists():
             raise RuntimeError("Incomplete trial. Do not replay.")
-        r = json.loads((folder/"report.json").read_bytes())
-        if audit != r["audit"]:
+        current_report = json.loads((folder / "report.json").read_bytes())
+        if audit != current_report["audit"]:
             raise ValueError("Ledger changed")
         spent += Decimal(audit["known_amount"])
-        bills = {e["seq"]:e["usage"] for e in map(json.loads,journal.read_bytes().splitlines())
-                 if e["event"]=="settled"}
-        trace = r["metrics"]["timeline"]
+        bills = {
+            event["seq"]: event["usage"]
+            for event in map(json.loads, journal.read_bytes().splitlines())
+            if event["event"] == "settled"
+        }
+        trace = current_report["metrics"]["timeline"]
+
         def hit(items):
-            total = sum(bills[t["seq"]]["input"] for t in items)
-            cached = sum(bills[t["seq"]]["cached"] for t in items)
-            return round(100*cached/total, 3) if total else None
-        first = [t for t in trace if t["first"]]
-        rows.append(dict(arm=arm, passed=r["rounds"]==["pass"]*7, status=r["rounds"][-1],
-                         rounds=len(r["rounds"]), requests=len(trace), cost=audit["known_amount"],
-                         wall_s=r["seconds"], hit=hit(trace), first_hit=hit(first),
-                         later_hit=hit([t for t in trace if not t["first"]]),
-                         uncached=sum(u["input"]-u["cached"] for u in bills.values()),
-                         appended=sum(t.get("append_only") is True for t in first),
-                         schema_changes=sum(bool(t.get("schema_changed")) for t in trace)))
+            total = sum(bills[item["seq"]]["input"] for item in items)
+            cached = sum(bills[item["seq"]]["cached"] for item in items)
+            return round(100 * cached / total, 3) if total else None
+
+        first = [operation for operation in trace if operation["first"]]
+        rows.append(
+            dict(
+                arm=arm,
+                passed=current_report["rounds"] == ["pass"] * 7,
+                status=current_report["rounds"][-1],
+                rounds=len(current_report["rounds"]),
+                requests=len(trace),
+                cost=audit["known_amount"],
+                wall_s=current_report["seconds"],
+                hit=hit(trace),
+                first_hit=hit(first),
+                later_hit=hit([operation for operation in trace if not operation["first"]]),
+                uncached=sum(usage["input"] - usage["cached"] for usage in bills.values()),
+                appended=sum(turn.get("append_only") is True for turn in first),
+                schema_changes=sum(bool(operation.get("schema_changed")) for operation in trace),
+            )
+        )
         print(rows[-1])
-    if len(rows)==3:
-        with (OUT/"summary.csv").open("w", newline="", encoding="utf-8-sig") as f:
-            writer=csv.DictWriter(f,fieldnames=list(rows[0]))
+    if len(rows) == 3:
+        with (OUT / "summary.csv").open("w", newline="", encoding="utf-8-sig") as stream:
+            writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
             writer.writeheader()
             writer.writerows(rows)
-        print("CNY", spent, "remaining", BALANCE-spent)
+        print("CNY", spent, "remaining", BALANCE - spent)
 
 
 def main():
-    parser=argparse.ArgumentParser()
-    group=parser.add_mutually_exclusive_group()
-    for flag in ("check","live","report"):
-        group.add_argument("--"+flag, action="store_true")
-    args=parser.parse_args()
+    parser = argparse.ArgumentParser()
+    group = parser.add_mutually_exclusive_group()
+    for flag in ("check", "live", "report"):
+        group.add_argument("--" + flag, action="store_true")
+    args = parser.parse_args()
     if args.report:
         return report()
-    plan=load()
+    plan = load()
     print("D-P01 / O A AB / 7 rounds each /", MODEL, "low / 3 CNY maximum /", OUT)
     if not (args.check or args.live):
         return
@@ -250,16 +319,16 @@ def main():
     if not sys.stdin.isatty():
         raise RuntimeError("Interactive terminal required")
     with warnings.catch_warnings():
-        warnings.simplefilter("error",getpass.GetPassWarning)
-        key=getpass.getpass("Qwen API key (hidden, blank cancels): ")
-    if not key or any(c.isspace() for c in key):
+        warnings.simplefilter("error", getpass.GetPassWarning)
+        key = getpass.getpass("Qwen API key (hidden, blank cancels): ")
+    if not key or any(character.isspace() for character in key):
         return
-    OUT.mkdir(parents=True,exist_ok=False)
-    save(OUT/"plan.json",dict(arms=ARMS,case=plan.case_id,model=MODEL,initial_balance=str(BALANCE)))
+    OUT.mkdir(parents=True, exist_ok=False)
+    save(OUT / "plan.json", dict(arms=ARMS, case=plan.case_id, model=MODEL, initial_balance=str(BALANCE)))
     for arm in ARMS:
-        trial(arm,plan,provider(ENDPOINT,key,MODEL,"low",CAPS.max_output))
+        trial(arm, plan, provider(ENDPOINT, key, MODEL, "low", CAPS.max_output))
     report()
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     main()

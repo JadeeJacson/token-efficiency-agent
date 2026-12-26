@@ -1,4 +1,5 @@
 """python -m evals.pilot [--offline | --live --max-requests N]"""
+
 import argparse
 import json
 import random
@@ -47,7 +48,7 @@ def parser():
 def plan(args):
     points = set()
     for token in args.points:
-        matched = {k for k in CATALOG if k == token.upper() or k.startswith(token.upper() + ".")}
+        matched = {key for key in CATALOG if key == token.upper() or key.startswith(token.upper() + ".")}
         if not matched:
             raise ValueError("未知编号 " + token)
         points.update(matched)
@@ -56,62 +57,79 @@ def plan(args):
     rng = random.Random(args.order_seed)
     jobs = []
     tasks = {}
-    for p in sorted(points):
-        item = CATALOG[p]
-        for i in range(EXTRA.get(p, 2)):
-            if args.case is not None and i != args.case:
+    for point in sorted(points):
+        item = CATALOG[point]
+        for index in range(EXTRA.get(point, 2)):
+            if args.case is not None and index != args.case:
                 continue
             probe = item["mode"] == "probe"
-            task_id = f"{p}-{i:02}-s{args.seed}"
+            task_id = f"{point}-{index:02}-s{args.seed}"
             if not probe:
-                task, tags = build(p, i, args.seed)
+                task, tags = build(point, index, args.seed)
                 tasks[task_id] = dict(task=task, tags=tags)
             for num in range(1, (1 if probe else args.repeat) + 1):
                 arms = ["mechanism"] if probe else item["arms"].copy()
                 rng.shuffle(arms)
-                for a in arms:
+                for arm_name in arms:
                     kind = "probe" if probe else "script" if args.offline else "live"
                     if kind == "live":
-                        if a == "batch":
+                        if arm_name == "batch":
                             kind = "batch_export"
-                        if a == "explicit" and not args.explicit_cache:
+                        if arm_name == "explicit" and not args.explicit_cache:
                             kind = "needs_cache"
-                        if needs_strong(p, a) and not args.strong_profile:
+                        if needs_strong(point, arm_name) and not args.strong_profile:
                             kind = "needs_strong"
-                    cfg = {} if probe else asdict(options(p, a))
+                    cfg = {} if probe else asdict(options(point, arm_name))
                     # 直接任务没有工具。额外请求只来自有界的辅助工作。
                     bound = 0
                     if kind == "live":
                         bound = cfg["turns"]
-                        if p.startswith("M01.") or p in ("M10.01", "M10.03"):
+                        if point.startswith("M01.") or point in ("M10.01", "M10.03"):
                             bound = 1
-                        if p == "M01.03" and a != "strong":
+                        if point == "M01.03" and arm_name != "strong":
                             bound += 1
-                        if p == "M12.03" and a == "model":
+                        if point == "M12.03" and arm_name == "model":
                             bound += 1
-                        if p.startswith("M09."):
+                        if point.startswith("M09."):
                             bound += len(task["history_blocks"])
-                        if p.startswith("M16.") and a != "solo":
+                        if point.startswith("M16.") and arm_name != "solo":
                             bound += len(task["files"])
-                    jobs.append(dict(key=f"{task_id}/{num}/{a}", point=p, case=i, task_id=task_id,
-                                     repeat=num, arm=a, kind=kind, bound=bound, options=cfg))
+                    jobs.append(
+                        dict(
+                            key=f"{task_id}/{num}/{arm_name}",
+                            point=point,
+                            case=index,
+                            task_id=task_id,
+                            repeat=num,
+                            arm=arm_name,
+                            kind=kind,
+                            bound=bound,
+                            options=cfg,
+                        )
+                    )
     if not jobs:
         raise ValueError("没有匹配实例")
-    return sorted(jobs, key=lambda item:item["kind"] != "probe"), tasks
+    return sorted(jobs, key=lambda item: item["kind"] != "probe"), tasks
 
 
 def pack(root):
     """白名单导出，不包含原始请求、思考内容、配置、文件正文、题库金标。"""
     tmp = root / "review.tmp"
-    with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED) as f:
+    with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for name in ("manifest.json", "report.json", "trials.csv"):
-            f.write(root / name, name)
+            archive.write(root / name, name)
         for path in sorted((root / "rows").glob("*.json")):
-            f.write(path, "rows/" + path.name)
+            archive.write(path, "rows/" + path.name)
         if (root / "batch-results.json").exists():
-            f.writestr("batch-summary.json", dump([
-                {k:r[k] for k in ("key", "passed", "usage")} for r in read(root / "batch-results.json")
-            ]))
+            archive.writestr(
+                "batch-summary.json",
+                dump(
+                    [
+                        {key: row[key] for key in ("key", "passed", "usage")}
+                        for row in read(root / "batch-results.json")
+                    ]
+                ),
+            )
     tmp.replace(root / "review.zip")
 
 
@@ -123,8 +141,17 @@ def collect(args):
     manifest = read(root / "manifest.json")
     if fingerprint(tasks) != manifest["suite_sha"]:
         raise ValueError("题库指纹不匹配")
-    jobs = {fingerprint([j["key"], manifest["suite_sha"], manifest["profiles"], manifest["max_tokens"]])[:24]:j for j in manifest["jobs"] if j["kind"] == "batch_export"}
-    sent = {v["custom_id"]:v for v in map(json.loads, (root / "batch-input.jsonl").read_text(encoding="utf8").splitlines())}
+    jobs = {
+        fingerprint([trial_job["key"], manifest["suite_sha"], manifest["profiles"], manifest["max_tokens"]])[
+            :24
+        ]: trial_job
+        for trial_job in manifest["jobs"]
+        if trial_job["kind"] == "batch_export"
+    }
+    sent = {
+        value["custom_id"]: value
+        for value in map(json.loads, (root / "batch-input.jsonl").read_text(encoding="utf8").splitlines())
+    }
     if set(jobs) != set(sent):
         raise ValueError("批次输入不完整")
     results = []
@@ -141,36 +168,62 @@ def collect(args):
             raise ValueError("Batch 返回模型不匹配")
         choice = (body.get("choices") or [{}])[0]
         answer = (choice.get("message") or {}).get("content") or ""
-        ok = (not obj.get("error") and response.get("status_code", 200) == 200 and choice.get("finish_reason") == "stop"
-            and answer.strip() == tasks[job["task_id"]]["task"]["answer"])
-        results.append(dict(key=job["key"], passed=ok, usage=body.get("usage"), answer=answer, error=obj.get("error")))
+        ok = (
+            not obj.get("error")
+            and response.get("status_code", 200) == 200
+            and choice.get("finish_reason") == "stop"
+            and answer.strip() == tasks[job["task_id"]]["task"]["answer"]
+        )
+        results.append(
+            dict(key=job["key"], passed=ok, usage=body.get("usage"), answer=answer, error=obj.get("error"))
+        )
     if jobs:
         raise ValueError(f"缺少 {len(jobs)} 条结果")
     if (root / "batch-results.json").exists():
         raise ValueError("已有回收结果，拒绝覆盖")
     atomic(root / "batch-results.json", results)
     pack(root)
-    print("Batch 独立判分", sum(x["passed"] for x in results), "/", len(results))
+    print("Batch 独立判分", sum(result["passed"] for result in results), "/", len(results))
 
 
-def batch(root, jobs, tasks, p, maximum):
+def batch(root, jobs, tasks, profile, maximum):
     from agent.session import Session
     from types import SimpleNamespace
+
     lines = []
     manifest = read(root / "manifest.json")
-    for j in jobs:
-        if j["kind"] != "batch_export":
+    for job in jobs:
+        if job["kind"] != "batch_export":
             continue
-        task = tasks[j["task_id"]]["task"]
-        agent = Pilot(SimpleNamespace(point="M01.04", arm="batch"), Session(root / "batch-traces"),
-                    task, options("M01.04", "batch"))
-        body = dict(model=p.model, messages=[agent._system_msg, dict(role="user", content=task["prompt"])],
-                  max_tokens=maximum, stream=False)
-        if p.reasoning_effort:
-            body["reasoning_effort"] = p.reasoning_effort
-        if p.enable_thinking is not None:
-            body["enable_thinking"] = p.enable_thinking
-        lines.append(dump(dict(custom_id=fingerprint([j["key"], manifest["suite_sha"], manifest["profiles"], maximum])[:24], method="POST", url="/v1/chat/completions", body=body)))
+        task = tasks[job["task_id"]]["task"]
+        agent = Pilot(
+            SimpleNamespace(point="M01.04", arm="batch"),
+            Session(root / "batch-traces"),
+            task,
+            options("M01.04", "batch"),
+        )
+        body = dict(
+            model=profile.model,
+            messages=[agent._system_msg, dict(role="user", content=task["prompt"])],
+            max_tokens=maximum,
+            stream=False,
+        )
+        if profile.reasoning_effort:
+            body["reasoning_effort"] = profile.reasoning_effort
+        if profile.enable_thinking is not None:
+            body["enable_thinking"] = profile.enable_thinking
+        lines.append(
+            dump(
+                dict(
+                    custom_id=fingerprint([job["key"], manifest["suite_sha"], manifest["profiles"], maximum])[
+                        :24
+                    ],
+                    method="POST",
+                    url="/v1/chat/completions",
+                    body=body,
+                )
+            )
+        )
     if lines:
         (root / "batch-input.jsonl").write_text("\n".join(lines) + "\n", encoding="utf8")
 
@@ -183,10 +236,16 @@ def main(args):
     if args.cost_cny is not None and not 0 < args.cost_cny < float("inf"):
         raise ValueError("费用线需为正的有限值")
     jobs, tasks = plan(args)
-    bound = sum(j["bound"] for j in jobs)
-    print(f"{len({j['point'] for j in jobs})} 个评测点，{len(tasks)} 个模型任务实例，{len(jobs)} 个计划单元")
+    bound = sum(job["bound"] for job in jobs)
+    print(
+        f"{len({job['point'] for job in jobs})} 个评测点，{len(tasks)} 个模型任务实例，{len(jobs)} 个计划单元"
+    )
     from collections import Counter
-    print(dict(Counter(j["kind"] for j in jobs)), f"实时请求保守上界 {bound}，每次最大生成 {args.max_tokens} Token")
+
+    print(
+        dict(Counter(job["kind"] for job in jobs)),
+        f"实时请求保守上界 {bound}，每次最大生成 {args.max_tokens} Token",
+    )
     if not args.live and not args.offline:
         print("仅预览，未访问模型。需要真实跑时显式传 --live --max-requests N。")
         return
@@ -197,23 +256,65 @@ def main(args):
     if args.live and bound:
         cfg = load_config(args.config)
         profiles["base"] = get_profile(cfg, args.profile)
-        if any(j["kind"] == "live" and needs_strong(j["point"], j["arm"]) for j in jobs):
+        if any(job["kind"] == "live" and needs_strong(job["point"], job["arm"]) for job in jobs):
             strong = get_profile(cfg, args.strong_profile)
             if strong.model == profiles["base"].model:
                 raise ValueError("强模型与基础模型实际名称相同")
             profiles["strong"] = strong
-    metadata = {k:dict(name=p.name, model=p.model, endpoint_sha=fingerprint(p.base_url), prices=p.prices,
-                      effort=p.reasoning_effort, thinking=p.enable_thinking) for k, p in profiles.items()}
-    files = [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "evals/pilot").glob("*")) if p.suffix in (".py", ".json")]
-    code = sources(*files, "evals/engine.py", "evals/tasks.py", "agent/model.py", "agent/loop.py", "agent/metrics.py",
-                 "agent/delivery.py", "agent/session.py", "lab/runtime.py", "lab/options.py", "agent/capabilities.py",
-                 "agent/config.py", "agent/policy.py", "agent/tools.py", "lab/policies.py", "evals/suites/v2_1_dev.py")
-    manifest = dict(version=VERSION, mode="live" if args.live else "offline", seed=args.seed, order_seed=args.order_seed,
-                  profiles=metadata, time_ms=args.time_ms, cost_cny=args.cost_cny, repeat=args.repeat, max_tokens=args.max_tokens, implementation=code,
-                  jobs=jobs, suite_sha=fingerprint(tasks))
+    metadata = {
+        field: dict(
+            name=profile.name,
+            model=profile.model,
+            endpoint_sha=fingerprint(profile.base_url),
+            prices=profile.prices,
+            effort=profile.reasoning_effort,
+            thinking=profile.enable_thinking,
+        )
+        for field, profile in profiles.items()
+    }
+    files = [
+        file_path.relative_to(ROOT).as_posix()
+        for file_path in sorted((ROOT / "evals/pilot").glob("*"))
+        if file_path.suffix in (".py", ".json")
+    ]
+    code = sources(
+        *files,
+        "evals/engine.py",
+        "evals/tasks.py",
+        "agent/model.py",
+        "agent/loop.py",
+        "agent/metrics.py",
+        "agent/delivery.py",
+        "agent/session.py",
+        "lab/runtime.py",
+        "lab/options.py",
+        "agent/capabilities.py",
+        "agent/config.py",
+        "agent/policy.py",
+        "agent/tools.py",
+        "lab/policies.py",
+        "evals/suites/v2_1_dev.py",
+    )
+    manifest = dict(
+        version=VERSION,
+        mode="live" if args.live else "offline",
+        seed=args.seed,
+        order_seed=args.order_seed,
+        profiles=metadata,
+        time_ms=args.time_ms,
+        cost_cny=args.cost_cny,
+        repeat=args.repeat,
+        max_tokens=args.max_tokens,
+        implementation=code,
+        jobs=jobs,
+        suite_sha=fingerprint(tasks),
+    )
     if args.resume:
         original = read(root / "manifest.json")
-        if any(original.get(k) != v for k, v in manifest.items()) or fingerprint(read(root / "tasks.json")) != manifest["suite_sha"]:
+        if (
+            any(original.get(field) != value for field, value in manifest.items())
+            or fingerprint(read(root / "tasks.json")) != manifest["suite_sha"]
+        ):
             raise ValueError("实现、参数、试次或题集指纹变化，不能续跑")
     else:
         root.mkdir(parents=True, exist_ok=False)
@@ -227,39 +328,48 @@ def main(args):
     quota = Quota(root, args.max_requests or 0)
     rows = []
     seen = set()
-    for j in jobs:
-        path = results / (fingerprint(j["key"]) + ".json")
+    for job in jobs:
+        path = results / (fingerprint(job["key"]) + ".json")
         if path.exists():
             row = read(path)
-            if row["key"] != j["key"]:
+            if row["key"] != job["key"]:
                 raise ValueError("结果标识异常")
-            seen.add(j["key"])
+            seen.add(job["key"])
             rows.append(row)
     errors = 0
     try:
-        for j in jobs:
-            key = j["key"]
+        for job in jobs:
+            key = job["key"]
             if key in seen:
                 continue
-            kind = j["kind"]
-            if kind == "live" and any(r["status"] == "mismatch" for r in rows):
+            kind = job["kind"]
+            if kind == "live" and any(record["status"] == "mismatch" for record in rows):
                 print("离线机制存在不符，已暂停真实请求。")
                 break
-            if kind == "live" and quota.used + j["bound"] > quota.limit:
+            if kind == "live" and quota.used + job["bound"] > quota.limit:
                 print("剩余额度不足以覆盖下一任务上界，已暂停。用更大的累计上限和 --resume 继续。")
                 break
-            row = {k:v for k, v in j.items() if k not in ("options", "bound")}
+            row = {field: value for field, value in job.items() if field not in ("options", "bound")}
             if kind == "probe":
-                row.update(run_probe(j["point"], j["case"]))
+                row.update(run_probe(job["point"], job["case"]))
                 row["status"] = "verified" if row["passed"] else "mismatch"
             elif kind in ("script", "live"):
-                t = tasks[j["task_id"]]
-                model = Client(j, profiles, quota, root, args.max_tokens)
+                task = tasks[job["task_id"]]
+                model = Client(job, profiles, quota, root, args.max_tokens)
                 model.time_ms = args.time_ms
-                trial = run_trial(model, t["task"], j["repeat"], root, cfg=options(j["point"], j["arm"]), factory=Pilot)
-                row.update(enrich(root, j, trial, model, t["tags"]))
+                trial = run_trial(
+                    model,
+                    task["task"],
+                    job["repeat"],
+                    root,
+                    cfg=options(job["point"], job["arm"]),
+                    factory=Pilot,
+                )
+                row.update(enrich(root, job, trial, model, task["tags"]))
                 if kind == "script":
-                    row.update(passed=None, status="script_error" if row["error"] else "replayed", primary=None)
+                    row.update(
+                        passed=None, status="script_error" if row["error"] else "replayed", primary=None
+                    )
             else:
                 row.update(status=kind, passed=None)
             atomic(results / (fingerprint(key) + ".json"), row)
@@ -280,7 +390,7 @@ def main(args):
             print("复盘包", root / "review.zip", "未调用或需独立回收", len(report["skipped"]))
             if report["request_errors"]:
                 print("请求或协议错误", report["request_errors"], "次，请看 rows 与 requests.jsonl。")
-    if any(r["status"] in ("mismatch", "script_error") for r in rows):
+    if any(record["status"] in ("mismatch", "script_error") for record in rows):
         return 1
     if report["pending"] or report["request_errors"]:
         return 2
@@ -289,5 +399,5 @@ def main(args):
 if __name__ == "__main__":
     try:
         sys.exit(main(parser().parse_args()))
-    except (OSError, ValueError, KeyError) as e:
-        sys.exit(str(e))
+    except (OSError, ValueError, KeyError) as error:
+        sys.exit(str(error))

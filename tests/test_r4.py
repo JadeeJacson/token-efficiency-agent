@@ -1,4 +1,5 @@
 """R4 data contracts, schedule, metrics and local-only integration tests."""
+
 from collections import defaultdict
 from contextlib import redirect_stdout
 import csv
@@ -22,32 +23,32 @@ from r4.suite import catalog, plan, CATALOG, STAGES
 
 class Design(unittest.TestCase):
     def test_catalog_and_bounds(self):
-        with CATALOG.open(encoding="utf8", newline="") as f:
-            pinned = list(csv.DictReader(f))
-        self.assertEqual(pinned, [{k: str(v) for k, v in r.items()} for r in catalog()])
-        for stage, n in zip(STAGES, (270, 216, 144, 54, 96, 96, 144)):
+        with CATALOG.open(encoding="utf8", newline="") as stream:
+            pinned = list(csv.DictReader(stream))
+        self.assertEqual(pinned, [{key: str(value) for key, value in row.items()} for row in catalog()])
+        for stage, count in zip(STAGES, (270, 216, 144, 54, 96, 96, 144)):
             jobs, tasks = plan(stage)
-            self.assertEqual(len(jobs), n)
-            self.assertLessEqual(sum(j["bound"] for j in jobs), CAPS[stage][0])
-            self.assertTrue(all("outputs" not in public_task(r["task"]) for r in tasks.values()))
+            self.assertEqual(len(jobs), count)
+            self.assertLessEqual(sum(job["bound"] for job in jobs), CAPS[stage][0])
+            self.assertTrue(all("outputs" not in public_task(row["task"]) for row in tasks.values()))
 
     def test_split_and_rotation(self):
-        parts = [plan("boundary", part=p)[0] for p in ("first", "rest", "all")]
-        self.assertEqual([len(x) for x in parts], [90, 180, 270])
+        parts = [plan("boundary", part=path)[0] for path in ("first", "rest", "all")]
+        self.assertEqual([len(part) for part in parts], [90, 180, 270])
         self.assertCountEqual(parts[0] + parts[1], parts[2])
         slots = defaultdict(set)
-        for j in parts[2]:
-            slots[j["task_id"], j["arm"]].add(j["slot"])
-        self.assertTrue(all(x == {0, 1, 2} for x in slots.values()))
+        for job in parts[2]:
+            slots[job["task_id"], job["arm"]].add(job["slot"])
+        self.assertTrue(all(item == {0, 1, 2} for item in slots.values()))
 
     def test_controls(self):
         for stage in ("repo", "joint"):
             jobs, tasks = plan(stage)
-            for j in jobs:
-                if j["condition"] not in ("t8", "original"):
+            for job in jobs:
+                if job["condition"] not in ("t8", "original"):
                     continue
-                task = tasks[j["task_id"]]["task"]
-                other = j["task_id"].replace("-t8-", "-t12-").replace("-original-", "-explicit-")
+                task = tasks[job["task_id"]]["task"]
+                other = job["task_id"].replace("-t8-", "-t12-").replace("-original-", "-explicit-")
                 changed = tasks[other]["task"]
                 for key in ("outputs", "files", "history_blocks"):
                     self.assertEqual(task.get(key), changed.get(key))
@@ -58,11 +59,13 @@ class Design(unittest.TestCase):
             route(parser().parse_args(["holdout", "--live"]))
         tasks = plan("holdout")[1]
         for rec in tasks.values():
-            t = rec["task"]
-            self.assertEqual(t["split"], "holdout")
-            out = t["outputs"]
+            task = rec["task"]
+            self.assertEqual(task["split"], "holdout")
+            out = task["outputs"]
+
             def acceptance(changes):
-                return all(assess(t, dict(stop="final", actions=[], changes=changes)).values())
+                return all(assess(task, dict(stop="final", actions=[], changes=changes)).values())
+
             self.assertTrue(acceptance(out))
             self.assertFalse(acceptance({"report.json": "{}"}))
             self.assertFalse(acceptance({**out, "other": "x"}))
@@ -70,17 +73,24 @@ class Design(unittest.TestCase):
     def test_cache_forecast(self):
         sweep = list(scan())
         self.assertEqual(len(sweep), 50)
-        self.assertEqual([x["action"] for x in sweep if x["size"] == 32768 and x["hit"] == 1
-                          and x["remaining"] in (3, 16)], ["retain", "summarize"])
+        self.assertEqual(
+            [
+                item["action"]
+                for item in sweep
+                if item["size"] == 32768 and item["hit"] == 1 and item["remaining"] in (3, 16)
+            ],
+            ["retain", "summarize"],
+        )
 
     def test_inference_unit_and_cost(self):
-        def row(i, ok=True):
-            return dict(seed=i, cost=1, ms=3, passed=ok, tokens=dict(total=1), requests=1)
+        def row(index, ok=True):
+            return dict(seed=index, cost=1, ms=3, passed=ok, tokens=dict(total=1), requests=1)
+
         pairs = [(row(1), row(1, False)), (row(1), row(1))]
         self.assertEqual(describe(pairs)["success_cost"], 1)
         self.assertIsNone(describe(pairs * 30)["ci95"])
-        x = describe([(row(i), row(i)) for i in range(12)])
-        self.assertEqual(x["ci95"]["success_cost"], [0, 0])
+        item = describe([(row(index), row(index)) for index in range(12)])
+        self.assertEqual(item["ci95"]["success_cost"], [0, 0])
 
 
 class SimulatedAPI(unittest.TestCase):
@@ -89,7 +99,9 @@ class SimulatedAPI(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.calls = 0
-        profile = Profile("mock", "http://localhost", "demo", "", prices=dict(input=.8, cached=.1, output=2.7))
+        profile = Profile(
+            "mock", "http://localhost", "demo", "", prices=dict(input=0.8, cached=0.1, output=2.7)
+        )
         for target, value in (("load_config", {}), ("get_profile", profile)):
             mock = patch("r4.__main__." + target, return_value=value)
             mock.start()
@@ -100,16 +112,18 @@ class SimulatedAPI(unittest.TestCase):
 
     def respond(self, messages, schema):
         self.calls += 1
-        r = script(messages, schema, self.calls, "main" if schema else "summary")
-        r.returned_model = "demo"
-        r.usage = dict(prompt_tokens=32768, completion_tokens=12,
-                       prompt_tokens_details={"cached_tokens": 32768})
-        r.finish_reason = "tool_calls" if r.tool_calls else "stop"
-        return r
+        reply = script(messages, schema, self.calls, "main" if schema else "summary")
+        reply.returned_model = "demo"
+        reply.usage = dict(
+            prompt_tokens=32768, completion_tokens=12, prompt_tokens_details={"cached_tokens": 32768}
+        )
+        reply.finish_reason = "tool_calls" if reply.tool_calls else "stop"
+        return reply
 
     def launch(self, stage, name, *extra, window=1_000_000):
-        args = parser().parse_args([stage, "--live", "--window", str(window), "--out",
-                                    str(self.root / name), *extra])
+        args = parser().parse_args(
+            [stage, "--live", "--window", str(window), "--out", str(self.root / name), *extra]
+        )
         with redirect_stdout(io.StringIO()):
             return main(args)
 
@@ -136,10 +150,11 @@ class SimulatedAPI(unittest.TestCase):
         self.assertEqual(result["limits_hit"]["window"], 90)
 
     def test_both_cache_actions(self):
-        self.assertEqual(self.launch("cache", "c", "--max-total-tokens", "50000000",
-                                     "--max-cny", "50"), 0)
+        self.assertEqual(self.launch("cache", "c", "--max-total-tokens", "50000000", "--max-cny", "50"), 0)
         _, rows, warnings = collect([self.root / "c"])
         self.assertFalse(warnings)
-        self.assertEqual({(r["variant"], r["cache_action"]) for r in rows if r["arm"] == "cache_aware"},
-                         {("reuse3", "retain"), ("reuse16", "summarize")})
-        self.assertTrue(all(r["passed"] for r in rows))
+        self.assertEqual(
+            {(row["variant"], row["cache_action"]) for row in rows if row["arm"] == "cache_aware"},
+            {("reuse3", "retain"), ("reuse16", "summarize")},
+        )
+        self.assertTrue(all(row["passed"] for row in rows))

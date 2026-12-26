@@ -1,4 +1,5 @@
-"""Read versions are scoped to one user request. Never infer them from old tool output."""
+"""用本轮读取的内容摘要约束写入。历史快照只能回查，不能作为当前版本凭据。"""
+
 from copy import deepcopy
 from hashlib import sha256
 import re
@@ -36,8 +37,9 @@ class VersionRead(ReadTool):
             if before != version(path.read_bytes()):
                 invalidate(self.owner, path, conflict=self.owner.verify_writes)
                 return "Error: 读取时文件已变化，请重读"
-            if not result.startswith("Error:") and (not path.stat().st_size or
-                                                    (ctx.delivery or {}).get("read_data")):
+            if not result.startswith("Error:") and (
+                not path.stat().st_size or (ctx.delivery or {}).get("read_data")
+            ):
                 if self.owner.verify_writes and self.owner.confirmed_writes.get(path) == before:
                     self.owner.operations["rereads_after_write"] += 1
                 self.owner.versions[path] = before
@@ -45,11 +47,16 @@ class VersionRead(ReadTool):
             ref = (ctx.delivery or {}).get("ref")
             if ref:
                 header = f"[本次 read 选段，fetch {ref}]\n"
-                body = self.excerpt(ctx.result_store.refs[ref], self.owner.query, ctx.output_chars - len(header))
+                body = self.excerpt(
+                    ctx.result_store.refs[ref], self.owner.query, ctx.output_chars - len(header)
+                )
                 result = header + body
                 length = ctx.delivery["original_chars"]
-                ctx.delivery.update(delivery_sizes(length, len(body) - 6, len(result)),
-                                    mode="lexical_preview", visible_fraction=len(result) / length)
+                ctx.delivery.update(
+                    delivery_sizes(length, len(body) - 6, len(result)),
+                    mode="lexical_preview",
+                    visible_fraction=len(result) / length,
+                )
             return result
         except (OSError, ValueError, RuntimeError) as exc:
             return f"Error: {exc}"
@@ -101,21 +108,25 @@ class GuardedChange:
         self.params["properties"]["eol"] = {"type": "string", "enum": ["preserve", "lf", "crlf", "exact"]}
 
     def _matches_written_bytes(self, path, data, args, ctx):
-        # No new permission prompts or disclosure on a write-only grant.
+        # 只写授权不能隐式升级为可读。核对失败时仅报告状态，不返回文件原文。
         try:
             if self.owner.policy.check("read", {"path": args["path"]}, ctx.cwd) != "allow":
                 return False
             if (ctx.cwd / args["path"]).resolve() != path or not path.is_file():
                 return False
             with path.open("rb") as stream:
+                # 多读一个字节，防止把前缀相同、尾部多出内容的文件判作一致。
                 return stream.read(len(data) + 1) == data
         except (OSError, RuntimeError, ValueError):
             return False
 
     def run(self, args, ctx):
         try:
-            if (set(args) - set(self.params["properties"]) or not args.get("path")
-                    or any(not isinstance(args.get(k), str) for k in self.params["required"])):
+            if (
+                set(args) - set(self.params["properties"])
+                or not args.get("path")
+                or any(not isinstance(args.get(key), str) for key in self.params["required"])
+            ):
                 raise ValueError("缺少必要字符串参数或存在未知字段")
             root = ctx.cwd.resolve()
             path = (root / args["path"]).resolve()
@@ -128,12 +139,16 @@ class GuardedChange:
                     if self.owner.verify_writes and path in self.owner.versions:
                         invalidate(self.owner, path)
                     raise ValueError("缺少当前版本或文件已变化，请先重新 read")
-            elif self.name == "edit" or path in self.owner.versions or (
-                    self.owner.verify_writes and path in self.owner.changed):
+            elif (
+                self.name == "edit"
+                or path in self.owner.versions
+                or (self.owner.verify_writes and path in self.owner.changed)
+            ):
                 if self.owner.verify_writes and path in self.owner.versions:
                     invalidate(self.owner, path)
                 raise ValueError("原文件不存在，请核实状态")
             data = transform((raw or b"").decode("utf-8"), args, self.name == "edit")
+            # 按实际编码后的字节判断幂等性，保留换行风格和末尾换行的差异。
             if raw == data:
                 if self.owner.verify_writes:
                     self.owner.operations["unchanged_writes"] += 1
@@ -151,9 +166,15 @@ class GuardedChange:
                     raise
             self.owner.versions[path] = version(data)
             self.owner.changed.add(path)
-            self.owner._meta(event="change", path=args["path"], before=version(raw) if raw is not None else None,
-                             after=version(data), eol=args.get("eol", "preserve"))
+            self.owner._meta(
+                event="change",
+                path=args["path"],
+                before=version(raw) if raw is not None else None,
+                after=version(data),
+                eol=args.get("eol", "preserve"),
+            )
             if self.owner.verify_writes:
+                # 回执只能证明核对时的落盘内容。测试结果与交付条件仍需单独验证。
                 if not self._matches_written_bytes(path, data, args, ctx):
                     invalidate(self.owner, path, conflict=False)
                     self.owner.operations["unverified_writes"] += 1

@@ -1,4 +1,5 @@
 """路由、请求账本和脚本替身。付费入口集中在 Client.call。"""
+
 import json
 import re
 import threading
@@ -19,6 +20,7 @@ def append(path, obj):
 
 class Quota:
     """每一次可能发出的请求都预先占位，掉线也不释放。断点续跑仍使用累计计数。"""
+
     def __init__(self, root, limit):
         self.path = root / "attempts.jsonl"
         self.limit = limit
@@ -34,21 +36,28 @@ class Quota:
             return self.used
 
 
-def scripted(messages, schema, n, role, arm, point):
+def scripted(messages, schema, turn_number, role, arm, point):
     """仅检查链路。只看发送内容，不看文件答案；不把脚本得分作为模型评测结果。"""
     if role != "main":
         return Reply(messages[-1]["content"][:350], [])
     if point == "M03.04" and arm != "native":
-        if n == 1:
+        if turn_number == 1:
             cmd = '{"name":"read","args":{"path":"input.txt"}}'
-            return Reply({"json": cmd, "xml": "<call>" + cmd + "</call>", "code": 'read(path="input.txt")'}[arm], [])
+            return Reply(
+                {"json": cmd, "xml": "<call>" + cmd + "</call>", "code": 'read(path="input.txt")'}[arm], []
+            )
         return Reply("DONE", [])
-    tools = {s["function"]["name"] for s in schema}
+    tools = {tool["function"]["name"] for tool in schema}
+
     def call(name, **args):
-        return Reply("", [ToolCall(f"c{n}", name, args)])
-    text = "\n".join(str(m["content"] or "") for m in messages if m["role"] != "assistant")
-    names = re.findall(r"\b(?:input|events|service|order\d+|travel\d+|east|west|ledger|beta|alpha|revision|north|south)\.(?:txt|ini|log|csv|json)", text)
-    if n == 1:
+        return Reply("", [ToolCall(f"c{turn_number}", name, args)])
+
+    text = "\n".join(str(message["content"] or "") for message in messages if message["role"] != "assistant")
+    names = re.findall(
+        r"\b(?:input|events|service|order\d+|travel\d+|east|west|ledger|beta|alpha|revision|north|south)\.(?:txt|ini|log|csv|json)",
+        text,
+    )
+    if turn_number == 1:
         if "read_many" in tools:
             return call("read_many", paths=list(dict.fromkeys(names))[:10])
         if "discover" in tools:
@@ -56,16 +65,20 @@ def scripted(messages, schema, n, role, arm, point):
         if "region_03" in tools:
             return call("region_03")
         for key, args in [
-            ("ask", dict(question="环境？")), ("recall", dict(query="site")),
+            ("ask", dict(question="环境？")),
+            ("recall", dict(query="site")),
             ("find_info", dict(query="reserve_stock" if point == "M07.04" else "HZ")),
-            ("note", dict(content="核对站点")), ("plan", dict(content="核对站点")),
-            ("history_read", dict(ref="obs0")), ("fetch", dict(path="previous") if point == "M11.03" else None),
-            ("calculate", dict(path="ledger.csv", state="ok"))]:
+            ("note", dict(content="核对站点")),
+            ("plan", dict(content="核对站点")),
+            ("history_read", dict(ref="obs0")),
+            ("fetch", dict(path="previous") if point == "M11.03" else None),
+            ("calculate", dict(path="ledger.csv", state="ok")),
+        ]:
             if key in tools and args:
                 return call(key, **args)
         if names and ("read" in tools or "fs_read" in tools):
             return call("read" if "read" in tools else "fs_read", path=names[0])
-    if n == 2:
+    if turn_number == 2:
         if "detail" in tools and names:
             return call("detail", path=names[0], row=0)
         if "search_result" in tools:
@@ -81,11 +94,17 @@ def scripted(messages, schema, n, role, arm, point):
         if "patch" in tools:
             return call("patch", path="service.ini", delta="@@ -2 +2 @@\n-port=8000\n+port=8000")
         if "line_edit" in tools:
-            return call("line_edit", path="service.ini", line=2, original="port=8000", replacement="port=8000")
+            return call(
+                "line_edit", path="service.ini", line=2, original="port=8000", replacement="port=8000"
+            )
         if "edit" in tools:
             return call("edit", path="service.ini", old="[dev]", new="[dev]")
-    if (n == 2 or n == 3 and point == "M02.01") and "report.json" in text and "write" in tools:
-        if n == 2 and point == "M02.01":
+    if (
+        (turn_number == 2 or turn_number == 3 and point == "M02.01")
+        and "report.json" in text
+        and "write" in tools
+    ):
+        if turn_number == 2 and point == "M02.01":
             return Reply("DONE", [])
         return call("write", path="report.json", content='{"code":"fixture"}')
     return Reply("DONE", [])
@@ -112,35 +131,61 @@ class Client:
     def profile(self, role):
         if needs_strong(self.point, self.arm) and role == "main":
             return self.profiles["strong"]
-        p = self.profiles["base"]
+        current_profile = self.profiles["base"]
         if self.point == "M01.01":
-            return replace(p, reasoning_effort="" if self.arm == "default" else self.arm)
-        return p
+            return replace(current_profile, reasoning_effort="" if self.arm == "default" else self.arm)
+        return current_profile
 
     def call(self, role, messages, schema):
         started = time.monotonic()
-        rec = dict(job=self.job, role=role, turn=self.main, messages=messages, tools=schema, at=time.time(),
-                 schema_sha=fingerprint(schema), system_sha=fingerprint(messages[0]), cost=None,
-                 usage={}, returned=None)
+        rec = dict(
+            job=self.job,
+            role=role,
+            turn=self.main,
+            messages=messages,
+            tools=schema,
+            at=time.time(),
+            schema_sha=fingerprint(schema),
+            system_sha=fingerprint(messages[0]),
+            cost=None,
+            usage={},
+            returned=None,
+        )
         try:
             if not self.profiles:
                 answer = scripted(messages, schema, self.main, role, self.arm, self.point)
             else:
-                p = self.profile(role)
-                rec.update(model=p.model, effort=p.reasoning_effort, thinking=p.enable_thinking)
+                current_profile = self.profile(role)
+                rec.update(
+                    model=current_profile.model,
+                    effort=current_profile.reasoning_effort,
+                    thinking=current_profile.enable_thinking,
+                )
                 rec["attempt"] = self.quota.reserve(self.job, role)
-                client = ModelClient.from_profile(p, max_retries=1, max_tokens=self.max_tokens,
-                                                timeout=90, stream=False)
+                client = ModelClient.from_profile(
+                    current_profile, max_retries=1, max_tokens=self.max_tokens, timeout=90, stream=False
+                )
                 try:
                     answer = client.chat(messages, schema)
                 finally:
                     client.http.close()
                 tok = tokens(answer.usage)
-                if (self.arm != "explicit" and not tok["cache_write"] and answer.returned_model
-                        and (answer.returned_model == p.model or answer.returned_model.startswith(p.model + "-"))):
-                    rec["cost"] = cost(tok, p.prices)
-            rec.update(returned=answer.returned_model, usage=answer.usage,
-                       response=asdict(answer), finished=answer.finish_reason)
+                if (
+                    self.arm != "explicit"
+                    and not tok["cache_write"]
+                    and answer.returned_model
+                    and (
+                        answer.returned_model == current_profile.model
+                        or answer.returned_model.startswith(current_profile.model + "-")
+                    )
+                ):
+                    rec["cost"] = cost(tok, current_profile.prices)
+            rec.update(
+                returned=answer.returned_model,
+                usage=answer.usage,
+                response=asdict(answer),
+                finished=answer.finish_reason,
+            )
             return answer
         except Exception as exc:
             rec["error"] = type(exc).__name__
@@ -162,8 +207,10 @@ class Client:
     def chat(self, messages, tools):
         self.main += 1
         if self.arm == "explicit":
-            marked = dict(messages[0], content=[dict(type="text", text=messages[0]["content"],
-                                                 cache_control={"type": "ephemeral"})])
+            marked = dict(
+                messages[0],
+                content=[dict(type="text", text=messages[0]["content"], cache_control={"type": "ephemeral"})],
+            )
             messages = [marked, *messages[1:]]
         if self.point == "M03.04" and self.arm != "native":
             raw = self.call("main", protocol(messages, tools, self.arm), [])
@@ -171,7 +218,7 @@ class Client:
                 return raw
             try:
                 actions = decode(raw.text, self.arm, self.main)
-            except (ValueError, TypeError, SyntaxError, RecursionError) as e:
-                raise RuntimeError("动作协议解析失败") from e
+            except (ValueError, TypeError, SyntaxError, RecursionError) as error:
+                raise RuntimeError("动作协议解析失败") from error
             return replace(raw, text="" if actions else raw.text, tool_calls=actions)
         return self.call("main", messages, tools)

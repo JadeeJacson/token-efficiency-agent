@@ -1,112 +1,187 @@
 """Trusted synthetic repo provider. Uses only public prompts and actual receipts."""
-import json,os,re,struct,secrets,time,socketserver
+
+import json, os, re, struct, secrets, time, socketserver
 from threading import Thread
 from pathlib import Path
 from decimal import Decimal
-from accounting_ledger import Ledger,Caps,Pricing,SYSTEMS,Stopped,classify
-from accounting_meter_server import exact,MAX_REQ,UDS
+from accounting_ledger import Ledger, Caps, Pricing, SYSTEMS, Stopped, classify
+from accounting_meter_server import exact, MAX_REQ, UDS
 
-MODEL="tea-offline"
-PATHS=["docs/ports.md","src/settings.py","deploy/site.env"]
-OUTPUTS=["src/settings.py","deploy/site.env"]
-USAGE=dict(prompt_tokens=100,completion_tokens=12,total_tokens=112,prompt_tokens_details=dict(cached_tokens=0))
+MODEL = "tea-offline"
+PATHS = ["docs/ports.md", "src/settings.py", "deploy/site.env"]
+OUTPUTS = ["src/settings.py", "deploy/site.env"]
+USAGE = dict(
+    prompt_tokens=100, completion_tokens=12, total_tokens=112, prompt_tokens_details=dict(cached_tokens=0)
+)
 
-def response(req,call=None,text="DONE"):
-    msg=dict(role="assistant",content=None if call else text)
-    if call:msg["tool_calls"]=[call]
-    reason="tool_calls" if call else "stop"
-    base=dict(id="repo-scripted",model=MODEL,created=0)
+
+def response(req, call=None, text="DONE"):
+    msg = dict(role="assistant", content=None if call else text)
+    if call:
+        msg["tool_calls"] = [call]
+    reason = "tool_calls" if call else "stop"
+    base = dict(id="repo-scripted", model=MODEL, created=0)
     if not req.get("stream"):
-        return json.dumps(dict(base,object="chat.completion",usage=USAGE,choices=[dict(index=0,message=msg,finish_reason=reason)])).encode()
-    if call:call["index"]=0
-    chunks=[dict(base,object="chat.completion.chunk",choices=[dict(index=0,delta=d,finish_reason=f)])
-             for d,f in ((msg,None),({},reason))]
-    chunks.append(dict(base,object="chat.completion.chunk",choices=[],usage=USAGE))
-    return ("".join("data: "+json.dumps(c)+"\n\n" for c in chunks)+"data: [DONE]\n\n").encode()
+        return json.dumps(
+            dict(
+                base,
+                object="chat.completion",
+                usage=USAGE,
+                choices=[dict(index=0, message=msg, finish_reason=reason)],
+            )
+        ).encode()
+    if call:
+        call["index"] = 0
+    chunks = [
+        dict(
+            base,
+            object="chat.completion.chunk",
+            choices=[dict(index=0, delta=delta, finish_reason=finish_reason)],
+        )
+        for delta, finish_reason in ((msg, None), ({}, reason))
+    ]
+    chunks.append(dict(base, object="chat.completion.chunk", choices=[], usage=USAGE))
+    return ("".join("data: " + json.dumps(chunk) + "\n\n" for chunk in chunks) + "data: [DONE]\n\n").encode()
+
 
 def strings(value):
-    if isinstance(value,str):
+    if isinstance(value, str):
         yield value
-        try:decoded=json.loads(value)
-        except Exception:return
-        if isinstance(decoded,(dict,list)):yield from strings(decoded)
-    elif isinstance(value,list):
-        for v in value:yield from strings(v)
-    elif isinstance(value,dict):
-        for v in value.values():yield from strings(v)
+        try:
+            decoded = json.loads(value)
+        except Exception:
+            return
+        if isinstance(decoded, (dict, list)):
+            yield from strings(decoded)
+    elif isinstance(value, list):
+        for field_value in value:
+            yield from strings(field_value)
+    elif isinstance(value, dict):
+        for field_value in value.values():
+            yield from strings(field_value)
+
 
 def evidence(msg):
-    return "\n".join(strings(msg.get("content",""))).replace("\\r\\n","\n").replace("\\n","\n").replace("\\t","\t")
+    return (
+        "\n".join(strings(msg.get("content", "")))
+        .replace("\\r\\n", "\n")
+        .replace("\\n", "\n")
+        .replace("\\t", "\t")
+    )
 
-def read_source(which,visible):
-    if which==0:
+
+def read_source(which, visible):
+    if which == 0:
         assert "METRICS_PORT" in visible and "PORT" in visible
         return {}
-    if which==1:
+    if which == 1:
         assert "# public entry" in visible
-        p=re.search(r"(?<![A-Z_])PORT\s*=\s*(\d+)",visible)
-        metrics=re.search(r"METRICS_PORT\s*=\s*(\d+)",visible)
-        assert p and metrics
-        return dict(port=int(p.group(1)),metrics=int(metrics.group(1)))
-    p=re.search(r"(?<![A-Z_])PORT=(\d+)",visible)
-    metrics=re.search(r"METRICS_PORT=(\d+)",visible)
-    owner=re.search(r"OWNER=([A-Za-z]+)",visible)
-    assert p and metrics and owner
-    return dict(port=int(p.group(1)),metrics=int(metrics.group(1)),owner=owner.group(1))
+        match = re.search(r"(?<![A-Z_])PORT\s*=\s*(\d+)", visible)
+        metrics = re.search(r"METRICS_PORT\s*=\s*(\d+)", visible)
+        assert match and metrics
+        return dict(port=int(match.group(1)), metrics=int(metrics.group(1)))
+    match = re.search(r"(?<![A-Z_])PORT=(\d+)", visible)
+    metrics = re.search(r"METRICS_PORT=(\d+)", visible)
+    owner = re.search(r"OWNER=([A-Za-z]+)", visible)
+    assert match and metrics and owner
+    return dict(port=int(match.group(1)), metrics=int(metrics.group(1)), owner=owner.group(1))
+
 
 class ArticleOracle:
-    def __init__(self,system,prompts):
-        self.system,self.prompts=system,prompts
-        self.turn=-1;self.position=0;self.audit=[]
-    def __call__(self,req):
-        kind=classify(req)
-        if kind!="task":
-            self.audit.append(dict(kind=kind));return response(req,text="article fixture")
-        users=[s for m in req["messages"] if m["role"]=="user" for s in strings(m["content"])]
-        matching=[i for i,p in enumerate(self.prompts) if any(p in u for u in users)]
+    def __init__(self, system, prompts):
+        self.system, self.prompts = system, prompts
+        self.turn = -1
+        self.position = 0
+        self.audit = []
+
+    def __call__(self, req):
+        kind = classify(req)
+        if kind != "task":
+            self.audit.append(dict(kind=kind))
+            return response(req, text="article fixture")
+        users = [
+            segment
+            for message in req["messages"]
+            if message["role"] == "user"
+            for segment in strings(message["content"])
+        ]
+        matching = [
+            index
+            for index, prompt in enumerate(self.prompts)
+            if any(prompt in user_text for user_text in users)
+        ]
         assert matching
-        turn=max(matching)
-        if self.turn!=turn:
-            assert turn==self.turn+1
-            self.turn,self.position=turn,0
-        pos=self.position
-        if pos==2:
-            assert req["messages"][-1]["role"]=="tool"
-            self.audit.append(dict(kind="write_receipt",turn=turn+1))
-            self.position+=1;return response(req)
-        assert pos<2
-        op="read" if pos==0 else "write"
-        specs={t["function"]["name"]:t["function"].get("parameters",{}) for t in req.get("tools",[]) if "function" in t}
-        name=next(k for k in specs if k.lower() in (op,op+"_file",op+"file"))
-        props=specs[name]["properties"]
-        key=next(k for k in ("path","file_path","filePath","filename") if k in props)
-        args={key:"story.md"}
-        if pos==1:
-            msg=req["messages"][-1];assert msg["role"]=="tool"
-            visible=evidence(msg)
-            match=re.search(r"(21:40|21:55)[，,]([他我])站在([北东])门。+(“[^”]+”)",visible)
+        turn = max(matching)
+        if self.turn != turn:
+            assert turn == self.turn + 1
+            self.turn, self.position = turn, 0
+        pos = self.position
+        if pos == 2:
+            assert req["messages"][-1]["role"] == "tool"
+            self.audit.append(dict(kind="write_receipt", turn=turn + 1))
+            self.position += 1
+            return response(req)
+        assert pos < 2
+        op = "read" if pos == 0 else "write"
+        specs = {
+            tool["function"]["name"]: tool["function"].get("parameters", {})
+            for tool in req.get("tools", [])
+            if "function" in tool
+        }
+        name = next(spec for spec in specs if spec.lower() in (op, op + "_file", op + "file"))
+        props = specs[name]["properties"]
+        key = next(field for field in ("path", "file_path", "filePath", "filename") if field in props)
+        args = {key: "story.md"}
+        if pos == 1:
+            msg = req["messages"][-1]
+            assert msg["role"] == "tool"
+            visible = evidence(msg)
+            match = re.search(r"(21:40|21:55)[，,]([他我])站在([北东])门。+(“[^”]+”)", visible)
             assert match, "article current text receipt missing"
-            stamp,person,place,quote=match.groups()
-            assert quote=="“雨停了再走”"
-            before_heading=re.search(r"# (最后一班车|等雨)",visible)
+            stamp, person, place, quote = match.groups()
+            assert quote == "“雨停了再走”"
+            before_heading = re.search(r"# (最后一班车|等雨)", visible)
             assert before_heading
-            if turn==0:
-                assert stamp=="21:40"
-                heading="等雨";body=f"{stamp}，我站在东门。{quote}"
+            if turn == 0:
+                assert stamp == "21:40"
+                heading = "等雨"
+                body = f"{stamp}，我站在东门。{quote}"
             else:
-                assert stamp=="21:40" and person=="我" and place=="东" and before_heading.group(1)=="等雨"
-                heading=before_heading.group(1); body=f"21:55，{person}站在{place}门。{quote}"
-            args["content"]=f"# {heading}\n\n{body}\n"
-            self.audit.append(dict(kind="read_receipt",turn=turn+1,observed_time=stamp,
-                                   observed_person=person,observed_place=place,quote_preserved=True))
-        self.audit.append(dict(kind=op,turn=turn+1,path="story.md"))
-        self.position+=1
-        return response(req,dict(id=f"call_article_{turn}_{pos}",type="function",function=dict(name=name,arguments=json.dumps(args))))
+                assert (
+                    stamp == "21:40"
+                    and person == "我"
+                    and place == "东"
+                    and before_heading.group(1) == "等雨"
+                )
+                heading = before_heading.group(1)
+                body = f"21:55，{person}站在{place}门。{quote}"
+            args["content"] = f"# {heading}\n\n{body}\n"
+            self.audit.append(
+                dict(
+                    kind="read_receipt",
+                    turn=turn + 1,
+                    observed_time=stamp,
+                    observed_person=person,
+                    observed_place=place,
+                    quote_preserved=True,
+                )
+            )
+        self.audit.append(dict(kind=op, turn=turn + 1, path="story.md"))
+        self.position += 1
+        return response(
+            req,
+            dict(
+                id=f"call_article_{turn}_{pos}",
+                type="function",
+                function=dict(name=name, arguments=json.dumps(args)),
+            ),
+        )
+
 
 # Only executed by already-declared native bash when available. No shell tool
 # is added to any CLI. This script opens the *public* existing PPTX and changes
 # its XML using public prompt facts. Unchanged zip entries copied byte-for-byte.
-SLIDES_SCRIPT = r'''
+SLIDES_SCRIPT = r"""
 from pathlib import Path
 import os,sys,tempfile,zipfile,posixpath
 from xml.etree import ElementTree as ET
@@ -158,118 +233,205 @@ try:
 finally:
     if os.path.exists(temp):os.unlink(temp)
 print("ARTIFACT_EDIT_OK")
-'''
+"""
+
 
 class SlidesOracle:
-    def __init__(self,system,prompts):
-        self.system,self.prompts=system,prompts
-        self.turn=-1;self.position=0;self.audit=[]
-    def __call__(self,req):
-        kind=classify(req)
-        if kind!="task":
-            self.audit.append(dict(kind=kind));return response(req,text="slides fixture")
-        users=[s for m in req["messages"] if m["role"]=="user" for s in strings(m["content"])]
-        matching=[i for i,p in enumerate(self.prompts) if any(p in u for u in users)]
+    def __init__(self, system, prompts):
+        self.system, self.prompts = system, prompts
+        self.turn = -1
+        self.position = 0
+        self.audit = []
+
+    def __call__(self, req):
+        kind = classify(req)
+        if kind != "task":
+            self.audit.append(dict(kind=kind))
+            return response(req, text="slides fixture")
+        users = [
+            segment
+            for message in req["messages"]
+            if message["role"] == "user"
+            for segment in strings(message["content"])
+        ]
+        matching = [
+            index
+            for index, prompt in enumerate(self.prompts)
+            if any(prompt in user_text for user_text in users)
+        ]
         assert matching
-        turn=max(matching)
-        if self.turn!=turn:
-            assert turn==self.turn+1
-            self.turn,self.position=turn,0
-        pos=self.position
-        specs={t["function"]["name"]:t["function"].get("parameters",{}) for t in req.get("tools",[]) if "function" in t}
-        if pos==0:
-            op="read"
-            name=next(k for k in specs if k.lower() in ("read","read_file","readfile"))
-            props=specs[name]["properties"]
-            key=next(k for k in ("path","file_path","filePath","filename") if k in props)
-            args={key:"brief.pptx"}
-            self.audit.append(dict(kind="read_probe",turn=turn+1,declared_bash="bash" in specs))
-        elif pos==1:
-            msg=req["messages"][-1];assert msg["role"]=="tool"
-            visible=evidence(msg)
-            self.audit.append(dict(kind="read_receipt",turn=turn+1,receipt_length=len(visible),
-                binary_or_error=any(x in visible.lower() for x in ("error","binary","utf-8","unsupported","二进制","无法"))))
+        turn = max(matching)
+        if self.turn != turn:
+            assert turn == self.turn + 1
+            self.turn, self.position = turn, 0
+        pos = self.position
+        specs = {
+            tool["function"]["name"]: tool["function"].get("parameters", {})
+            for tool in req.get("tools", [])
+            if "function" in tool
+        }
+        if pos == 0:
+            op = "read"
+            name = next(spec for spec in specs if spec.lower() in ("read", "read_file", "readfile"))
+            props = specs[name]["properties"]
+            key = next(field for field in ("path", "file_path", "filePath", "filename") if field in props)
+            args = {key: "brief.pptx"}
+            self.audit.append(dict(kind="read_probe", turn=turn + 1, declared_bash="bash" in specs))
+        elif pos == 1:
+            msg = req["messages"][-1]
+            assert msg["role"] == "tool"
+            visible = evidence(msg)
+            self.audit.append(
+                dict(
+                    kind="read_receipt",
+                    turn=turn + 1,
+                    receipt_length=len(visible),
+                    binary_or_error=any(
+                        marker in visible.lower()
+                        for marker in ("error", "binary", "utf-8", "unsupported", "二进制", "无法")
+                    ),
+                )
+            )
             if "bash" not in specs:
-                self.audit.append(dict(kind="binary_blocker",turn=turn+1,reason="native binary writer or authorized shell absent"))
-                self.position+=1
-                return response(req,text="BINARY_UNSUPPORTED")
+                self.audit.append(
+                    dict(
+                        kind="binary_blocker",
+                        turn=turn + 1,
+                        reason="native binary writer or authorized shell absent",
+                    )
+                )
+                self.position += 1
+                return response(req, text="BINARY_UNSUPPORTED")
             import shlex
-            name="bash";props=specs[name]["properties"]
-            key=next(k for k in ("command","cmd","script") if k in props)
+
+            name = "bash"
+            props = specs[name]["properties"]
+            key = next(field for field in ("command", "cmd", "script") if field in props)
             # shell command uses existing tool only, restricted to a public
             # task deck. All content generated from public instructions.
-            args={key:"python -c "+shlex.quote(SLIDES_SCRIPT)+" "+str(turn)}
-            self.audit.append(dict(kind="native_shell_binary_edit",turn=turn+1,declared_bash=True,
-                required_fields=specs[name].get("required",[]), command_key=key))
-        elif pos==2:
-            assert req["messages"][-1]["role"]=="tool"
-            receipt=evidence(req["messages"][-1])
-            ok="ARTIFACT_EDIT_OK" in receipt
+            args = {key: "python -c " + shlex.quote(SLIDES_SCRIPT) + " " + str(turn)}
+            self.audit.append(
+                dict(
+                    kind="native_shell_binary_edit",
+                    turn=turn + 1,
+                    declared_bash=True,
+                    required_fields=specs[name].get("required", []),
+                    command_key=key,
+                )
+            )
+        elif pos == 2:
+            assert req["messages"][-1]["role"] == "tool"
+            receipt = evidence(req["messages"][-1])
+            ok = "ARTIFACT_EDIT_OK" in receipt
             # Only a synthetic public deck and script ever enter this fixture.
             # Diagnostic excerpt is bounded and emitted only on a failed edit.
-            self.audit.append(dict(kind="binary_edit_receipt",turn=turn+1,marker=ok,
-                diagnostic=receipt[:500] if not ok else None))
-            self.position+=1
-            return response(req,text="DONE" if ok else "BINARY_EDIT_FAILED")
-        else:raise ValueError("unexpected request")
-        self.position+=1
-        return response(req,dict(id=f"call_slides_{turn}_{pos}",type="function",function=dict(name=name,arguments=json.dumps(args))))
+            self.audit.append(
+                dict(
+                    kind="binary_edit_receipt",
+                    turn=turn + 1,
+                    marker=ok,
+                    diagnostic=receipt[:500] if not ok else None,
+                )
+            )
+            self.position += 1
+            return response(req, text="DONE" if ok else "BINARY_EDIT_FAILED")
+        else:
+            raise ValueError("unexpected request")
+        self.position += 1
+        return response(
+            req,
+            dict(
+                id=f"call_slides_{turn}_{pos}",
+                type="function",
+                function=dict(name=name, arguments=json.dumps(args)),
+            ),
+        )
+
 
 def main():
-    assert os.getuid()==1000 and set(os.listdir("/sys/class/net"))=={"lo"}
-    assert bool(os.statvfs("/opt").f_flag&os.ST_RDONLY)
-    kind=os.environ["ARTIFACT_KIND"]
-    prompts=json.loads(os.environ["ARTIFACT_PUBLIC_PROMPTS"])
-    Oracle=ArticleOracle if kind=="article" else SlidesOracle
-    keys={s:os.environ["RELAY_NONCE_"+s.upper()] for s in SYSTEMS}
-    oracles={s:Oracle(s,prompts) for s in SYSTEMS}
-    ledger=Ledger(Path("/tmp/ledger.jsonl"),MODEL,Caps(60,1000000,Decimal("100"),128000,2048),Pricing(8,2,27))
-    servers=[]
+    assert os.getuid() == 1000 and set(os.listdir("/sys/class/net")) == {"lo"}
+    assert bool(os.statvfs("/opt").f_flag & os.ST_RDONLY)
+    kind = os.environ["ARTIFACT_KIND"]
+    prompts = json.loads(os.environ["ARTIFACT_PUBLIC_PROMPTS"])
+    Oracle = ArticleOracle if kind == "article" else SlidesOracle
+    keys = {system_name: os.environ["RELAY_NONCE_" + system_name.upper()] for system_name in SYSTEMS}
+    oracles = {system_name: Oracle(system_name, prompts) for system_name in SYSTEMS}
+    ledger = Ledger(
+        Path("/tmp/ledger.jsonl"), MODEL, Caps(60, 1000000, Decimal("100"), 128000, 2048), Pricing(8, 2, 27)
+    )
+    servers = []
+
     def handler(system):
         class Worker(socketserver.BaseRequestHandler):
             def handle(self):
-                status,body=400,b'{"error":"invalid request"}'
+                status, body = 400, b'{"error":"invalid request"}'
                 try:
                     self.request.settimeout(30)
-                    n=struct.unpack("!I",exact(self.request,4))[0]
-                    assert 0<n<=MAX_REQ
-                    obj=json.loads(exact(self.request,n))
-                    if set(obj)!={"nonce","request"} or not secrets.compare_digest(obj["nonce"],keys[system]):
-                        status,body=403,b'{"error":"forbidden"}'
+                    frame_size = struct.unpack("!I", exact(self.request, 4))[0]
+                    assert 0 < frame_size <= MAX_REQ
+                    obj = json.loads(exact(self.request, frame_size))
+                    if set(obj) != {"nonce", "request"} or not secrets.compare_digest(
+                        obj["nonce"], keys[system]
+                    ):
+                        status, body = 403, b'{"error":"forbidden"}'
                     else:
-                        body=ledger.handle(system,obj["request"],oracles[system])
-                        status=200
+                        body = ledger.handle(system, obj["request"], oracles[system])
+                        status = 200
                 except Stopped:
-                    status,body=409,b'{"error":"run stopped"}'
-                except Exception:pass
-                try:self.request.sendall(struct.pack("!II",status,len(body))+body)
-                except OSError:pass
+                    status, body = 409, b'{"error":"run stopped"}'
+                except Exception:
+                    pass
+                try:
+                    self.request.sendall(struct.pack("!II", status, len(body)) + body)
+                except OSError:
+                    pass
+
         return Worker
+
     try:
-        for s in SYSTEMS:
-            path=Path("/relay")/s/"model.sock"
-            srv=UDS(str(path),handler(s));path.chmod(0o600)
-            servers.append(srv);Thread(target=srv.serve_forever,daemon=True).start()
-        print("READY",flush=True)
-        deadline=time.monotonic()+900
-        while not Path("/tmp/finish").exists() and time.monotonic()<deadline:time.sleep(.25)
-        for srv in servers:srv.shutdown()
-        rows=[json.loads(line) for line in Path("/tmp/ledger.jsonl").read_text().splitlines()]
-        pending=[r for r in rows if r["event"]=="pending"]
-        settled=[r for r in rows if r["event"]=="settled"]
-        counts={s:{k:sum(r["system"]==s and r["kind"]==k for r in pending)
-                   for k in ("task","session_title","provider_ping")} for s in SYSTEMS}
-        report=dict(mode=kind+"-scripted-plumbing",real_api_calls=0,counts=counts,settled=len(settled),
-            streaming=sum(r["streaming"] for r in pending),synthetic_tokens=ledger.tokens,
-            all_settled=len(pending)==len(settled) and not any(r["event"]=="unknown" for r in rows),
-            strict_2048=all(r["requested_output"]==r["effective_output"]==2048 for r in pending),
-            oracle={s:o.audit for s,o in oracles.items()})
-        print(json.dumps(report),flush=True)
+        for system_name in SYSTEMS:
+            path = Path("/relay") / system_name / "model.sock"
+            srv = UDS(str(path), handler(system_name))
+            path.chmod(0o600)
+            servers.append(srv)
+            Thread(target=srv.serve_forever, daemon=True).start()
+        print("READY", flush=True)
+        deadline = time.monotonic() + 900
+        while not Path("/tmp/finish").exists() and time.monotonic() < deadline:
+            time.sleep(0.25)
+        for srv in servers:
+            srv.shutdown()
+        rows = [json.loads(line) for line in Path("/tmp/ledger.jsonl").read_text().splitlines()]
+        pending = [row for row in rows if row["event"] == "pending"]
+        settled = [row for row in rows if row["event"] == "settled"]
+        counts = {
+            current_system_name: {
+                key: sum(row["system"] == current_system_name and row["kind"] == key for row in pending)
+                for key in ("task", "session_title", "provider_ping")
+            }
+            for current_system_name in SYSTEMS
+        }
+        report = dict(
+            mode=kind + "-scripted-plumbing",
+            real_api_calls=0,
+            counts=counts,
+            settled=len(settled),
+            streaming=sum(row["streaming"] for row in pending),
+            synthetic_tokens=ledger.tokens,
+            all_settled=len(pending) == len(settled) and not any(row["event"] == "unknown" for row in rows),
+            strict_2048=all(row["requested_output"] == row["effective_output"] == 2048 for row in pending),
+            oracle={current_system_name: oracle.audit for current_system_name, oracle in oracles.items()},
+        )
+        print(json.dumps(report), flush=True)
     finally:
         ledger.close()
-        for srv in servers:srv.server_close()
-        for s in SYSTEMS:
-            p=Path("/relay")/s/"model.sock"
-            if p.is_socket():p.unlink()
+        for srv in servers:
+            srv.server_close()
+        for system_name in SYSTEMS:
+            file_path = Path("/relay") / system_name / "model.sock"
+            if file_path.is_socket():
+                file_path.unlink()
 
-if __name__=="__main__":main()
+
+if __name__ == "__main__":
+    main()

@@ -16,14 +16,21 @@ from pathlib import Path
 
 
 def frame(delta, finish=None):
-    return "data: " + json.dumps({"model": "test-snapshot", "choices": [
-        {"delta": delta, "finish_reason": finish}]})
+    return "data: " + json.dumps(
+        {"model": "test-snapshot", "choices": [{"delta": delta, "finish_reason": finish}]}
+    )
 
 
 def stream(*frames):
-    return "\n\n".join([": keep-alive", *frames, 'data: {"choices":[],"usage":'
-                       '{"prompt_tokens":10,"completion_tokens":5,"total_tokens":15}}',
-                       "data: [DONE]", ""]).encode()
+    return "\n\n".join(
+        [
+            ": keep-alive",
+            *frames,
+            'data: {"choices":[],"usage":{"prompt_tokens":10,"completion_tokens":5,"total_tokens":15}}',
+            "data: [DONE]",
+            "",
+        ]
+    ).encode()
 
 
 def piece(index, name, args, ident=None):
@@ -35,11 +42,14 @@ def test_real_http_stream_loop(tmp_path, capsys, monkeypatch):
     monkeypatch.setenv("NO_PROXY", "localhost,127.0.0.1")
     requests = []
     replies = [
-        stream(frame({"reasoning_content": "测试片段"}),
-               frame({"tool_calls": [piece(0, "re", '{"pa', "A"), piece(1, "read", '{"path":', "B")]}),
-               frame({"tool_calls": [piece(1, "", '"b.txt"}'), piece(0, "ad", 'th":"a.txt"}')]}),
-               frame({}, "tool_calls")),
-        stream(frame({"content": "回"}), frame({"content": "答完毕"}), frame({}, "stop"))]
+        stream(
+            frame({"reasoning_content": "测试片段"}),
+            frame({"tool_calls": [piece(0, "re", '{"pa', "A"), piece(1, "read", '{"path":', "B")]}),
+            frame({"tool_calls": [piece(1, "", '"b.txt"}'), piece(0, "ad", 'th":"a.txt"}')]}),
+            frame({}, "tool_calls"),
+        ),
+        stream(frame({"content": "回"}), frame({"content": "答完毕"}), frame({}, "stop")),
+    ]
 
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):
@@ -55,8 +65,13 @@ def test_real_http_stream_loop(tmp_path, capsys, monkeypatch):
     ui = TerminalUI()
     monkeypatch.setenv("QWEN_API_KEY", "dummy-only")
     profile = get_profile(load_config(Path(__file__).parents[1] / "config.example.toml"), "qwen")
-    model = ModelClient.from_profile(profile, base_url=f"http://127.0.0.1:{server.server_port}",
-                                     thinking=True, on_delta=ui.delta, max_tokens=256)
+    model = ModelClient.from_profile(
+        profile,
+        base_url=f"http://127.0.0.1:{server.server_port}",
+        thinking=True,
+        on_delta=ui.delta,
+        max_tokens=256,
+    )
     session = Session(tmp_path / "logs")
     agent = Agent(model, session, Policy(), ToolContext(tmp_path, lambda _: False), ui)
     agent.register(ReadTool())
@@ -71,8 +86,8 @@ def test_real_http_stream_loop(tmp_path, capsys, monkeypatch):
     first, second = requests
     assert first["stream_options"]["include_usage"] and first["enable_thinking"]
     assert first["max_tokens"] == 256
-    assert [m["tool_call_id"] for m in second["messages"][-2:]] == ["A", "B"]
-    assert all(m["content"].startswith("1\tok") for m in second["messages"][-2:])
+    assert [message["tool_call_id"] for message in second["messages"][-2:]] == ["A", "B"]
+    assert all(message["content"].startswith("1\tok") for message in second["messages"][-2:])
     assert "reasoning_content" not in second["messages"][-3]
     raw = session.path.read_text(encoding="utf-8")
     assert "测试片段" not in raw and "test-only" not in raw
@@ -82,11 +97,14 @@ def test_real_http_stream_loop(tmp_path, capsys, monkeypatch):
     assert Session(session.dir, session.path).messages == session.messages
 
 
-@pytest.mark.parametrize("raw", [
-    [frame({"tool_calls": [piece(0, "read", "{}", "r")]}, "tool_calls")],
-    [frame({"content": "half"}), "data: [DONE]"],
-    ['data: {"error":{"code":"bad"}}', "data: [DONE]"],
-])
+@pytest.mark.parametrize(
+    "raw",
+    [
+        [frame({"tool_calls": [piece(0, "read", "{}", "r")]}, "tool_calls")],
+        [frame({"content": "half"}), "data: [DONE]"],
+        ['data: {"error":{"code":"bad"}}', "data: [DONE]"],
+    ],
+)
 def test_no_incomplete_stream(raw):
     with pytest.raises(RuntimeError):
         ModelClient._collect(raw, lambda *args: None)
@@ -101,7 +119,9 @@ def test_nonstream_toggle_and_hidden_reasoning(capsys):
         payload = json.loads(req.content)
         assert not payload["stream"]
         assert "enable_thinking" not in payload and "stream_options" not in payload
-        return httpx.Response(200, json={"choices": [{"message": {"content": "ok", "reasoning_content": "hidden"}}]})
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": "ok", "reasoning_content": "hidden"}}]}
+        )
 
     with httpx.Client(transport=httpx.MockTransport(handler)) as model.http:
         assert model.chat([], []).text == "ok"
@@ -109,7 +129,9 @@ def test_nonstream_toggle_and_hidden_reasoning(capsys):
 
 
 def test_length_cannot_execute_partial_call():
-    data = ModelClient._collect(stream(frame({"tool_calls": [piece(0, "write", "{}", "w")]},
-                                             "length")).decode().splitlines(), lambda *args: None)
+    data = ModelClient._collect(
+        stream(frame({"tool_calls": [piece(0, "write", "{}", "w")]}, "length")).decode().splitlines(),
+        lambda *args: None,
+    )
     reply = ModelClient._parse(None, data)
     assert not reply.wants_tool and reply.finish_reason == "length" and reply.usage["total_tokens"] == 15

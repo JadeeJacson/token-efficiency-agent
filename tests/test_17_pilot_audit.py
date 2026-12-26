@@ -1,4 +1,5 @@
 """Pilot88 的题面、过程判分与 Agent/Lab 调度回归。全部走本地脚本。"""
+
 import tempfile
 import unittest
 from pathlib import Path
@@ -55,10 +56,12 @@ class ContractTests(unittest.TestCase):
         seen = {}
         self.assertIs(Pilot._run, Agent._run)
         self.assertIs(Pilot._run_tools, Agent._run_tools)
-        with (patch.object(Agent, "_execute", side_effect=AssertionError("走错工具执行器")),
-              patch.object(Agent, "_build_messages", side_effect=AssertionError("走错消息组装器")),
-              patch.object(Agent, "_run", autospec=True, side_effect=Agent._run) as core,
-              patch.object(Agent, "_run_tools", autospec=True, side_effect=Agent._run_tools) as dispatch):
+        with (
+            patch.object(Agent, "_execute", side_effect=AssertionError("走错工具执行器")),
+            patch.object(Agent, "_build_messages", side_effect=AssertionError("走错消息组装器")),
+            patch.object(Agent, "_run", autospec=True, side_effect=Agent._run) as core,
+            patch.object(Agent, "_run_tools", autospec=True, side_effect=Agent._run_tools) as dispatch,
+        ):
             for arm in ("full", "cut", "page", "search", "hybrid"):
                 row, calls = self.run_case("M05.02", arm, 1, [act("read", path="events.log"), end("DONE")])
                 self.assertEqual(row["tool_sequence"][0]["status"], "ok")
@@ -80,15 +83,20 @@ class ContractTests(unittest.TestCase):
         ask = act("ask", question="发布环境？")
         write = act("write", path="report.json", content=task["outputs"]["report.json"])
         combined = Reply("", [ToolCall("a", "ask", {"question": "发布环境？"}), *write.tool_calls])
-        for actions, ok in (([ask, write], True), ([write, ask], False), ([combined], False),
-                            ([act("ask", question="天气？"), write], False)):
+        for actions, ok in (
+            ([ask, write], True),
+            ([write, ask], False),
+            ([combined], False),
+            ([act("ask", question="天气？"), write], False),
+        ):
             row, _ = self.run_case("M02.04", "ask", 2, actions + [end("DONE")])
             self.assertEqual(row["passed"], ok, row["checks"])
 
     def test_failure_has_to_be_the_intended_read(self):
         for name, ok in (("input.txt", True), ("some.txt", False)):
-            row, _ = self.run_case("M02.02", "quiet", 1,
-                [act("read", path=name), act("read", path=name), end("unavailable")])
+            row, _ = self.run_case(
+                "M02.02", "quiet", 1, [act("read", path=name), act("read", path=name), end("unavailable")]
+            )
             self.assertEqual(row["passed"], ok, row["checks"])
 
     def test_earlier_write_cannot_be_hidden_by_correct_final_file(self):
@@ -126,11 +134,19 @@ class ContractTests(unittest.TestCase):
             session = pilot.session
             session.log_user(task["prompt"])
             text = "A" * 150_000
-            for n in range(4):
-                ident = f"r{n}"
-                session.log_assistant("", [{"id": ident, "type": "function",
-                                            "function": {"name": "read", "arguments": '{"path":"input.txt"}'}}])
-                session.log_tool(ident, text if not n else "ok")
+            for number in range(4):
+                ident = f"r{number}"
+                session.log_assistant(
+                    "",
+                    [
+                        {
+                            "id": ident,
+                            "type": "function",
+                            "function": {"name": "read", "arguments": '{"path":"input.txt"}'},
+                        }
+                    ],
+                )
+                session.log_tool(ident, text if not number else "ok")
             # 同一会话，显式调用两种组装器。先前工具结果在最近 6 条消息之外。
             mini = Agent._build_messages(pilot)
             self.assertEqual(pilot.cut_count, 1)

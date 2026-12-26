@@ -18,12 +18,16 @@ class _Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         length = int(self.headers.get("content-length", 0))
         type(self).seen.append(json.loads(self.rfile.read(length)))
-        payload = json.dumps({
-            "choices": [{
-                "message": {"role": "assistant", "content": "完成", "tool_calls": []},
-            }],
-            "usage": {"prompt_tokens": 1, "completion_tokens": 1},
-        }).encode()
+        payload = json.dumps(
+            {
+                "choices": [
+                    {
+                        "message": {"role": "assistant", "content": "完成", "tool_calls": []},
+                    }
+                ],
+                "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+            }
+        ).encode()
         self.send_response(200)
         self.send_header("content-type", "application/json")
         self.send_header("content-length", str(len(payload)))

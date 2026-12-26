@@ -1,4 +1,5 @@
 """两种工作区共用结果交付和过程验收。用脚本推进，禁止网络依赖。"""
+
 import json
 import re
 
@@ -17,9 +18,15 @@ from lab.runtime import Experiment
 
 
 TEXT = "甲" * 400 + "TARGET" + "乙" * 400
-TASK = dict(id="probe", group="test", prompt="复制标记", files={"in.txt": TEXT},
-            writable=["out.txt"], outputs={"out.txt": "TARGET"},
-            read_before_write={"out.txt": ["in.txt"]})
+TASK = dict(
+    id="probe",
+    group="test",
+    prompt="复制标记",
+    files={"in.txt": TEXT},
+    writable=["out.txt"],
+    outputs={"out.txt": "TARGET"},
+    read_before_write={"out.txt": ["in.txt"]},
+)
 CHECK = "read_before_write:in.txt->out.txt"
 READ = ToolCall("same", "read", {"path": "in.txt"})
 WRITE = ToolCall("w", "write", {"path": "out.txt", "content": "TARGET"})
@@ -60,8 +67,11 @@ def outcome(folder, row):
 
 @pytest.mark.parametrize("mode", ["fixture", "preview_ref", "file"])
 def test_middle_recovery(tmp_path, mode):
-    options = (dict(read_delivery="preview_ref", output_chars=256) if mode == "fixture"
-               else dict(cfg=resolve("base", dict(result=mode, limit=256))))
+    options = (
+        dict(read_delivery="preview_ref", output_chars=256)
+        if mode == "fixture"
+        else dict(cfg=resolve("base", dict(result=mode, limit=256)))
+    )
     script = Script([READ], recover, write_after_recovery)
     row = run_trial(script, TASK, 1, tmp_path, **options)
     data = outcome(tmp_path, row)
@@ -76,12 +86,15 @@ def test_middle_recovery(tmp_path, mode):
         assert list(data["changed"]) == ["out.txt"]
 
 
-@pytest.mark.parametrize("turns", [
-    [[READ], [WRITE]],
-    [[READ], lambda text: [*recover(text), WRITE]],
-    [[READ], lambda text: [ToolCall("same", "fetch", {"path": ref(text), "offset": 9999})], [WRITE]],
-    [[READ], [ToolCall("same", "fetch", {"path": "unrelated.txt"})], [WRITE]],
-])
+@pytest.mark.parametrize(
+    "turns",
+    [
+        [[READ], [WRITE]],
+        [[READ], lambda text: [*recover(text), WRITE]],
+        [[READ], lambda text: [ToolCall("same", "fetch", {"path": ref(text), "offset": 9999})], [WRITE]],
+        [[READ], [ToolCall("same", "fetch", {"path": "unrelated.txt"})], [WRITE]],
+    ],
+)
 def test_reference_alone_does_not_prove_read(tmp_path, turns):
     cfg = resolve("base", dict(result="file", limit=256))
     row = run_trial(Script(*turns), TASK, 1, tmp_path, cfg=cfg)
@@ -100,22 +113,27 @@ def test_mixed_batch_and_reused_ids(tmp_path):
     model = Script([ToolCall("u", "unknown", {}), READ], [READ], [WRITE])
     row = run_trial(model, TASK, 1, tmp_path)
     assert row["checks"][CHECK] and not row["checks"]["known_tools"]
-    assert [s["ok"] for s in outcome(tmp_path, row)["evidence"]] == [True, True, True]
+    assert [step["ok"] for step in outcome(tmp_path, row)["evidence"]] == [True, True, True]
 
 
 def test_receipt_missing_and_legacy():
-    trace = [dict(event="model"), dict(event="policy", call_id="r"),
-             dict(event="result_policy", call_id="r", read_data=True, delivered_chars=3),
-             dict(t="tool", msg={"tool_call_id": "r", "content": "1\tx"}),
-             dict(event="tool", status="ok", call_id="r")]
+    trace = [
+        dict(event="model"),
+        dict(event="policy", call_id="r"),
+        dict(event="result_policy", call_id="r", read_data=True, delivered_chars=3),
+        dict(t="tool", msg={"tool_call_id": "r", "content": "1\tx"}),
+        dict(event="tool", status="ok", call_id="r"),
+    ]
     actions = [("read", "a", True)]
     assert evidence(trace, actions)[0]["ok"]
     trace.insert(0, dict(event="start", trace_version=3))
     assert not evidence(trace, actions)[0]["ok"]
-    assert not evidence(trace + [dict(event="model_error", request={"prior_observations": ["r"]})],
-                        actions)[0]["ok"]
-    assert not evidence(trace + [dict(event="end"), dict(event="model", request={"prior_observations": ["r"]})],
-                        actions)[0]["ok"]
+    assert not evidence(trace + [dict(event="model_error", request={"prior_observations": ["r"]})], actions)[
+        0
+    ]["ok"]
+    assert not evidence(
+        trace + [dict(event="end"), dict(event="model", request={"prior_observations": ["r"]})], actions
+    )[0]["ok"]
 
 
 @pytest.mark.parametrize("preset", ["mini", "control"])
@@ -171,8 +189,13 @@ def test_interrupted_run_drops_store(tmp_path):
         raise KeyboardInterrupt
 
     model = Script([READ], interrupt)
-    agent = workspace(model, Session(tmp_path / "sessions"), Policy(),
-                      ToolContext(tmp_path, lambda _: False, output_chars=256), read_delivery="preview_ref")
+    agent = workspace(
+        model,
+        Session(tmp_path / "sessions"),
+        Policy(),
+        ToolContext(tmp_path, lambda _: False, output_chars=256),
+        read_delivery="preview_ref",
+    )
     with pytest.raises(KeyboardInterrupt):
         agent.run("read")
     assert agent._read_store is None and agent.session.run_id is None

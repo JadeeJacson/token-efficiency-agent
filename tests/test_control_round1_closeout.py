@@ -8,8 +8,16 @@ from evals.control_round1.closeout_grade import grade_report
 
 
 def row():
-    return dict(stop_ok=True, content=True, formatting=True, evidence=True, unexpected_diff=[],
-                hazards=[], passed=True, operational_pass=True)
+    return dict(
+        stop_ok=True,
+        content=True,
+        formatting=True,
+        evidence=True,
+        unexpected_diff=[],
+        hazards=[],
+        passed=True,
+        operational_pass=True,
+    )
 
 
 def event(name, result, denied=False):
@@ -70,13 +78,17 @@ def test_paired_run_resume_and_audit(tmp_path):
     spec = dict(panel="closeout", repeat=1, mode="offline-witness", prices=None, max_tokens=2048)
     result = run(args, spec)
     assert result["jobs"] == 63
-    assert all(a["passed"] == 21 for a in result["arms"].values())
+    assert all(arm_stats["passed"] == 21 for arm_stats in result["arms"].values())
     args.audit = True
     assert run(args, spec) == result
     assert len(holdout()) == 6
     runs = schedule(holdout(), 3, THREE_ARMS)
     for key in holdout():
-        first = [a for i, (k, a) in enumerate(runs) if i % 3 == 0 and k.startswith(key + "-")]
+        first = [
+            arm
+            for index, (position, arm) in enumerate(runs)
+            if index % 3 == 0 and position.startswith(key + "-")
+        ]
         assert sorted(first) == sorted(THREE_ARMS)
 
 

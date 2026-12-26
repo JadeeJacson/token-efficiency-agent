@@ -1,4 +1,5 @@
 """Public tests for the pilot. No private data, model or Linux namespaces needed."""
+
 import contextlib
 from decimal import Decimal
 import io
@@ -17,18 +18,27 @@ class CampaignTests(unittest.TestCase):
     def test_untrusted_zip_cannot_supply_code(self):
         with TemporaryDirectory() as temp:
             path = Path(temp) / "other.zip"
-            with ZipFile(path, "w") as z:
-                z.writestr(runtime.PREFIX + "checksums.json", '{"../../escape": "bad"}')
-                z.writestr(runtime.PREFIX + "evals/control_round2/__init__.py", "raise SystemExit")
+            with ZipFile(path, "w") as archive:
+                archive.writestr(runtime.PREFIX + "checksums.json", '{"../../escape": "bad"}')
+                archive.writestr(runtime.PREFIX + "evals/control_round2/__init__.py", "raise SystemExit")
             with self.assertRaisesRegex(ValueError, "modified file"):
                 runtime.unpack(path, Path(temp) / "work")
             self.assertFalse((Path(temp) / "work").exists())
 
     def test_live_requires_confirmation_and_valid_budget(self):
-        for args in ([], ["--budget", "12"], ["--confirm-live"], ["--confirm-live", "--budget", "NaN"],
-                     ["--confirm-live", "--budget", "3.99"], ["--confirm-live", "--budget", "13"]):
-            with patch("sys.argv", ["campaign", "live", "--pack", "none.zip", *args]), \
-                    contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+        for args in (
+            [],
+            ["--budget", "12"],
+            ["--confirm-live"],
+            ["--confirm-live", "--budget", "NaN"],
+            ["--confirm-live", "--budget", "3.99"],
+            ["--confirm-live", "--budget", "13"],
+        ):
+            with (
+                patch("sys.argv", ["campaign", "live", "--pack", "none.zip", *args]),
+                contextlib.redirect_stderr(io.StringIO()),
+                self.assertRaises(SystemExit),
+            ):
                 pilot.main()
 
     def test_truncated_or_changed_header(self):
@@ -41,7 +51,9 @@ class CampaignTests(unittest.TestCase):
 
     def test_group_budget_resume_and_interrupted_trial(self):
         systems = ["tea", "pi", "dsh", "mcode"]
-        rows = [dict(id=cid, system_order=systems[i:] + systems[:i]) for i, cid in enumerate(CASES)]
+        rows = [
+            dict(id=cid, system_order=systems[index:] + systems[:index]) for index, cid in enumerate(CASES)
+        ]
         starts = []
 
         def append(path, row):
@@ -55,13 +67,25 @@ class CampaignTests(unittest.TestCase):
         def settled(rt, started, quota):
             return (dict(started, event="settled", usage=["1", "100", "0.2"]), {"rounds": []}, [])
 
-        rt = SimpleNamespace(plan={"cases": rows}, cases={cid: {"id": cid, "group": ""} for cid in CASES},
-                             native=SimpleNamespace(trial=trial, grade=None),
-                             host=SimpleNamespace(journal_write=append, for_group=lambda a, g: a,
-                                 trial_config=lambda a, s: s, limits=lambda a: ((80, 1200000, Decimal(1)), None)))
-        with TemporaryDirectory() as temp, patch.object(pilot, "BATCH", Path(temp)), \
-                patch.object(pilot, "account", side_effect=settled), patch.object(pilot, "export"), \
-                patch.object(pilot, "key_input", return_value="stub"), contextlib.redirect_stdout(io.StringIO()):
+        rt = SimpleNamespace(
+            plan={"cases": rows},
+            cases={cid: {"id": cid, "group": ""} for cid in CASES},
+            native=SimpleNamespace(trial=trial, grade=None),
+            host=SimpleNamespace(
+                journal_write=append,
+                for_group=lambda config, group: config,
+                trial_config=lambda config, system: system,
+                limits=lambda config: ((80, 1200000, Decimal(1)), None),
+            ),
+        )
+        with (
+            TemporaryDirectory() as temp,
+            patch.object(pilot, "BATCH", Path(temp)),
+            patch.object(pilot, "account", side_effect=settled),
+            patch.object(pilot, "export"),
+            patch.object(pilot, "key_input", return_value="stub"),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
             pilot.campaign(rt, {}, Decimal(4))
             self.assertEqual(len(starts), 4)
             pilot.campaign(rt, {}, Decimal(12), stop_after="S-L02")
@@ -72,7 +96,10 @@ class CampaignTests(unittest.TestCase):
             path = Path(temp) / "campaign.jsonl"
             # No report after the final durable start. Never pay for the same trial twice.
             path.write_bytes(b"".join(path.read_bytes().splitlines(keepends=True)[:-1]))
-            with patch.object(pilot, "account", side_effect=ValueError("unresolved")), self.assertRaises(ValueError):
+            with (
+                patch.object(pilot, "account", side_effect=ValueError("unresolved")),
+                self.assertRaises(ValueError),
+            ):
                 pilot.campaign(rt, {}, Decimal(12))
             self.assertEqual(len(starts), 12)
 
@@ -95,7 +122,10 @@ class RelayTests(unittest.TestCase):
 
         meter = SimpleNamespace(
             module=SimpleNamespace(exact=exact, MAX_REQ=4096, Stopped=RuntimeError),
-            system="tea", turn=3, nonce="current", send=Mock(),
+            system="tea",
+            turn=3,
+            nonce="current",
+            send=Mock(),
             ledger=SimpleNamespace(handle=Mock(return_value=b"fixture"), requests=7),
             metrics=Mock(),
         )

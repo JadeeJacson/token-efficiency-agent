@@ -1,4 +1,5 @@
 """Reassemble contiguous evidence emitted by the fetch tool."""
+
 from collections import defaultdict
 import json
 import re
@@ -30,10 +31,14 @@ def fetch_pages(request):
             continue
         ref, first, last, total, next_page = match.groups()
         first, last, total = int(first), int(last), int(total)
-        body = message["content"][match.end():]
-        if (args.get("path") == ref and args.get("offset", 0) == first and
-                0 <= first < last <= total and last - first == len(body) and
-                (int(next_page) == last < total if next_page else last == total)):
+        body = message["content"][match.end() :]
+        if (
+            args.get("path") == ref
+            and args.get("offset", 0) == first
+            and 0 <= first < last <= total
+            and last - first == len(body)
+            and (int(next_page) == last < total if next_page else last == total)
+        ):
             yield (ref, total), first, body
 
 
@@ -51,7 +56,7 @@ def contiguous(requests):
                 continue
             start, prefix = spans[-1]
             overlap = min(len(body), start + len(prefix) - offset)
-            if prefix[offset-start:offset-start+overlap] != body[:overlap]:
+            if prefix[offset - start : offset - start + overlap] != body[:overlap]:
                 valid = False
                 break
             spans[-1] = start, prefix + body[overlap:]

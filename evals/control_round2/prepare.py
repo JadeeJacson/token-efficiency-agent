@@ -1,4 +1,5 @@
 """Prepare the public dev pool and restore the three pinned fixture scripts. No trials."""
+
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -38,14 +39,19 @@ def prepare():
     if sha256(path.read_bytes()).hexdigest() != DEV_HASH:
         raise ValueError("unexpected dev file")
     with duckdb.connect() as db:
-        result = db.execute("SELECT instance_id, repo, base_commit, problem_statement "
-                            "FROM read_parquet(?) ORDER BY instance_id", [str(path)])
-        keys = [c[0] for c in result.description]
+        result = db.execute(
+            "SELECT instance_id, repo, base_commit, problem_statement "
+            "FROM read_parquet(?) ORDER BY instance_id",
+            [str(path)],
+        )
+        keys = [column[0] for column in result.description]
         cases = [dict(zip(keys, row)) for row in result.fetchall()]
-    if len(cases) != 23 or len({x["instance_id"] for x in cases}) != len(cases):
+    if len(cases) != 23 or len({case["instance_id"] for case in cases}) != len(cases):
         raise ValueError("unexpected dev inventory")
-    if any(not re.fullmatch("[a-f0-9]{40}", x["base_commit"]) or
-           not x["problem_statement"].strip() for x in cases):
+    if any(
+        not re.fullmatch("[a-f0-9]{40}", case["base_commit"]) or not case["problem_statement"].strip()
+        for case in cases
+    ):
         raise ValueError("invalid base or empty task")
     output = OUT / "dev-public.json"
     record = dict(dataset=DATA, split="dev", revision=REVISION, source_sha256=DEV_HASH, cases=cases)
@@ -54,8 +60,14 @@ def prepare():
         raise ValueError("existing projection differs")
     if not output.exists():
         output.write_bytes(encoded)
-    print(len(cases), "dev cases,", len({c["repo"] for c in cases}), "repositories",
-          "sha256", sha256(encoded).hexdigest())
+    print(
+        len(cases),
+        "dev cases,",
+        len({case["repo"] for case in cases}),
+        "repositories",
+        "sha256",
+        sha256(encoded).hexdigest(),
+    )
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 """Control Code presentation. External text is cleaned before applying local styles."""
+
 import os
 import re
 from dataclasses import dataclass
@@ -26,61 +27,78 @@ class Palette:
 
 
 PALETTES = {
-    "amber":  Palette("#191610", "#29231a", "#fff1d3", "#b4a58c", "#ffc04e", "#f7d98c", "#a4d6a2", "#ff9d53", "#ff8080"),
-    "forest": Palette("#101b16", "#1b3025", "#e4f2de", "#99b5a4", "#b9e283", "#98daba", "#60e8a0", "#fcd485", "#ff9090"),
-    "pink":   Palette("#211620", "#372334", "#ffeaf3", "#c6a0b9", "#ff96c8", "#d8baff", "#8be1ca", "#ffcd80", "#ff858d"),
-    "silver": Palette("#f6f7f9", "#e6e9ee", "#252a31", "#596676", "#263f59", "#455e78", "#166552", "#905412", "#ac2942"),
-    "hacker": Palette("#030907", "#0b2019", "#bcffd4", "#70ae91", "#36ff85", "#55dbd1", "#a2ff63", "#ffe450", "#ff6679"),
+    "amber": Palette(
+        "#191610", "#29231a", "#fff1d3", "#b4a58c", "#ffc04e", "#f7d98c", "#a4d6a2", "#ff9d53", "#ff8080"
+    ),
+    "forest": Palette(
+        "#101b16", "#1b3025", "#e4f2de", "#99b5a4", "#b9e283", "#98daba", "#60e8a0", "#fcd485", "#ff9090"
+    ),
+    "pink": Palette(
+        "#211620", "#372334", "#ffeaf3", "#c6a0b9", "#ff96c8", "#d8baff", "#8be1ca", "#ffcd80", "#ff858d"
+    ),
+    "silver": Palette(
+        "#f6f7f9", "#e6e9ee", "#252a31", "#596676", "#263f59", "#455e78", "#166552", "#905412", "#ac2942"
+    ),
+    "hacker": Palette(
+        "#030907", "#0b2019", "#bcffd4", "#70ae91", "#36ff85", "#55dbd1", "#a2ff63", "#ffe450", "#ff6679"
+    ),
 }
 # Remove complete terminal sequences as well as stray C0/C1 and bidi overrides.
-_CONTROLS = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|"
-                       r"[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
+_CONTROLS = re.compile(
+    r"\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|"
+    r"[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]"
+)
 
 
 def clean(text):
     return _CONTROLS.sub("", str(text))
 
 
-def short(n):
-    if n is None:
+def short(value):
+    if value is None:
         return "—"
-    if n >= 1_000_000:
-        return f"{n/1_000_000:.3g}M"
-    return f"{n/1000:.3g}k" if n >= 1000 else str(n)
+    if value >= 1_000_000:
+        return f"{value / 1_000_000:.3g}M"
+    return f"{value / 1000:.3g}k" if value >= 1000 else str(value)
 
 
-def bar(n, maximum, width=12):
-    if n is None or not maximum:
+def bar(value, maximum, width=12):
+    if value is None or not maximum:
         return "—"
-    units = min(width*8, max(1 if n else 0, round(n / maximum * width * 8)))
+    units = min(width * 8, max(1 if value else 0, round(value / maximum * width * 8)))
     full, rest = divmod(units, 8)
     return ("█" * full + (" ▏▎▍▌▋▊▉"[rest] if rest else "")).ljust(width, "·")
 
 
-def level(n, limit):
-    if n is None or not limit:
+def level(value, limit):
+    if value is None or not limit:
         return "muted"
-    return "bad" if n >= .95*limit else "warn" if n >= .8*limit else "accent"
+    return "bad" if value >= 0.95 * limit else "warn" if value >= 0.8 * limit else "accent"
 
 
 def observations(obs, window, *, compact=False):
     data = obs.snapshot()
     row, ctx = data["last"], data["context"]
-    n, hit, chars, limit = row["input"], row["cached"], ctx.get("chars"), ctx.get("limit")
-    miss = n - hit if data["cache_rate"] is not None else None
-    rate = f"{n/window:.2%}" if n is not None and window else "—"
+    input_tokens, hit, chars, limit = row["input"], row["cached"], ctx.get("chars"), ctx.get("limit")
+    miss = input_tokens - hit if data["cache_rate"] is not None else None
+    rate = f"{input_tokens / window:.2%}" if input_tokens is not None and window else "—"
     attempts = data["attempts"]
     values = {
-        "context": ("上次输入", f"{short(n)}/{short(window)}  {rate}", level(n, window)),
+        "context": (
+            "上次输入",
+            f"{short(input_tokens)}/{short(window)}  {rate}",
+            level(input_tokens, window),
+        ),
         "budget": ("消息字符", f"{short(chars)}/{short(limit)}", level(chars, limit)),
         "cache": ("缓存命中", percent(data["cache_rate"]), "good"),
         "session_cache": ("会话命中", percent(data["session_cache_rate"]), "good"),
         "cost": ("会话费用", money(data["session_cost"]), "accent"),
-        "input": ("输入", number(n), "soft"), "output": ("输出", number(row["output"]), "soft"),
+        "input": ("输入", number(input_tokens), "soft"),
+        "output": ("输出", number(row["output"]), "soft"),
         "reasoning": ("推理", number(row["reasoning"]), "soft"),
         "latency": ("模型耗时", f"{number(data['ms'])} ms", "ink"),
         "first": ("首段", f"{number(data['first_ms'])} ms", "ink"),
-        "retries": ("重试", number(attempts-1 if attempts else None), "ink"),
+        "retries": ("重试", number(attempts - 1 if attempts else None), "ink"),
         "tools": ("任务工具", str(data["tools"]), "ink"),
         "cuts": ("裁剪条数", number(ctx.get("cuts")), "warn" if ctx.get("cuts") else "ink"),
         "turns": ("任务请求", str(data["turn"]), "ink"),
@@ -90,29 +108,38 @@ def observations(obs, window, *, compact=False):
         "time": ("任务耗时", f"{number(data['task_ms'])} ms", "ink"),
     }
     if compact:
-        values.update({
-            "context": ("窗口" if window else "输入", rate if window else short(n), level(n, window)),
-            "budget": ("字符", short(chars) + "/" + short(limit), level(chars, limit)),
-            "cache": ("缓存", percent(data["cache_rate"]), "good"),
-            "session_cache": ("总命中", percent(data["session_cache_rate"]), "good"),
-            "cost": ("费用", money(data["session_cost"]), "accent"),
-            "latency": ("模型", f"{number(data['ms'])}ms", "ink"),
-            "tools": ("工具", str(data["tools"]), "ink"),
-            "total": ("累计", short(data["session"]["total"]), "ink"),
-        })
+        values.update(
+            {
+                "context": (
+                    "窗口" if window else "输入",
+                    rate if window else short(input_tokens),
+                    level(input_tokens, window),
+                ),
+                "budget": ("字符", short(chars) + "/" + short(limit), level(chars, limit)),
+                "cache": ("缓存", percent(data["cache_rate"]), "good"),
+                "session_cache": ("总命中", percent(data["session_cache_rate"]), "good"),
+                "cost": ("费用", money(data["session_cost"]), "accent"),
+                "latency": ("模型", f"{number(data['ms'])}ms", "ink"),
+                "tools": ("工具", str(data["tools"]), "ink"),
+                "total": ("累计", short(data["session"]["total"]), "ink"),
+            }
+        )
     for key in obs.settings.fields.split():
         label, value, style = values[key]
         progress = ""
-        if key == "context" and window and n is not None:
-            progress = bar(n, window, 7 if compact else 22)
+        if key == "context" and window and input_tokens is not None:
+            progress = bar(input_tokens, window, 7 if compact else 22)
         if key == "budget" and limit:
             progress = bar(chars, limit, 7 if compact else 22)
         yield label, value, style, progress
 
 
 def usage_line(row, ms, turn, detail, prices=None):
-    items = [("muted", f"  {turn:02}  "), ("soft", f"输入 {number(row['input'])}"),
-             ("ink", f"  输出 {number(row['output'])}")]
+    items = [
+        ("muted", f"  {turn:02}  "),
+        ("soft", f"输入 {number(row['input'])}"),
+        ("ink", f"  输出 {number(row['output'])}"),
+    ]
     if detail:
         items.append(("muted", "  合计 " + number(row["total"])))
     hit = f"{number(row['cached'])} · " if detail else ""
@@ -121,15 +148,17 @@ def usage_line(row, ms, turn, detail, prices=None):
         items.append(("soft", f"  推理 {number(row['reasoning'])}"))
     if prices:
         items.append(("accent", f"  费用 {money(usage_cost(row, prices))}"))
-    items.append(("muted", f"  {ms/1000:.2f}s"))
+    items.append(("muted", f"  {ms / 1000:.2f}s"))
     return items
 
 
 def fragments(kind, text, meta, settings):
     text = clean(text)
     if kind == "diff":
-        return [({"+": "good", "-": "bad", "@": "accent"}.get(line[:1], "muted"), line)
-                for line in text.splitlines(keepends=True)]
+        return [
+            ({"+": "good", "-": "bad", "@": "accent"}.get(line[:1], "muted"), line)
+            for line in text.splitlines(keepends=True)
+        ]
     if kind == "usage":
         return usage_line(**meta)
     if kind == "result":
@@ -146,7 +175,7 @@ def fragments(kind, text, meta, settings):
         shown = lines
         if not settings.verbose and len(lines) > 5:
             tail = status != "ok" or meta["name"] == "bash"
-            marker = f"… 折叠 {len(lines)-5} 行，共 {len(lines)} 行 · /last 展开"
+            marker = f"… 折叠 {len(lines) - 5} 行，共 {len(lines)} 行 · /last 展开"
             shown = ([marker] + lines[-5:]) if tail else (lines[:5] + [marker])
         return [(style, clean(header)), ("muted", "".join("\n    " + line for line in shown))]
     if kind == "reasoning":
@@ -157,8 +186,19 @@ def fragments(kind, text, meta, settings):
         return [("accent", "你  ›  "), ("ink", text)]
     if kind == "tool":
         return [("accent", "工具  "), ("ink", text)]
-    return [({"ask": "warn", "error": "bad", "warn": "warn", "turn": "muted",
-              "info": "soft", "welcome": "accent"}.get(kind, "ink"), text)]
+    return [
+        (
+            {
+                "ask": "warn",
+                "error": "bad",
+                "warn": "warn",
+                "turn": "muted",
+                "info": "soft",
+                "welcome": "accent",
+            }.get(kind, "ink"),
+            text,
+        )
+    ]
 
 
 def rich_text(items, palette):
@@ -181,6 +221,7 @@ def style_string(style):
 
 class Block:
     """Cache each completed block by width/theme. Never re-parse the whole session per delta."""
+
     def __init__(self, kind, text, meta):
         self.kind, self.text, self.meta = kind, text, meta
         self.key = None
@@ -191,8 +232,12 @@ class Block:
             return self.cached
         palette = PALETTES[settings.theme]
         if self.kind == "content" and not streaming:
-            obj = Markdown(clean(self.text), style=palette.ink, hyperlinks=False,
-                           code_theme="friendly" if settings.theme == "silver" else "monokai")
+            obj = Markdown(
+                clean(self.text),
+                style=palette.ink,
+                hyperlinks=False,
+                code_theme="friendly" if settings.theme == "silver" else "monokai",
+            )
         else:
             obj = rich_text(fragments(self.kind, self.text, self.meta, settings), palette)
         options = console.options.update(width=max(4, width))
@@ -200,13 +245,18 @@ class Block:
             rows = console.render_lines(obj, options, pad=False)
         except Exception:
             rows = console.render_lines(Text(clean(self.text)), options, pad=False)
-        self.cached = [[("" if "NO_COLOR" in os.environ else style_string(seg.style), seg.text)
-                        for seg in row if not seg.control] for row in rows]
+        self.cached = [
+            [
+                ("" if "NO_COLOR" in os.environ else style_string(seg.style), seg.text)
+                for seg in row
+                if not seg.control
+            ]
+            for row in rows
+        ]
         self.key = key
         return self.cached
 
 
 def make_console():
     plain = "NO_COLOR" in os.environ
-    return Console(highlight=False, markup=False, no_color=plain,
-                   color_system=None if plain else "auto")
+    return Console(highlight=False, markup=False, no_color=plain, color_system=None if plain else "auto")

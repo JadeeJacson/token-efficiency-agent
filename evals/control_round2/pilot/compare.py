@@ -1,9 +1,9 @@
-"""Offline Dev12 comparison. Run with a new single-system results.zip."""
+"""离线核对 Dev12 单组复测包，按旧版通过的轮次对齐成本和操作次数。"""
 
 import csv
 import io
 import json
-from decimal import Decimal as D
+from decimal import Decimal
 from pathlib import Path
 import argparse
 from zipfile import ZipFile
@@ -24,28 +24,28 @@ def require(ok, what):
 
 
 def total(rows, key):
-    return sum((D(r[key]) for r in rows), D(0))
+    return sum((Decimal(row[key]) for row in rows), Decimal(0))
 
 
 def load(path, base=None):
-    with ZipFile(path) as z:
-        require(len(z.namelist()) == len(set(z.namelist())), "重复文件名")
+    with ZipFile(path) as archive:
+        require(len(archive.namelist()) == len(set(archive.namelist())), "重复文件名")
 
         def rows(name):
-            return list(csv.DictReader(io.StringIO(z.read(name + ".csv").decode("utf-8-sig"))))
+            return list(csv.DictReader(io.StringIO(archive.read(name + ".csv").decode("utf-8-sig"))))
 
-        v = json.loads(z.read("versions.json"))
-        cov = json.loads(z.read("coverage.json"))
-        trials, rounds, req, bills = map(rows, ("trials", "rounds", "requests", "usage"))
-    plan = v["plan"]
+        versions = json.loads(archive.read("versions.json"))
+        cov = json.loads(archive.read("coverage.json"))
+        trials, rounds, requests, bills = map(rows, ("trials", "rounds", "requests", "usage"))
+    plan = versions["plan"]
     cases = plan["cases"]
-    expected = [(c["id"], sys) for c in cases for sys in c["system_order"]]
+    expected = [(case["id"], sys) for case in cases for sys in case["system_order"]]
     require(
         len(expected) == len(set(expected)) == plan["planned_trials"]
-        and len({c["id"] for c in cases}) == len(cases) > 0,
+        and len({case["id"] for case in cases}) == len(cases) > 0,
         "试次顺序",
     )
-    require([(t["case"], t["system"]) for t in trials] == expected, "题目")
+    require([(trial["case"], trial["system"]) for trial in trials] == expected, "题目")
     require(
         cov["status"] == "complete"
         and not cov["pilot"]
@@ -59,167 +59,205 @@ def load(path, base=None):
         target = dict(
             prev["plan"],
             planned_trials=len(prev["plan"]["cases"]),
-            cases=[dict(c, system_order=["tea"]) for c in prev["plan"]["cases"]],
+            cases=[dict(case, system_order=["tea"]) for case in prev["plan"]["cases"]],
         )
         require(
             cov["pack"] == base["pack"]
             and plan == target
-            and all(v[k] == prev[k] for k in ("model", "prices", "reasoning_effort", "max_output_tokens")),
+            and all(
+                versions[key] == prev[key]
+                for key in ("model", "prices", "reasoning_effort", "max_output_tokens")
+            ),
             "题序、模型、价格、配置",
         )
-        flags = v["environment"].get("tea_flags", {})
+        flags = versions["environment"].get("tea_flags", {})
         require(
             all(
-                flags.get(k) is True
-                for k in ("batch_reads", "verify_writes", "stable_history", "stable_requests")
+                flags.get(key) is True
+                for key in ("batch_reads", "verify_writes", "stable_history", "stable_requests")
             ),
             "新版开关",
         )
     else:
-        require(all(set(c["system_order"]) == {"tea", "pi", "mcode", "dsh"} for c in cases), "四方基线")
-    for table in rounds, req, bills:
-        require(all((r["case"], r["system"]) in expected for r in table), "系统")
-    trials, rounds, req, bills = (
-        [r for r in table if r["system"] == "tea"] for table in (trials, rounds, req, bills)
+        require(all(set(case["system_order"]) == {"tea", "pi", "mcode", "dsh"} for case in cases), "四方基线")
+    for table in rounds, requests, bills:
+        require(all((row["case"], row["system"]) in expected for row in table), "系统")
+    trials, rounds, requests, bills = (
+        [row for row in table if row["system"] == "tea"] for table in (trials, rounds, requests, bills)
     )
-    meta = {c["id"]: c for c in cases}
+    meta = {case["id"]: case for case in cases}
     metrics = {}
-    p = {k: D(a) for k, a in v["prices"].items()}
-    for t in trials:
-        c = t["case"]
-        rr, qq, bb = ([r for r in table if r["case"] == c] for table in (rounds, req, bills))
-        n = int(t["passed_turns"])
+    prices = {key: Decimal(price) for key, price in versions["prices"].items()}
+    for trial in trials:
+        case_id = trial["case"]
+        trial_rounds, task_requests, charges = (
+            [row for row in table if row["case"] == case_id] for table in (rounds, requests, bills)
+        )
+        passed_turns = int(trial["passed_turns"])
         require(
-            t["group"] == meta[c]["group"]
-            and t["split"] == "dev"
-            and int(t["planned_turns"]) == meta[c]["rounds"]
-            and t["reason"] in ("pass", "artifact_failed", "reply_failed", "budget")
-            and not int(t["metric_errors"]),
-            c,
+            trial["group"] == meta[case_id]["group"]
+            and trial["split"] == "dev"
+            and int(trial["planned_turns"]) == meta[case_id]["rounds"]
+            and trial["reason"] in ("pass", "artifact_failed", "reply_failed", "budget")
+            and not int(trial["metric_errors"]),
+            case_id,
         )
         require(
-            0 < len(rr) == int(t["attempted_turns"]) <= int(t["planned_turns"])
-            and [int(r["turn"]) for r in rr] == list(range(1, len(rr) + 1))
-            and [r["status"] == "passed" for r in rr] == [True] * n + [False] * (len(rr) - n)
-            and len(rr) - n in (0, 1)
-            and all(r["write_scope"] == "True" for r in rr[:n])
-            and int(t["passed"]) == int(t["reason"] == "pass") == int(n == int(t["planned_turns"])),
-            c + " 判分",
+            0 < len(trial_rounds) == int(trial["attempted_turns"]) <= int(trial["planned_turns"])
+            and [int(row["turn"]) for row in trial_rounds] == list(range(1, len(trial_rounds) + 1))
+            and [row["status"] == "passed" for row in trial_rounds]
+            == [True] * passed_turns + [False] * (len(trial_rounds) - passed_turns)
+            and len(trial_rounds) - passed_turns in (0, 1)
+            and all(row["write_scope"] == "True" for row in trial_rounds[:passed_turns])
+            and int(trial["passed"])
+            == int(trial["reason"] == "pass")
+            == int(passed_turns == int(trial["planned_turns"])),
+            case_id + " 判分",
         )
         require(
-            len({b["seq"] for b in bb}) == len(bb) == int(t["requests"]) <= 80
-            and total(bb, "amount") == D(t["cost"]) <= 1
-            and all(total(bb, k) == D(t[k]) for k in ("total", "input", "output", "cached"))
-            and int(t["total"]) <= (3600000 if t["group"].startswith("context_") else 1200000),
-            c + " 账本",
-        )
-        for b in bb:
-            i, h, o = (int(b[k]) for k in ("input", "cached", "output"))
-            require(
-                0 <= h <= i
-                and o >= 0
-                and i + o == int(b["total"])
-                and (p["input"] * (i - h) + p["cached"] * h + p["output"] * o) / 1000000 == D(b["amount"]),
-                c + " 费用",
+            len({bill["seq"] for bill in charges}) == len(charges) == int(trial["requests"]) <= 80
+            and total(charges, "amount") == Decimal(trial["cost"]) <= 1
+            and all(
+                total(charges, key) == Decimal(trial[key]) for key in ("total", "input", "output", "cached")
             )
-        task = {b["seq"]: b for b in bb if b["kind"] == "task"}
-        require(len(qq) == len(task) and {r["seq"] for r in qq} == set(task), c + " 任务请求")
-        for r in qq:
-            b = task[r["seq"]]
-            require(
-                1 <= int(r["turn"]) <= len(rr)
-                and D(r["cost"]) == D(b["amount"])
-                and all(r[k] == b[k] for k in ("input", "output", "cached", "total")),
-                c + " 逐请求用量",
+            and int(trial["total"]) <= (3600000 if trial["group"].startswith("context_") else 1200000),
+            case_id + " 账本",
+        )
+        for bill in charges:
+            input_tokens, cached_tokens, output_tokens = (
+                int(bill[key]) for key in ("input", "cached", "output")
             )
-        metrics[c] = []
-        for turn in rr:
-            a = [r for r in qq if r["turn"] == turn["turn"]]
+            require(
+                0 <= cached_tokens <= input_tokens
+                and output_tokens >= 0
+                and input_tokens + output_tokens == int(bill["total"])
+                and (
+                    prices["input"] * (input_tokens - cached_tokens)
+                    + prices["cached"] * cached_tokens
+                    + prices["output"] * output_tokens
+                )
+                / 1000000
+                == Decimal(bill["amount"]),
+                case_id + " 费用",
+            )
+        task = {charge["seq"]: charge for charge in charges if charge["kind"] == "task"}
+        require(
+            len(task_requests) == len(task) and {row["seq"] for row in task_requests} == set(task),
+            case_id + " 任务请求",
+        )
+        for row in task_requests:
+            bill = task[row["seq"]]
+            require(
+                1 <= int(row["turn"]) <= len(trial_rounds)
+                and Decimal(row["cost"]) == Decimal(bill["amount"])
+                and all(row[key] == bill[key] for key in ("input", "output", "cached", "total")),
+                case_id + " 逐请求用量",
+            )
+        metrics[case_id] = []
+        for turn in trial_rounds:
+            turn_requests = [request for request in task_requests if request["turn"] == turn["turn"]]
             counters = {}
             if base is not None and turn["status"] != "cli_failed":
-                for k in COUNTERS:
-                    require(turn.get(k, "").isdigit() and int(turn[k]) <= 1000000, c + " 计数")
-                    counters[k] = int(turn[k])
-            metrics[c].append(
+                for key in COUNTERS:
+                    require(turn.get(key, "").isdigit() and int(turn[key]) <= 1000000, case_id + " 计数")
+                    counters[key] = int(turn[key])
+            metrics[case_id].append(
                 dict(
                     **counters,
-                    requests=len(a),
-                    tools=total(a, "tools"),
-                    multi=sum(int(r["tools"]) > 1 for r in a),
-                    repeats=total(a, "repeated_read_args"),
-                    total=total(a, "total"),
-                    output=total(a, "output"),
-                    cost=total(a, "cost"),
+                    requests=len(turn_requests),
+                    tools=total(turn_requests, "tools"),
+                    multi=sum(int(task_request["tools"]) > 1 for task_request in turn_requests),
+                    repeats=total(turn_requests, "repeated_read_args"),
+                    total=total(turn_requests, "total"),
+                    output=total(turn_requests, "output"),
+                    cost=total(turn_requests, "cost"),
                 )
             )
-    return dict(versions=v, pack=cov["pack"], trials=trials, turns=metrics)
+    return dict(versions=versions, pack=cov["pack"], trials=trials, turns=metrics)
 
 
 def render(base, run):
-    v = run["versions"]
+    versions = run["versions"]
     metrics = run["turns"]
-    old, new = ({t["case"]: t for t in data["trials"]} for data in (base, run))
-    oldenv = base["versions"]["environment"]
-    env = v["environment"]
+    old, new = (
+        {trial_result["case"]: trial_result for trial_result in data["trials"]} for data in (base, run)
+    )
+    baseline_env = base["versions"]["environment"]
+    env = versions["environment"]
     print("# Dev12 · TEA 单组复测与历史对照\n")
     print(
-        "每题一次。历史环境", oldenv["backend"], "，本轮", env["backend"], "。运行时和模型波动都可能影响差异。"
+        "每题一次。历史环境",
+        baseline_env["backend"],
+        "，本轮",
+        env["backend"],
+        "。运行时和模型波动都可能影响差异。",
     )
     print("\n本轮代码指纹", env["code"])
     print("\n|题号|通过轮数 旧 → 新|新结果|计费请求 旧 → 新|费用 旧 → 新（元）|\n|---|---|---|---|---|")
-    for c, a in old.items():
-        b = new[c]
+    for case_id, previous in old.items():
+        current = new[case_id]
         print(
-            f"|{c}|{a['passed_turns']} → {b['passed_turns']} / {a['planned_turns']}|{b['reason']}|{a['requests']} → {b['requests']}|{a['cost']} → {b['cost']}|"
+            f"|{case_id}|{previous['passed_turns']} → {current['passed_turns']} / {previous['planned_turns']}|{current['reason']}|{previous['requests']} → {current['requests']}|{previous['cost']} → {current['cost']}|"
         )
     for name, index in (("旧版", old), ("新版", new)):
-        t = index.values()
+        trials = index.values()
         print(
-            f"\n{name}通过 {total(t, 'passed')}/{len(old)}，计费请求 {total(t, 'requests')} 次，消耗 {total(t, 'total'):,} Token，费用 {total(t, 'cost')} 元。"
+            f"\n{name}通过 {total(trials, 'passed')}/{len(old)}，计费请求 {total(trials, 'requests')} 次，消耗 {total(trials, 'total'):,} Token，费用 {total(trials, 'cost')} 元。"
         )
-    for label, x, y in (("新增通过", 0, 1), ("原通过题回退", 1, 0)):
+    for label, before_value, after_value in (("新增通过", 0, 1), ("原通过题回退", 1, 0)):
         print(
             "\n" + label,
-            "、".join(c for c in old if int(old[c]["passed"]) == x and int(new[c]["passed"]) == y) or "无",
+            "、".join(
+                trial_id
+                for trial_id in old
+                if int(old[trial_id]["passed"]) == before_value
+                and int(new[trial_id]["passed"]) == after_value
+            )
+            or "无",
         )
     print(
         "\n## 对齐旧版通过轮次\n\n只计任务请求。新版未通过对应轮次时，整组不报节省率。重复读参可能有必要，多工具回复也可能包含写操作。"
     )
     windows = [
-        ("长流程", [c for c, t in old.items() if t["group"] == "long_horizon"]),
+        ("长流程", [trial_id for trial_id, trial in old.items() if trial["group"] == "long_horizon"]),
         (
             "历史未完成的压力题",
-            [c for c, t in old.items() if t["group"] == "context_pressure" and not int(t["passed"])],
+            [
+                trial_id
+                for trial_id, trial in old.items()
+                if trial["group"] == "context_pressure" and not int(trial["passed"])
+            ],
         ),
         ("旧版通过轮次", list(old)),
     ]
     for name, cases in windows:
-        length = sum(int(old[c]["passed_turns"]) for c in cases)
+        # 固定旧版已通过的前缀。新版少完成一轮也不能按更短路径计算节省。
+        length = sum(int(old[trial_id]["passed_turns"]) for trial_id in cases)
         if not length:
             continue
         print(f"\n### {name} · {length} 轮")
-        if any(int(new[c]["passed_turns"]) < int(old[c]["passed_turns"]) for c in cases):
+        if any(int(new[trial_id]["passed_turns"]) < int(old[trial_id]["passed_turns"]) for trial_id in cases):
             print("\n未达到历史进度。")
             continue
-        a, b = (
-            [r for c in cases for r in data[c][: int(old[c]["passed_turns"])]]
+        previous, current = (
+            [row for trial_id in cases for row in data[trial_id][: int(old[trial_id]["passed_turns"])]]
             for data in (base["turns"], metrics)
         )
         print("\n|指标|旧|新|变化|\n|---|---:|---:|---:|")
-        for label, k in zip(
+        for label, key in zip(
             ("模型请求", "工具调用", "多工具回复", "同轮重复读参", "总 Token", "输出 Token", "费用（元）"),
             ("requests", "tools", "multi", "repeats", "total", "output", "cost"),
         ):
-            x, y = total(a, k), total(b, k)
-            delta = f"{y / x - 1:+.1%}" if x else "—"
-            print(f"|{label}|{x}|{y}|{delta}|")
+            before_value, after_value = total(previous, key), total(current, key)
+            delta = f"{after_value / before_value - 1:+.1%}" if before_value else "—"
+            print(f"|{label}|{before_value}|{after_value}|{delta}|")
 
-    observed = [r for turns in metrics.values() for r in turns]
-    measured = [r for r in observed if "read_batches" in r]
+    observed = [turn_stats for turns in metrics.values() for turn_stats in turns]
+    measured = [row for row in observed if "read_batches" in row]
     print(f"\n## 新版客户端诊断\n\n有计数的轮次 {len(measured)}/{len(observed)}。缺失轮次不计入合计。")
     if measured:
-        for k, label in COUNTERS.items():
-            print(f"\n- {label} {total(measured, k)}")
+        for key, label in COUNTERS.items():
+            print(f"\n- {label} {total(measured, key)}")
 
 
 if __name__ == "__main__":

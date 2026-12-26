@@ -1,4 +1,5 @@
 """Full screen view. All terminal updates happen on the prompt_toolkit event loop."""
+
 import asyncio
 import os
 import subprocess
@@ -14,7 +15,7 @@ from prompt_toolkit.history import InMemoryHistory
 from prompt_toolkit.key_binding import KeyBindings
 from prompt_toolkit.layout import Layout, HSplit, VSplit, Window, FloatContainer, Float, ConditionalContainer
 from prompt_toolkit.layout.controls import FormattedTextControl, UIControl, UIContent
-from prompt_toolkit.layout.dimension import D
+from prompt_toolkit.layout.dimension import D as Dimension
 from prompt_toolkit.layout.menus import CompletionsMenu
 from prompt_toolkit.styles import Style, DynamicStyle
 from prompt_toolkit.widgets import CheckboxList, SearchToolbar, TextArea
@@ -52,20 +53,29 @@ class Suggestions(Completer):
 
 def stylesheet(theme):
     if "NO_COLOR" in os.environ:
-        return Style.from_dict({"": "noinherit", "title": "bold", "completion-menu.completion.current": "reverse"})
-    p = PALETTES[theme]
-    return Style.from_dict({
-        "": f"bg:{p.bg} {p.ink}",
-        **{key: val for key, val in vars(p).items()},
-        "checkbox-selected": "reverse", "checkbox-checked": p.accent + " bold",
-        "title": p.accent + " bold", "panel": "bg:" + p.panel, "surface": "bg:" + p.bg,
-        "text-area": f"bg:{p.panel} {p.ink}", "text-area.prompt": p.accent + " bold",
-        "completion-menu.completion": f"bg:{p.panel} {p.ink}",
-        "completion-menu.completion.current": f"bg:{p.accent} {p.bg}",
-        "completion-menu.meta.completion": f"bg:{p.panel} {p.muted}",
-        "completion-menu.meta.completion.current": f"bg:{p.accent} {p.bg}",
-        "scrollbar.background": "bg:" + p.panel, "scrollbar.button": "bg:" + p.accent,
-    })
+        return Style.from_dict(
+            {"": "noinherit", "title": "bold", "completion-menu.completion.current": "reverse"}
+        )
+    palette = PALETTES[theme]
+    return Style.from_dict(
+        {
+            "": f"bg:{palette.bg} {palette.ink}",
+            **{key: val for key, val in vars(palette).items()},
+            "checkbox-selected": "reverse",
+            "checkbox-checked": palette.accent + " bold",
+            "title": palette.accent + " bold",
+            "panel": "bg:" + palette.panel,
+            "surface": "bg:" + palette.bg,
+            "text-area": f"bg:{palette.panel} {palette.ink}",
+            "text-area.prompt": palette.accent + " bold",
+            "completion-menu.completion": f"bg:{palette.panel} {palette.ink}",
+            "completion-menu.completion.current": f"bg:{palette.accent} {palette.bg}",
+            "completion-menu.meta.completion": f"bg:{palette.panel} {palette.muted}",
+            "completion-menu.meta.completion.current": f"bg:{palette.accent} {palette.bg}",
+            "scrollbar.background": "bg:" + palette.panel,
+            "scrollbar.button": "bg:" + palette.accent,
+        }
+    )
 
 
 def line_bar(render, style="", height=1):
@@ -104,16 +114,19 @@ class Transcript(UIControl):
         settings = self.owner.obs.settings
         # Work backwards until the visible area is full. Older blocks render on demand.
         for index, block in enumerate(reversed(self.blocks)):
-            group = block.lines(self.console, settings, width-4, self.streaming and index == 0)
+            group = block.lines(self.console, settings, width - 4, self.streaming and index == 0)
             rows.extend(reversed(group))
             if block.kind not in ("result", "usage", "reasoning", "content"):
                 rows.append([])
             if len(rows) > height + self.scroll:
                 break
-        self.scroll = min(self.scroll, max(0, len(rows)-height))
-        shown = list(reversed(rows[self.scroll:self.scroll+height]))
-        return UIContent(get_line=lambda i: [("", "  ")] + shown[i] if i < len(shown) else [],
-                         line_count=max(1, len(shown)), show_cursor=False)
+        self.scroll = min(self.scroll, max(0, len(rows) - height))
+        shown = list(reversed(rows[self.scroll : self.scroll + height]))
+        return UIContent(
+            get_line=lambda position: [("", "  ")] + shown[position] if position < len(shown) else [],
+            line_count=max(1, len(shown)),
+            show_cursor=False,
+        )
 
 
 def panel_layout(settings, columns):
@@ -142,47 +155,76 @@ class Screen:
         self.agent.ctx.confirm = self.confirm
         self.branch = self.git_branch()
         self.search = SearchToolbar()
-        self.editor = TextArea(prompt="  ›  ", multiline=True, height=D(min=1, max=5, preferred=1),
-                               history=InMemoryHistory(), search_field=self.search,
-                               completer=Suggestions(controller), read_only=Condition(lambda: self.busy))
+        self.editor = TextArea(
+            prompt="  ›  ",
+            multiline=True,
+            height=Dimension(min=1, max=5, preferred=1),
+            history=InMemoryHistory(),
+            search_field=self.search,
+            completer=Suggestions(controller),
+            read_only=Condition(lambda: self.busy),
+        )
         self.editor.window.height = self.editor_height
         self.editor.buffer.on_text_changed += self.suggest
         self.panel_offset = 0
         self.load_history()
-        self.styles = {k: stylesheet(k) for k in PALETTES}
+        self.styles = {key: stylesheet(key) for key in PALETTES}
         self.picking = False
         labels = "上次输入窗口 消息字符预算 上次缓存命中率 会话缓存命中率 会话费用 输入量 输出量 推理量 模型耗时 首段延迟 重试次数 任务工具 调用裁剪条数 任务请求数 累计用量 未命中量 工具未成功 任务耗时".split()
-        self.picker = CheckboxList([(k, f"{k:13} {label}") for k, label in zip(FIELDS, labels, strict=True)])
+        self.picker = CheckboxList(
+            [(key, f"{key:13} {label}") for key, label in zip(FIELDS, labels, strict=True)]
+        )
         active = Condition(lambda: self.picking)
-        selector = HSplit([
-            line_bar(lambda: [("class:title", "  观测项    空格选择    F2 应用    Esc 放弃")]),
-            self.picker,
-        ])
-        transcript = HSplit([ConditionalContainer(Window(self.view, style="class:surface"), ~active),
-                             ConditionalContainer(selector, active)])
+        selector = HSplit(
+            [
+                line_bar(lambda: [("class:title", "  观测项    空格选择    F2 应用    Esc 放弃")]),
+                self.picker,
+            ]
+        )
+        transcript = HSplit(
+            [
+                ConditionalContainer(Window(self.view, style="class:surface"), ~active),
+                ConditionalContainer(selector, active),
+            ]
+        )
         side = ConditionalContainer(
-            Window(FormattedTextControl(self.sidebar), width=lambda: 16 if self.panel == "rail" else 32,
-                   style="class:panel"),
-            Condition(lambda: self.panel in ("side", "rail")))
-        body = HSplit([
-            line_bar(self.header, "class:panel"), line_bar(self.session_line),
-            VSplit([transcript, side]), line_bar(self.status_line),
-            ConditionalContainer(line_bar(self.footer), Condition(lambda: self.panel == "bottom")),
-            self.editor, self.search, line_bar(self.hints, "class:panel"),
-        ])
+            Window(
+                FormattedTextControl(self.sidebar),
+                width=lambda: 16 if self.panel == "rail" else 32,
+                style="class:panel",
+            ),
+            Condition(lambda: self.panel in ("side", "rail")),
+        )
+        body = HSplit(
+            [
+                line_bar(self.header, "class:panel"),
+                line_bar(self.session_line),
+                VSplit([transcript, side]),
+                line_bar(self.status_line),
+                ConditionalContainer(line_bar(self.footer), Condition(lambda: self.panel == "bottom")),
+                self.editor,
+                self.search,
+                line_bar(self.hints, "class:panel"),
+            ]
+        )
         menu = Float(xcursor=True, ycursor=True, content=CompletionsMenu(max_height=9, scroll_offset=1))
         depth = None
         if "NO_COLOR" in os.environ:
             depth = ColorDepth.DEPTH_1_BIT
         elif os.getenv("COLORTERM") in ("truecolor", "24bit") or os.getenv("WT_SESSION"):
             depth = ColorDepth.DEPTH_24_BIT
-        self.app = Application(color_depth=depth, layout=Layout(FloatContainer(body, floats=[menu]), focused_element=self.editor),
-                               key_bindings=self.bindings(), full_screen=True,
-                               style=DynamicStyle(lambda: self.styles[self.obs.settings.theme]),
-                               include_default_pygments_style=False, min_redraw_interval=.035,
-                               refresh_interval=.35)
-        self.app.ttimeoutlen = .15
-        self.app.timeoutlen = .35
+        self.app = Application(
+            color_depth=depth,
+            layout=Layout(FloatContainer(body, floats=[menu]), focused_element=self.editor),
+            key_bindings=self.bindings(),
+            full_screen=True,
+            style=DynamicStyle(lambda: self.styles[self.obs.settings.theme]),
+            include_default_pygments_style=False,
+            min_redraw_interval=0.035,
+            refresh_interval=0.35,
+        )
+        self.app.ttimeoutlen = 0.15
+        self.app.timeoutlen = 0.35
 
     @property
     def size(self):
@@ -190,15 +232,21 @@ class Screen:
 
     def git_branch(self):
         try:
-            proc = subprocess.run(["git", "branch", "--show-current"], cwd=self.agent.ctx.cwd,
-                                  capture_output=True, timeout=1, encoding="utf-8", errors="replace")
+            proc = subprocess.run(
+                ["git", "branch", "--show-current"],
+                cwd=self.agent.ctx.cwd,
+                capture_output=True,
+                timeout=1,
+                encoding="utf-8",
+                errors="replace",
+            )
             return one_line(proc.stdout)
         except (OSError, subprocess.TimeoutExpired):
             return ""
 
     def editor_height(self):
-        width = max(1, self.size.columns-6)
-        lines = sum(1 + get_cwidth(line)//width for line in self.editor.text.split("\n")[:5])
+        width = max(1, self.size.columns - 6)
+        lines = sum(1 + get_cwidth(line) // width for line in self.editor.text.split("\n")[:5])
         return min(5, lines)
 
     def suggest(self, buf):
@@ -211,8 +259,12 @@ class Screen:
         self.view.blocks.clear()
         self.view.scroll = 0
         self.view.streaming = False
-        self.view.append("welcome", "Control Code   /   F1 快捷键   F2 观测项   F3 折叠   Ctrl+P 命令   /settings", {})
-        self.view.append("info", "输入 / 浏览命令，@ 补全工作区路径。用 /theme 切换配色，/cc demo 预览状态。", {})
+        self.view.append(
+            "welcome", "Control Code   /   F1 快捷键   F2 观测项   F3 折叠   Ctrl+P 命令   /settings", {}
+        )
+        self.view.append(
+            "info", "输入 / 浏览命令，@ 补全工作区路径。用 /theme 切换配色，/cc demo 预览状态。", {}
+        )
         for msg in self.agent.session.messages:
             role = msg["role"]
             if role == "assistant":
@@ -226,27 +278,38 @@ class Screen:
         self.view.streaming = False
 
     def show_sprite(self):
-        s = self.obs.settings
-        return (s.mascot and self.panel == "side" and "NO_COLOR" not in os.environ
-                and self.size.rows >= len(s.fields.split()) + self.editor_height() + 21)
+        settings = self.obs.settings
+        return (
+            settings.mascot
+            and self.panel == "side"
+            and "NO_COLOR" not in os.environ
+            and self.size.rows >= len(settings.fields.split()) + self.editor_height() + 21
+        )
 
     def header(self):
-        a, m = self.agent, self.agent.model
-        trust = a.policy.trust_mode
+        agent, model = self.agent, self.agent.model
+        trust = agent.policy.trust_mode
         face, _ = self.cc.frame(self.obs, self.busy, self.approval)
-        mark = ("[" + FACES[face][0] + "] " if self.obs.settings.mascot and not self.show_sprite() else "")
-        preset = getattr(a, "preset", "mini")
-        if getattr(getattr(a, "memory", None), "enabled", False):
+        mark = "[" + FACES[face][0] + "] " if self.obs.settings.mascot and not self.show_sprite() else ""
+        preset = getattr(agent, "preset", "mini")
+        if getattr(getattr(agent, "memory", None), "enabled", False):
             preset += " · 记忆开启"
-        return [("class:title", "  " + mark + "CONTROL CODE  " + preset + "  "), ("class:warn" if trust else "class:good",
-                "信任模式" if trust else "默认确认"), ("class:muted", "   /   "),
-                ("class:ink", one_line(m.model)), ("class:soft", "  " + (m.reasoning_effort or "default")),
-                ("class:muted", "   ·   " + one_line(self.controller.profile.name))]
+        return [
+            ("class:title", "  " + mark + "CONTROL CODE  " + preset + "  "),
+            ("class:warn" if trust else "class:good", "信任模式" if trust else "默认确认"),
+            ("class:muted", "   /   "),
+            ("class:ink", one_line(model.model)),
+            ("class:soft", "  " + (model.reasoning_effort or "default")),
+            ("class:muted", "   ·   " + one_line(self.controller.profile.name)),
+        ]
 
     def session_line(self):
-        a = self.agent
-        return [("class:muted", "  会话  "), ("class:ink", one_line(a.session.path.stem)),
-                ("class:muted", "    /    " + one_line(a.ctx.cwd.name) + "   " + self.branch)]
+        agent = self.agent
+        return [
+            ("class:muted", "  会话  "),
+            ("class:ink", one_line(agent.session.path.stem)),
+            ("class:muted", "    /    " + one_line(agent.ctx.cwd.name) + "   " + self.branch),
+        ]
 
     @property
     def panel(self):
@@ -261,14 +324,15 @@ class Screen:
         if self.panel == "rail":
             out = [("class:title", " 观测   F3 / F4\n")]
             for label, value, style, progress in self.metrics():
-                out.extend([("class:muted", "\n " + label + "\n"),
-                            ("class:" + style, " " + value + "\n")])
+                out.extend([("class:muted", "\n " + label + "\n"), ("class:" + style, " " + value + "\n")])
                 if progress:
                     out.append(("class:" + style, " " + progress + "\n"))
             return out
         out = [("class:title", "\n  观测"), ("class:muted", "    F3 折叠  F4 轮换\n\n")]
         if self.show_sprite():
-            out.extend(sprite(PALETTES[self.obs.settings.theme], *self.cc.frame(self.obs, self.busy, self.approval)))
+            out.extend(
+                sprite(PALETTES[self.obs.settings.theme], *self.cc.frame(self.obs, self.busy, self.approval))
+            )
         for label, value, style, progress in self.metrics():
             pad = " " * max(1, 28 - get_cwidth(label + value))
             out.extend([("class:muted", "  " + label + pad), ("class:" + style, value + "\n")])
@@ -280,13 +344,13 @@ class Screen:
     def footer(self):
         items = self.metrics()
         out, used = [], 0
-        for i, (label, value, style, progress) in enumerate(items):
+        for index, (label, value, style, progress) in enumerate(items):
             prefix = f"  {label} "
             if progress and self.size.columns >= 90 and label == "窗口":
                 value = progress + " " + value
             width = get_cwidth(prefix + value)
-            if used + width + (9 if i + 1 < len(items) else 0) > self.size.columns and i:
-                out.append(("class:muted", f"  +{len(items)-i} F4"))
+            if used + width + (9 if index + 1 < len(items) else 0) > self.size.columns and index:
+                out.append(("class:muted", f"  +{len(items) - index} F4"))
                 break
             out.extend([("class:muted", prefix), ("class:" + style, value)])
             used += width
@@ -297,10 +361,12 @@ class Screen:
             return [("class:warn bold", "  等待确认    y 允许    n / Enter 拒绝    PgUp 查看上文")]
         if self.busy and self.obs.cancelled:
             return [("class:warn", "  正在取消，等待当前网络或工具操作返回…")]
-        elapsed = f"   {monotonic()-self.started:.1f}s" if self.busy else ""
+        elapsed = f"   {monotonic() - self.started:.1f}s" if self.busy else ""
         scroll = f"   ↑ {self.view.scroll} 行 · PgDn 返回" if self.view.scroll else ""
-        return [("class:title", "  " + one_line(self.obs.phase) + elapsed),
-                ("class:muted", f"   ·   {self.obs.settings.mode}{scroll}")]
+        return [
+            ("class:title", "  " + one_line(self.obs.phase) + elapsed),
+            ("class:muted", f"   ·   {self.obs.settings.mode}{scroll}"),
+        ]
 
     def hints(self):
         if self.picking:
@@ -346,7 +412,7 @@ class Screen:
             answer = await asyncio.to_thread(self.agent.run, line)
             if self.agent.stop_reason != "final":
                 self.add("warn", answer)
-            if self.obs.settings.usage != "off" and len(self.obs.rows)-self.obs.task_start > 1:
+            if self.obs.settings.usage != "off" and len(self.obs.rows) - self.obs.task_start > 1:
                 self.add("info", "任务累计  " + self.obs.stats_text(self.obs.task_start))
         except KeyboardInterrupt:
             self.add("warn", "已取消本次任务。")
@@ -400,8 +466,15 @@ class Screen:
             self.add("error", str(exc))
 
     def copy(self, text):
-        command = (["clip.exe"] if sys.platform == "win32" else ["pbcopy"] if sys.platform == "darwin"
-                   else ["wl-copy"] if os.getenv("WAYLAND_DISPLAY") else ["xclip", "-selection", "clipboard"])
+        command = (
+            ["clip.exe"]
+            if sys.platform == "win32"
+            else ["pbcopy"]
+            if sys.platform == "darwin"
+            else ["wl-copy"]
+            if os.getenv("WAYLAND_DISPLAY")
+            else ["xclip", "-selection", "clipboard"]
+        )
         try:
             data = text.encode("utf-16le" if sys.platform == "win32" else "utf-8")
             subprocess.run(command, input=data, check=True, timeout=3, capture_output=True)
@@ -499,7 +572,7 @@ class Screen:
         @keys.add("pageup", filter=editing)
         @keys.add("pagedown", filter=editing)
         def page(event):
-            delta = max(1, self.view.height-2)
+            delta = max(1, self.view.height - 2)
             direction = 1 if event.key_sequence[0].key == "pageup" else -1
             self.view.scroll = max(0, self.view.scroll + direction * delta)
 
@@ -538,4 +611,5 @@ class Screen:
                 await self.app.run_async()
             finally:
                 self.cancel()
+
         asyncio.run(host())

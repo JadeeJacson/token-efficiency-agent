@@ -1,4 +1,5 @@
 """Offline public turn preparation for the three Selfset 2.1.2 pilot cases."""
+
 import json
 from pathlib import Path
 
@@ -10,8 +11,10 @@ HERE = Path(__file__).resolve().parent
 CASES = {
     "S-N05": (HERE / "S-N05.json", "a53f07785581032626aa34fc1263ecdd81529b2db5564f935a6d5ea722bcf50e"),
     "S-L02": (HERE / "S-L02.json", "462723e28a1ec02ccc859fd97a2f884becc1f7cb54a1a6a4a22653869afab4e4"),
-    "D-P02": (HERE.parents[1] / "cache_ab/cross-business/D-P02.json",
-              "bac26cbb11d6fbaa802fe8d5d8ddf200890f34b93d6b4b6283c10938d6634659"),
+    "D-P02": (
+        HERE.parents[1] / "cache_ab/cross-business/D-P02.json",
+        "bac26cbb11d6fbaa802fe8d5d8ddf200890f34b93d6b4b6283c10938d6634659",
+    ),
 }
 
 

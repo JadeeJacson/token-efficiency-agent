@@ -1,4 +1,5 @@
 """R4.1 public snapshot. No model, credentials or network. Python 3.11+."""
+
 import argparse
 import csv
 from collections import Counter, defaultdict
@@ -15,7 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "eval-runs" / "scale-r4-live-20261217"
 CSV = ARCHIVE / "trials.csv"
 # No prompts, provider responses, tool arguments, traces, environment or local paths.
-TEXT = "stage task_id key condition arm point variant pos status stop primary delivery_mode cache_action".split()
+TEXT = (
+    "stage task_id key condition arm point variant pos status stop primary delivery_mode cache_action".split()
+)
 INT = """case seed repeat slot k kib count depth rate raw_tokens main_turns turn_cap
 requests ms recovery_calls summary_calls path_searches first_input first_cached
 reuse_input reuse_cached input output cached total reasoning""".split()
@@ -38,25 +41,31 @@ def extract(folder):
             digest, name = line.split()
             path = folder / Path(name).name
             require(hashlib.sha256(path.read_bytes()).hexdigest() == digest, "原件摘要不符 " + name)
-            with zipfile.ZipFile(path) as z:
-                for member in z.namelist():
+            with zipfile.ZipFile(path) as archive:
+                for member in archive.namelist():
                     if not member.endswith("/review.zip"):
                         continue
-                    manifest = json.loads(z.read(member[:-10] + "manifest.json"))
-                    p = Path(scratch) / (manifest["stage"] + "-" + manifest["part"] + ".zip")
-                    require(not p.exists(), "重复批次")
-                    p.write_bytes(z.read(member))
-                    packs[manifest["stage"]].append(p)
+                    manifest = json.loads(archive.read(member[:-10] + "manifest.json"))
+                    review_path = Path(scratch) / (manifest["stage"] + "-" + manifest["part"] + ".zip")
+                    require(not review_path.exists(), "重复批次")
+                    review_path.write_bytes(archive.read(member))
+                    packs[manifest["stage"]].append(review_path)
         require(packs.keys() == SIZES.keys(), "阶段不完整")
         for stage in SIZES:
             _, rows, _ = collect(packs[stage])
-            for r in rows:
-                _, result, compliant, finished, process = r["diag"]
-                source = dict(r, **r["tokens"], result=result, compliant=compliant,
-                              finished=finished, process=process)
-                out = {k: source[k] for k in FIELDS}
-                for k in FLAGS:
-                    out[k] = None if out[k] is None else int(out[k])
+            for row in rows:
+                _, result, compliant, finished, process = row["diag"]
+                source = dict(
+                    row,
+                    **row["tokens"],
+                    result=result,
+                    compliant=compliant,
+                    finished=finished,
+                    process=process,
+                )
+                out = {field: source[field] for field in FIELDS}
+                for key in FLAGS:
+                    out[key] = None if out[key] is None else int(out[key])
                 yield out
 
 
@@ -64,51 +73,63 @@ def encode(rows):
     stream = io.StringIO()
     writer = csv.DictWriter(stream, FIELDS, lineterminator="\n")
     writer.writeheader()
-    writer.writerows(sorted(rows, key=lambda r: r["key"]))
+    writer.writerows(sorted(rows, key=lambda row: row["key"]))
     return stream.getvalue()
 
 
 def load(path=CSV):
-    with path.open(encoding="utf8", newline="") as f:
-        reader = csv.DictReader(f)
+    with path.open(encoding="utf8", newline="") as stream:
+        reader = csv.DictReader(stream)
         require(reader.fieldnames == FIELDS, "列名不匹配")
         rows = list(reader)
-    for r in rows:
-        for k in INT + FLAGS:
-            r[k] = int(r[k]) if r[k] else None
-        for k in PRICES:
-            r[k] = float(r[k]) if r[k] else None
-        r["tokens"] = dict(total=r["total"])
+    for row in rows:
+        for key in INT + FLAGS:
+            row[key] = int(row[key]) if row[key] else None
+        for key in PRICES:
+            row[key] = float(row[key]) if row[key] else None
+        row["tokens"] = dict(total=row["total"])
     return rows
 
 
 def check(rows):
-    require(Counter(r["stage"] for r in rows) == SIZES, "批次计数异常")
-    lookup = {r["key"]: r for r in rows}
+    require(Counter(row["stage"] for row in rows) == SIZES, "批次计数异常")
+    lookup = {row["key"]: row for row in rows}
     require(len(lookup) == len(rows), "重复键")
-    for r in rows:
-        key = r["key"]
-        require(key == f'{r["task_id"]}/{r["repeat"]}/{r["arm"]}', key)
-        require(r["total"] == r["input"] + r["output"] and 0 <= r["cached"] <= r["input"], key)
-        amount = (.8*r["input"] - .7*r["cached"] + 2.7*r["output"])/1e6
-        require(abs(amount - r["cost"]) < 1e-10, "计价不符 " + key)
-        require(r["status"] in ("pass", "fail") and r["passed"] == (r["status"] == "pass"), key)
-        if r["valid"]:
-            require(r["passed"] == all(r[k] for k in ("result", "compliant", "finished", "process")
-                                       if r[k] is not None), key)
+    for row in rows:
+        key = row["key"]
+        require(key == f"{row['task_id']}/{row['repeat']}/{row['arm']}", key)
+        require(row["total"] == row["input"] + row["output"] and 0 <= row["cached"] <= row["input"], key)
+        amount = (0.8 * row["input"] - 0.7 * row["cached"] + 2.7 * row["output"]) / 1e6
+        require(abs(amount - row["cost"]) < 1e-10, "计价不符 " + key)
+        require(row["status"] in ("pass", "fail") and row["passed"] == (row["status"] == "pass"), key)
+        if row["valid"]:
+            require(
+                row["passed"]
+                == all(
+                    row[field]
+                    for field in ("result", "compliant", "finished", "process")
+                    if row[field] is not None
+                ),
+                key,
+            )
         base = lookup[key.rsplit("/", 1)[0] + "/full"]
-        require(bool(r["paired"]) == bool(r["valid"] and base["valid"] and r["arm"] != "full"), key)
+        require(bool(row["paired"]) == bool(row["valid"] and base["valid"] and row["arm"] != "full"), key)
     holdout = defaultdict(dict)
-    for r in rows:
-        if r["stage"] == "holdout":
-            arm = r["arm"] if r["arm"] in ("full", "adaptive") else "fixed"
-            holdout[r["task_id"]][arm] = r
-    require(len(holdout) == 48 and all(set(g) == {"full", "fixed", "adaptive"}
-                                       for g in holdout.values()), "留验配对不全")
-    for g in holdout.values():
-        r = g["adaptive"]
-        expected = "full" if r["raw_tokens"] <= 3584 else {"log": "indexed", "code": "preview"}[r["point"]]
-        require(r["delivery_mode"] == expected, r["key"])
+    for row in rows:
+        if row["stage"] == "holdout":
+            arm = row["arm"] if row["arm"] in ("full", "adaptive") else "fixed"
+            holdout[row["task_id"]][arm] = row
+    require(
+        len(holdout) == 48
+        and all(set(arm_rows) == {"full", "fixed", "adaptive"} for arm_rows in holdout.values()),
+        "留验配对不全",
+    )
+    for arm_rows in holdout.values():
+        row = arm_rows["adaptive"]
+        expected = (
+            "full" if row["raw_tokens"] <= 3584 else {"log": "indexed", "code": "preview"}[row["point"]]
+        )
+        require(row["delivery_mode"] == expected, row["key"])
     return holdout
 
 
@@ -121,17 +142,32 @@ def main():
     rows = load()
     groups = check(rows)
     for stage in SIZES:
-        valid = [r for r in rows if r["stage"] == stage and r["valid"]]
-        print(stage, f'{sum(x["passed"] for x in valid)}/{len(valid)}',
-              "pairs", sum(x["paired"] for x in valid), "CNY", round(sum(x["cost"] for x in valid), 6))
+        valid = [row for row in rows if row["stage"] == stage and row["valid"]]
+        print(
+            stage,
+            f"{sum(trial['passed'] for trial in valid)}/{len(valid)}",
+            "pairs",
+            sum(trial["paired"] for trial in valid),
+            "CNY",
+            round(sum(trial["cost"] for trial in valid), 6),
+        )
     for size in (2, 8, None):
         for base in ("full", "fixed"):
-            pairs = [(g[base], g["adaptive"]) for g in groups.values()
-                     if size is None or g["adaptive"]["k"] == size]
-            s = describe(pairs)
-            print(size or "all", base, "→ adaptive", f'{s["cheaper"]}/{s["both"]}',
-                  f'cost/success {s["success_cost"]:+.2%}, median time {s["median_time"]:+.2%}',
-                  "95% CI", [f"{v:+.2%}" for v in s["ci95"]["success_cost"]])
+            pairs = [
+                (arm_rows[base], arm_rows["adaptive"])
+                for arm_rows in groups.values()
+                if size is None or arm_rows["adaptive"]["k"] == size
+            ]
+            summary = describe(pairs)
+            print(
+                size or "all",
+                base,
+                "→ adaptive",
+                f"{summary['cheaper']}/{summary['both']}",
+                f"cost/success {summary['success_cost']:+.2%}, median time {summary['median_time']:+.2%}",
+                "95% CI",
+                [f"{value:+.2%}" for value in summary["ci95"]["success_cost"]],
+            )
 
 
 if __name__ == "__main__":

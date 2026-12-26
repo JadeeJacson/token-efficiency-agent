@@ -4,6 +4,7 @@ A caller supplies a trusted transport returning a buffered HTTP response. Do not
 expose the transport or the ledger file to contestants. Live streaming transport,
 network wiring and provider tariff verification are separate acceptance gates.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -42,6 +43,7 @@ def money(value):
 @dataclass(frozen=True)
 class Pricing:
     """Currency per million tokens; supplied and verified by operator."""
+
     input: Decimal
     cached: Decimal
     output: Decimal
@@ -51,8 +53,9 @@ class Pricing:
             object.__setattr__(self, key, money(getattr(self, key)))
 
     def charge(self, input_tokens, cached, output_tokens):
-        return ((input_tokens - cached) * self.input + cached * self.cached
-                + output_tokens * self.output) / Decimal(1000000)
+        return (
+            (input_tokens - cached) * self.input + cached * self.cached + output_tokens * self.output
+        ) / Decimal(1000000)
 
 
 @dataclass(frozen=True)
@@ -71,11 +74,13 @@ class Caps:
 
 
 def usage(data):
-    u = data.get("usage")
-    if not isinstance(u, dict):
+    current_usage = data.get("usage")
+    if not isinstance(current_usage, dict):
         raise ValueError("missing usage")
-    inp, out, total = (count(u.get(k)) for k in ("prompt_tokens", "completion_tokens", "total_tokens"))
-    details = u.get("prompt_tokens_details")
+    inp, out, total = (
+        count(current_usage.get(key)) for key in ("prompt_tokens", "completion_tokens", "total_tokens")
+    )
+    details = current_usage.get("prompt_tokens_details")
     if not isinstance(details, dict):
         raise ValueError("missing cached token accounting")
     cached = count(details.get("cached_tokens"))
@@ -92,7 +97,7 @@ def parse_response(body: bytes, streaming: bool):
         if not isinstance(row, dict) or "error" in row:
             raise ValueError("invalid provider response")
         choices = row.get("choices", [])
-        if not isinstance(choices, list) or not any(c.get("finish_reason") for c in choices):
+        if not isinstance(choices, list) or not any(choice.get("finish_reason") for choice in choices):
             raise ValueError("missing completion boundary")
         return row["model"], usage(row)
     model = None
@@ -122,7 +127,7 @@ def parse_response(body: bytes, streaming: bool):
         model = current
         if terminal_usage is not None:
             raise ValueError("SSE after terminal usage")
-        if any(c.get("finish_reason") for c in row.get("choices", [])):
+        if any(choice.get("finish_reason") for choice in row.get("choices", [])):
             finished = True
         if row.get("usage") is not None:
             if not finished or row.get("choices") != []:
@@ -163,10 +168,22 @@ class Ledger:
         self.requests = self.tokens = 0
         self.amount = Decimal(0)
         self.file = Path(path).open("x", encoding="utf8", newline="\n")
-        self.write(dict(event="header", schema=1, model_hash=self.model_hash(model),
-                        caps=dict(requests=caps.requests, tokens=caps.tokens, amount=str(caps.amount),
-                                  max_input=caps.max_input, max_output=caps.max_output),
-                        prices={k: str(getattr(prices, k)) for k in ("input", "cached", "output")}, clamp_output=clamp_output))
+        self.write(
+            dict(
+                event="header",
+                schema=1,
+                model_hash=self.model_hash(model),
+                caps=dict(
+                    requests=caps.requests,
+                    tokens=caps.tokens,
+                    amount=str(caps.amount),
+                    max_input=caps.max_input,
+                    max_output=caps.max_output,
+                ),
+                prices={key: str(getattr(prices, key)) for key in ("input", "cached", "output")},
+                clamp_output=clamp_output,
+            )
+        )
 
     @staticmethod
     def model_hash(model):
@@ -201,9 +218,9 @@ class Ledger:
                 raise Stopped("requested model mismatch")
             req = dict(request)
             cap = self.caps
-            if type(req.get("n",1)) is not int or req.get("n",1) != 1:
+            if type(req.get("n", 1)) is not int or req.get("n", 1) != 1:
                 raise ValueError("unsupported completion bound")
-            bound_keys = [k for k in ("max_tokens", "max_completion_tokens") if k in req]
+            bound_keys = [field for field in ("max_tokens", "max_completion_tokens") if field in req]
             if len(bound_keys) > 1:
                 raise ValueError("unsupported completion bound")
             key = bound_keys[0] if bound_keys else "max_tokens"
@@ -220,18 +237,32 @@ class Ledger:
             kind = classify(req)
             # Full configured input-window bound, not a tokenizer estimate.
             reserve_tokens = cap.max_input + out
-            reserve = self.prices.charge(cap.max_input,
-                          cap.max_input if self.prices.cached > self.prices.input else 0, out)
-            if (self.requests + 1 > cap.requests or self.tokens + reserve_tokens > cap.tokens
-                    or self.amount + reserve > cap.amount):
+            reserve = self.prices.charge(
+                cap.max_input, cap.max_input if self.prices.cached > self.prices.input else 0, out
+            )
+            if (
+                self.requests + 1 > cap.requests
+                or self.tokens + reserve_tokens > cap.tokens
+                or self.amount + reserve > cap.amount
+            ):
                 self.stopped = True
                 self.write(dict(event="stop", reason="budget"))
                 raise Stopped("budget reservation exceeds remaining cap")
             seq = self.requests + 1
-            self.write(dict(event="pending", seq=seq, system=system, kind=kind,
-                            streaming=stream, output_key=key, requested_output=requested_output,
-                            effective_output=out, reserved_tokens=reserve_tokens,
-                            reserved_amount=str(reserve)))
+            self.write(
+                dict(
+                    event="pending",
+                    seq=seq,
+                    system=system,
+                    kind=kind,
+                    streaming=stream,
+                    output_key=key,
+                    requested_output=requested_output,
+                    effective_output=out,
+                    reserved_tokens=reserve_tokens,
+                    reserved_amount=str(reserve),
+                )
+            )
             self.requests += 1
             start = monotonic()
             try:
@@ -249,11 +280,23 @@ class Ledger:
                 raise Stopped("provider response unverified; audit before resuming") from None
             self.amount += charge
             self.tokens += tokens["total"]
-            exceeded = (tokens["input"] > cap.max_input or tokens["output"] > out
-                        or tokens["total"] > reserve_tokens or charge > reserve)
-            self.write(dict(event="settled", seq=seq, usage=tokens, amount=str(charge),
-                            returned_model_hash=self.model_hash(model),
-                            ms=round((monotonic()-start)*1000, 3), exceeded=exceeded))
+            exceeded = (
+                tokens["input"] > cap.max_input
+                or tokens["output"] > out
+                or tokens["total"] > reserve_tokens
+                or charge > reserve
+            )
+            self.write(
+                dict(
+                    event="settled",
+                    seq=seq,
+                    usage=tokens,
+                    amount=str(charge),
+                    returned_model_hash=self.model_hash(model),
+                    ms=round((monotonic() - start) * 1000, 3),
+                    exceeded=exceeded,
+                )
+            )
             if exceeded:
                 self.stopped = True
                 self.write(dict(event="stop", reason="reservation_exceeded"))

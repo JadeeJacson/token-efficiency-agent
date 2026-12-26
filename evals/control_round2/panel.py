@@ -1,4 +1,5 @@
 """Candidate public dev panel for round-2 preflight. Never loads grading data."""
+
 from __future__ import annotations
 
 import argparse
@@ -28,7 +29,10 @@ def validate_projection(record: dict) -> dict[str, dict]:
     if set(record) != {"dataset", "revision", "source_sha256", "split", "cases"}:
         raise ValueError("unexpected top-level projection fields")
     if (record["dataset"], record["revision"], record["source_sha256"], record["split"]) != (
-        DATASET, REVISION, DEV_SHA256, "dev"
+        DATASET,
+        REVISION,
+        DEV_SHA256,
+        "dev",
     ):
         raise ValueError("unexpected development dataset identity")
     rows = record["cases"]
@@ -43,7 +47,7 @@ def validate_projection(record: dict) -> dict[str, dict]:
         if row["instance_id"] in by_id:
             raise ValueError("duplicate case")
         by_id[row["instance_id"]] = row
-    if len({r["repo"] for r in rows}) != 6:
+    if len({current_row["repo"] for current_row in rows}) != 6:
         raise ValueError("unexpected repository count")
     selected = {}
     for instance, base in CANDIDATES.items():
@@ -69,12 +73,12 @@ def manifest(selected: dict[str, dict]) -> dict:
         "projection_sha256": PROJECTION_SHA256,
         "cases": [
             {
-                "instance_id": k,
+                "instance_id": key,
                 "repo": row["repo"],
                 "base_commit": row["base_commit"],
                 "problem_sha256": hashlib.sha256(row["problem_statement"].encode("utf8")).hexdigest(),
             }
-            for k, row in selected.items()
+            for key, row in selected.items()
         ],
         "fixtures": list(FIXTURES),
         "systems": list(SYSTEMS),

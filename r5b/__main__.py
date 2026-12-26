@@ -1,4 +1,5 @@
 """R5B preview. Only --live loads profiles or permits model requests."""
+
 import argparse
 from dataclasses import replace
 import math
@@ -23,57 +24,67 @@ from .suite import ARMS, plan, validate
 
 
 def parser():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("stage", choices=ARMS)
-    mode = p.add_mutually_exclusive_group()
+    arg_parser = argparse.ArgumentParser(description=__doc__)
+    arg_parser.add_argument("stage", choices=ARMS)
+    mode = arg_parser.add_mutually_exclusive_group()
     for name in ("offline", "live", "export"):
         mode.add_argument("--" + name, action="store_true")
-    p.add_argument("--part", choices=("first", "rest", "all"), default="first")
-    p.add_argument("--repeats", type=int, choices=range(1, 6), default=1)
-    p.add_argument("--order-seed", type=int, default=42)
-    p.add_argument("--out", type=Path)
-    p.add_argument("--resume", action="store_true")
-    p.add_argument("--policy", type=Path)
-    p.add_argument("--config", type=Path, default=Path("config.toml"))
-    p.add_argument("--profile", default="flash38")
-    p.add_argument("--aux-profile")
-    p.add_argument("--window", type=int)
-    p.add_argument("--max-tokens", type=int, default=8192)
-    p.add_argument("--headroom", type=int, default=2048)
-    p.add_argument("--stop-errors", type=int, default=2)
-    p.add_argument("--max-requests", type=int)
-    p.add_argument("--max-total-tokens", type=int)
-    p.add_argument("--max-cny", type=float)
-    p.add_argument("--job-tokens", type=int, default=5000000)
-    p.add_argument("--job-cny", type=float, default=5)
-    return p
+    arg_parser.add_argument("--part", choices=("first", "rest", "all"), default="first")
+    arg_parser.add_argument("--repeats", type=int, choices=range(1, 6), default=1)
+    arg_parser.add_argument("--order-seed", type=int, default=42)
+    arg_parser.add_argument("--out", type=Path)
+    arg_parser.add_argument("--resume", action="store_true")
+    arg_parser.add_argument("--policy", type=Path)
+    arg_parser.add_argument("--config", type=Path, default=Path("config.toml"))
+    arg_parser.add_argument("--profile", default="flash38")
+    arg_parser.add_argument("--aux-profile")
+    arg_parser.add_argument("--window", type=int)
+    arg_parser.add_argument("--max-tokens", type=int, default=8192)
+    arg_parser.add_argument("--headroom", type=int, default=2048)
+    arg_parser.add_argument("--stop-errors", type=int, default=2)
+    arg_parser.add_argument("--max-requests", type=int)
+    arg_parser.add_argument("--max-total-tokens", type=int)
+    arg_parser.add_argument("--max-cny", type=float)
+    arg_parser.add_argument("--job-tokens", type=int, default=5000000)
+    arg_parser.add_argument("--job-cny", type=float, default=5)
+    return arg_parser
 
 
 def metering(profiles):
     # Both endpoints share one ledger. Reserve against the most expensive combination.
-    for p in profiles.values():
-        if not p.prices or any(not math.isfinite(p.prices[k]) or p.prices[k] < 0 or
-                               (not p.prices[k] and k != "cached") for k in ("input", "cached", "output")):
+    for path in profiles.values():
+        if not path.prices or any(
+            not math.isfinite(path.prices[key])
+            or path.prices[key] < 0
+            or (not path.prices[key] and key != "cached")
+            for key in ("input", "cached", "output")
+        ):
             raise ValueError("请检查各模型单价")
-    return replace(profiles["base"], prices={k: max(p.prices[k] for p in profiles.values())
-                                             for k in ("input", "cached", "output")})
+    return replace(
+        profiles["base"],
+        prices={
+            key: max(file_path.prices[key] for file_path in profiles.values())
+            for key in ("input", "cached", "output")
+        },
+    )
 
 
-def execute(a, root, profiles, manifest, tasks, caps):
-    ledger = Ledger(root, a, metering(profiles)) if a.live else None
+def execute(args, root, profiles, manifest, tasks, caps):
+    ledger = Ledger(root, args, metering(profiles)) if args.live else None
     if ledger:
-        if ledger.reserved > min(micro(a.max_cny), micro(a.job_cny)):
+        if ledger.reserved > min(micro(args.max_cny), micro(args.job_cny)):
             raise ValueError("金额不足以预留一个窗口")
-        append(root/"limits.jsonl", dict(at=time.time(), **caps))
-    folder = root/"rows"
+        append(root / "limits.jsonl", dict(at=time.time(), **caps))
+    folder = root / "rows"
     folder.mkdir(exist_ok=True)
     rows, pending = [], []
     for job in manifest["jobs"]:
-        path = folder/(fingerprint(job["key"]) + ".json")
+        path = folder / (fingerprint(job["key"]) + ".json")
         if path.exists():
             row = read(path)
-            if (any(row.get(k) != v for k, v in job.items())
-                    or row["task_sha"] != fingerprint(tasks[job["task_id"]])):
+            if any(row.get(key) != value for key, value in job.items()) or row["task_sha"] != fingerprint(
+                tasks[job["task_id"]]
+            ):
                 raise ValueError("试次记录不匹配 " + job["key"])
             rows.append(row)
         else:
@@ -83,8 +94,8 @@ def execute(a, root, profiles, manifest, tasks, caps):
         for job, path in pending:
             task = tasks[job["task_id"]]
             public = public_task(task, job["policy"]["source"])
-            model = Model(job, profiles, ledger, root, a.max_tokens)
-            agent = Delivery(model, Session(root/"sessions"), job, public)
+            model = Model(job, profiles, ledger, root, args.max_tokens)
+            agent = Delivery(model, Session(root / "sessions"), job, public)
             if not profiles:
                 model.pilot, model.task = agent, task
             error = None
@@ -101,67 +112,96 @@ def execute(a, root, profiles, manifest, tasks, caps):
             row = assess(agent, task, error)
             atomic(path, row)
             rows.append(row)
-            errors = errors+1 if error else 0
+            errors = errors + 1 if error else 0
             if ledger:
                 print(len(rows), job["key"], row["status"], row["passed"], flush=True)
-            if errors >= a.stop_errors or row["status"] == "bad_usage":
+            if errors >= args.stop_errors or row["status"] == "bad_usage":
                 break
     finally:
         status = finish(root, manifest, rows, ledger)
     return status
 
 
-def main(a):
-    if a.resume and (not a.out or not (a.offline or a.live)):
+def main(args):
+    if args.resume and (not args.out or not (args.offline or args.live)):
         raise ValueError("续跑需 --out 和原执行模式")
-    if a.policy and a.stage != "holdout":
+    if args.policy and args.stage != "holdout":
         raise ValueError("--policy 仅用于 holdout")
-    if a.live and a.stage == "holdout" and (not a.policy or a.part != "all"):
+    if args.live and args.stage == "holdout" and (not args.policy or args.part != "all"):
         raise ValueError("留验先冻结 --policy，使用 --part all")
-    frozen = validate(read(a.policy)) if a.policy else None
-    jobs, tasks = plan(a.stage, a.part, a.repeats, a.order_seed, frozen)
-    bound = sum(j["bound"] for j in jobs)
-    if a.max_tokens <= 0 or a.headroom < 0 or a.stop_errors < 1:
+    frozen = validate(read(args.policy)) if args.policy else None
+    jobs, tasks = plan(args.stage, args.part, args.repeats, args.order_seed, frozen)
+    bound = sum(job["bound"] for job in jobs)
+    if args.max_tokens <= 0 or args.headroom < 0 or args.stop_errors < 1:
         raise ValueError("请检查输出、窗口预留与连续异常上限")
-    caps = validate_limits(a) if a.live else {}
-    print(a.stage, a.part, "输入", len(tasks), "试次", len(jobs), "请求上界", bound)
-    if not (a.offline or a.export or a.live):
+    caps = validate_limits(args) if args.live else {}
+    print(args.stage, args.part, "输入", len(tasks), "试次", len(jobs), "请求上界", bound)
+    if not (args.offline or args.export or args.live):
         return 0
     profiles = {}
-    if a.live:
-        config = load_config(a.config)
-        profiles["base"] = get_profile(config, a.profile)
-        if any(j["policy"]["source"] in ("aux", "hybrid") for j in jobs):
-            if not a.aux_profile:
+    if args.live:
+        config = load_config(args.config)
+        profiles["base"] = get_profile(config, args.profile)
+        if any(job["policy"]["source"] in ("aux", "hybrid") for job in jobs):
+            if not args.aux_profile:
                 raise ValueError("辅助提取需要 --aux-profile")
-            profiles["aux"] = get_profile(config, a.aux_profile)
+            profiles["aux"] = get_profile(config, args.aux_profile)
         metering(profiles)
-    details = {k: dict(name=p.name, model=p.model, prices=p.prices, effort=p.reasoning_effort,
-                       thinking=p.enable_thinking, endpoint_sha=fingerprint(p.base_url))
-               for k, p in profiles.items()}
-    code = sources(*[p.relative_to(ROOT).as_posix() for d in ("agent", "lab", "evals", "r5a", "r5b")
-                     for p in sorted((ROOT/d).rglob("*.py"))], "evals/pilot/catalog.json", "r4/r4-frozen.json")
-    mode = "live" if a.live else "export" if a.export else "offline"
-    manifest = dict(version=VERSION, stage=a.stage, part=a.part, mode=mode,
-                    order_seed=a.order_seed, repeats=a.repeats, implementation=code,
-                    suite_sha=fingerprint(tasks), profiles=details, jobs=jobs, max_tokens=a.max_tokens,
-                    window=a.window, headroom=a.headroom)
-    root = a.out or Path("eval-runs/local")/time.strftime(f"r5b-{a.stage}-{a.part}-%Y%m%d-%H%M%S")
-    if a.resume:
-        prev = read(root/"manifest.json")
-        if any(prev.get(k) != v for k, v in manifest.items()) or fingerprint(read(root/"tasks.json")) != manifest["suite_sha"]:
+    details = {
+        key: dict(
+            name=path.name,
+            model=path.model,
+            prices=path.prices,
+            effort=path.reasoning_effort,
+            thinking=path.enable_thinking,
+            endpoint_sha=fingerprint(path.base_url),
+        )
+        for key, path in profiles.items()
+    }
+    code = sources(
+        *[
+            path.relative_to(ROOT).as_posix()
+            for directory in ("agent", "lab", "evals", "r5a", "r5b")
+            for path in sorted((ROOT / directory).rglob("*.py"))
+        ],
+        "evals/pilot/catalog.json",
+        "r4/r4-frozen.json",
+    )
+    mode = "live" if args.live else "export" if args.export else "offline"
+    manifest = dict(
+        version=VERSION,
+        stage=args.stage,
+        part=args.part,
+        mode=mode,
+        order_seed=args.order_seed,
+        repeats=args.repeats,
+        implementation=code,
+        suite_sha=fingerprint(tasks),
+        profiles=details,
+        jobs=jobs,
+        max_tokens=args.max_tokens,
+        window=args.window,
+        headroom=args.headroom,
+    )
+    root = args.out or Path("eval-runs/local") / time.strftime(f"r5b-{args.stage}-{args.part}-%Y%m%d-%H%M%S")
+    if args.resume:
+        prev = read(root / "manifest.json")
+        if (
+            any(prev.get(key) != value for key, value in manifest.items())
+            or fingerprint(read(root / "tasks.json")) != manifest["suite_sha"]
+        ):
             raise ValueError("实现、模式、模型、题库或策略有变化，请用新目录")
     else:
         root.mkdir(parents=True, exist_ok=False)
-        atomic(root/"manifest.json", dict(manifest, environment=environment(), revision=revision()))
-        atomic(root/"tasks.json", tasks)
-    if a.export:
+        atomic(root / "manifest.json", dict(manifest, environment=environment(), revision=revision()))
+        atomic(root / "tasks.json", tasks)
+    if args.export:
         print(root)
         return 0
-    lock = root/".running"
+    lock = root / ".running"
     lock.touch(exist_ok=False)
     try:
-        return execute(a, root, profiles, manifest, tasks, caps)
+        return execute(args, root, profiles, manifest, tasks, caps)
     finally:
         lock.unlink(missing_ok=True)
 

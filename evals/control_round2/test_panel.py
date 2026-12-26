@@ -1,4 +1,5 @@
 """Read-only checks of the public candidate selection."""
+
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -12,18 +13,30 @@ from . import panel
 class PanelChecks(unittest.TestCase):
     def setUp(self):
         candidates = [
-            dict(instance_id=case, repo=case.split("__")[0], base_commit=base,
-                 problem_statement="Candidate issue")
+            dict(
+                instance_id=case,
+                repo=case.split("__")[0],
+                base_commit=base,
+                problem_statement="Candidate issue",
+            )
             for case, base in panel.CANDIDATES.items()
         ]
         other_cases = [
-            dict(instance_id=f"other-{i}", repo="example/other", base_commit="a" * 40,
-                 problem_statement="Unselected issue")
-            for i in range(18)
+            dict(
+                instance_id=f"other-{index}",
+                repo="example/other",
+                base_commit="a" * 40,
+                problem_statement="Unselected issue",
+            )
+            for index in range(18)
         ]
-        self.record = dict(dataset=panel.DATASET, revision=panel.REVISION,
-                           source_sha256=panel.DEV_SHA256, split="dev",
-                           cases=candidates + other_cases)
+        self.record = dict(
+            dataset=panel.DATASET,
+            revision=panel.REVISION,
+            source_sha256=panel.DEV_SHA256,
+            split="dev",
+            cases=candidates + other_cases,
+        )
 
     def test_identity_and_count(self):
         raw = json.dumps(self.record).encode("utf8")
@@ -39,8 +52,8 @@ class PanelChecks(unittest.TestCase):
         output = panel.manifest(selected)
         self.assertEqual(output["planned_runs"], 32)
         self.assertEqual(output["live_runs"], 0)
-        self.assertEqual(len({x["repo"] for x in output["cases"]}), 5)
-        self.assertTrue(all("problem_statement" not in x for x in output["cases"]))
+        self.assertEqual(len({case["repo"] for case in output["cases"]}), 5)
+        self.assertTrue(all("problem_statement" not in case for case in output["cases"]))
 
     def test_reject_nonpublic_fields(self):
         self.record["cases"][0]["patch"] = "not public"

@@ -1,4 +1,5 @@
 """No network, credentials, real shell commands or external repositories."""
+
 from types import SimpleNamespace
 import os
 
@@ -27,18 +28,24 @@ class Script:
         self.replies, self.history = iter(replies), []
 
     def chat(self, messages, tools):
-        self.history.append((messages, [t["function"]["name"] for t in tools]))
+        self.history.append((messages, [tool["function"]["name"] for tool in tools]))
         return next(self.replies)
 
 
 def build(tmp_path, model, **kw):
-    return workspace(model, Session(tmp_path / "log"), Scope(["*"]),
-                     ToolContext(tmp_path, lambda _: False, output_chars=400), candidate=True, **kw)
+    return workspace(
+        model,
+        Session(tmp_path / "log"),
+        Scope(["*"]),
+        ToolContext(tmp_path, lambda _: False, output_chars=400),
+        candidate=True,
+        **kw,
+    )
 
 
 def test_pairs_and_audit(tmp_path):
     assert len(design()) == len(set(design())) == 48
-    assert [a for _, a in design()[::2]].count("candidate") == 12
+    assert [arm for _, arm in design()[::2]].count("candidate") == 12
     args = SimpleNamespace(out=tmp_path, audit=False, restart_incomplete=False)
     spec = dict(mode="offline-witness", prices=None, max_tokens=2048)
     result = run(args, spec)
@@ -103,9 +110,11 @@ def test_history_and_ref_lifetime(tmp_path):
 def test_pressure_retains_pair_and_original(tmp_path):
     model = Script(Reply("ok", []))
     agent = build(tmp_path, model, keep_recent=2, context_chars=500)
-    for i in range(2):
-        agent.session.log_assistant("", [dict(id="a", type="function", function=dict(name="read", arguments="{}"))])
-        agent.session.log_tool("a", f"line-{i}" * 400)
+    for index in range(2):
+        agent.session.log_assistant(
+            "", [dict(id="a", type="function", function=dict(name="read", arguments="{}"))]
+        )
+        agent.session.log_tool("a", f"line-{index}" * 400)
     agent.run("new decision")
     sent = model.history[0][0]
     # AB 默认：历史回执只留固定摘要，引用移到本轮末尾的回查索引。
@@ -119,12 +128,19 @@ def test_pressure_retains_pair_and_original(tmp_path):
 
 def test_scope_and_revocation(tmp_path):
     scope = Scope([], ["private.txt"])
-    for name, args in [("read", dict(path="../x")), ("read", dict(path="private.txt")),
-                       ("write", dict(path="a")), ("grep", dict(query="x")),
-                       ("bash", dict(command="echo x")), ("read", dict(path=".git/config"))]:
+    for name, args in [
+        ("read", dict(path="../x")),
+        ("read", dict(path="private.txt")),
+        ("write", dict(path="a")),
+        ("grep", dict(query="x")),
+        ("bash", dict(command="echo x")),
+        ("read", dict(path=".git/config")),
+    ]:
         assert scope.check(name, args, tmp_path.resolve()) == "deny"
     agent = build(tmp_path, Script(action("bash", command="irrelevant"), Reply("stop", [])))
-    agent.session.log_assistant("", [dict(id="a", type="function", function=dict(name="bash", arguments="{}"))])
+    agent.session.log_assistant(
+        "", [dict(id="a", type="function", function=dict(name="bash", arguments="{}"))]
+    )
     agent.session.repair_pairs()
     agent.run("resume")
     assert "结果未知" in agent.session.messages[-2]["content"]
@@ -178,15 +194,28 @@ def test_no_work_mock_http(tmp_path, monkeypatch):
 
     def answer(request):
         assert request.url.host == "fixture.invalid"
-        return httpx.Response(200, json=dict(model="stub", choices=[
-            dict(message=dict(role="assistant", content="DONE"), finish_reason="stop")],
-            usage=dict(prompt_tokens=20, completion_tokens=1, prompt_cache_hit_tokens=3)))
+        return httpx.Response(
+            200,
+            json=dict(
+                model="stub",
+                choices=[dict(message=dict(role="assistant", content="DONE"), finish_reason="stop")],
+                usage=dict(prompt_tokens=20, completion_tokens=1, prompt_cache_hit_tokens=3),
+            ),
+        )
 
-    args = SimpleNamespace(out=tmp_path, audit=False, restart_incomplete=False, max_requests=60,
-                           max_cny=1, window=64000, max_total_tokens=800000)
-    spec = dict(mode="local-mock", prices=dict(input=1, output=3, cached=.1), max_tokens=1024)
-    api = ModelClient(base_url="https://fixture.invalid", model="stub", api_key="stub",
-                      max_retries=1, max_tokens=1024)
+    args = SimpleNamespace(
+        out=tmp_path,
+        audit=False,
+        restart_incomplete=False,
+        max_requests=60,
+        max_cny=1,
+        window=64000,
+        max_total_tokens=800000,
+    )
+    spec = dict(mode="local-mock", prices=dict(input=1, output=3, cached=0.1), max_tokens=1024)
+    api = ModelClient(
+        base_url="https://fixture.invalid", model="stub", api_key="stub", max_retries=1, max_tokens=1024
+    )
     api.http.close()
     with httpx.Client(transport=httpx.MockTransport(answer)) as api.http:
         result = run(args, spec, api)

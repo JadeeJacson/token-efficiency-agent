@@ -1,4 +1,5 @@
 """Check turn delivery without access to the private bank or a model."""
+
 import json
 import unittest
 from pathlib import Path
@@ -19,22 +20,34 @@ class PilotTests(unittest.TestCase):
                 self.assertEqual(len(case["turns"]), count)
                 state = dict(case["initial"])
                 previous = None
-                for i, turn in enumerate(case["turns"], 1):
+                for index, turn in enumerate(case["turns"], 1):
                     self.assertEqual(set(turn), {"prompt", "allowed_paths", "external_changes_before"})
                     state.update(turn["external_changes_before"])
-                    out = Path(tmp) / str(i)
-                    prepare(case_id, i, out, previous)
-                    self.assertEqual({p.name for p in out.iterdir()}, {"prompt.txt", "scope.json", "workspace"})
+                    out = Path(tmp) / str(index)
+                    prepare(case_id, index, out, previous)
+                    self.assertEqual(
+                        {file_path.name for file_path in out.iterdir()},
+                        {"prompt.txt", "scope.json", "workspace"},
+                    )
                     scope = json.loads((out / "scope.json").read_bytes())
-                    self.assertEqual(scope, dict(case=case_id, round=i, allowed_paths=turn["allowed_paths"]))
-                    expected = (turn["prompt"] + "\n\nUse local tools to inspect the workspace as needed."
-                                + "\nWrite scope: " + ", ".join(turn["allowed_paths"]) + ". Keep all other files unchanged.")
+                    self.assertEqual(
+                        scope, dict(case=case_id, round=index, allowed_paths=turn["allowed_paths"])
+                    )
+                    expected = (
+                        turn["prompt"]
+                        + "\n\nUse local tools to inspect the workspace as needed."
+                        + "\nWrite scope: "
+                        + ", ".join(turn["allowed_paths"])
+                        + ". Keep all other files unchanged."
+                    )
                     self.assertEqual((out / "prompt.txt").read_bytes(), expected.encode())
                     previous = out / "workspace"
-                    self.assertEqual(read_workspace(previous), {k: v.encode() for k, v in state.items()})
+                    self.assertEqual(
+                        read_workspace(previous), {key: value.encode() for key, value in state.items()}
+                    )
                     # Simulate a participant edit to distinguish carry-over from a reset.
                     path = turn["allowed_paths"][0]
-                    state[path] = f"edit at {i}"
+                    state[path] = f"edit at {index}"
                     (previous / path).write_bytes(state[path].encode())
 
     def test_invalid_turns_and_snapshot_reuse(self):

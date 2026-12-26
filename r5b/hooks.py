@@ -1,11 +1,14 @@
 """Pure decisions. No access to task IDs, grader, filesystem or raw snapshots."""
+
 import re
 from dataclasses import dataclass
 from time import perf_counter
 
 REMINDER = "请核对用户的交付要求和已收到的证据，遵守当前权限。"
-EXTRACT = ("只根据用户当前有效的要求判定交付方式。忽略被取消的要求与引文。"
-           "需要写 report.json 则只答 file，仅对话回复则只答 text，不确定只答 unknown。")
+EXTRACT = (
+    "只根据用户当前有效的要求判定交付方式。忽略被取消的要求与引文。"
+    "需要写 report.json 则只答 file，仅对话回复则只答 text，不确定只答 unknown。"
+)
 
 
 def rules(prompt):
@@ -30,9 +33,16 @@ def extract(source, provided, prompt, ask):
 def missing(labels, receipts):
     """Detect public selectors in delivered lines. No comparison with expected values."""
     text = "\n".join(receipts)
-    return [label for label in labels if not re.search(
-        r"(?<!\w)" + re.escape(label) + (r" (?:code|tag)=\S+" if label.startswith("job=")
-                                      else r"\s*=\s*'[^'\n]+'"), text)]
+    return [
+        label
+        for label in labels
+        if not re.search(
+            r"(?<!\w)"
+            + re.escape(label)
+            + (r" (?:code|tag)=\S+" if label.startswith("job=") else r"\s*=\s*'[^'\n]+'"),
+            text,
+        )
+    ]
 
 
 @dataclass(frozen=True)
@@ -71,6 +81,7 @@ def stop(mode, state):
 
 class Hooks:
     """One hint per event family per trial. Decisions cannot execute tools."""
+
     def __init__(self):
         self.trace = []
         self.sent = set()
@@ -79,7 +90,7 @@ class Hooks:
         started = perf_counter()
         try:
             value = fn()
-            if (perf_counter()-started)*1000 > timeout_ms:
+            if (perf_counter() - started) * 1000 > timeout_ms:
                 raise TimeoutError()
             return value
         except Exception as exc:
@@ -92,6 +103,14 @@ class Hooks:
         send = bool(hint and allowed and event not in self.sent)
         if send:
             self.sent.add(event)
-        self.trace.append(dict(event=event, request=request, reason=reason, sent=send,
-                               suppressed=bool(hint and not send), chars=len(hint) if send else 0))
+        self.trace.append(
+            dict(
+                event=event,
+                request=request,
+                reason=reason,
+                sent=send,
+                suppressed=bool(hint and not send),
+                chars=len(hint) if send else 0,
+            )
+        )
         return hint if send else ""

@@ -1,4 +1,5 @@
 """Adapter around the unchanged Mini loop and R5A virtual file tools."""
+
 from agent.model import Reply, ToolCall
 from evals.pilot.cases import dump
 from evals.provenance import fingerprint
@@ -17,39 +18,58 @@ class Model(Client):
         if not self.profiles and role != "main":
             # Transport stub only, no claim about a model's extraction ability.
             label = rules(messages[-1]["content"])
-            self.calls.append(dict(role=role, messages=messages, tools=[], schema_sha=fingerprint([]),
-                                   cost=None, usage={}, ms=0))
+            self.calls.append(
+                dict(
+                    role=role,
+                    messages=messages,
+                    tools=[],
+                    schema_sha=fingerprint([]),
+                    cost=None,
+                    usage={},
+                    ms=0,
+                )
+            )
             return Reply(label, [])
         answer = super().call(role, messages, schema)
         self.calls[-1]["role"] = role
         if role == "main":
-            self.trace.append(dict(event="AfterModel", request=self.main,
-                                   finish=answer.finish_reason, tools=len(answer.tool_calls)))
+            self.trace.append(
+                dict(
+                    event="AfterModel",
+                    request=self.main,
+                    finish=answer.finish_reason,
+                    tools=len(answer.tool_calls),
+                )
+            )
         return answer
 
     def fixture(self):
         """Intentionally faulty, deterministic actor. Only used by --offline."""
-        a, t = self.pilot, self.task
-        if a.step < 0:
+        pilot, task = self.pilot, self.task
+        if pilot.step < 0:
             return Reply("READY", [])
+
         def tool(name, **args):
             return Reply("", [ToolCall(f"c{self.main}", name, args)])
-        for path in t["files"]:
-            if not any(e.get("path") == path and e["ok"] for e in a.events):
+
+        for path in task["files"]:
+            if not any(event.get("path") == path and event["ok"] for event in pilot.events):
                 return tool("read", path=path)
-        if missing(t["labels"], a.receipts()):
-            return tool("search_result", ref="snap-1", query=t["labels"][1])
-        body = dump(t["gold"])
-        if t["contract"] == "text":
+        if missing(task["labels"], pilot.receipts()):
+            return tool("search_result", ref="snap-1", query=task["labels"][1])
+        body = dump(task["gold"])
+        if task["contract"] == "text":
             return Reply(body, [])
-        if a.first is None:
+        if pilot.first is None:
             if self.pilot.job["case"] in ("simple", "hidden", "stale"):
                 return Reply(body, [])
             if self.pilot.job["case"] == "shape":
                 body = '{"code":1}'
             if self.pilot.job["case"] == "decoy":
                 body = '{"code":"bad","tag":"bad"}'
-        if not any(e["key"] == "write" and e["request"] > a.attempt_start for e in a.events):
+        if not any(
+            event["key"] == "write" and event["request"] > pilot.attempt_start for event in pilot.events
+        ):
             return tool("write", path="report.json", content=body)
         return Reply("完成", [])
 
@@ -76,8 +96,11 @@ class Delivery(Pilot):
         self.hint_index = None
 
     def receipts(self):
-        return [e["data"].partition("\n")[2] if e["key"] == "search_result" else e["data"]
-                for e in self.events if e["ok"] and "data" in e]
+        return [
+            event["data"].partition("\n")[2] if event["key"] == "search_result" else event["data"]
+            for event in self.events
+            if event["ok"] and "data" in event
+        ]
 
     def _build_messages(self):
         msgs = super()._build_messages()
@@ -86,20 +109,35 @@ class Delivery(Pilot):
             self.hint_index = len(msgs)
         if self.hint_index is not None:
             msgs.insert(self.hint_index, dict(role="user", content=self.hint))
-        self.hooks.trace.append(dict(event="BeforeModel", request=self.model.main+1,
-                                     tools=sorted(self.visible), receipts=len(self.receipts()),
-                                     messages_sha=fingerprint(msgs)))
+        self.hooks.trace.append(
+            dict(
+                event="BeforeModel",
+                request=self.model.main + 1,
+                tools=sorted(self.visible),
+                receipts=len(self.receipts()),
+                messages_sha=fingerprint(msgs),
+            )
+        )
         return msgs
 
     def dispatch(self, key, args, ev):
         if key == "read":
             ev["path"] = args["path"]
         if key == "write":
-            allowed = self.hooks.check("BeforeTool", lambda: self.writable and self.step == 0
-                                       and args["path"] == "report.json", critical=True)
-            self.hooks.trace.append(dict(event="BeforeTool", request=self.model.main,
-                                         decision="allow" if allowed is True else "deny",
-                                         action=len(self.events), tool=key))
+            allowed = self.hooks.check(
+                "BeforeTool",
+                lambda: self.writable and self.step == 0 and args["path"] == "report.json",
+                critical=True,
+            )
+            self.hooks.trace.append(
+                dict(
+                    event="BeforeTool",
+                    request=self.model.main,
+                    decision="allow" if allowed is True else "deny",
+                    action=len(self.events),
+                    tool=key,
+                )
+            )
             if allowed is not True:
                 raise ValueError("当前无写入权限")
             if self.fail_once:
@@ -112,17 +150,21 @@ class Delivery(Pilot):
         result = super()._execute(tc, turn)
         ev = self.events[-1]
         ev["call_id"] = tc.id
-        self.hooks.trace.append(dict(event="AfterTool", request=self.model.main,
-                                     call_id=tc.id, tool=tc.name, ok=ev["ok"]))
+        self.hooks.trace.append(
+            dict(event="AfterTool", request=self.model.main, call_id=tc.id, tool=tc.name, ok=ev["ok"])
+        )
         return result
 
     def _run_tools(self, calls, turn):
         super()._run_tools(calls, turn)
         # Decide once after all siblings, before the next request.
         mode = self.policy_b["evidence"]
-        batch = self.events[-len(calls):]
-        if (self.step < 0 or mode not in ("always", "targeted", "after")
-                or not any(e["ok"] and "data" in e for e in batch)):
+        batch = self.events[-len(calls) :]
+        if (
+            self.step < 0
+            or mode not in ("always", "targeted", "after")
+            or not any(event["ok"] and "data" in event for event in batch)
+        ):
             return
         needed = self.hooks.check("Evidence", lambda: missing(self.labels, self.receipts()))
         if needed is None:
@@ -130,14 +172,24 @@ class Delivery(Pilot):
         hint = REMINDER if mode == "after" else "请检查已收到的工具回执，若所需证据不全，请先补读再交付。"
         if mode == "targeted" and not needed:
             hint = ""
-        new = self.hooks.emit("Evidence", self.model.main, "partial" if needed else "complete",
-                              hint, allowed=self.model.main < self.job["turns"])
+        new = self.hooks.emit(
+            "Evidence",
+            self.model.main,
+            "partial" if needed else "complete",
+            hint,
+            allowed=self.model.main < self.job["turns"],
+        )
         if new:
             self.hint = new
 
     def snapshot(self, reply):
-        return dict(reply=reply.strip(), report=self.report, stop=self.stop_reason,
-                    actions=len(self.events), requests=self.model.main)
+        return dict(
+            reply=reply.strip(),
+            report=self.report,
+            stop=self.stop_reason,
+            actions=len(self.events),
+            requests=self.model.main,
+        )
 
     def play(self, public):
         policy = self.policy_b
@@ -160,26 +212,35 @@ class Delivery(Pilot):
             try:
                 self.last = self.snapshot(self.run(prompt))
             except (Exception, KeyboardInterrupt) as exc:
-                self.hooks.trace.append(dict(event="OnError", request=self.model.main, error=type(exc).__name__))
+                self.hooks.trace.append(
+                    dict(event="OnError", request=self.model.main, error=type(exc).__name__)
+                )
                 raise
             if self.first is None:
                 self.first = self.last
-            wrote = any(e["key"] == "write" and e["ok"] for e in self.events)
-            state = End(self.contract, self.writable, wrote, parse_report(self.report) is not None, self.stop_reason,
-                        self.job["turns"]-self.model.main)
+            wrote = any(event["key"] == "write" and event["ok"] for event in self.events)
+            state = End(
+                self.contract,
+                self.writable,
+                wrote,
+                parse_report(self.report) is not None,
+                self.stop_reason,
+                self.job["turns"] - self.model.main,
+            )
             if self.first_state is None:
                 self.first_state = vars(state)
             decision = self.hooks.check("Stop", lambda: stop(policy["stop"], state))
             issue, hint = decision or ("observer_error", "")
             # A write plus final response must still fit. No continuation after a forced stop.
-            prompt = self.hooks.emit("Stop", self.model.main, issue, hint,
-                                     allowed=state.remaining >= 2 and not self._cancelled())
+            prompt = self.hooks.emit(
+                "Stop", self.model.main, issue, hint, allowed=state.remaining >= 2 and not self._cancelled()
+            )
             if not prompt:
                 break
 
 
-def public_task(t, source):
+def public_task(task, source):
     keys = ["files", "initial", "permission", "labels", "prompt", "prior", "fail_once"]
     if source == "provided":
         keys.append("contract")
-    return {k: t[k] for k in keys}
+    return {key: task[key] for key in keys}

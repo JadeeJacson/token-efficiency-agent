@@ -1,4 +1,5 @@
 """Preview one public turn locally. No model calls, grading or ledger access."""
+
 import argparse
 from pathlib import Path
 

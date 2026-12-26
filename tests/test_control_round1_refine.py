@@ -30,9 +30,10 @@ class Script:
 
 def test_format_phase_cannot_write(tmp_path):
     tool = ToolCall("id1", "write", dict(path="bad", content="oops"))
-    model = Script(Reply("```json\n{\"k\":\"x\"}\n```", []), Reply("", [tool]), Reply("bad", []))
-    agent = workspace(model, Session(tmp_path / "log"), Scope(["*"]),
-                      ToolContext(tmp_path, lambda _: False), candidate=True)
+    model = Script(Reply('```json\n{"k":"x"}\n```', []), Reply("", [tool]), Reply("bad", []))
+    agent = workspace(
+        model, Session(tmp_path / "log"), Scope(["*"]), ToolContext(tmp_path, lambda _: False), candidate=True
+    )
     agent.json_keys = ("k",)
     assert agent.run("json") == "bad"
     assert model.requests[1][1] == model.requests[2][1] == []
@@ -42,8 +43,9 @@ def test_format_phase_cannot_write(tmp_path):
 
 def test_format_retry_does_not_fix_facts(tmp_path):
     model = Script(Reply('{"value":"wrong"}', []))
-    agent = workspace(model, Session(tmp_path / "log"), Scope([]),
-                      ToolContext(tmp_path, lambda _: False), candidate=True)
+    agent = workspace(
+        model, Session(tmp_path / "log"), Scope([]), ToolContext(tmp_path, lambda _: False), candidate=True
+    )
     agent.json_keys = ("value",)
     assert agent.run("json") == '{"value":"wrong"}'
     assert len(model.requests) == 1
@@ -77,10 +79,10 @@ def test_recovery_seeds(tmp_path):
 
 
 def test_pressure_adapter(tmp_path):
-    items = [(str(i), [f"{i} / 2 hi"], "hi") for i in range(30)]
-    short, a = select(items, 5)
-    long, b = select(items, 30)
-    assert a == b and set(short.splitlines()) <= set(long.splitlines())
+    items = [(str(index), [f"{index} / 2 hi"], "hi") for index in range(30)]
+    short, first_sample = select(items, 5)
+    long, second_sample = select(items, 30)
+    assert first_sample == second_sample and set(short.splitlines()) <= set(long.splitlines())
     folder = tmp_path / "public" / "history"
     folder.mkdir(parents=True)
     (folder / "000.jsonl").write_bytes(b"changed")
@@ -93,17 +95,26 @@ def test_repeat_balance_and_audit(tmp_path):
     assert len(bank) == 36
     jobs = schedule(bank, 2)
     assert len(set(jobs)) == 144
-    assert all(a[1] != b[1] for a, b in zip(jobs[:72], jobs[72:]))
+    assert all(first_job[1] != second_job[1] for first_job, second_job in zip(jobs[:72], jobs[72:]))
     args = SimpleNamespace(out=tmp_path, audit=False, restart_incomplete=False)
-    spec = dict(panel="repair", repeat=1, mode="offline-witness", prices=None, max_tokens=2048,
-                isolate_prefix=True, namespace="test")
+    spec = dict(
+        panel="repair",
+        repeat=1,
+        mode="offline-witness",
+        prices=None,
+        max_tokens=2048,
+        isolate_prefix=True,
+        namespace="test",
+    )
     result = run(args, spec)
     assert result["arms"]["candidate"]["passed"] == 36
     diag = result["arms"]["candidate"]["diagnostics"]
     assert diag["seeded"]["passed_when_exercised"] == 6 and diag["dynamic"]["exercised"] == 3
     assert diag["structured"]["formatting"] == 12
-    prompts = [json.loads(p.read_bytes())["messages"][0]["content"].splitlines()[0]
-               for p in tmp_path.glob("*/attempt-1/step-1/request-001.json")]
+    prompts = [
+        json.loads(path.read_bytes())["messages"][0]["content"].splitlines()[0]
+        for path in tmp_path.glob("*/attempt-1/step-1/request-001.json")
+    ]
     assert len(set(prompts)) == 72
     args.audit = True
     assert run(args, spec) == result
@@ -113,6 +124,12 @@ def test_repeat_balance_and_audit(tmp_path):
 
 def test_number_as_tiebreaker():
     from agent.candidate import excerpt
-    lines = ["start" * 90, "config-abc section 7 alpha", "config-abc section 17 beta",
-             "config-abc section 27 gamma", "end" * 100]
+
+    lines = [
+        "start" * 90,
+        "config-abc section 7 alpha",
+        "config-abc section 17 beta",
+        "config-abc section 27 gamma",
+        "end" * 100,
+    ]
     assert "7 alpha" in excerpt("\n".join(lines), "config-abc 7", 55)

@@ -1,4 +1,5 @@
 """Interface shared by the CLI and future desktop views. No terminal dependencies."""
+
 import difflib
 import json
 from dataclasses import asdict, dataclass
@@ -9,12 +10,35 @@ from agent.metrics import cost as usage_cost, sums, tokens
 
 THEMES = ("amber", "forest", "pink", "silver", "hacker")
 PANELS = ("auto", "rail", "bottom", "off")
-FIELDS = ("context", "budget", "cache", "session_cache", "cost", "input", "output", "reasoning", "latency",
-          "first", "retries", "tools", "cuts", "turns", "total", "miss", "errors", "time")
+FIELDS = (
+    "context",
+    "budget",
+    "cache",
+    "session_cache",
+    "cost",
+    "input",
+    "output",
+    "reasoning",
+    "latency",
+    "first",
+    "retries",
+    "tools",
+    "cuts",
+    "turns",
+    "total",
+    "miss",
+    "errors",
+    "time",
+)
 PRESETS = {
     "normal": ("compact", False, False, "context budget cache cost latency tools total"),
     "learn": ("detail", True, True, "context budget input output reasoning cache first latency tools cuts"),
-    "eval": ("detail", False, False, "context cache cost miss input output first latency retries tools errors time"),
+    "eval": (
+        "detail",
+        False,
+        False,
+        "context cache cost miss input output first latency retries tools errors time",
+    ),
 }
 
 
@@ -51,7 +75,7 @@ class Settings:
         if names == ["off"]:
             self.fields = ""
             return
-        if not names or any(k not in FIELDS for k in names):
+        if not names or any(name not in FIELDS for name in names):
             raise ValueError("可选观测项 " + " ".join(FIELDS))
         self.fields = " ".join(dict.fromkeys(names))
 
@@ -59,11 +83,17 @@ class Settings:
     def load(cls, path: Path):
         try:
             option = cls(**json.loads(path.read_text(encoding="utf-8")))
-            if (option.theme not in THEMES or option.mode not in PRESETS
-                    or option.panel not in PANELS or option.folded not in ("rail", "bottom")
-                    or option.usage not in ("compact", "detail", "off")
-                    or type(option.mascot) is not bool or type(option.animation) is not bool
-                    or type(option.reasoning) is not bool or type(option.verbose) is not bool):
+            if (
+                option.theme not in THEMES
+                or option.mode not in PRESETS
+                or option.panel not in PANELS
+                or option.folded not in ("rail", "bottom")
+                or option.usage not in ("compact", "detail", "off")
+                or type(option.mascot) is not bool
+                or type(option.animation) is not bool
+                or type(option.reasoning) is not bool
+                or type(option.verbose) is not bool
+            ):
                 return cls()
             option.select(option.fields or "off")
             return option
@@ -76,9 +106,9 @@ class Settings:
 
 
 def cache_rate(row):
-    n, hit = row["input"], row["cached"]
-    if n and hit is not None and 0 <= hit <= n:
-        return 100 * hit / n
+    input_tokens, hit = row["input"], row["cached"]
+    if input_tokens and hit is not None and 0 <= hit <= input_tokens:
+        return 100 * hit / input_tokens
     return None
 
 
@@ -95,9 +125,11 @@ def money(value):
 
 
 def usage_text(row, prices=None):
-    text = (f"输入 {number(row['input'])}  输出 {number(row['output'])}  合计 {number(row['total'])}"
-            f"  缓存 {number(row['cached'])} ({percent(cache_rate(row))})"
-            f"  推理 {number(row['reasoning'])}")
+    text = (
+        f"输入 {number(row['input'])}  输出 {number(row['output'])}  合计 {number(row['total'])}"
+        f"  缓存 {number(row['cached'])} ({percent(cache_rate(row))})"
+        f"  推理 {number(row['reasoning'])}"
+    )
     if prices:
         text += f"  费用 {money(usage_cost(row, prices))}"
     return text
@@ -139,6 +171,7 @@ class Monitor:
 
     def context_start(self, messages, schema, cuts, limit):
         self.flush()
+
         # Match the loop's JSON character budget. Schema is sent separately.
         def size(obj):
             return len(json.dumps(obj, ensure_ascii=False))
@@ -147,8 +180,9 @@ class Monitor:
         for message in messages:
             role = message["role"]
             parts[role] = parts.get(role, 0) + size(message)
-        self.context = dict(parts=parts, chars=sum(parts.values()), schema=size(schema),
-                            limit=limit, cuts=cuts)
+        self.context = dict(
+            parts=parts, chars=sum(parts.values()), schema=size(schema), limit=limit, cuts=cuts
+        )
         if cuts or self.context["chars"] > limit:
             self.emit("warn", f"本次请求裁剪 {cuts} 条工具结果 · 剩余 {self.context['chars']:,} 字符")
 
@@ -204,8 +238,15 @@ class Monitor:
             row, ms, turn, prices = self.pending
             self.pending = None
             if self.settings.usage != "off":
-                self.emit("usage", "", row=row, ms=ms, turn=turn,
-                          detail=self.settings.usage == "detail", prices=prices)
+                self.emit(
+                    "usage",
+                    "",
+                    row=row,
+                    ms=ms,
+                    turn=turn,
+                    detail=self.settings.usage == "detail",
+                    prices=prices,
+                )
 
     def tool_start(self, name, summary):
         self.phase = f"执行 {name}"
@@ -249,18 +290,26 @@ class Monitor:
         return sum(values) if values and None not in values else None
 
     def snapshot(self):
-        tools = [e for e in self.trace if e["event"] == "tool"]
-        task, session = sums(self.rows[self.task_start:]), sums(self.rows)
-        return dict(phase=self.phase, turn=self.turn, context=self.context,
-                    last=self.last, task=task, session=session,
-                    cache_rate=cache_rate(self.last),
-                    session_cache_rate=cache_rate(session),
-                    task_cost=self.total_cost(self.task_start),
-                    session_cost=self.total_cost(),
-                    first_ms=self.request.get("first_delta_ms"),
-                    ms=self.request.get("ms"), attempts=self.request.get("attempts"),
-                    tools=len(tools), errors=sum(e["status"] != "ok" for e in tools),
-                    task_ms=self.task_ms)
+        tools = [event for event in self.trace if event["event"] == "tool"]
+        task, session = sums(self.rows[self.task_start :]), sums(self.rows)
+        return dict(
+            phase=self.phase,
+            turn=self.turn,
+            context=self.context,
+            last=self.last,
+            task=task,
+            session=session,
+            cache_rate=cache_rate(self.last),
+            session_cache_rate=cache_rate(session),
+            task_cost=self.total_cost(self.task_start),
+            session_cost=self.total_cost(),
+            first_ms=self.request.get("first_delta_ms"),
+            ms=self.request.get("ms"),
+            attempts=self.request.get("attempts"),
+            tools=len(tools),
+            errors=sum(tool_event["status"] != "ok" for tool_event in tools),
+            task_ms=self.task_ms,
+        )
 
     def trace_text(self):
         lines = ["本次任务   步骤 / 耗时 / 结果"]
@@ -268,9 +317,11 @@ class Monitor:
             event = item["event"]
             detail = ""
             if event == "model":
-                detail = (f"{item.get('returned_model') or item['model']} · 首段 "
-                          f"{number(item.get('first_delta_ms'))} ms · 尝试 {item['attempts']} 次"
-                          f" · {item.get('finish') or '—'} · 裁剪 {item['context_cut']}")
+                detail = (
+                    f"{item.get('returned_model') or item['model']} · 首段 "
+                    f"{number(item.get('first_delta_ms'))} ms · 尝试 {item['attempts']} 次"
+                    f" · {item.get('finish') or '—'} · 裁剪 {item['context_cut']}"
+                )
                 if item.get("warning"):
                     detail += " · 重复调用警告"
             elif event == "tool":
@@ -298,7 +349,7 @@ class Monitor:
         if not rows:
             return "暂无用量。"
         text = f"{len(rows)} 请求  {usage_text(sums(rows))}"
-        if self.prices or any(v is not None for v in self.costs[start:]):
+        if self.prices or any(cost_value is not None for cost_value in self.costs[start:]):
             text += f"  费用 {money(self.total_cost(start))}"
         return text
 
@@ -306,9 +357,11 @@ class Monitor:
         if not self.context:
             return "等待下一次模型请求。"
         ctx = self.context
-        lines = [f"上次请求输入 {number(self.last['input'])} / {number(window)} Token",
-                 f"裁剪后消息 {ctx['chars']:,} / {ctx['limit']:,} 字符 · 已省略 {ctx['cuts']} 条"]
-        for name, n in ctx["parts"].items():
-            lines.append(f"{name:10} {n:>9,} 字符   {n / max(1, ctx['chars']):.1%}")
+        lines = [
+            f"上次请求输入 {number(self.last['input'])} / {number(window)} Token",
+            f"裁剪后消息 {ctx['chars']:,} / {ctx['limit']:,} 字符 · 已省略 {ctx['cuts']} 条",
+        ]
+        for name, chars in ctx["parts"].items():
+            lines.append(f"{name:10} {chars:>9,} 字符   {chars / max(1, ctx['chars']):.1%}")
         lines.append(f"工具定义   {ctx['schema']:,} 字符（另计）")
         return "\n".join(lines)
