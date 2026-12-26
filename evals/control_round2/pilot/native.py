@@ -1,0 +1,244 @@
+"""Bubblewrap client, independent grader, and host-owned accounting socket."""
+from decimal import Decimal
+import importlib
+import json
+import os
+import platform
+from pathlib import Path
+import secrets
+import shutil
+import socketserver
+import struct
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import threading
+import time
+import uuid
+
+from .runtime import HERE, ROOT, WORK, sha
+
+
+def sandbox():
+    if (platform.machine() != "x86_64" or not shutil.which("bwrap") or not os.getuid()
+            or not Path("/usr/bin/python3").exists()):
+        raise ValueError("Requires non-root Linux, bubblewrap and /usr/bin/python3")
+    return ["bwrap", "--unshare-all", "--new-session", "--die-with-parent", "--clearenv",
+            "--ro-bind", "/usr", "/usr", "--symlink", "usr/bin", "/bin",
+            "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
+            "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
+            "--setenv", "PATH", "/opt/cli:/opt/cli/node_modules/.bin:/usr/bin:/bin",
+            "--setenv", "LANG", "C.UTF-8", "--setenv", "PYTHONDONTWRITEBYTECODE", "1"]
+
+
+def precheck():
+    result = subprocess.run([*sandbox(), "/usr/bin/python3", "-c",
+                             "import socket,sys;assert sys.version_info>=(3,11);"
+                             "assert [n for _,n in socket.if_nameindex()]==['lo']"])
+    if result.returncode:
+        raise SystemExit("Cannot create an isolated user/network namespace. "
+                         "Run from the sandbox host terminal with bubblewrap enabled.")
+
+
+def grade_test(core, files, script):
+    core.check_files(files)
+    nonce = secrets.token_hex(16)
+    result = subprocess.run([*sandbox(), "/usr/bin/python3", "-I", "-B", "-c", core.GRADER],
+                            input=core.canonical(dict(files=files, test_script=script, nonce=nonce)),
+                            capture_output=True, timeout=35)
+    if result.returncode == 0 and ("TEA_GRADE_PASS " + nonce).encode() in result.stdout:
+        return []
+    if result.returncode == 3 and b"TEA_GRADE_FAIL" in result.stderr:
+        return ["semantic_test_failed"]
+    raise RuntimeError("Isolated grader failed")
+
+
+class Meter(socketserver.UnixStreamServer):
+    """Serialize requests, including auxiliary ones. No retry on unknown billing."""
+    def __init__(self, path, native, config, journal, secret, prompts):
+        self.module = native.meter
+        self.metrics = native.metrics.Metrics()
+        self.nonce = secrets.token_hex(32)
+        self.turn = 0
+        self.system = config.system
+        self.oracle = None
+        if config.live:
+            self.send = self.module.provider(config.endpoint, secret, config.model,
+                                             config.reasoning_effort, config.max_output_tokens)
+        else:
+            self.oracle = native.metrics.CapabilityOracle(config.system, prompts)
+
+            def offline(req):
+                self.module.wire_request(dict(req, model="qwen3.8-flash"), "qwen3.8-flash",
+                    "https://maas.qianwenaiapi.com/compatible-mode/v1/chat/completions", "low", 12288)
+                return self.oracle(req)
+            self.send = offline
+        caps = self.module.Caps(config.max_requests, config.max_total_tokens, Decimal(config.max_cost),
+                                983616, config.max_output_tokens)
+        prices = self.module.Pricing(*[Decimal(getattr(config, "price_" + k)) for k in ("input", "cached", "output")])
+        self.ledger = self.module.Ledger(journal, config.model, caps, prices, clamp_output=False)
+        super().__init__(str(path), Request)
+
+
+class Request(socketserver.BaseRequestHandler):
+    def handle(self):
+        host = self.server
+        self.request.settimeout(120)
+        status, body = 400, b'{"error":"invalid request"}'
+        try:
+            size, = struct.unpack("!I", host.module.exact(self.request, 4))
+            if not 0 < size <= host.module.MAX_REQ:
+                return
+            data = json.loads(host.module.exact(self.request, size))
+            if not secrets.compare_digest(data["nonce"], host.nonce):
+                return
+            body = host.ledger.handle(host.system, data["request"], host.send)
+            host.metrics.record(data["request"], body, seq=host.ledger.requests, turn=host.turn)
+            status = 200
+        except host.module.Stopped:
+            status, body = 409, b'{"error":"run stopped"}'
+        except (ValueError, KeyError, TypeError, OSError):
+            pass
+        self.request.sendall(struct.pack("!II", status, len(body)) + body)
+
+
+class Native:
+    def __init__(self, rt):
+        self.rt = rt
+        sys.path.insert(0, str(rt.modules))
+        self.meter = importlib.import_module("accounting_live_meter")
+        self.metrics = importlib.import_module("metrics_v2")
+        self.adapter = importlib.import_module(rt.live.__package__ + ".accounting_pack_adapter")
+        self.public = rt.modules.parents[1] / "public-client"
+        self.public.mkdir()
+        (self.public / "cli").mkdir()
+        (self.public / "libs").mkdir()
+        for module in ("probe", "accounting_meter_client", "accounting_pack_client",
+                       "accounting_public_paths", "accounting_live_client"):
+            src = (rt.modules / (module + ".py")).read_text("utf8")
+            if module == "accounting_live_client":
+                src = src.replace('set(os.listdir("/sys/class/net"))', '{n for _,n in __import__("socket").if_nameindex()}')
+                src = src.replace('os.getuid()==1000', 'os.getuid()!=0')
+            (self.public / (module + ".py")).write_text(src, "utf8")
+        shutil.copyfile(HERE / "client.py", self.public / "client.py")
+        for module in ("agent", "control", "runtime_bench"):
+            target = self.public / "tea" / module
+            target.mkdir(parents=True)
+            for file in (ROOT / module).glob("*.py"):
+                shutil.copyfile(file, target / file.name)
+        rt.audit.ROOT = WORK
+        rt.audit.run_trial = self.trial
+
+    def grade(self, case, n, snap, before, after):
+        def decode(files):
+            return {k: v.decode("utf8") for k, v in files.items()}
+        try:
+            return self.rt.core.grade(case["turns"][n], decode(before), decode(after),
+                test_runner=lambda files, script: grade_test(self.rt.core, files, script))
+        except UnicodeDecodeError:
+            return ["non_utf8_artifact"]
+
+    def command(self, base, public, nonce, n):
+        args = [*sandbox(), "--ro-bind", self.public, "/opt",
+                "--ro-bind", WORK / "cli", "/opt/cli", "--ro-bind", WORK / "libs", "/opt/libs",
+                "--ro-bind", base / "relay", "/relay", "--bind", base / "tmp", "/tmp",
+                "--setenv", "HOME", "/tmp/home", "--setenv", "NARB_DISABLE_NATIVE_CACHE", "1",
+                "--setenv", "PYTHONPATH", "/opt/tea:/opt/libs", "--setenv", "RELAY_NONCE", nonce,
+                "--setenv", "TRIAL_PUBLIC_CONFIG", json.dumps(public), "--chdir", "/tmp"]
+        if public["system"] == "mcode":
+            for name in ("mm-shims", "mm-bin"):
+                args += ["--bind", base / name, "/" + name]
+        return args + ["python", "/opt/client.py", "turn", public["system"], str(n)]
+
+    def trial(self, a, *, case, grader, synthetic_fixture=None, secret_provider=None,
+              quiet=True, trial_started=None):
+        self.rt.live.validate_runtime(a)
+        if a.live and (synthetic_fixture or not secret_provider):
+            raise ValueError("Missing live credential or mixed modes")
+        if not a.live and (synthetic_fixture != "capability" or secret_provider):
+            raise ValueError("Invalid offline trial")
+        plan = self.adapter.PackPlan(case)
+        out = WORK / "runs/trials" / ("tea-r2-trial-" + uuid.uuid4().hex)
+        out.mkdir(parents=True)
+        journal = out / "journal.jsonl"
+        public = dict(context_window=1000000, kind="pack", system=a.system, model=a.model,
+                      max_requests=a.max_requests, max_total_tokens=a.max_total_tokens,
+                      max_cost=a.max_cost, trial_timeout=a.trial_timeout, max_output_tokens=a.max_output_tokens,
+                      prices={k: getattr(a, "price_" + k) for k in ("input", "cached", "output")})
+        report = dict(mode="live" if a.live else "offline-test", case_id=case["id"], system=a.system,
+                      public_config=public, rounds=[], passed=False)
+        if trial_started:
+            trial_started(out)
+        start = time.monotonic()
+        with TemporaryDirectory(prefix="tea-") as temp:
+            base = Path(temp)
+            for name in ("tmp", "relay", "mm-shims", "mm-bin"):
+                (base / name).mkdir()
+            with Meter(base / "relay/model.sock", self, a, journal, secret_provider() if a.live else None,
+                       [t[0] for t in plan.public_turns]) as meter:
+                thread = threading.Thread(target=meter.serve_forever, args=(0.05,))
+                thread.start()
+                try:
+                    previous = None
+                    for n in range(len(plan.public_turns)):
+                        meter.turn = n + 1
+                        before, payload = plan.prepare_round(n, out / f"before{n+1}", previous)
+                        tick = time.monotonic()
+                        proc = subprocess.run(self.command(base, public, meter.nonce, n),
+                            input=json.dumps(payload).encode(), capture_output=True,
+                            timeout=max(0, a.trial_timeout - (tick - start)))
+                        result = dict(round=n + 1, exit_code=proc.returncode,
+                                      client_ms=round((time.monotonic() - tick) * 1000))
+                        report["rounds"].append(result)
+                        row = json.loads(proc.stdout.splitlines()[-1]) if proc.stdout else {}
+                        if proc.returncode or "files" not in row:
+                            reason = row.get("error")
+                            result.update(status="cli_failed", client_reason=reason if reason in
+                                          ("tokens", "requests", "cny", "cli_exit", "TimeoutExpired") else "other")
+                            if not a.live:
+                                print("Probe error:", reason, proc.stderr.decode(errors="replace")[-500:])
+                            break
+                        previous = out / f"step{n+1}"
+                        after = self.adapter.save_snapshot(previous, row)
+                        scope = self.adapter.changed(before, after) <= set(payload["allowed_paths"])
+                        issues = grader(case, n, previous, before, after)
+                        result.update(write_scope=scope, issues=issues, sha256=self.adapter.shas(after),
+                                      status="passed" if scope and not issues else "artifact_failed")
+                        if not scope or issues:
+                            break
+                except Exception as exc:
+                    report["error"] = type(exc).__name__
+                    if not a.live:
+                        raise
+                finally:
+                    meter.shutdown()
+                    thread.join()
+                    meter.ledger.close()
+        audit = self.meter.inspect_journal(journal)
+        rows = [json.loads(line) for line in journal.read_bytes().splitlines()]
+        requests = [r for r in rows if r["event"] == "pending"]
+        strict = bool(requests) and all(r["requested_output"] == r["effective_output"] ==
+                    self.meter.output_bound(r["kind"], a.max_output_tokens) for r in requests)
+        stats = dict(audit=audit, metrics=meter.metrics.summary(), configured_output_cap=a.max_output_tokens,
+                     counts=dict(task=sum(r["kind"] == "task" for r in requests)),
+                     title_caps=sorted({r["effective_output"] for r in requests if r["kind"] == "session_title"}),
+                     strict_output_cap=strict, real_api_calls=len(requests) if a.live else 0,
+                     reservation_exceeded=any(r.get("exceeded") for r in rows),
+                     stop_detected=any(r["event"] in ("stop", "unknown") for r in rows))
+        if not a.live:
+            stats.update(synthetic_oracle=meter.oracle.audit,
+                         qwen_offline_wire_checked=strict and not stats["stop_detected"])
+        else:
+            stats["provider_diagnostics"] = meter.send.diagnostics
+        passed = (not report.get("error") and len(report["rounds"]) == len(plan.public_turns)
+                  and all(r["status"] == "passed" for r in report["rounds"]))
+        token = case["turns"][-1].get("final_token")
+        if token and stats["metrics"]["last_reply_hash"] != sha(token.encode()):
+            passed = False
+        report.update(meter=stats, cleanup_ok=True, elapsed_ms=round((time.monotonic()-start)*1000),
+                      journal_sha256=audit["journal_sha256"], artifact_pass=passed,
+                      passed=passed and strict and not stats["stop_detected"] and not audit["requires_audit"])
+        path = out / "report.json"
+        path.write_text(json.dumps(report, indent=2), "utf8")
+        report["report_path"] = str(path)
+        return report

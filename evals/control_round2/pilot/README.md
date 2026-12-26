@@ -8,6 +8,51 @@
 | [S-L02 · 归档核算与审批撤销](S-L02.json) | 2 | 第 2 轮替换 operations.csv、audit.csv |
 | [D-P02 · 排班 B](../../cache_ab/cross-business/D-P02.json) | 7 | 第 4 轮替换 source.csv |
 
+## 在独立 Linux 沙箱跑四方评测
+
+本入口不用 Docker。请准备 x86_64 Linux 非 root 账号、Python 3.11+（包括 `/usr/bin/python3`）、pip、Node.js 24、npm 和可用的 Bubblewrap（`bwrap`）。在仓库根目录运行，建议预留至少 3 GB 磁盘。只在主持端保存原始 `tea-selfset-v2.1.2-cloud-handoff.zip`，放在仓库外，无需解压。以下假定它与仓库目录同级。
+
+```bash
+PACK=../tea-selfset-v2.1.2-cloud-handoff.zip
+PILOT=evals.control_round2.pilot.campaign
+python -m "$PILOT" plan
+python -m "$PILOT" setup --pack "$PACK"
+python -m "$PILOT" check --pack "$PACK"
+```
+
+- `setup` 核对原版 v2.1.2 的校验清单、评分源码、完整 Dev 冻结摘要和三道公开输入。按锁文件从 PyPI、npm 和 GitHub 下载并校验依赖，在本仓库忽略目录安装，不改全局环境。已有有效安装会复用。
+- `check` 离线复验三题参考解、反例和写入范围，再用脚本响应逐一检查四个原生 CLI 的工具回执、会话续接、长消息、计量及请求格式。没有模型费用。预检成功才可实跑。
+- 看到 `setting up uid map` 或 `Operation not permitted` 时，说明当前执行层无法创建隔离命名空间。可在允许用户命名空间的沙箱主终端运行同一命令。在此环境中无法隔离时会停止。没有直接放开 Bash 或跳过验收的选项。
+
+### 真实调用与预算
+
+以下命令会计费。使用 Qwen 北京兼容端点 `https://maas.qianwenaiapi.com/compatible-mode/v1/chat/completions`，模型 `qwen3.8-flash`，推理档 low。请先确认当前账号、区域与价格。每百万 Token 按未缓存输入 0.8 元、命中输入 0.1 元、输出 2.7 元计。金额来自 usage 和上述价表。服务端实际扣款以供应商账单为准。
+
+```bash
+# 只跑第一题的四个系统，预留 4 元
+python -m "$PILOT" live --pack "$PACK" --budget 4 --stop-after S-N05 --confirm-live
+
+# 从上次已结算位置继续，三题累计上限 12 元。也可从空批次直接运行此行
+python -m "$PILOT" live --pack "$PACK" --budget 12 --confirm-live
+
+# 复查已有记录，重新导出，无模型调用
+python -m "$PILOT" report --pack "$PACK"
+```
+
+首次需要发起真实试次时隐藏输入密钥。非交互环境可由沙箱密钥管理器仅给 live 命令注入 `TEA_PILOT_API_KEY`。不要把密钥写入命令行、题包或仓库。沙箱需允许主持进程通过 HTTPS 直接访问该端点。离线预检无法确认账号权限、余额或网络连通性。
+
+每题轮换 TEA、Pi、DSH、MiniMax Code 的出场顺序。TEA 使用 AB。每试次最多 80 次请求、1200 秒、1 元。两道短题各 120 万累计 Token，长消息题 360 万。每题开始前剩余额度需覆盖四个系统。预算是本批累计上限，不读取旧批余额。三题最多 12 次试验、44 轮。首次交付失败即停止该试次。已经发生的失败费用保留。
+
+### 恢复和导出
+
+同一检出目录只维护一批。用相同版本重发 live 命令可跳过已核账的试次。已有完整报告但未写完结算记录时，先核对账本再补结算。若试次中断无完整报告、请求未结算、摘要不匹配或基础设施出错，停止并保留记录。不要删锁、换目录重跑或把未观测轮次计为失败。核账时从 `campaign.jsonl` 的 trial 字段定位 `runs/trials/<trial>/journal.jsonl` 和 `report.json`。
+
+在 `eval-runs/local/pilot-v212/runs/campaigns/pilot/` 查看 `results.zip`。其中 `coverage.json` 给出覆盖状态，`trials.csv` 和 `rounds.csv` 记录交付，`usage.csv` 包含标题等辅助请求，`requests.csv` 用于分析任务请求。另有版本、费用、缓存和配对汇总。请只分享这一份 ZIP。原始工作区、回执、账本和题包均留在私有环境。模拟预检不写入真实试次表。
+
+### 隔离与比较范围
+
+计量由主持端串行处理。每轮 CLI 在独立 PID 与网络命名空间中启动，只能通过本地中继请求固定模型。可写目录限于试次临时空间，题内保留会话，题间重建。没有宿主仓库、其他题目或私有评分文件挂载。S-N05 的语义测试在另一断网进程中运行。隔离依赖 Linux 用户命名空间和宿主系统工具，建议使用专用、无其他敏感资料的工作机。与历史 Docker 校准分开报告。
+
 ## 离线预览
 
 在仓库根目录用 Python 3.11+ 运行。每次选择新的输出目录。无需模型、密钥或私有题库。
@@ -16,7 +61,7 @@
 python -m evals.control_round2.pilot S-N05 1 eval-runs/local/pilot/n05-1
 python -m evals.control_round2.pilot S-L02 1 eval-runs/local/pilot/l02-1
 python -m evals.control_round2.pilot D-P02 1 eval-runs/local/pilot/p02-1
-python -m unittest discover -s tests -p "test_control_round2_pilot.py"
+python -m unittest discover -s tests -p "test_control_round2_pilot*.py"
 ```
 
 主持端保管完整 JSON。每轮仅向参评端交付当轮的 `prompt.txt`、`scope.json` 和 `workspace/` 副本。不得挂载本仓库、未来消息、私有评分材料或其他系统的产物。

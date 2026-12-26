@@ -4,6 +4,7 @@
 
 | 想做什么 | 从这里开始 |
 |---|---|
+| 跑四系统首批三题 | [Linux 无 Docker 安装、预检、实测与续跑](evals/control_round2/pilot/README.md) · [ADR-39](docs/adr/39-four-agent-pilot.md) |
 | 只测 TEA 长上下文缓存 | [无镜像 O、A、AB 对照](evals/cache_ab/README.md) · [ADR-38](docs/adr/38-cache-history.md) |
 | 准备 ControlCode 第二轮 | [四系统离线接入与预检材料](docs/controlcode/round2-preflight.md) · [运行入口](evals/control_round2/__main__.py) · [自建评测集与运行说明](docs/controlcode/round2-selfset.md) |
 | 看 ControlCode 第一轮结论 | [RC1 实测与冻结决定](docs/controlcode/round1-release.md) · [本轮 126 次明细](docs/controlcode/evidence/round1-release-live.csv) · [上一版 225 次明细](docs/controlcode/evidence/round1-verification-live.csv) |
