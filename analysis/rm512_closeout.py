@@ -11,7 +11,7 @@ from pathlib import Path
 from statistics import median
 from zipfile import ZipFile
 
-BASE = Path(__file__).resolve().parents[1] / "docs" / "research" / "evidence"
+BASE = Path(__file__).resolve().parents[1] / "eval-runs" / "recovery-memory"
 NAMES = ("main", "repeat", "small", "linked")
 BATCH = ("rm512", "rm512-linked")
 FIELDS = (

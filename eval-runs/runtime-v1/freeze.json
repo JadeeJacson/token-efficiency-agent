@@ -1,0 +1,121 @@
+{
+  "artifact": 3364,
+  "jobs": {
+    "blocks": 1724,
+    "by_panel": {
+      "cross/C": 192,
+      "cross/D": 192,
+      "cross/E": 192,
+      "cross/F": 192,
+      "cross/R": 192,
+      "dev/C": 150,
+      "dev/D": 54,
+      "dev/E": 54,
+      "dev/F": 54,
+      "dev/H": 54,
+      "dev/L": 54,
+      "dev/P": 81,
+      "dev/R": 54,
+      "holdout/C": 96,
+      "holdout/D": 96,
+      "holdout/E": 96,
+      "holdout/F": 96,
+      "holdout/H": 96,
+      "holdout/L": 96,
+      "holdout/P": 144,
+      "holdout/R": 96,
+      "repeat/C": 72,
+      "repeat/D": 72,
+      "repeat/E": 72,
+      "repeat/F": 72,
+      "repeat/H": 72,
+      "repeat/L": 72,
+      "repeat/P": 108,
+      "repeat/R": 72,
+      "scale/C": 450,
+      "scale/D": 162,
+      "scale/E": 162,
+      "scale/F": 162,
+      "scale/H": 162,
+      "scale/L": 162,
+      "scale/P": 243,
+      "scale/R": 162,
+      "shell/E": 162,
+      "smoke/C": 5,
+      "smoke/D": 3,
+      "smoke/E": 3,
+      "smoke/F": 3,
+      "smoke/H": 3,
+      "smoke/L": 3,
+      "smoke/P": 3,
+      "smoke/R": 3,
+      "stress/C": 24,
+      "stress/D": 24,
+      "stress/F": 24,
+      "stress/L": 24
+    },
+    "calls_max": 58704,
+    "sha": "634f6560b2acf3323c992fafe769a6d16ef8f6a850744afebfd02b2c43d63b5d",
+    "trials": 4892,
+    "version": "runtime-field.1"
+  },
+  "official": 4892,
+  "paired": 4825,
+  "paired_blocks": 1701,
+  "raw_zip_sha256": "c442665e117e6b057ef99454eab34c2110212cba47f90b993ea217b3ee07177a",
+  "reviews": {
+    "field-v1": {
+      "code": "15b1ac129702213abdd2c7f5144e1c5f35a408e38a5ec1263faaff21656a6650",
+      "matrix": "5a3df759fe97f3021617778f9300ffc5a9de9dc06051e7a28636c6849ae5f9c3",
+      "sha256": "0632a3beb392adbc5705c9ca7880c0fcec6ff27394017fcdbe305a0c99597ab6"
+    },
+    "field-v1-cross": {
+      "code": "3a12d7b37aea7fa9863218ed926e334feb0c5f2d7c10c45e5e73eada564c66a6",
+      "matrix": "5498b2802594fcc1f0ea9899044c5e8cc0753fd008b9b2d758b5dead43384eaa",
+      "sha256": "f98669b1af016a95f443622582d5adf70c51c760f6278fe0c2d8399d4ef8759b"
+    },
+    "field-v1-dev": {
+      "code": "15b1ac129702213abdd2c7f5144e1c5f35a408e38a5ec1263faaff21656a6650",
+      "matrix": "ca59f67bc1dbbdabc032f2ecde5eb877b80042c8f7e115d2d0f2f3dc801e648c",
+      "sha256": "1255fdac1dbdf30c81b591b81a955e13878f64915994c581e7bacffb09b5b06e"
+    },
+    "field-v1-dev-rest": {
+      "code": "3a12d7b37aea7fa9863218ed926e334feb0c5f2d7c10c45e5e73eada564c66a6",
+      "matrix": "03349b5c08a3f7d8f4fd5a3851ce557b935a66b23ab0d742597f1eacf8ac831a",
+      "sha256": "f0558fcbe9dcd04d14df9e634fe2df1c7551431367a36f10a71b08de1f7c32cc"
+    },
+    "field-v1-holdout": {
+      "code": "3a12d7b37aea7fa9863218ed926e334feb0c5f2d7c10c45e5e73eada564c66a6",
+      "matrix": "02d25239ec067622cc6c76a6414476c923e5511889db14c984604fc0d43492ec",
+      "sha256": "1722e471ca2b95b1c1f5209df228a0726890d4a5235eb49271b39141f826272e"
+    },
+    "field-v1-repeat": {
+      "code": "3a12d7b37aea7fa9863218ed926e334feb0c5f2d7c10c45e5e73eada564c66a6",
+      "matrix": "8f2483262ba226eec122d90ab70f538a808740f662a9b07ac3893e950f103251",
+      "sha256": "0f7998f87189d4685114e94b4adef29cb1bf6ebf6c887cba02fabb5fcb5ff158"
+    },
+    "field-v1-scale-c": {
+      "code": "3a12d7b37aea7fa9863218ed926e334feb0c5f2d7c10c45e5e73eada564c66a6",
+      "matrix": "478f47360ea2fe80f65207f854f23aec0d6ba0a183ba7b27423f97e9417e1cda",
+      "sha256": "40668ef3d1bb15bf017d9f4851ab5c6fad0353089f0998436eda063806a8be46"
+    },
+    "field-v1-scale-rest": {
+      "code": "3a12d7b37aea7fa9863218ed926e334feb0c5f2d7c10c45e5e73eada564c66a6",
+      "matrix": "a1007cfa0fd369542f4895c765c21eace9ff6e9e6438011dd8d02a9aeb90ff73",
+      "sha256": "2eb526f2cee9a2586ae0b9afaaf11a2c0568e4db5aed08b0ccd4a4e6d3a5da83"
+    },
+    "field-v1-shell": {
+      "code": "3a12d7b37aea7fa9863218ed926e334feb0c5f2d7c10c45e5e73eada564c66a6",
+      "matrix": "43526fd3057bb747eac7213bbf83067b309dbdd0768082aeb89fbfb86d11d40c",
+      "sha256": "944777cea84b41a156540ca0a46f240e4f466f3834c9021ce9ac166b726cd4ba"
+    },
+    "field-v1-stress": {
+      "code": "3a12d7b37aea7fa9863218ed926e334feb0c5f2d7c10c45e5e73eada564c66a6",
+      "matrix": "f4acfad3e9b751fbd569b54cb8724f08ada36db7c0477bc51c604c6bb67d38b4",
+      "sha256": "8dd5908566129291f3b897d2ebda24a196e02ff98e007c00f4477c8d8d677fbb"
+    }
+  },
+  "source": "1bd8a6c0b33828b71b2b191189af7dbba4d62b71",
+  "strict": 3228,
+  "version": "runtime-field.1"
+}

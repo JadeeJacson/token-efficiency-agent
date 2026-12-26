@@ -20,11 +20,21 @@ sessions/
 .env.*
 !.env.example
 
-# 运行报告和本地轨迹
-# 2026-12-13 起 eval-runs/ 随仓库一起提交，供远程分析，不再忽略。
-
-# 临时批次及派生数据库单独存放，归档仍可进入 Git。
-/eval-runs/local/
+# 评测默认留在本地。只有显式整理的公开批次和归档进入版本管理。
+/eval-runs/*
+!/eval-runs/README.md
+!/eval-runs/archive/
+!/eval-runs/history/
+!/eval-runs/offline/
+!/eval-runs/controlcode/
+!/eval-runs/recovery-memory/
+!/eval-runs/runtime-v1/
+!/eval-runs/scale-r3-live-20261217/
+!/eval-runs/scale-r4-live-20261217/
+!/eval-runs/r5a-live-20261217/
+!/eval-runs/r5a5-live-20261218/
+!/eval-runs/r5b-dev-20261218/
+!/eval-runs/r5b5-live-20261218/
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
