@@ -8,12 +8,30 @@
 
 ## 快速上手
 
-在 Windows Terminal 中安装依赖并使用已有配置启动。没有配置时，先按 README 复制示例并设置对应的密钥环境变量。
+在仓库根目录安装依赖。首次使用时将 [config.example.toml](../config.example.toml) 复制为 `config.toml`，选择服务和模型，并设置该 profile 的 `api_key_env` 指向的环境变量。已有配置可直接使用。
 
 ```powershell
 python -m pip install -r requirements.txt
-python main.py --theme amber --ui normal
+python main.py --tea
 ```
+
+输入 `/status`，看到 `agent        control-tea` 即已启用。要在其他项目里试用，启动时加 `--cwd "项目目录"`。先试一个只读任务，例如“分别读取 README.md 和 requirements.txt，说明如何运行离线演示，不修改文件”。用 `/trace` 查看工具调用，`/cache` 查看服务返回的缓存记录。
+
+### 选择运行策略
+
+| 启动命令 | 生效范围 |
+|---|---|
+| `python main.py` | 默认 Control，保留原有交互行为 |
+| `python main.py --candidate` | 第一轮候选，含长文件预览与回查、写前版本检查、稳定请求编号和历史前缀 |
+| `python main.py --tea` | 在候选上启用 [RC1 的直接补读](controlcode/round1-release.md)、[独立小读取合批提示与写后字节核对](adr/40-tea-write-receipts.md) |
+
+`--tea` 用于交互式 Control Code，全屏与 `--plain` 均支持。它与 `--candidate` 二选一，不适用于 `--agent mini`。策略不随界面设置保存，恢复最近会话用 `python main.py --tea --resume`。模型、推理档位、项目记忆、命令审批和工作目录仍由原配置或参数决定。横评使用独立的隔离环境和预算。
+
+- **读取**　提示模型将 2 到 4 个路径已知、互不依赖的小读取放在同一回复中。模型决定是否合批，每项仍单独检查权限并执行。
+- **写入**　已有文件需在当前轮先读取。版本冲突需要重新读取。写入后仅在策略允许读取时核对字节，回执只确认当时的落盘内容。仍需检查派生文件、业务字段和测试结果。
+- **首个任务的交付核验**　可用 `python main.py --tea --require-read decision.txt` 启动，第一条消息输入“先读取 decision.txt。概括当前决定。”当声明的来源、首句和权限相符且缺少有效回执时，默认最多直接补读一批。可用 `--verification remind` 先提醒，或用 `--verification off` 关闭补读。未声明来源时不会自动追加这类读取。可用 `--require-json deploy.json enabled true` 核验指定字段，核验目标不授予写权限。
+
+### 界面偏好
 
 按 F1 查看快捷键。按 F2，使用上下键定位、空格选取观测项，最后再按 F2 应用。输入 `/settings save` 将主题、显示预设、工具和思考详略、用量模式以及观测项保存至本机的 `sessions/control-code.json`。不包含服务配置、密钥或权限。命令行指定的选项优先。启动参数 `--ui` 会重新应用整套预设，再应用单项参数。
 

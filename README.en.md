@@ -66,7 +66,9 @@ History compression reduced usage from 5.49M to 0.70M tokens and improved strict
 
 [RC1](docs/controlcode/round1-release.md) combined version checks, evidence reuse and bounded reads. It gained 12 passes over the original. Cross-file task C2 still passed only once in three attempts. A [cache experiment](docs/adr/38-cache-history.md) then moved transient references out of historical messages and stabilized turn labels and receipts. Cache hits on the first request of a new turn were about 75–84% across five groups. This window differs from the batch-wide rate below.
 
-After the four-way trial, TEA added [a prompt for batching independent reads and a local write check](docs/adr/40-tea-write-receipts.md). Each read still requires authorization. The write check runs only when reading is allowed. This combination remains opt-in.
+After the four-way trial, TEA added [a prompt for batching independent reads and a local write check](docs/adr/40-tea-write-receipts.md). Each read still requires authorization. The write check runs only when reading is allowed.
+
+**Try TEA in Control Code.** After [configuring a model](docs/control-code.md#快速上手), run `python main.py --tea` and check for `control-tea` in `/status`. Running `python main.py` still selects the default Control preset.
 
 ## Four-agent comparison
 
