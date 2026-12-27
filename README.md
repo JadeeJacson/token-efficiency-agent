@@ -2,39 +2,9 @@
 
 [![离线回归](https://github.com/JadeeJacson/token-efficiency-agent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JadeeJacson/token-efficiency-agent/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-306998)](requirements.txt)
-[English](README.en.md) · [下载与试用](#下载与试用-control-code) · [架构](#评测台架构) · [策略实验](#策略实验) · [工程留验](#工程留验) · [四方横评](#四方横评) · [离线跑通](#离线跑通)
+[English](README.en.md) · [架构](#评测台架构) · [策略实验](#策略实验) · [工程留验](#工程留验) · [四方横评](#四方横评) · [离线跑通](#离线跑通) · [下载与试用](#下载与试用-control-code)
 
 **一个面向编程 Agent 的评测台。** 换一种上下文策略，少用的 Token 来自更有效的读取，还是来自提前失败？TEA 把文件验收、工具轨迹和模型用量对齐到同一轮，让这个问题可以逐题核查。
-
-## 下载与试用 Control Code
-
-需要 Git、Python 3.11 或更高版本，以及支持工具调用的 OpenAI 兼容 Chat Completions 服务。项目不附带在线模型；使用远程服务需要该服务的 API 地址、模型 ID 和密钥。
-
-Windows PowerShell：
-
-```powershell
-git clone https://github.com/JadeeJacson/token-efficiency-agent.git
-cd token-efficiency-agent
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe main.py --tea
-```
-
-macOS / Linux 终端：
-
-```bash
-git clone https://github.com/JadeeJacson/token-efficiency-agent.git
-cd token-efficiency-agent
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python main.py --tea
-```
-
-首次启动会打开配置表单：填写服务名称、API 地址和密钥，按 **Tab** 切换输入框；离开密钥框时会向该地址的 `/models` 发送带密钥的请求。模型列表获取成功后可用上下键选择，也可以手动输入模型 ID。思考档位可留空。用 Tab 移到“保存并切换”并按 Enter；Windows 上可用空格选择是否将密钥保存在当前用户的系统凭据管理器中。非 Windows 系统本次输入的密钥只在当前进程有效。
-
-进入后输入 `/status`，看到 `control-tea` 即表示策略已启用。用 `/setup` 修改服务，`/profile` 查看服务，`/model 模型ID` 切换模型；F5 / F6 选择思考或工具块，F7 展开，F8 返回最新。启动时加 `--cwd "项目路径"` 可在其他项目中使用。更多操作见 [Control Code 使用指南](docs/control-code.md)。
-
-对话和工具读取的内容会发送给所选模型服务，可能产生服务费用。默认策略允许读取和创建新文件，对覆盖、编辑及命令执行等操作请求确认；该审批机制不提供操作系统级沙箱。建议先在可信的测试目录试用。
 
 ## 评测台架构
 
@@ -143,3 +113,33 @@ python -m analysis.demo
 [三分钟演示](docs/walkthrough.md)会在临时工作区执行文件任务，随后验证历史保留、丢弃、抽取三种策略。预期文件任务 3/3，记忆对照 8/0/8。最后从公开账本复算横评。完整私有题面和工作区快照未公开，无法独立重判全部产物。
 
 [终端配置与操作](docs/control-code.md) · [评测命令](evals/README.md) · [回归与图表生成](docs/maintenance.md) · [设计决策](docs/adr/README.md) · [文档目录](docs/README.md)
+
+## 下载与试用 Control Code
+
+需要 Git、Python 3.11 或更高版本，以及支持工具调用的 OpenAI 兼容 Chat Completions 服务。项目不附带在线模型；使用远程服务需要该服务的 API 地址、模型 ID 和密钥。
+
+Windows PowerShell：
+
+```powershell
+git clone https://github.com/JadeeJacson/token-efficiency-agent.git
+cd token-efficiency-agent
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py --tea
+```
+
+macOS / Linux 终端：
+
+```bash
+git clone https://github.com/JadeeJacson/token-efficiency-agent.git
+cd token-efficiency-agent
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python main.py --tea
+```
+
+首次启动会打开配置表单：填写服务名称、API 地址和密钥，按 **Tab** 切换输入框；离开密钥框时会向该地址的 `/models` 发送带密钥的请求。模型列表获取成功后可用上下键选择，也可以手动输入模型 ID。思考档位可留空。用 Tab 移到“保存并切换”并按 Enter；Windows 上可用空格选择是否将密钥保存在当前用户的系统凭据管理器中。非 Windows 系统本次输入的密钥只在当前进程有效。
+
+进入后输入 `/status`，看到 `control-tea` 即表示策略已启用。用 `/setup` 修改服务，`/profile` 查看服务，`/model 模型ID` 切换模型；F5 / F6 选择思考或工具块，F7 展开，F8 返回最新。启动时加 `--cwd "项目路径"` 可在其他项目中使用。更多操作见 [Control Code 使用指南](docs/control-code.md)。
+
+对话和工具读取的内容会发送给所选模型服务，可能产生服务费用。默认策略允许读取和创建新文件，对覆盖、编辑及命令执行等操作请求确认；该审批机制不提供操作系统级沙箱。建议先在可信的测试目录试用。
