@@ -53,7 +53,8 @@ def test_cc_priority_eggs_and_static():
     assert cc.frame(obs, False, None, cc.since + 91) == ("idle", 0)
     cc.play("demo")
     for index, name in enumerate(FACES):
-        assert cc.frame(obs, False, None, cc.since + index)[0] == name
+        # Sample inside the frame. Subtracting fractional clock readings can round below the boundary.
+        assert cc.frame(obs, False, None, cc.since + index + 0.5)[0] == name
         for palette in PALETTES.values():
             assert sum(sprite_rows == "▀" for _, sprite_rows in sprite(palette, name, 1)) == 160
 

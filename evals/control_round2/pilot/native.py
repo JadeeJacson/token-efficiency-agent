@@ -63,7 +63,8 @@ def operation_counts(row):
 
 def sandbox():
     if (
-        platform.machine() != "x86_64"
+        sys.platform != "linux"
+        or platform.machine() != "x86_64"
         or not shutil.which("bwrap")
         or not os.getuid()
         or not Path("/usr/bin/python3").exists()
@@ -138,10 +139,16 @@ def grade_test(core, files, script):
     raise RuntimeError("Isolated grader failed")
 
 
-class Meter(socketserver.UnixStreamServer):
+# Windows 也要能导入离线计划、计数与请求处理器。仅运行计量服务时才需要 Unix 套接字。
+_UnixServer = getattr(socketserver, "UnixStreamServer", None)
+
+
+class Meter(_UnixServer or object):
     """Serialize requests, including auxiliary ones. No retry on unknown billing."""
 
     def __init__(self, path, native, config, journal, secret, prompts):
+        if _UnixServer is None:
+            raise RuntimeError("Native metering requires Unix domain sockets on Linux")
         self.module = native.meter
         self.metrics = native.metrics.Metrics()
         self.nonce = secrets.token_hex(32)

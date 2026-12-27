@@ -105,6 +105,23 @@ class CampaignTests(unittest.TestCase):
 
 
 class RelayTests(unittest.TestCase):
+    def test_missing_unix_server_fails_before_meter_setup(self):
+        from evals.control_round2.pilot import native
+
+        with patch.object(native, "_UnixServer", None), self.assertRaisesRegex(RuntimeError, "Unix"):
+            native.Meter(None, None, None, None, None, None)
+
+    def test_public_plan_without_sandbox(self):
+        output = io.StringIO()
+        with (
+            patch("sys.argv", ["campaign", "plan"]),
+            patch("sys.platform", "win32"),
+            patch.object(pilot, "precheck", side_effect=AssertionError),
+            contextlib.redirect_stdout(output),
+        ):
+            pilot.main()
+        self.assertIn("12 trials", output.getvalue())
+
     def test_authenticated_request_and_turn_attribution(self):
         import socket
         import struct
