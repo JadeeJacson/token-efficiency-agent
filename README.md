@@ -2,9 +2,39 @@
 
 [![离线回归](https://github.com/JadeeJacson/token-efficiency-agent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JadeeJacson/token-efficiency-agent/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-306998)](requirements.txt)
-[English](README.en.md) · [架构](#评测台架构) · [策略实验](#策略实验) · [工程留验](#工程留验) · [四方横评](#四方横评) · [离线跑通](#离线跑通)
+[English](README.en.md) · [下载与试用](#下载与试用-control-code) · [架构](#评测台架构) · [策略实验](#策略实验) · [工程留验](#工程留验) · [四方横评](#四方横评) · [离线跑通](#离线跑通)
 
 **一个面向编程 Agent 的评测台。** 换一种上下文策略，少用的 Token 来自更有效的读取，还是来自提前失败？TEA 把文件验收、工具轨迹和模型用量对齐到同一轮，让这个问题可以逐题核查。
+
+## 下载与试用 Control Code
+
+需要 Git、Python 3.11 或更高版本，以及支持工具调用的 OpenAI 兼容 Chat Completions 服务。项目不附带在线模型；使用远程服务需要该服务的 API 地址、模型 ID 和密钥。
+
+Windows PowerShell：
+
+```powershell
+git clone https://github.com/JadeeJacson/token-efficiency-agent.git
+cd token-efficiency-agent
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py --tea
+```
+
+macOS / Linux 终端：
+
+```bash
+git clone https://github.com/JadeeJacson/token-efficiency-agent.git
+cd token-efficiency-agent
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python main.py --tea
+```
+
+首次启动会打开配置表单：填写服务名称、API 地址和密钥，按 **Tab** 切换输入框；离开密钥框时会向该地址的 `/models` 发送带密钥的请求。模型列表获取成功后可用上下键选择，也可以手动输入模型 ID。思考档位可留空。用 Tab 移到“保存并切换”并按 Enter；Windows 上可用空格选择是否将密钥保存在当前用户的系统凭据管理器中。非 Windows 系统本次输入的密钥只在当前进程有效。
+
+进入后输入 `/status`，看到 `control-tea` 即表示策略已启用。用 `/setup` 修改服务，`/profile` 查看服务，`/model 模型ID` 切换模型；F5 / F6 选择思考或工具块，F7 展开，F8 返回最新。启动时加 `--cwd "项目路径"` 可在其他项目中使用。更多操作见 [Control Code 使用指南](docs/control-code.md)。
+
+对话和工具读取的内容会发送给所选模型服务，可能产生服务费用。默认策略允许读取和创建新文件，对覆盖、编辑及命令执行等操作请求确认；该审批机制不提供操作系统级沙箱。建议先在可信的测试目录试用。
 
 ## 评测台架构
 
@@ -66,7 +96,7 @@
 
 [RC1](docs/controlcode/round1-release.md) 结合文件版本检查、已有证据复用和有界补读。组合组多通过 12 次，跨文件题 C2 仍只通过 1/3。随后在[缓存专项](docs/adr/38-cache-history.md)中将临时引用移出历史前缀，固定请求标签和历史回执。五组中，换轮首请求命中率约为 75%–84%，这与下方整批输入命中率的统计范围不同。
 
-四方首测后，TEA 再加入[独立小读取合批提示和写后字节核验](docs/adr/40-tea-write-receipts.md)。读取仍逐项审批，写后只有在允许读取时才核对文件。
+四方首测后，TEA 再加入[独立小读取合批提示和写后字节核验](docs/adr/40-tea-write-receipts.md)。读取仍逐项检查权限，默认无需逐次确认；写后只有在允许读取时才核对文件。
 
 **试用新版 TEA**　[配置模型](docs/control-code.md#快速上手)后运行 `python main.py --tea`，输入 `/status` 确认显示 `control-tea`。直接运行 `python main.py` 仍使用默认 Control。
 

@@ -250,7 +250,7 @@ class Monitor:
 
     def tool_start(self, name, summary):
         self.phase = f"执行 {name}"
-        self.emit("tool", f"{name}  {summary}")
+        self.emit("tool", f"{name}  {summary}", name=name)
 
     def tool_result(self, name, result):
         self.last_tool = result

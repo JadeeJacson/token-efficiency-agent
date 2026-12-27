@@ -2,13 +2,16 @@
 
 import asyncio
 import json
+from types import SimpleNamespace
 
 import pytest
 from prompt_toolkit.application import create_app_session
 from prompt_toolkit.input import create_pipe_input
 from prompt_toolkit.output import DummyOutput
+from prompt_toolkit.mouse_events import MouseEventType
+from prompt_toolkit.data_structures import Size
 
-from agent.config import get_profile
+from agent.config import get_profile, load_config
 from agent.loop import Agent
 from agent.metrics import tokens
 from agent.model import ModelClient, Reply, ToolCall
@@ -16,10 +19,476 @@ from agent.policy import Policy
 from agent.session import Session
 from agent.tools import ReadTool, ToolContext, WriteTool
 from control.commands import Controller
+from control.credentials import CredentialError, credential_id, resolve_key
 from control.state import Monitor, Settings, THEMES, cache_rate
 from ui.plain import TerminalUI
 from ui.render import Block, PALETTES, bar, clean, fragments, make_console, observations
-from ui.screen import Screen
+from ui.screen import Screen, Transcript, stylesheet
+
+
+class MemoryCredentials:
+    available = True
+
+    def __init__(self):
+        self.values = {}
+
+    def get(self, name, url):
+        return self.values.get(credential_id(name, url))
+
+    def set(self, name, url, secret):
+        self.values[credential_id(name, url)] = secret
+
+    def delete(self, name, url):
+        return self.values.pop(credential_id(name, url), None) is not None
+
+
+def test_transcript_mouse_scroll_and_preserve_history_position():
+    redraws = []
+    view = Transcript(SimpleNamespace(app=SimpleNamespace(invalidate=lambda: redraws.append(True))))
+    view.mouse_handler(SimpleNamespace(event_type=MouseEventType.SCROLL_UP))
+    assert view.scroll == 3
+    view.append("info", "background update", {})
+    assert view.scroll == 3
+    view.mouse_handler(SimpleNamespace(event_type=MouseEventType.SCROLL_DOWN))
+    assert view.scroll == 0 and len(redraws) == 2
+
+
+def test_provider_dialog_has_explicit_contrasting_text_colors(monkeypatch):
+    monkeypatch.delenv("NO_COLOR", raising=False)
+    for theme in THEMES:
+        style = stylesheet(theme)
+        for names in ("class:dialog.body", "class:dialog.body class:text-area"):
+            attrs = style.get_attrs_for_style_str(names)
+            assert attrs.color and attrs.bgcolor and attrs.color != attrs.bgcolor
+
+
+def test_interactive_profile_prompts_without_modifying_config(monkeypatch):
+    import main
+
+    cfg = {"profiles": {"remote": {"base_url": "https://example.com", "model": "test", "api_key_env": "TEA_TEST_KEY"}}}
+    monkeypatch.delenv("TEA_TEST_KEY", raising=False)
+    monkeypatch.setattr(main.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(main.sys.stdout, "isatty", lambda: True)
+    monkeypatch.setattr(main.getpass, "getpass", lambda _: "temporary-key")
+    profile = main.interactive_profile(cfg, "remote")
+    assert profile.api_key == "temporary-key"
+    assert "api_key" not in cfg["profiles"]["remote"]
+
+
+def test_example_endpoint_requires_configuration_before_key_prompt(monkeypatch):
+    import main
+
+    cfg = {"profiles": {"custom": {"base_url": "https://api.example.com/v1", "model": "your-model-id"}}}
+    monkeypatch.setattr(main.getpass, "getpass", lambda _: pytest.fail("must not request a key"))
+    with pytest.raises(SystemExit, match="base_url 和 model"):
+        main.interactive_profile(cfg, "custom")
+
+
+def test_unknown_model_window_is_not_guessed(desk):
+    ctrl, _ = desk
+    assert ctrl.capacity("qwen3.8-flash") is None
+
+
+def test_provider_setup_persists_no_key_and_switches(desk):
+    ctrl, _ = desk
+    original = ctrl.config_path.read_text()
+    ctrl.configure_provider("custom", "https://api.example.org/v1", "model-a", "secret-key", "low")
+    assert ctrl.agent.model.model == "model-a"
+    assert ctrl.agent.model.http.headers["Authorization"] == "Bearer secret-key"
+    saved = ctrl.config_path.with_name(ctrl.config_path.name + ".providers.json").read_text()
+    assert "secret-key" not in saved
+    assert '"reasoning_effort": "low"' in saved
+    assert ctrl.config_path.read_text() == original
+    assert load_config(ctrl.config_path)["default_profile"] == "custom"
+    ctrl.execute("/profile fresh")
+    ctrl.execute("/profile custom")
+    assert ctrl.agent.model.model == "model-a"
+    assert ctrl.agent.model.http.headers["Authorization"] == "Bearer secret-key"
+    with pytest.raises(ValueError, match="API Key"):
+        ctrl.configure_provider("custom", "https://other.example.org/v1", "model-b", "")
+    assert ctrl.agent.model.base_url == "https://api.example.org/v1"
+
+
+def test_credential_persistence_endpoint_binding_and_removal(desk, monkeypatch):
+    ctrl, _ = desk
+    url = "https://api.example.org/v1"
+    ctrl.configure_provider("custom", url, "model-a", "stored-secret", remember=True)
+    saved_cfg = load_config(ctrl.config_path)
+    data = saved_cfg["profiles"]["custom"]
+    assert resolve_key("custom", data, ctrl.credentials) == "stored-secret"
+    assert "stored-secret" not in ctrl.config_path.with_name("config.toml.providers.json").read_text()
+    assert not ctrl.credentials.get("custom", "https://other.example.org/v1")
+    assert not ctrl.credentials.get("other", url)
+    monkeypatch.setenv("TEST_PROVIDER_KEY", "env-secret")
+    assert resolve_key("custom", {**data, "api_key_env": "TEST_PROVIDER_KEY"}, ctrl.credentials) == "env-secret"
+    assert resolve_key("custom", data, ctrl.credentials, {credential_id("custom", url): "session-secret"}) == "session-secret"
+    assert ctrl.forget_credential("custom", url)
+    assert resolve_key("custom", data, ctrl.credentials) == ""
+    assert ctrl.agent.model.http.headers["Authorization"] == "Bearer stored-secret"
+
+
+def test_credential_failure_does_not_save_configuration(desk):
+    ctrl, _ = desk
+    class FailingCredentials(MemoryCredentials):
+        def set(self, name, url, secret):
+            raise CredentialError("凭据库不可用")
+    ctrl.credentials = FailingCredentials()
+    with pytest.raises(CredentialError, match="凭据库不可用"):
+        ctrl.configure_provider("custom", "https://api.example.org/v1", "model-a", "secret", remember=True)
+    assert ctrl.profile.name == "local"
+    assert not ctrl.config_path.with_name("config.toml.providers.json").exists()
+
+
+def test_unavailable_store_allows_explicit_session_only_key(desk):
+    ctrl, _ = desk
+    class UnreachableCredentials(MemoryCredentials):
+        def get(self, name, url):
+            raise CredentialError("凭据库不可用")
+        def set(self, name, url, secret):
+            raise CredentialError("凭据库不可用")
+    ctrl.credentials = UnreachableCredentials()
+    ctrl.cfg["profiles"]["existing"] = {"base_url": "https://api.example.org/v1", "model": "model-a"}
+    ctrl.configure_provider("existing", "https://api.example.org/v1", "model-a", "temporary-secret", remember=False)
+    assert ctrl.profile.api_key == "temporary-secret"
+
+
+def test_configuration_write_failure_restores_previous_credential(desk, monkeypatch):
+    from pathlib import Path
+    ctrl, _ = desk
+    url = "https://api.example.org/v1"
+    ctrl.credentials.set("custom", url, "old-secret")
+    original_write = Path.write_text
+
+    def fail_temp_write(path, *args, **kwargs):
+        if path.name.endswith(".providers.json.tmp"):
+            raise OSError("cannot write")
+        return original_write(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "write_text", fail_temp_write)
+    with pytest.raises(OSError, match="cannot write"):
+        ctrl.configure_provider("custom", url, "model-a", "new-secret", remember=True)
+    assert ctrl.credentials.get("custom", url) == "old-secret"
+    assert ctrl.profile.name == "local"
+
+
+def test_invalid_key_and_client_failure_do_not_commit_secrets(desk, monkeypatch):
+    ctrl, _ = desk
+    url = "https://api.example.org/v1"
+    invalid = "private 错误"
+    with pytest.raises(ValueError) as error:
+        ctrl.configure_provider("custom", url, "model-a", invalid, remember=True)
+    assert invalid not in str(error.value)
+    assert not ctrl.credentials.get("custom", url)
+    ctrl.credentials.set("custom", url, "old-secret")
+
+    def fail_create(*args, **kwargs):
+        raise ValueError("cannot create client")
+
+    monkeypatch.setattr(ModelClient, "from_profile", fail_create)
+    with pytest.raises(ValueError, match="cannot create client"):
+        ctrl.configure_provider("custom", url, "model-a", "new-secret", remember=True)
+    assert ctrl.credentials.get("custom", url) == "old-secret"
+    assert not ctrl.config_path.with_name("config.toml.providers.json").exists()
+
+
+def test_changing_service_identity_clears_unsubmitted_key(desk):
+    ctrl, _ = desk
+    with create_pipe_input() as pipe, create_app_session(input=pipe, output=DummyOutput()):
+        screen = Screen(ctrl)
+        screen.open_setup()
+        screen.setup_key.text = "pending-secret"
+        screen.setup_error = "已获取旧服务模型"
+        screen.setup_url.text = "https://other.example.org/v1"
+        assert screen.setup_key.text == ""
+        assert screen.setup_error == ""
+        assert "重新输入" in screen.setup_credential_status
+        screen.setup_key.text = "another-secret"
+        screen.setup_name.text = "other"
+        assert screen.setup_key.text == ""
+
+
+def test_empty_setup_fields_do_not_crash_model_discovery(desk):
+    ctrl, _ = desk
+    ctrl.needs_setup = True
+
+    async def check():
+        with create_pipe_input() as pipe, create_app_session(input=pipe, output=DummyOutput()):
+            screen = Screen(ctrl)
+            screen.loop = asyncio.get_running_loop()
+            screen.open_setup()
+            app = asyncio.create_task(screen.app.run_async())
+            try:
+                async with asyncio.timeout(5):
+                    while not screen.app.is_running:
+                        await asyncio.sleep(0.01)
+                    screen.app.layout.focus(screen.setup_key)
+                    pipe.send_text("\t")
+                    while not screen.setup_error:
+                        await asyncio.sleep(0.01)
+                assert "地址" in screen.setup_error
+                assert not app.done()
+            finally:
+                screen.app.exit()
+                await app
+
+    asyncio.run(check())
+
+
+def test_saved_credential_switch_and_delete_in_form(desk):
+    ctrl, _ = desk
+    url = "https://api.example.org/v1"
+    ctrl.configure_provider("custom", url, "model-a", "stored-secret", remember=True)
+    ctrl.execute("/profile fresh")
+    ctrl.keys.clear()  # A new process has no in-memory keys.
+    with create_pipe_input() as pipe, create_app_session(input=pipe, output=DummyOutput()):
+        screen = Screen(ctrl)
+        screen.submit("/profile custom")
+        assert not screen.setup_active and ctrl.profile.name == "custom"
+        assert ctrl.agent.model.http.headers["Authorization"] == "Bearer stored-secret"
+        screen.open_setup()
+        assert screen.setup_has_saved
+        screen.delete_saved_key()
+        assert not ctrl.credentials.get("custom", url)
+        assert not screen.setup_remember.checked
+        assert ctrl.agent.model.http.headers["Authorization"] == "Bearer stored-secret"
+
+
+def test_main_restores_saved_credential_and_scopes_endpoint_override(desk, monkeypatch):
+    import main
+
+    ctrl, _ = desk
+    ctrl.configure_provider("custom", "https://api.example.org/v1", "model-a", "stored-secret", remember=True)
+    captured = []
+    monkeypatch.setattr(main, "platform_store", lambda: ctrl.credentials)
+    monkeypatch.setattr(main, "run_plain", lambda controller: captured.append(controller.profile))
+    monkeypatch.setattr(main.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(main.sys.stdout, "isatty", lambda: True)
+    monkeypatch.setattr(main.sys, "argv", ["main.py", "--plain", "--config", str(ctrl.config_path)])
+    monkeypatch.setattr(main.getpass, "getpass", lambda _: pytest.fail("stored key should be loaded"))
+    main.main()
+    assert captured[-1].api_key == "stored-secret"
+
+    monkeypatch.setattr(main.sys, "argv", ["main.py", "--plain", "--config", str(ctrl.config_path),
+                                         "--base-url", "https://other.example.org/v1"])
+    monkeypatch.setattr(main.getpass, "getpass", lambda _: "other-secret")
+    main.main()
+    assert captured[-1].api_key == "other-secret"
+    assert captured[-1].base_url == "https://other.example.org/v1"
+
+
+def test_conversation_blocks_fold_results_and_preserve_error_details():
+    settings = Settings()
+    owner = SimpleNamespace(obs=SimpleNamespace(settings=settings), app=SimpleNamespace(invalidate=lambda: None))
+    view = Transcript(owner)
+    view.append("content", "这是回答", {})
+    view.append("reasoning", "这是思考", {})
+    view.append("tool", "read  a.txt", {"name": "read"})
+    view.append("result", "读取结果", {"name": "read", "info": {"status": "ok", "ms": 12}})
+    view.append("tool", "bash  bad", {"name": "bash"})
+    view.append("result", "Error: 失败详情", {"name": "bash", "info": {"status": "error", "ms": 9}})
+    answer, thinking, good, failure = view.blocks
+    render = lambda b: "".join(t for line in b.lines(view.console, settings, 70) for _, t in line)
+    assert "助手" in render(answer) and "这是回答" in render(answer)
+    assert "思考" in render(thinking) and "这是思考" not in render(thinking)
+    assert "完成" in render(good) and "读取结果" not in render(good)
+    assert "失败" in render(failure) and "失败详情" in render(failure)
+    view.selected = good
+    assert view.toggle_selected() and "读取结果" in render(good)
+    view.selected = thinking
+    assert view.toggle_selected() and "这是思考" in render(thinking)
+
+
+def test_scrolled_history_stays_anchored_when_output_arrives():
+    owner = SimpleNamespace(obs=SimpleNamespace(settings=Settings()), app=SimpleNamespace(invalidate=lambda: None))
+    view = Transcript(owner)
+    for i in range(12):
+        view.append("info", f"record-{i:02}", {})
+    view.create_content(60, 5)
+    view.scroll = 8
+    visible = view.create_content(60, 5)
+    before = [visible.get_line(i) for i in range(visible.line_count)]
+    view.append("content", "new output\nnew output\nnew output", {})
+    visible = view.create_content(60, 5)
+    after = [visible.get_line(i) for i in range(visible.line_count)]
+    assert before == after
+    view.append("result", "Error: denied", {"name": "bash", "info": {"status": "error"}})
+    visible = view.create_content(60, 5)
+    assert before == [visible.get_line(i) for i in range(visible.line_count)]
+
+
+def test_resumed_history_keeps_each_tool_result_with_its_call(desk):
+    ctrl, _ = desk
+    ctrl.agent.session.messages = [
+        {"role": "user", "content": "inspect"},
+        {"role": "assistant", "content": "checking", "tool_calls": [
+            {"id": "a", "function": {"name": "read"}}, {"id": "b", "function": {"name": "read"}},
+        ]},
+        {"role": "tool", "tool_call_id": "a", "content": "first"},
+        {"role": "tool", "tool_call_id": "b", "content": "Error: second"},
+        {"role": "assistant", "content": "done"},
+    ]
+    with create_pipe_input() as pipe, create_app_session(input=pipe, output=DummyOutput()):
+        screen = Screen(ctrl)
+        blocks = [block for block in screen.view.blocks if block.kind in ("user", "content", "tool")]
+        assert [block.kind for block in blocks] == ["user", "content", "tool", "tool", "content"]
+        assert blocks[2].meta["result"] == "first" and blocks[2].meta["info"]["status"] == "ok"
+        assert blocks[3].meta["result"] == "Error: second" and blocks[3].meta["info"]["status"] == "error"
+        assert blocks[-1].meta["final"]
+
+
+def test_fullscreen_individual_block_controls(desk):
+    ctrl, _ = desk
+
+    async def check():
+        async def until(condition):
+            async with asyncio.timeout(5):
+                while not condition():
+                    await asyncio.sleep(0.01)
+
+        with create_pipe_input() as pipe, create_app_session(input=pipe, output=DummyOutput()):
+            screen = Screen(ctrl)
+            screen.loop = asyncio.get_running_loop()
+            screen.add("reasoning", "thought")
+            screen.add("tool", "read  a", {"name": "read"})
+            screen.add("result", "output", {"name": "read", "info": {"status": "ok"}})
+            app = asyncio.create_task(screen.app.run_async())
+            try:
+                await until(lambda: screen.app.is_running)
+                pipe.send_text("\x1b[15~")  # F5: select the most recent block.
+                await until(lambda: screen.view.selected is not None)
+                assert screen.view.selected.kind == "tool"
+                pipe.send_text("\x1b[18~")  # F7: expand that block.
+                await until(lambda: screen.view.selected.expanded is True)
+                pipe.send_text("\x1b[15~")
+                await until(lambda: screen.view.selected.kind == "reasoning")
+                pipe.send_text("\x1b[19~")  # F8: return to the latest output.
+                await until(lambda: screen.view.selected is None and screen.view.scroll == 0)
+            finally:
+                screen.app.exit()
+                await app
+
+    asyncio.run(check())
+
+
+def test_global_fold_resets_per_block_override_without_forcing_latest(desk):
+    ctrl, _ = desk
+    with create_pipe_input() as pipe, create_app_session(input=pipe, output=DummyOutput()):
+        screen = Screen(ctrl)
+        screen.add("tool", "read  a", {"name": "read"})
+        screen.add("result", "output", {"name": "read", "info": {"status": "ok"}})
+        block = screen.view.blocks[-1]
+        block.expanded = True
+        screen.view.scroll = 3
+        screen.submit("/v")
+        assert block.expanded is None and screen.view.scroll == 3
+
+
+def test_provider_form_renders_in_standard_terminal(desk):
+    ctrl, _ = desk
+    ctrl.credentials.set("local", "http://localhost", "stored-test-value")
+
+    class StandardOutput(DummyOutput):
+        def get_size(self):
+            return Size(rows=24, columns=80)
+
+    async def check():
+        with create_pipe_input() as pipe, create_app_session(input=pipe, output=StandardOutput()):
+            screen = Screen(ctrl)
+            screen.loop = asyncio.get_running_loop()
+            screen.open_setup()
+            app = asyncio.create_task(screen.app.run_async())
+            try:
+                async with asyncio.timeout(5):
+                    while not screen.app.renderer.last_rendered_screen:
+                        await asyncio.sleep(0.01)
+                rendered = screen.app.renderer.last_rendered_screen
+                rows = ["".join(rendered.data_buffer[row][col].char for col in range(80)) for row in range(24)]
+                text = "\n".join(rows)
+                assert all(item in text for item in ("API Key", "模型 ID", "保存并切换", "记住", "删除已保存"))
+            finally:
+                screen.app.exit()
+                await app
+
+    asyncio.run(check())
+
+
+def test_provider_form_uses_masked_input_and_saves(desk):
+    ctrl, _ = desk
+    with create_pipe_input() as pipe, create_app_session(input=pipe, output=DummyOutput()):
+        screen = Screen(ctrl)
+        screen.open_setup()
+        assert screen.setup_key.control.input_processors
+        screen.setup_name.text = "new-provider"
+        screen.setup_url.text = "https://api.example.org/v1"
+        screen.setup_model.text = "model-a"
+        screen.setup_key.text = "private-key"
+        screen.save_setup()
+        assert not screen.setup_active and screen.setup_key.text == ""
+        assert ctrl.profile.name == "new-provider"
+        assert all("private-key" not in b.text for b in screen.view.blocks)
+
+
+def test_switching_to_provider_without_key_opens_secret_form(desk):
+    ctrl, _ = desk
+    ctrl.cfg["profiles"]["remote"] = {"base_url": "https://api.example.org/v1", "model": "remote-model"}
+    with create_pipe_input() as pipe, create_app_session(input=pipe, output=DummyOutput()):
+        screen = Screen(ctrl)
+        screen.submit("/profile remote")
+        assert screen.setup_active and screen.setup_key_only
+        screen.setup_key.text = "private-key"
+        screen.save_setup()
+        assert ctrl.profile.name == "remote"
+        assert ctrl.agent.model.http.headers["Authorization"] == "Bearer private-key"
+        assert not screen.setup_active and screen.setup_key.text == ""
+
+
+def test_first_use_form_keyboard_flow(desk, monkeypatch):
+    calls = []
+    def discover(url, key):
+        calls.append((url, key))
+        return {"model-a": ["low", "high"], "model-b": []}
+    monkeypatch.setattr("ui.screen.discover_models", discover)
+    ctrl, _ = desk
+    ctrl.needs_setup = True
+
+    async def check():
+        async def until(condition):
+            async with asyncio.timeout(5):
+                while not condition():
+                    await asyncio.sleep(0.01)
+
+        with create_pipe_input() as pipe, create_app_session(input=pipe, output=DummyOutput()):
+            screen = Screen(ctrl)
+            screen.loop = asyncio.get_running_loop()
+            screen.open_setup()
+            app = asyncio.create_task(screen.app.run_async())
+            try:
+                await until(lambda: screen.app.is_running)
+                pipe.send_text("new-provider\thttps://api.example.org/v1\tprivate-key\t")
+                await until(lambda: bool(screen.setup_models))
+                assert calls == [("https://api.example.org/v1", "private-key")]
+                assert screen.setup_model.text == "model-a"
+                assert screen.effort_completer.words == ["low", "high"]
+                pipe.send_text("\t")  # 从“记住密钥”进入模型字段。
+                pipe.send_text("\x1b[A")
+                await until(lambda: screen.setup_model.text == "model-b")
+                pipe.send_text("\x1b[B")
+                await until(lambda: screen.setup_model.text == "model-a")
+                pipe.send_text("\t\x1b[A")
+                await until(lambda: screen.setup_effort.text == "high")
+                pipe.send_text("\x1b[B")
+                await until(lambda: screen.setup_effort.text == "low")
+                pipe.send_text("\t\r")
+                await until(lambda: not screen.setup_active)
+                assert ctrl.profile.name == "new-provider"
+                assert ctrl.profile.reasoning_effort == "low"
+                assert not ctrl.needs_setup
+                assert screen.setup_key.text == ""
+            finally:
+                screen.app.exit()
+                await app
+
+    asyncio.run(check())
 
 
 @pytest.fixture
@@ -39,7 +508,7 @@ def desk(tmp_path, monkeypatch):
     agent.register(ReadTool())
     agent.register(WriteTool())
     try:
-        yield Controller(agent, profile, cfg, path, tmp_path / "ui.json"), events
+        yield Controller(agent, profile, cfg, path, tmp_path / "ui.json", credential_store=MemoryCredentials()), events
     finally:
         agent.model.http.close()
 

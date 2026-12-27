@@ -2,9 +2,39 @@
 
 [![Offline CI](https://github.com/JadeeJacson/token-efficiency-agent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JadeeJacson/token-efficiency-agent/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-306998)](requirements.txt)
-[中文](README.md) · [Architecture](#architecture) · [Strategies](#strategy-experiments) · [Runtime](#engineering-holdout) · [Four agents](#four-agent-comparison) · [Quickstart](#offline-quickstart)
+[中文](README.md) · [Install and try](#install-and-try-control-code) · [Architecture](#architecture) · [Strategies](#strategy-experiments) · [Runtime](#engineering-holdout) · [Four agents](#four-agent-comparison) · [Offline quickstart](#offline-quickstart)
 
 **An evaluation workbench for coding agents.** When a context strategy uses fewer tokens, did the agent read more efficiently or simply fail earlier? TEA aligns file checks, tool traces and model usage turn by turn so you can inspect the difference.
+
+## Install and try Control Code
+
+You need Git, Python 3.11 or later, and an OpenAI-compatible Chat Completions service that supports tool calls. No hosted model is included; a remote service requires its API base URL, model ID and key.
+
+Windows PowerShell:
+
+```powershell
+git clone https://github.com/JadeeJacson/token-efficiency-agent.git
+cd token-efficiency-agent
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py --tea
+```
+
+macOS / Linux:
+
+```bash
+git clone https://github.com/JadeeJacson/token-efficiency-agent.git
+cd token-efficiency-agent
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python main.py --tea
+```
+
+On first launch, enter a service name, API base URL and key in the setup form. Press **Tab** to move between fields. Leaving the key field sends a request with the key to the supplied URL's `/models` endpoint. Select a returned model with the arrow keys or enter a model ID manually; reasoning effort can be left empty. Tab to “保存并切换” (save and switch) and press Enter. On Windows, use Space to choose whether to save the key in the current user's system credential manager. On other platforms, a key entered in the form lasts only for the current process.
+
+Enter `/status` and look for `control-tea`. Use `/setup` to change services, `/profile` to list them, and `/model MODEL_ID` to switch models. F5 / F6 select a reasoning or tool block, F7 expands it, and F8 returns to the latest output. Add `--cwd "project path"` to work in another project. The [terminal guide](docs/control-code.md) has more details; the TUI currently uses Chinese labels.
+
+Conversation and tool-read content are sent to the selected model service and may incur charges. The default policy allows reads and new files, and asks before overwrites, edits and commands. This approval mechanism is not an operating-system sandbox; start in a trusted test directory.
 
 ## Architecture
 
@@ -66,7 +96,7 @@ History compression reduced usage from 5.49M to 0.70M tokens and improved strict
 
 [RC1](docs/controlcode/round1-release.md) combined version checks, evidence reuse and bounded reads. It gained 12 passes over the original. Cross-file task C2 still passed only once in three attempts. A [cache experiment](docs/adr/38-cache-history.md) then moved transient references out of historical messages and stabilized turn labels and receipts. Cache hits on the first request of a new turn were about 75–84% across five groups. This window differs from the batch-wide rate below.
 
-After the four-way trial, TEA added [a prompt for batching independent reads and a local write check](docs/adr/40-tea-write-receipts.md). Each read still requires authorization. The write check runs only when reading is allowed.
+After the four-way trial, TEA added [a prompt for batching independent reads and a local write check](docs/adr/40-tea-write-receipts.md). Each read is checked against the policy and is allowed by default. The write check runs only when reading is allowed.
 
 **Try TEA in Control Code.** After [configuring a model](docs/control-code.md#快速上手), run `python main.py --tea` and check for `control-tea` in `/status`. Running `python main.py` still selects the default Control preset.
 

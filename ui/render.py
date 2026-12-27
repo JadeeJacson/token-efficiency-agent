@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass
 from functools import lru_cache
 
-from rich.console import Console
+from rich.console import Console, Group
 from rich.markdown import Markdown
 from rich.text import Text
 
@@ -225,19 +225,51 @@ class Block:
     def __init__(self, kind, text, meta):
         self.kind, self.text, self.meta = kind, text, meta
         self.key = None
+        self.expanded = None
 
-    def lines(self, console, settings, width, streaming=False):
-        key = width, settings.theme, settings.verbose, settings.reasoning, streaming, len(self.text)
+    def is_expanded(self, settings):
+        if self.expanded is not None:
+            return self.expanded
+        if self.kind == "reasoning":
+            return settings.reasoning
+        if self.kind == "tool":
+            status = self.meta.get("info", {}).get("status")
+            return settings.verbose or (status is not None and status != "ok")
+        return True
+
+    def lines(self, console, settings, width, streaming=False, selected=False):
+        key = (width, settings.theme, settings.verbose, settings.reasoning, streaming, len(self.text),
+               self.expanded, selected, self.meta.get("revision", 0), self.meta.get("final", False))
         if self.key == key:
             return self.cached
         palette = PALETTES[settings.theme]
-        if self.kind == "content" and not streaming:
-            obj = Markdown(
-                clean(self.text),
-                style=palette.ink,
-                hyperlinks=False,
-                code_theme="friendly" if settings.theme == "silver" else "monokai",
-            )
+        marker = "❯ " if selected else "  "
+        if self.kind in ("content", "user"):
+            label = "你" if self.kind == "user" else "助手"
+            if self.kind == "content":
+                label += " · 回答中" if streaming else " · 已完成" if self.meta.get("final") else ""
+            body = Markdown(clean(self.text), style=palette.ink, hyperlinks=False,
+                            code_theme="friendly" if settings.theme == "silver" else "monokai") if self.kind == "content" else Text(clean(self.text), style=palette.ink)
+            obj = Group(Text(marker + label, style=f"bold {palette.accent}"), body)
+        elif self.kind == "reasoning":
+            opened = self.is_expanded(settings)
+            header = Text(marker + ("▾" if opened else "▸") + " 思考", style=f"bold {palette.soft}")
+            obj = Group(header, Text(clean(self.text), style=palette.ink)) if opened else header
+        elif self.kind == "tool":
+            opened = self.is_expanded(settings)
+            info = self.meta.get("info", {})
+            status = info.get("status", "running")
+            label = {"running": "执行中", "ok": "完成", "error": "失败", "denied": "已拒绝", "interrupted": "已中断"}.get(status, status)
+            colour = palette.good if status == "ok" else palette.warn if status in ("running", "denied", "interrupted") else palette.bad
+            ms = f" · {info['ms']} ms" if "ms" in info else ""
+            truncated = " · 结果已截断" if info.get("truncated") else ""
+            header = Text(marker + ("▾" if opened else "▸") + " 工具 · " + clean(self.text) + " · " + label + ms + truncated, style=f"bold {colour}")
+            result = self.meta.get("result")
+            obj = Group(header, Text(clean(result), style=palette.ink)) if opened and result is not None else header
+        elif self.kind in ("ask", "error", "warn"):
+            label = {"ask": "需要确认", "error": "错误", "warn": "提示"}[self.kind]
+            colour = palette.bad if self.kind == "error" else palette.warn
+            obj = Group(Text(marker + label, style=f"bold {colour}"), Text(clean(self.text), style=palette.ink))
         else:
             obj = rich_text(fragments(self.kind, self.text, self.meta, settings), palette)
         options = console.options.update(width=max(4, width))

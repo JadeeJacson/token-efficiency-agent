@@ -1,11 +1,14 @@
 """Control Code · 只在入口选择宿主，评测仍直接使用 agent 包。"""
 
 import argparse
+import getpass
 import os
 import sys
+import warnings
 from pathlib import Path
+from urllib.parse import urlsplit
 
-from agent.config import add_budget_arguments, get_profile, load_config
+from agent.config import Profile, add_budget_arguments, get_profile, load_config
 from agent.delivery import read_policy
 from agent.model import ModelClient
 from agent.policy import Policy
@@ -13,6 +16,7 @@ from agent.presets import workspace
 from agent.session import Session
 from agent.tools import ToolContext
 from control.commands import EFFORTS, Controller
+from control.credentials import CredentialError, credential_id, endpoint_for, platform_store, resolve_key, validate_api_key
 from control.state import PANELS, PRESETS, THEMES, Monitor, Settings
 from control.verification import add_verification, task_contract
 from ui.plain import TerminalUI, confirm, run_plain
@@ -141,11 +145,72 @@ def build_agent(profile, args, session, ui):
     return agent
 
 
+def interactive_profile(cfg, name):
+    """Ask for a missing remote key without writing it to disk or the parent shell."""
+    data = cfg.get("profiles", {}).get(name)
+    if data and (os.getenv(data.get("base_url_env", "")) or data.get("base_url", "")).rstrip("/") == (
+        "https://api.example.com/v1"
+    ):
+        raise SystemExit("请先在 config.toml 中填写服务商的 base_url 和 model。")
+    if data and sys.stdin.isatty() and sys.stdout.isatty():
+        url = os.getenv(data.get("base_url_env", "")) or data.get("base_url", "")
+        key_name = data.get("api_key_env", "")
+        key = (os.environ.get(key_name, "") if key_name else "") or data.get("api_key", "")
+        if not key and urlsplit(url).hostname not in ("localhost", "127.0.0.1", "::1"):
+            try:
+                with warnings.catch_warnings():
+                    warnings.simplefilter("error", getpass.GetPassWarning)
+                    key = getpass.getpass(f"服务 {name} · {url}\nAPI Key（仅本次使用，不回显）：").strip()
+            except (EOFError, KeyboardInterrupt, getpass.GetPassWarning):
+                raise SystemExit("未输入 API Key，启动已取消。") from None
+            if not key:
+                raise SystemExit("API Key 为空，启动已取消。")
+            if key_name:
+                os.environ[key_name] = key
+            else:
+                cfg = {**cfg, "profiles": {**cfg["profiles"], name: {**data, "api_key": key}}}
+    return get_profile(cfg, name)
+
+
 def main():
     args = parse_args()
     config = Path(args.config)
-    cfg = load_config(config)
-    profile = get_profile(cfg, args.profile or cfg.get("default_profile", "deepseek"))
+    plain = args.plain or not (sys.stdin.isatty() and sys.stdout.isatty()) or os.getenv("TERM") == "dumb"
+    extra = config.with_name(config.name + ".providers.json")
+    credential_store = platform_store()
+    credential_warning = None
+    first_setup = not config.exists() and not extra.exists()
+    if first_setup and not plain:
+        cfg = {"profiles": {"setup": {"base_url": "http://localhost", "model": "setup"}}}
+        profile = Profile("setup", "http://localhost", "setup", "")
+    else:
+        cfg = load_config(config)
+        selected = args.profile or cfg.get("default_profile", "deepseek")
+        data = cfg.get("profiles", {}).get(selected, {})
+        if args.base_url and data and credential_id(selected, args.base_url) != credential_id(selected, endpoint_for(data)):
+            # A new endpoint must not inherit credentials intended for the original endpoint.
+            data = {**data, "base_url": args.base_url, "base_url_env": "", "api_key_env": "", "api_key": ""}
+            cfg = {**cfg, "profiles": {**cfg["profiles"], selected: data}}
+        if not plain:
+            placeholder = data.get("base_url", "").rstrip("/") == "https://api.example.com/v1"
+            first_setup = placeholder
+            profile = get_profile(cfg, selected, allow_missing_key=True)
+        else:
+            profile = get_profile(cfg, selected, allow_missing_key=True)
+        try:
+            key = resolve_key(selected, data, credential_store)
+            if key:
+                profile.api_key = key
+        except CredentialError as exc:
+            credential_warning = str(exc) + "；可本次手动输入密钥。"
+        if plain and not profile.api_key:
+            if credential_warning:
+                print(credential_warning, file=sys.stderr)
+            profile = interactive_profile(cfg, selected)
+    try:
+        validate_api_key(profile.api_key)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from None
     directory = Path(__file__).parent / "sessions"
     resume = args.resume
     if resume == "latest":
@@ -175,21 +240,24 @@ def main():
         except ValueError as exc:
             raise SystemExit(str(exc)) from exc
 
-    plain = args.plain or not (sys.stdin.isatty() and sys.stdout.isatty()) or os.getenv("TERM") == "dumb"
     # Keep the original plain-mode default unless an explicit display preference exists.
     if plain and args.show_reasoning is None and not args.ui and not preferences.exists():
         settings.reasoning = True
     ui = TerminalUI(settings=settings) if plain else Monitor(lambda *_a, **_kw: None, settings)
     agent = build_agent(profile, args, session, ui)
     try:
-        controller = Controller(agent, profile, cfg, config, preferences, args.context_window)
+        controller = Controller(agent, profile, cfg, config, preferences, args.context_window, credential_store)
+        controller.needs_setup = first_setup
         controller.switch(session)
         if plain:
             run_plain(controller)
         else:
             from ui.screen import Screen
 
-            Screen(controller).run()
+            screen = Screen(controller)
+            if credential_warning:
+                screen.add("warn", credential_warning)
+            screen.run(first_setup=first_setup or (not extra.exists() and not args.profile))
     finally:
         agent.model.http.close()
 

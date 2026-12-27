@@ -1,4 +1,4 @@
-# mini-agent 配置文件
+# Control Code 连接配置
 # 用法：复制本文件为 config.toml，然后填好你自己的 profile。
 #   cp config.example.toml config.toml
 #
@@ -7,7 +7,16 @@
 # config.toml 应该加进 .gitignore，example 文件才可以提交到 git。
 
 # 不指定 --profile 时默认用哪个
-default_profile = "qwen"
+default_profile = "custom"
+
+# 填入服务商提供的 OpenAI 兼容 Chat Completions 地址和模型 ID。
+# API Key 可交互式输入，或放在 MODEL_API_KEY 环境变量中。
+[profiles.custom]
+base_url = "https://api.example.com/v1"
+model = "your-model-id"
+api_key_env = "MODEL_API_KEY"
+# context_window = 128000  # 按服务商文档填写；只影响界面显示
+# include_usage = false    # 服务不支持流式用量参数时设置
 
 [profiles.deepseek]
 base_url = "https://api.deepseek.com"
@@ -24,7 +33,7 @@ api_key_env = "DEEPSEEK_API_KEY"
 # 前提是电脑上装了 Ollama 并 `ollama serve` 起了服务。
 [profiles.local]
 base_url = "http://localhost:11434/v1"
-model = "qwen2.5:7b"
+model = "your-local-model"
 
 # 其他 OpenAI 兼容服务商照葫芦画瓢即可，比如：
 # [profiles.moonshot]

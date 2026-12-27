@@ -1,5 +1,7 @@
 # 本地配置（含内部端点 / profile），只提交 config.example.toml
 config.toml
+*.providers.json
+*.providers.json.tmp
 
 # 虚拟环境
 .venv/

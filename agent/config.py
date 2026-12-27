@@ -9,8 +9,10 @@ except ModuleNotFoundError:
         raise SystemExit("需要 Python 3.11+，或先执行: pip install tomli")
 
 import os
+import json
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 @dataclass
@@ -32,15 +34,26 @@ class Profile:
 
 def load_config(config_path: Path) -> dict:
     """读取配置文件，缺失时在创建客户端前退出。"""
-    if not config_path.exists():
+    extra_path = config_path.with_name(config_path.name + ".providers.json")
+    if not config_path.exists() and not extra_path.exists():
         raise SystemExit(
             f"找不到配置文件 {config_path}\n请先复制 config.example.toml 为 config.toml 并填入你的配置。"
         )
-    with open(config_path, "rb") as stream:
-        return tomllib.load(stream)
+    if config_path.exists():
+        with open(config_path, "rb") as stream:
+            cfg = tomllib.load(stream)
+    else:
+        cfg = {"profiles": {}}
+    if extra_path.exists():
+        with open(extra_path, encoding="utf-8") as stream:
+            extra = json.load(stream)
+        cfg["profiles"] = {**cfg.get("profiles", {}), **extra.get("profiles", {})}
+        if extra.get("default_profile"):
+            cfg["default_profile"] = extra["default_profile"]
+    return cfg
 
 
-def get_profile(cfg: dict, name: str) -> Profile:
+def get_profile(cfg: dict, name: str, *, allow_missing_key=False) -> Profile:
     """解析指定连接及其环境变量覆盖项，校验推理参数、流式选项和单价。"""
     profiles = cfg.get("profiles", {})
 
@@ -60,8 +73,8 @@ def get_profile(cfg: dict, name: str) -> Profile:
         api_key = profile.get("api_key", "")
 
     # 本地服务可省略密钥。
-    is_local = "localhost" in base_url or "127.0.0.1" in base_url
-    if not api_key and not is_local:
+    is_local = urlsplit(base_url).hostname in ("localhost", "127.0.0.1", "::1")
+    if not api_key and not is_local and not allow_missing_key:
         raise SystemExit(
             f"profile '{name}' 缺少 api_key。\n"
             f'PowerShell：$env:{key_env_name or "<你的环境变量名>"} = "sk-xxx"（或 Read-Host -AsSecureString 避免回显）\n'

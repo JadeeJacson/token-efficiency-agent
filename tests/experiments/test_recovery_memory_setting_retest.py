@@ -137,7 +137,7 @@ def test_offline_full_matrix_and_audit(tmp_path):
     assert row["summary"]["regression"]["original"]["n"] == 6
     assert row["summary"]["fresh"]["scalar"]["n"] == 8
     paths = sorted((out / "rows").glob("COMMITTED-32-B-*.json"))
-    rows = [json.loads(path.read_text()) for path in paths]
+    rows = [json.loads(path.read_text(encoding="utf-8")) for path in paths]
     rows[-1]["arm"] = "C"
     with pytest.raises(ValueError, match="不一致"):
         compare(rows)

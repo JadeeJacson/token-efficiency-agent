@@ -1,11 +1,16 @@
 """Local actions. The host implements clipboard, help overlays and view reset."""
 
 from dataclasses import dataclass
+import json
+import os
+import re
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 from agent.config import get_profile, load_config
 from agent.model import ModelClient
 from agent.session import Session
+from .credentials import CredentialError, credential_id, endpoint_for, platform_store, resolve_key, validate_api_key
 from .state import FIELDS, THEMES, PRESETS, PANELS, cache_rate, money, number, percent, usage_text
 
 EFFORTS = ("default", "none", "minimal", "low", "medium", "high", "xhigh", "max")
@@ -18,6 +23,7 @@ COMMANDS = {
     "memory": "list / set 键 内容 / forget 键 / on / off  项目备忘",
     "model": "[模型名]  切换当前服务的模型",
     "profile": "[名称]  重载服务配置",
+    "setup": "在界面中配置服务、模型与 API Key",
     "effort": "[low / medium / high / default …]  推理档位",
     "thinking": "on / off / default  请求思考",
     "reasoning": "显示或折叠思考",
@@ -52,6 +58,8 @@ Enter          发送 / 采纳补全        Alt+Enter    换行
 Tab            补全命令或 @路径       Esc          关闭补全 / 取消任务
 Ctrl+O         展开 / 折叠工具        Ctrl+T       展开 / 折叠思考
 PgUp / PgDn    翻页                   Ctrl+L       清屏保留会话
+F5 / F6        选择思考或工具块       F7           展开 / 折叠选中块
+F8             返回最新内容
 Ctrl+C         清空输入 / 取消任务    Ctrl+D       空输入时退出
 确认请求时按 y 允许，按 n、Enter 或 Esc 拒绝。"""
 HELP = "\n".join(f"/{key:<12} {description}" for key, description in COMMANDS.items())
@@ -64,7 +72,7 @@ class Response:
 
 
 class Controller:
-    def __init__(self, agent, profile, cfg, config_path, preferences, window=None):
+    def __init__(self, agent, profile, cfg, config_path, preferences, window=None, credential_store=None):
         self.agent = agent
         self.monitor = agent.ui
         self.profile = profile
@@ -74,6 +82,123 @@ class Controller:
         self.preferences = preferences
         self.window = window or self.capacity(agent.model.model)
         self.listed = []
+        self.credentials = credential_store if credential_store is not None else platform_store()
+        self.keys = {}
+        if profile.api_key:
+            self.keys[credential_id(profile.name, profile.base_url)] = profile.api_key
+        self.needs_setup = False
+
+    def key_for(self, name, data):
+        return resolve_key(name, data, self.credentials, self.keys)
+
+    def remembered(self, name, url):
+        return bool(self.credentials.get(name, url))
+
+    def forget_credential(self, name, url):
+        return self.credentials.delete(name, url)
+
+    def activate_profile(self, cfg, name, key=None, *, remember=False):
+        data = cfg.get("profiles", {}).get(name)
+        if not data:
+            raise SystemExit("服务不存在：" + name)
+        if key is None:
+            key = self.key_for(name, data)
+        validate_api_key(key)
+        # The supplied key is transient and never added to the persisted configuration.
+        effective = {
+            **cfg,
+            "profiles": {**cfg["profiles"], name: {**data, **({"api_key": key, "api_key_env": ""} if key else {})}},
+        }
+        profile = get_profile(effective, name)
+        replacement = ModelClient.from_profile(profile, on_delta=self.monitor.delta)
+        if remember and key:
+            try:
+                self.credentials.set(name, profile.base_url, key)
+            except Exception:
+                replacement.http.close()
+                raise
+        self._install_profile(cfg, name, profile, replacement)
+
+    def _install_profile(self, cfg, name, profile, replacement):
+        old = self.agent.model
+        self.agent.model, self.cfg, self.profile = replacement, cfg, profile
+        if profile.api_key:
+            self.keys[credential_id(name, profile.base_url)] = profile.api_key
+        self.monitor.prices = profile.prices
+        self.window = self.capacity(replacement.model)
+        self.monitor.clear_request()
+        self.needs_setup = False
+        old.http.close()
+
+    def configure_provider(self, name, base_url, model, key, effort="", remember=False):
+        name, base_url, model = name.strip(), base_url.strip().rstrip("/"), model.strip()
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", name):
+            raise ValueError("服务名称只能包含英文字母、数字、下划线和短横线")
+        url = urlsplit(base_url)
+        if url.scheme not in ("http", "https") or not url.hostname or url.username or url.password or url.query or url.fragment:
+            raise ValueError("请输入有效的服务地址，不要包含账号、密码、查询参数或片段")
+        if not model or any(c.isspace() for c in model):
+            raise ValueError("请输入模型 ID，不要包含空格")
+        effort = effort.strip()
+        if effort not in ("", *EFFORTS[1:]):
+            raise ValueError("思考档位无效；留空使用服务默认，或填写 none / minimal / low / medium / high / xhigh / max")
+        local = url.hostname in ("localhost", "127.0.0.1", "::1")
+        if not local and url.scheme != "https":
+            raise ValueError("远程服务地址必须使用 HTTPS")
+        previous = self.cfg.get("profiles", {}).get(name, {})
+        previous_url = os.getenv(previous.get("base_url_env", "")) or previous.get("base_url", "")
+        reusable_key = self.key_for(name, previous) if not key and previous and previous_url.rstrip("/") == base_url else ""
+        if not local and not (key or reusable_key):
+            raise ValueError("请填写 API Key；密钥仅在当前运行期间保存")
+        validate_api_key(key or reusable_key)
+        path = self.config_path.with_name(self.config_path.name + ".providers.json")
+        if path.exists():
+            with path.open(encoding="utf-8") as stream:
+                extra = json.load(stream)
+        else:
+            extra = {"profiles": {}}
+        data = {"base_url": base_url, "model": model}
+        if previous_url.rstrip("/") == base_url and previous.get("model") == model:
+            for option in ("prices", "context_window", "stream", "include_usage", "enable_thinking"):
+                if option in previous:
+                    data[option] = previous[option]
+        if effort:
+            data["reasoning_effort"] = effort
+        cfg = {**self.cfg, "profiles": {**self.cfg.get("profiles", {}), name: data}, "default_profile": name}
+        extra.setdefault("profiles", {})[name] = data
+        extra["default_profile"] = name
+        # Construct the replacement before persisting, so invalid connection settings cannot partially commit.
+        effective = {**cfg, "profiles": {**cfg["profiles"], name: {**data, "api_key": key or reusable_key}}}
+        candidate = get_profile(effective, name)
+        replacement = ModelClient.from_profile(candidate, on_delta=self.monitor.delta)
+        temp = path.with_name(path.name + ".tmp")
+        previous_secret = None
+        written_secret = False
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if remember and (key or reusable_key):
+                previous_secret = self.credentials.get(name, base_url)
+                self.credentials.set(name, base_url, key or reusable_key)
+                written_secret = True
+            temp.write_text(json.dumps(extra, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            temp.replace(path)
+        except Exception:
+            replacement.http.close()
+            if written_secret:
+                try:
+                    if previous_secret is None:
+                        self.credentials.delete(name, base_url)
+                    else:
+                        self.credentials.set(name, base_url, previous_secret)
+                except CredentialError:
+                    raise CredentialError("保存配置失败，且无法恢复之前的系统凭据；请检查凭据管理器") from None
+            raise
+        finally:
+            if temp.exists():
+                temp.unlink()
+        if not key and not reusable_key:
+            self.keys.pop(credential_id(name, base_url), None)
+        self._install_profile(cfg, name, candidate, replacement)
 
     def capacity(self, model):
         profile = self.cfg["profiles"][self.profile.name]
@@ -82,9 +207,6 @@ class Controller:
             value = profile.get("context_window")
         if type(value) is int and value > 0:
             return value
-        # Legacy configs predate the display-only table. Match only known project profiles.
-        if value is None and model in {"qwen3.8-max", "qwen3.8-flash"}:
-            return 1_000_000
         return None
 
     def status(self):
@@ -209,16 +331,12 @@ class Controller:
         if cmd == "profile":
             if arg:
                 fresh = load_config(self.config_path)
-                profile = get_profile(fresh, arg)
-                replacement = ModelClient.from_profile(profile, on_delta=obs.delta)
-                agent.model, self.cfg, self.profile = replacement, fresh, profile
-                obs.prices = profile.prices
-                model.http.close()
-                self.window = self.capacity(replacement.model)
-                obs.clear_request()
+                self.activate_profile(fresh, arg)
             return Response(
                 f"服务 {self.profile.name} · {agent.model.model}  /  " + " ".join(self.cfg["profiles"])
             )
+        if cmd == "setup":
+            return Response(action="setup")
         if cmd == "effort":
             if arg:
                 model.reasoning_effort = "" if arg == "default" else arg
