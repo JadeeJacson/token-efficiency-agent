@@ -1,0 +1,103 @@
+{
+  "environment": {
+    "code": "ea9185301ed37a56aabc114f999bfb1ec42bd9a755c6d3410c5c8b9f9be4ba0d",
+    "manifest": "fa8d842c87c39b4bffa62895a2e654010bc1c570dff6054865566445c8a169b4",
+    "clients": {
+      "@deepseek-ai/dsh": "0.3.0-rc.4",
+      "@earendil-works/pi-coding-agent": "1.11.0",
+      "@minimax-ai/code": "0.9.2"
+    },
+    "backend": "docker-sandbox-hostnet",
+    "node": "v24.22.1",
+    "python": "Python 3.12.3",
+    "bwrap": "bubblewrap 0.9.0",
+    "network": "host-shared (lo+host0); no key/proxy env in client; direct egress transparently proxied by sandbox",
+    "isolation": "docker mount/pid/uts/ipc namespaces, uid 1000, cap-drop ALL, no-new-privileges, read-only /opt",
+    "transport": "host metering via sandbox proxy, credential surrogate; client container has neither",
+    "tea_flags": {
+      "stable_requests": true,
+      "stable_history": true,
+      "batch_reads": true,
+      "verify_writes": true
+    }
+  },
+  "model": "qwen3.8-flash",
+  "prices": {
+    "input": "0.8",
+    "cached": "0.1",
+    "output": "2.7"
+  },
+  "reasoning_effort": "low",
+  "max_output_tokens": 12288,
+  "plan": {
+    "cases": [
+      {
+        "id": "S-H03",
+        "group": "long_horizon",
+        "tier": "edge",
+        "rounds": 9,
+        "status": "ready",
+        "system_order": [
+          "tea"
+        ],
+        "split": "dev",
+        "family": "release-queue",
+        "business": null,
+        "position": null,
+        "scale": null,
+        "requires_delete": false
+      },
+      {
+        "id": "S-H04",
+        "group": "long_horizon",
+        "tier": "edge",
+        "rounds": 10,
+        "status": "ready",
+        "system_order": [
+          "tea"
+        ],
+        "split": "dev",
+        "family": "release-queue",
+        "business": null,
+        "position": null,
+        "scale": null,
+        "requires_delete": false
+      },
+      {
+        "id": "S-H05",
+        "group": "long_horizon",
+        "tier": "edge",
+        "rounds": 9,
+        "status": "ready",
+        "system_order": [
+          "tea"
+        ],
+        "split": "dev",
+        "family": "release-queue",
+        "business": null,
+        "position": null,
+        "scale": null,
+        "requires_delete": false
+      },
+      {
+        "id": "S-L04",
+        "group": "large_data",
+        "tier": "edge",
+        "rounds": 2,
+        "status": "ready",
+        "system_order": [
+          "tea"
+        ],
+        "split": "dev",
+        "family": "archive-join",
+        "business": null,
+        "position": null,
+        "scale": "XL",
+        "requires_delete": false
+      }
+    ],
+    "pilot": false,
+    "planned_trials": 4,
+    "selection_sha256": "e77a3500cda611d14aeba838896a5bd07c5da4210c75b0b36a60a1b06f91277d"
+  }
+}

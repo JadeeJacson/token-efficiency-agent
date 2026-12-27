@@ -1,0 +1,5 @@
+﻿stop_limits,first_failed_round,peak_input,peak_request_bytes,peak_reserved_input,run_code,split,case,family,business,position,group,tier,size,system,passed,reason,deletion_unverified,requires_delete,planned_turns,attempted_turns,passed_turns,issues,requests,input,cached,output,total,cost,api_ms,wall_ms,client_ms,requested_tools,reads,repeated_reads,metric_errors
+,,13745,54691,128000,0,dev,S-H03,release-queue,,,long_horizon,edge,,tea,1,pass,0,0,9,9,9,,52,444537,409856,15584,460121,0.1108072,239098.6,251824,250194,55,17,10,0
+tokens,10,25588,82770,128000,0,dev,S-H04,release-queue,,,long_horizon,edge,,tea,0,budget,0,0,10,10,9,,75,1061270,1002240,22283,1083553,0.2076121,374205.5,389761,388242,66,17,10,0
+,,21376,81258,128000,0,dev,S-H05,release-queue,,,long_horizon,edge,,tea,1,pass,0,0,9,9,9,,62,717417,671744,23776,741193,0.1679080,317192.7,331189,329697,83,45,31,0
+,,6126,20378,128000,0,dev,S-L04,archive-join,,,large_data,edge,XL,tea,1,pass,0,0,2,2,2,,14,51226,40192,4796,56022,0.0257956,71346.9,75288,75175,12,0,0,0
