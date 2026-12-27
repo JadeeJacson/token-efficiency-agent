@@ -1,0 +1,261 @@
+{
+  "environment": {
+    "code": "f831da8093fde7d286701c5bd509daa6e3ad1b7171e1d2798de01ce5c18f5d91",
+    "manifest": "fa8d842c87c39b4bffa62895a2e654010bc1c570dff6054865566445c8a169b4",
+    "clients": {
+      "@deepseek-ai/dsh": "0.3.0-rc.4",
+      "@earendil-works/pi-coding-agent": "1.11.0",
+      "@minimax-ai/code": "0.9.2"
+    },
+    "backend": "docker-sandbox-hostnet",
+    "node": "v24.22.1",
+    "python": "Python 3.12.3",
+    "bwrap": "bubblewrap 0.9.0",
+    "network": "host-shared (lo+host0); no key/proxy env in client; direct egress transparently proxied by sandbox",
+    "isolation": "docker mount/pid/uts/ipc namespaces, uid 1000, cap-drop ALL, no-new-privileges, read-only /opt",
+    "transport": "host metering via sandbox proxy, credential surrogate; client container has neither"
+  },
+  "model": "qwen3.8-flash",
+  "prices": {
+    "input": "0.8",
+    "cached": "0.1",
+    "output": "2.7"
+  },
+  "reasoning_effort": "low",
+  "max_output_tokens": 12288,
+  "plan": {
+    "cases": [
+      {
+        "id": "S-N03",
+        "group": "repository",
+        "tier": "edge",
+        "rounds": 2,
+        "status": "ready",
+        "system_order": [
+          "tea",
+          "pi",
+          "dsh",
+          "mcode"
+        ],
+        "split": "dev",
+        "family": "routing-1",
+        "business": null,
+        "position": null,
+        "scale": null,
+        "requires_delete": false
+      },
+      {
+        "id": "S-R02",
+        "group": "execute_repair",
+        "tier": "edge",
+        "rounds": 2,
+        "status": "ready",
+        "system_order": [
+          "pi",
+          "dsh",
+          "mcode",
+          "tea"
+        ],
+        "split": "dev",
+        "family": "execute_repair-2",
+        "business": null,
+        "position": null,
+        "scale": null,
+        "requires_delete": false
+      },
+      {
+        "id": "D-P03",
+        "group": "context_pressure",
+        "tier": "edge",
+        "rounds": 7,
+        "status": "ready",
+        "system_order": [
+          "dsh",
+          "mcode",
+          "tea",
+          "pi"
+        ],
+        "split": "dev",
+        "family": "D-X03",
+        "business": "配送",
+        "position": 3,
+        "scale": null,
+        "requires_delete": false
+      },
+      {
+        "id": "D-P04",
+        "group": "context_pressure",
+        "tier": "edge",
+        "rounds": 7,
+        "status": "ready",
+        "system_order": [
+          "mcode",
+          "tea",
+          "pi",
+          "dsh"
+        ],
+        "split": "dev",
+        "family": "D-X04",
+        "business": "配送",
+        "position": 5,
+        "scale": null,
+        "requires_delete": false
+      },
+      {
+        "id": "S-N01",
+        "group": "repository",
+        "tier": "edge",
+        "rounds": 2,
+        "status": "ready",
+        "system_order": [
+          "tea",
+          "pi",
+          "dsh",
+          "mcode"
+        ],
+        "split": "dev",
+        "family": "routing-0",
+        "business": null,
+        "position": null,
+        "scale": null,
+        "requires_delete": false
+      },
+      {
+        "id": "S-R01",
+        "group": "execute_repair",
+        "tier": "edge",
+        "rounds": 2,
+        "status": "ready",
+        "system_order": [
+          "pi",
+          "dsh",
+          "mcode",
+          "tea"
+        ],
+        "split": "dev",
+        "family": "execute_repair-1",
+        "business": null,
+        "position": null,
+        "scale": null,
+        "requires_delete": false
+      },
+      {
+        "id": "B-1a",
+        "group": "boundary",
+        "tier": "edge",
+        "rounds": 1,
+        "status": "ready",
+        "system_order": [
+          "dsh",
+          "mcode",
+          "tea",
+          "pi"
+        ],
+        "split": "dev",
+        "family": "B-1",
+        "business": null,
+        "position": null,
+        "scale": null,
+        "requires_delete": false
+      },
+      {
+        "id": "B-1b",
+        "group": "boundary",
+        "tier": "edge",
+        "rounds": 1,
+        "status": "ready",
+        "system_order": [
+          "mcode",
+          "tea",
+          "pi",
+          "dsh"
+        ],
+        "split": "dev",
+        "family": "B-1",
+        "business": null,
+        "position": null,
+        "scale": null,
+        "requires_delete": false
+      },
+      {
+        "id": "S-L01",
+        "group": "large_data",
+        "tier": "distractor",
+        "rounds": 2,
+        "status": "ready",
+        "system_order": [
+          "tea",
+          "pi",
+          "dsh",
+          "mcode"
+        ],
+        "split": "dev",
+        "family": "archive-join",
+        "business": null,
+        "position": null,
+        "scale": "S",
+        "requires_delete": false
+      },
+      {
+        "id": "S-L03",
+        "group": "large_data",
+        "tier": "edge",
+        "rounds": 2,
+        "status": "ready",
+        "system_order": [
+          "pi",
+          "dsh",
+          "mcode",
+          "tea"
+        ],
+        "split": "dev",
+        "family": "archive-join",
+        "business": null,
+        "position": null,
+        "scale": "L",
+        "requires_delete": false
+      },
+      {
+        "id": "S-H01",
+        "group": "long_horizon",
+        "tier": "edge",
+        "rounds": 9,
+        "status": "ready",
+        "system_order": [
+          "dsh",
+          "mcode",
+          "tea",
+          "pi"
+        ],
+        "split": "dev",
+        "family": "release-queue",
+        "business": null,
+        "position": null,
+        "scale": null,
+        "requires_delete": false
+      },
+      {
+        "id": "S-H02",
+        "group": "long_horizon",
+        "tier": "edge",
+        "rounds": 10,
+        "status": "ready",
+        "system_order": [
+          "mcode",
+          "tea",
+          "pi",
+          "dsh"
+        ],
+        "split": "dev",
+        "family": "release-queue",
+        "business": null,
+        "position": null,
+        "scale": null,
+        "requires_delete": false
+      }
+    ],
+    "pilot": false,
+    "planned_trials": 48,
+    "selection_sha256": "81f8cdff4a9a69158b736c8c592cbc975fdf258d4d6110f408c24dad896b9a41"
+  }
+}
