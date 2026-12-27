@@ -66,7 +66,9 @@
 
 [RC1](docs/controlcode/round1-release.md) 结合文件版本检查、已有证据复用和有界补读。组合组多通过 12 次，跨文件题 C2 仍只通过 1/3。随后在[缓存专项](docs/adr/38-cache-history.md)中将临时引用移出历史前缀，固定请求标签和历史回执。五组中，换轮首请求命中率约为 75%–84%，这与下方整批输入命中率的统计范围不同。
 
-四方首测后，TEA 再加入[独立小读取合批提示和写后字节核验](docs/adr/40-tea-write-receipts.md)。读取仍逐项审批，写后只有在允许读取时才核对文件。该组合按需启用，默认 Control 预设保持不变。
+四方首测后，TEA 再加入[独立小读取合批提示和写后字节核验](docs/adr/40-tea-write-receipts.md)。读取仍逐项审批，写后只有在允许读取时才核对文件。
+
+**试用新版 TEA**　[配置模型](docs/control-code.md#快速上手)后运行 `python main.py --tea`，输入 `/status` 确认显示 `control-tea`。直接运行 `python main.py` 仍使用默认 Control。
 
 ## 四方横评
 

@@ -4,8 +4,9 @@ from agent.contracts import parse
 from agent.verification import Verification
 
 
-def add_verification(parser):
-    group = parser.add_argument_group("首个任务的交付核验（需 --candidate）")
+def add_verification(parser, *, strategies="--candidate"):
+    parser.set_defaults(verification_strategies=strategies)
+    group = parser.add_argument_group(f"首个任务的交付核验（需 {strategies}）")
     group.add_argument(
         "--verification",
         choices=("off", "remind", "direct"),
@@ -32,7 +33,7 @@ def task_contract(parser, args):
     if not (args.verification or args.require_read or args.require_json):
         return None
     if not args.candidate:
-        parser.error("交付核验需要 --candidate")
+        parser.error(f"交付核验需要 {args.verification_strategies}")
     try:
         goals = tuple((path, key, parse(value)) for path, key, value in args.require_json)
         return Verification(args.verification or "direct", tuple(args.require_read), goals)

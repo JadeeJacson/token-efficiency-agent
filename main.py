@@ -9,12 +9,12 @@ from agent.config import add_budget_arguments, get_profile, load_config
 from agent.delivery import read_policy
 from agent.model import ModelClient
 from agent.policy import Policy
+from agent.presets import workspace
 from agent.session import Session
 from agent.tools import ToolContext
-from agent.presets import workspace
-from control.commands import Controller, EFFORTS
+from control.commands import EFFORTS, Controller
+from control.state import PANELS, PRESETS, THEMES, Monitor, Settings
 from control.verification import add_verification, task_contract
-from control.state import Monitor, PANELS, PRESETS, Settings, THEMES
 from ui.plain import TerminalUI, confirm, run_plain
 
 
@@ -61,8 +61,12 @@ def parse_args():
     parser.add_argument(
         "--verbose", action=argparse.BooleanOptionalAction, default=None, help="一开始就显示工具输出全文"
     )
-    parser.add_argument("--candidate", action="store_true", help="启用 Control 第一轮候选策略")
-    add_verification(parser)
+    strategy = parser.add_mutually_exclusive_group()
+    strategy.add_argument("--candidate", action="store_true", help="启用 Control 第一轮候选策略")
+    strategy.add_argument(
+        "--tea", action="store_true", help="启用新版 TEA，含稳定历史、独立小读取合批提示和写后字节核对"
+    )
+    add_verification(parser, strategies="--candidate 或 --tea")
     parser.add_argument("--agent", choices=("mini", "control"), default="control")
     parser.add_argument("--no-edit", dest="edit", action="store_false", help="不注册局部编辑")
     parser.add_argument("--no-search", dest="search", action="store_false", help="不注册 grep")
@@ -77,12 +81,15 @@ def parse_args():
     parser.add_argument("--statusline", help="空格或逗号分隔的观测项，off 隐藏")
     parser.add_argument("--context-window", type=int, help="本次初始模型的窗口大小，仅用于展示")
     args = parser.parse_args()
+    if args.tea:
+        args.candidate = True
+        args.verification = args.verification or "direct"
     args.contract = task_contract(parser, args)
     if min(args.context_chars, args.output_chars) < 1 or args.keep_recent < 0:
         parser.error("字符预算必须为正，keep-recent 不能为负")
     if args.candidate:
         if args.agent != "control":
-            parser.error("--candidate 只用于 control")
+            parser.error(("--tea" if args.tea else "--candidate") + " 只用于 control")
         args.read_delivery = "preview_ref"
     try:
         read_policy(args.read_delivery, args.output_chars)
@@ -110,7 +117,8 @@ def build_agent(profile, args, session, ui):
     ctx = ToolContext(
         cwd=Path(args.cwd).resolve(), confirm=confirm, timeout=args.timeout, output_chars=args.output_chars
     )
-    return workspace(
+    tea = getattr(args, "tea", False)
+    agent = workspace(
         model,
         session,
         Policy(trust_mode=args.trust),
@@ -119,6 +127,8 @@ def build_agent(profile, args, session, ui):
         preset=args.agent,
         read_delivery=args.read_delivery,
         candidate=getattr(args, "candidate", False),
+        batch_reads=tea,
+        verify_writes=tea,
         verification=getattr(args, "contract", None),
         edit=args.edit,
         search=args.search,
@@ -126,6 +136,9 @@ def build_agent(profile, args, session, ui):
         context_chars=args.context_chars,
         keep_recent=args.keep_recent,
     )
+    if tea:
+        agent.preset = "control-tea"
+    return agent
 
 
 def main():
