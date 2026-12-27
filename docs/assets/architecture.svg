@@ -1,50 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 514" width="1040" height="514" role="img">
-<title>TEA architecture</title>
-<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#8795a4"/></marker></defs>
-<rect width="1040" height="514" rx="20" fill="#f8f5ef"/>
-<g font-family="Inter, Noto Sans CJK SC, Microsoft YaHei, Segoe UI, Arial, sans-serif" fill="#222b36">
-<text x="34" y="44" text-anchor="start" font-size="29" font-weight="700" fill="#222b36">One agent loop, distinct hosts and evaluation pathways</text>
-<text x="34" y="70" text-anchor="start" font-size="16" font-weight="400" fill="#516171">Authority belongs to the host. Evaluation reads independent outcomes and trace evidence.</text>
-<text x="36" y="111" text-anchor="start" font-size="17" font-weight="700" fill="#385f7b">Host adapters</text>
-<text x="350" y="111" text-anchor="start" font-size="17" font-weight="700" fill="#385f7b">Shared runtime</text>
-<text x="730" y="111" text-anchor="start" font-size="17" font-weight="700" fill="#385f7b">Observation and grading</text>
-<rect x="34" y="127" width="264" height="76" rx="12" fill="#ffffff" stroke="#d6dbe0" stroke-width="1.2"/>
-<text x="48" y="157" text-anchor="start" font-size="19" font-weight="700" fill="#222b36">Mini / ControlCode</text>
-<text x="48" y="182" text-anchor="start" font-size="14" font-weight="400" fill="#516171">Real workspace · confirmations</text>
-<path d="M298 165L350 165" fill="none" stroke="#8795a4" stroke-width="2" marker-end="url(#arrow)"/>
-<rect x="34" y="221" width="264" height="76" rx="12" fill="#ffffff" stroke="#d6dbe0" stroke-width="1.2"/>
-<text x="48" y="251" text-anchor="start" font-size="19" font-weight="700" fill="#222b36">File-task evaluation</text>
-<text x="48" y="276" text-anchor="start" font-size="14" font-weight="400" fill="#516171">Temp directory · fixed scope</text>
-<path d="M298 259L350 259" fill="none" stroke="#8795a4" stroke-width="2" marker-end="url(#arrow)"/>
-<rect x="34" y="315" width="264" height="76" rx="12" fill="#ffffff" stroke="#d6dbe0" stroke-width="1.2"/>
-<text x="48" y="345" text-anchor="start" font-size="19" font-weight="700" fill="#222b36">Lab strategy matrix</text>
-<text x="48" y="370" text-anchor="start" font-size="14" font-weight="400" fill="#516171">Isolated memory · fault injection</text>
-<path d="M298 353L350 353" fill="none" stroke="#8795a4" stroke-width="2" marker-end="url(#arrow)"/>
-<rect x="350" y="127" width="329" height="264" rx="12" fill="#fff7e8" stroke="#d7bf9b" stroke-width="1.2"/>
-<text x="515" y="158" text-anchor="middle" font-size="23" font-weight="700" fill="#222b36">Agent.run</text>
-<rect x="367" y="176" width="295" height="57" rx="9" fill="#ffffff" stroke="#e3d5be" stroke-width="1.2"/>
-<text x="382" y="199" text-anchor="start" font-size="17" font-weight="700" fill="#222b36">Model adapter</text>
-<text x="382" y="220" text-anchor="start" font-size="13" font-weight="400" fill="#516171">HTTP · streaming replies</text>
-<rect x="367" y="244" width="295" height="57" rx="9" fill="#ffffff" stroke="#e3d5be" stroke-width="1.2"/>
-<text x="382" y="267" text-anchor="start" font-size="17" font-weight="700" fill="#222b36">Policy and tools</text>
-<text x="382" y="288" text-anchor="start" font-size="13" font-weight="400" fill="#516171">Read/write/edit · result delivery</text>
-<rect x="367" y="312" width="295" height="57" rx="9" fill="#ffffff" stroke="#e3d5be" stroke-width="1.2"/>
-<text x="382" y="335" text-anchor="start" font-size="17" font-weight="700" fill="#222b36">Context and session</text>
-<text x="382" y="356" text-anchor="start" font-size="13" font-weight="400" fill="#516171">Snapshot references · JSONL events</text>
-<rect x="730" y="127" width="276" height="76" rx="12" fill="#ffffff" stroke="#d6dbe0" stroke-width="1.2"/>
-<text x="744" y="157" text-anchor="start" font-size="17" font-weight="700" fill="#222b36">Tool and model events</text>
-<text x="744" y="182" text-anchor="start" font-size="13" font-weight="400" fill="#516171">Requests / tokens / cache / latency</text>
-<path d="M679 165L730 165" fill="none" stroke="#8795a4" stroke-width="2" marker-end="url(#arrow)"/>
-<rect x="730" y="221" width="276" height="76" rx="12" fill="#ffffff" stroke="#d6dbe0" stroke-width="1.2"/>
-<text x="744" y="251" text-anchor="start" font-size="17" font-weight="700" fill="#222b36">Actual workspace state</text>
-<text x="744" y="276" text-anchor="start" font-size="13" font-weight="400" fill="#516171">File changes / scope / process</text>
-<path d="M679 259L730 259" fill="none" stroke="#8795a4" stroke-width="2" marker-end="url(#arrow)"/>
-<rect x="730" y="315" width="276" height="76" rx="12" fill="#ffffff" stroke="#d6dbe0" stroke-width="1.2"/>
-<text x="744" y="345" text-anchor="start" font-size="17" font-weight="700" fill="#222b36">Grading and archive</text>
-<text x="744" y="370" text-anchor="start" font-size="13" font-weight="400" fill="#516171">Dataset / strategy / source fingerprints</text>
-<path d="M679 353L730 353" fill="none" stroke="#8795a4" stroke-width="2" marker-end="url(#arrow)"/>
-<rect x="34" y="416" width="972" height="65" rx="12" fill="#e9edf0" stroke="#c5cfd7" stroke-width="1.2"/>
-<text x="49" y="441" text-anchor="start" font-size="18" font-weight="700" fill="#222b36">Separate execution boundary: Runtime engineering benchmark</text>
-<text x="49" y="464" text-anchor="start" font-size="14" font-weight="400" fill="#516171">Reuses model adapter and accounting, with separate tools, scheduler and oracle. Results are not pooled with loop evaluations.</text>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="498" viewBox="0 0 1040 498" role="img">
+<title>How a trial runs</title><desc>Arms receive the same inputs. The runner sees public material while a separate grader checks delivery.</desc>
+<g font-family="Inter, Segoe UI, Arial, Noto Sans CJK SC, Microsoft YaHei, sans-serif" style="font-variant-numeric:tabular-nums">
+<rect x="1" y="1" width="1038.00" height="496" rx="16" fill="#f7fafb" stroke="#d9e3e8"/>
+<rect x="28" y="27" width="6.00" height="49" rx="3" fill="#007565" stroke="none"/>
+<text x="49" y="46" text-anchor="start" font-size="26" font-weight="700" fill="#142f44">How a trial runs</text>
+<text x="49" y="75" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">Arms receive the same inputs. The runner sees public material while a separate grader checks delivery.</text>
+<text x="1010" y="43" text-anchor="end" font-size="15" font-weight="700" fill="#007565">TEA    /    01</text>
+<rect x="28" y="106" width="225.00" height="180" rx="11" fill="#fff" stroke="#d9e3e8"/>
+<text x="43" y="137" text-anchor="start" font-size="15" font-weight="700" fill="#007565">01</text>
+<text x="43" y="168" text-anchor="start" font-size="20" font-weight="700" fill="#142f44">Freeze the plan</text>
+<text x="43" y="201" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">Tasks and fixtures</text>
+<text x="43" y="231" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">Arms, seeds and order</text>
+<text x="43" y="261" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">Model and limits</text>
+<text x="267" y="204" text-anchor="middle" font-size="23" font-weight="700" fill="#007565">→</text>
+<rect x="281" y="106" width="225.00" height="180" rx="11" fill="#fff" stroke="#d9e3e8"/>
+<text x="296" y="137" text-anchor="start" font-size="15" font-weight="700" fill="#007565">02</text>
+<text x="296" y="168" text-anchor="start" font-size="20" font-weight="700" fill="#142f44">Run in isolation</text>
+<text x="296" y="201" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">Workspace and session</text>
+<text x="296" y="231" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">Model, tools and policy</text>
+<text x="296" y="261" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">Updates and faults</text>
+<text x="520" y="204" text-anchor="middle" font-size="23" font-weight="700" fill="#007565">→</text>
+<rect x="534" y="106" width="225.00" height="180" rx="11" fill="#fff" stroke="#d9e3e8"/>
+<text x="549" y="137" text-anchor="start" font-size="15" font-weight="700" fill="#007565">03</text>
+<text x="549" y="168" text-anchor="start" font-size="20" font-weight="700" fill="#142f44">Grade each turn</text>
+<text x="549" y="201" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">Files and semantics</text>
+<text x="549" y="231" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">Scope and side effects</text>
+<text x="549" y="261" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">Evidence and stops</text>
+<text x="773" y="204" text-anchor="middle" font-size="23" font-weight="700" fill="#007565">→</text>
+<rect x="787" y="106" width="225.00" height="180" rx="11" fill="#fff" stroke="#d9e3e8"/>
+<text x="802" y="137" text-anchor="start" font-size="15" font-weight="700" fill="#007565">04</text>
+<text x="802" y="168" text-anchor="start" font-size="20" font-weight="700" fill="#142f44">Audit and compare</text>
+<text x="802" y="201" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">Usage reconciliation</text>
+<text x="802" y="231" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">Pairs and regressions</text>
+<text x="802" y="261" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">Versions and replay</text>
+<rect x="28" y="310" width="984.00" height="161" rx="11" fill="#142f44" stroke="none"/>
+<text x="48" y="347" text-anchor="start" font-size="17" font-weight="700" fill="#7ce0ce">evals / lab</text>
+<text x="245" y="347" text-anchor="start" font-size="17" font-weight="700" fill="#fff">Shared loop</text>
+<text x="473" y="347" text-anchor="start" font-size="16" font-weight="400" fill="#d7e6ef">Mini and Control Code on files or in-memory tasks</text>
+<rect x="48" y="363" width="940.00" height="1" rx="0" fill="#35556a" stroke="none"/>
+<text x="48" y="398" text-anchor="start" font-size="17" font-weight="700" fill="#7ce0ce">runtime_bench</text>
+<text x="245" y="398" text-anchor="start" font-size="17" font-weight="700" fill="#fff">Runtime benchmark</text>
+<text x="473" y="398" text-anchor="start" font-size="16" font-weight="400" fill="#d7e6ef">Separate tools, scheduling and grading for eight modules</text>
+<rect x="48" y="414" width="940.00" height="1" rx="0" fill="#35556a" stroke="none"/>
+<text x="48" y="449" text-anchor="start" font-size="17" font-weight="700" fill="#7ce0ce">control_round2</text>
+<text x="245" y="449" text-anchor="start" font-size="17" font-weight="700" fill="#fff">Native CLI clients</text>
+<text x="473" y="449" text-anchor="start" font-size="16" font-weight="400" fill="#d7e6ef">Four native toolsets with host-side metering and grading</text>
+</g></svg>

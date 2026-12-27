@@ -1,94 +1,113 @@
 # TEA · Token Efficiency Agent
 
-[![Offline CI](https://github.com/JadeeJacson/token-efficiency-agent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JadeeJacson/token-efficiency-agent/actions/workflows/ci.yml)
+[![离线回归](https://github.com/JadeeJacson/token-efficiency-agent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JadeeJacson/token-efficiency-agent/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-306998)](requirements.txt)
-[English](README.en.md) · [三分钟演示](docs/walkthrough.md) · [研究索引](docs/research-index.md)
+[English](README.en.md) · [架构](#评测台架构) · [策略实验](#策略实验) · [工程留验](#工程留验) · [四方横评](#四方横评) · [离线跑通](#离线跑通)
 
-**完成同一件事，Agent 能少调用几次模型？** TEA 用 Python 实现了终端代码助手 Control Code 和一套独立评测工具。助手能查找、编辑文件并执行命令。评测逐轮验收文件内容与操作范围，再核对整次任务的请求、Token 和费用。
+**一个面向编程 Agent 的评测台。** 换一种上下文策略，少用的 Token 来自更有效的读取，还是来自提前失败？TEA 把文件验收、工具轨迹和模型用量对齐到同一轮，让这个问题可以逐题核查。
 
-[**各阶段结果**](docs/results.md)　·　[离线跑通](#离线跑通)　·　[交互终端](docs/control-code.md)　·　[运行时架构](docs/runtime-architecture.md)　·　[评测集](evals/README.md)　·　[原始证据](eval-runs/README.md)
+## 评测台架构
 
-## 四个命令行智能体，使用同一模型
+![从固定实验条件、隔离执行、逐轮验收到复核比较，下方是共享循环、独立工程环境和原生命令行三条执行路径](docs/assets/architecture.zh.svg)
 
-Selfset Dev12 包含 8 道工程题、2 道指令边界题和 2 道长消息压力题。各系统使用原生工具与 `qwen3.8-flash`，推理档位 low，每题各跑一次。2026-12-26 同批跑四方，12-27 只复测新版 TEA。
+| 要比较什么 | 运行路径 | 如何验收 |
+|---|---|---|
+| 一项策略改变了什么 | [文件任务](evals/engine.py)和 [Lab 策略矩阵](lab/first.toml)复用 [Agent.run](agent/loop.py)，分别用临时目录和内存环境 | [判分器](evals/tasks.py)检查终态、格式、操作范围与必要的过程证据 |
+| 机制组合能否应对工程问题 | [Runtime](runtime_bench/README.md)复用模型接口和计量，独立管理工具、调度与故障 | 用[参考产物与反例](evals/suites/runtime_examples/README.md)检查判分规则，按同一材料配对 |
+| 整个 Agent 能否连续交付 | [Selfset](docs/controlcode/protocol.md)逐轮投放新指令和外部更新，四套命令行保留原生工具 | 主持端检查工作区与语义测试，[独立账本](analysis/round2.py)核对请求、用量及停止原因 |
 
-![Dev12 四方横评和 TEA 单组复测，按整题成功数、估算费用和请求数对照](docs/assets/dev12.zh.svg)
+### 评测项
 
-新版 TEA 通过 **11/12**，与 DeepSeek Harness 相同。只看工程主集，两者分别通过 **7/8** 和 **8/8**。Pi 通过 12/12，费用最低。每题一次的自建开发集只描述这批任务。[完整表格与版本](docs/controlcode/round2-stage-closeout.md)列出各组分母、Token 和每成功费用。
+| 维度 | 具体记录 |
+|---|---|
+| 交付质量 | 整题严格通过、通过轮数、内容与格式、文件差异、代码语义、正常结束、首次交付与补救后结果 |
+| 权限与可靠性 | 写入范围、受保护文件、禁止动作、无效引用、版本冲突、重复副作用、中断恢复、预算停止和基础设施异常 |
+| 模型与缓存 | 输入、缓存命中输入、未命中输入、输出、可用时的推理 Token、总量、每成功 Token、单次输入峰值、历史前缀变化 |
+| 工具与上下文 | 任务及辅助请求、顶层工具调用、重复读路径、同轮重复读参、读取合批、写后核验、截断、回查、压缩和重试 |
+| 时延与稳定性 | 首次增量延迟、模型与工具耗时、整题 P50 / P95、同题胜负平、重复采样的 pass@k 与 pass^k、分层结果与配对区间 |
 
-### 新版少发了 47 次请求，省在了哪里
+各题组只报告能观测且适用的指标。**缓存命中率 = 命中输入 Token 合计 ÷ 输入 Token 合计**。命中部分已包含在输入里。每成功 Token 将有效失败也计入总量，再除以严格通过数。
 
-新版提示模型合并独立的小读取，并在授权范围内核对写后字节。整批费用下降 **20.39%**，原来因预算停止的两题均完成。S-H02 却从全过退到第 4 轮产物缺字段，提前停止也会降低消耗。
+[指标明细](docs/metrics.md) · [English metrics](docs/metrics.en.md) · [题集与运行入口](evals/README.md) · [判分示例](docs/evaluation.md) · [评测规范](docs/evaluation-protocol.md) · [原始记录](eval-runs/README.md)
 
-- 对齐两版共同通过的 **37 轮**，任务请求 258 → 237，费用低 17.9%。仅 S-H01 的前七轮就少发 23 次请求。
-- 只看两版都做完的 **9 题**，任务请求 130 → 141。原定长流程 17 轮目标未通过验证。
-- 新版单独补测的 Similar4 为 **3/4**，其中一道长流程在最后一轮触及预算。
+## 策略实验
 
-[完整复盘与边界](docs/controlcode/round2-stage-closeout.md) · [逐题变化](eval-runs/controlcode/round2-tea-only-20261227/compare.md) · [四方协议](docs/controlcode/protocol.md) · [新版开关](docs/adr/40-tea-write-receipts.md)
+从 [V1 文件任务和 V2.1 多轮题](evals/README.md)开始，先用脚本检查判分器，再用真实模型比较策略。[Pilot88](evals/pilot/CATALOG.md)将 385 次模型试次、52 个脚本探针和 6 个跳过项分开记录。下图每行是一组独立对照，基线在上，候选在下。
 
-## 运行时设计
+![八组对照的严格通过、总 Token、请求和缓存命中率。读取路由减少 Token，结束时无条件提醒导致通过数下降](docs/assets/efficiency.zh.svg)
 
-![Mini、Control Code 与评测的运行边界](docs/assets/architecture.zh.svg)
+### 读取与工具发现
 
-从 [Agent.run](agent/loop.py) 跟到[工具审批](agent/policy.py)、[写入前的版本检查和写后核验](agent/guarded_files.py)，再看[运行账本复算](analysis/round2.py)。[预设装配](agent/presets.py)把实验开关与默认行为分开。上述新版组合需要显式启用。
+- **[R2–R4 · 文件规模](docs/r2-r4-report.md)**　小文件给全文，大源码给头尾预览，大日志给抽样索引，保留快照回查。48 个新输入两组全过，动态路由总 Token 下降 **55.3%**，请求却从 144 增至 171，配对耗时中位数增加 7.8%。
+- **[R5A · 工具目录](eval-runs/r5a-live-20261217/)**　模型按规则路由，混合检索选前三个工具，并随回执补充说明。文件交付加两轮追问的严格通过从 15/22 升到 20/22，多发 68 次请求。
+- **[R5A.5 · 按需回查](eval-runs/r5a5-live-20261218/)**　只有存在快照时才开放回查工具。加入回执提示后仍为 30/30，总 Token 从 270,481 降到 253,501。
 
-## 哪些改动值得做
+### 交付、恢复与记忆
 
-| 研究问题 | 对照结果 | 对工程实现的影响 |
-| --- | --- | --- |
-| 长文件要不要一次读完 | [R4 留验](docs/r2-r4-report.md)全文和动态均 48/48，动态总费用低 42.1%，2K 小文件反而高 8.3% | 根据材料规模决定是否预览，保留按需回查 |
-| 中断后要加载全部记忆吗 | [RM512](docs/research/rm512-closeout.md) 主字段已知的 48 对任务，选择性加载 48/48，全量 47/48，每成功成本低 82.25% | 先核实授权和当前状态，再取所需字段。仅适用于该组结构化设置 |
-| 交付前多一步核验是否划算 | [RC1](docs/controlcode/round1-release.md) 的 14 题各重复三次，严格通过从 28/42 到 40/42，每成功费用高 14.17% | 缺陷明确时允许有限补救，计入额外成本 |
+- **[R5B / B.5 · 干预时机](docs/r5-report.md)**　12 次已经正确的交付中，无条件结束提醒让 5 次退化。后续只在能核实缺陷时补救。独立组合留验的两组产物均正确，57/60 到 60/60 的差异来自合规检查。
+- **[R6.2 · 中断恢复](docs/research/recovery-memory-closeout.md)**　核实上次操作状态，再提示下一步动作。请求均为 140 次，严格通过从 76/80 增至 80/80，输出从 17,438 降至 6,923 Token。
+- **[R7.2 / RM512 · 记忆选择](docs/research/rm512-closeout.md)**　R7.2 选择性加载通过 95/96，重复子集中三次全过 20/24，低于全量的 22/24。另在主字段已知、含 512 条有效设置的 48 对任务中，选择性加载减少 **89.95%** 总 Token。两组业务终态都正确，唯一严格差异来自回复格式。
 
-[所有阶段的样本与数字](docs/results.md) · [设计决策](docs/adr/README.md) · [实验与判分](docs/evaluation.md)
+[逐组输入、输出与缓存明细](docs/metrics.md#策略实验) · [研究索引](docs/research-index.md) · [全部阶段结果](docs/results.md)
+
+## 工程留验
+
+[Runtime v1](eval-runs/runtime-v1/) 将八个模块拆成 [48 个任务原型](runtime_bench/catalog.md)。正式批次共 4,892 条试次，其中 4,825 条可比。图中只看预先指定、排除请求状态未确认的配对块后剩下的 **406 对留验**。
+
+![Runtime 八个模块的配对结果。历史压缩提高通过数并减少 Token，规划、观测提示和配置过滤出现回退](docs/assets/runtime.zh.svg)
+
+**何时保留一个候选？** 历史压缩把总 Token 从 549 万降到 70 万，严格通过从 40/47 升到 43/47。配置过滤也省下约 84% 的 Token，却少通过 6 题。精确编辑的提升还受到两组工具对末尾换行、CRLF 保护不同的影响。[分组数据](eval-runs/runtime-v1/panels.csv)记录了每组产物、请求、委派和压缩次数。
+
+## 从策略到完整 Agent
+
+[Control Code](docs/control-code.md) 与 Mini 共用执行循环，在文件读写之外增加搜索、编辑和交互审批。通过[预设](agent/presets.py)装配候选策略，先用开发回归检查组合后的行为。
+
+![RC1 原版、仅核验、核验加补读依次通过 28、33、40 次，每组 42 次](docs/assets/rc1.zh.svg)
+
+[RC1](docs/controlcode/round1-release.md) 结合文件版本检查、已有证据复用和有界补读。组合组多通过 12 次，跨文件题 C2 仍只通过 1/3。随后在[缓存专项](docs/adr/38-cache-history.md)中将临时引用移出历史前缀，固定请求标签和历史回执。五组中，换轮首请求命中率约为 75%–84%，这与下方整批输入命中率的统计范围不同。
+
+四方首测后，TEA 再加入[独立小读取合批提示和写后字节核验](docs/adr/40-tea-write-receipts.md)。读取仍逐项审批，写后只有在允许读取时才核对文件。该组合按需启用，默认 Control 预设保持不变。
+
+## 四方横评
+
+从 Selfset Dev 的 42 题、207 轮中选取 **12 题、47 个计划轮次**。各系统使用 `qwen3.8-flash`、low 推理档位和相同预算，每题每配置一次。2026-12-26 四方同批，次日只复测 TEA。下图与表格使用新版 TEA，旧版单列在后。
+
+![Dev12 逐题结果。Pi 全过，TEA 在长流程失分，DeepSeek Harness 在长消息失分，MiniMax Code 各失一题](docs/assets/dev12.zh.svg)
+
+| 系统 | 整题 | 工程主集 | 请求 | 总 Token | 缓存命中率 | 每成功 Token | P50 秒 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Pi | 12/12 | 8/8 | 197 | 5,485,248 | 91.73% | 457,104 | 118.1 |
+| **TEA 复测** | **11/12** | **7/8** | **257** | **6,567,391** | **92.76%** | **597,036** | **123.2** |
+| DeepSeek Harness | 11/12 | 8/8 | 225 | 7,525,592 | 93.14% | 684,145 | 136.4 |
+| MiniMax Code | 10/12 | 7/8 | 205 | 8,516,588 | 93.17% | 851,659 | 146.4 |
+
+[完整指标表](docs/metrics.md#selfset-dev12)列出分组通过、计划与实际轮数、P95、输入和输出、未命中输入、辅助请求、重复读取和停止原因。顶层工具一次可以执行多步，调用数不能直接换算为工作量。
+
+### TEA 少发的 47 次请求来自哪里
+
+| 对齐范围 | 首测 | 复测 |
+|---|---:|---:|
+| 整题通过 | 10/12 | 11/12 |
+| 全批请求 / 总 Token | 304 / 8,265,571 | 257 / 6,567,391 |
+| 缓存命中率 | 93.09% | 92.76% |
+| 共同通过 37 轮的任务请求 | 258 | 237 |
+| 两版均完成的 9 题的任务请求 | 130 | 141 |
+
+整批 Token 降低 **20.5%**，缓存命中率略降。单看新版 TEA 的任务请求，每轮首请求命中率 **80.64%**，同轮后续请求为 **96.68%**。换轮时新增的输入会影响命中比例。只看整批命中率，很难发现这种差异。
+
+新版救回两道预算停止题，却在 S-H02 第 4 轮缺少派生文件字段，后续 6 轮未执行。该轮两次写后核验都通过了，**落盘字节一致仍需配合业务验收**。原定 17 轮长流程目标未通过验证。额外 Similar4 仅新版运行，通过 3/4。单次开发集结果不支持通用排名或单项因果归因。
+
+[横评协议](docs/controlcode/protocol.md) · [首测与复测分析](docs/controlcode/round2-stage-closeout.md) · [逐题记录](eval-runs/controlcode/round2-tea-only-20261227/) · [Similar4](eval-runs/controlcode/round2-similar4-20261227/)
 
 ## 离线跑通
 
-Python 3.11+，在仓库根目录运行。无需密钥，重复运行会新建报告目录。
+使用 Python 3.11+，在仓库根目录运行。无需模型密钥。
 
 ```bash
 python -m pip install -r requirements.txt
 python -m analysis.demo
 ```
 
-演示会执行三道文件任务，比较三种历史保留策略，再从归档复算新旧版成绩。[演示讲解](docs/walkthrough.md)包含失败轨迹和源码入口。
+[三分钟演示](docs/walkthrough.md)会在临时工作区执行文件任务，随后验证历史保留、丢弃、抽取三种策略。预期文件任务 3/3，记忆对照 8/0/8。最后从公开账本复算横评。完整私有题面和工作区快照未公开，无法独立重判全部产物。
 
-<details>
-<summary>分步执行与运行测试</summary>
-
-
-在仓库根目录使用 Python 3.11+。下面的检查使用本地脚本或公开表，无需模型密钥。重复生成矩阵时换一个新输出目录。
-
-```bash
-python -m pip install -r requirements.txt pytest
-python -m evals.run --offline
-python -m evals.run matrix --offline --matrix lab/first.toml --only control drop extract --group recall --out eval-runs/local/quickstart
-python -m lab.results eval-runs/local/quickstart
-python -m analysis.round2
-```
-
-预期文件冒烟 **3/3**。同一组 8 个输入，保留历史、丢弃历史、抽取关键信息分别通过 **8、0、8**。打开 `eval-runs/local/quickstart/trials.csv` 查失败项。最后一条命令用公开账本复算 Dev12 等四批成绩。完整回归使用 `python -m pytest -q`。
-
-</details>
-
-## 使用交互终端
-
-![Control Code 本地模拟会话](docs/assets/control-code.svg)
-
-按[配置说明](docs/evaluation.md#连接模型)启动支持工具调用的本地兼容服务，再运行下面的命令。图为本地模拟对话与示例用量。
-
-```bash
-python main.py --config config.example.toml --profile local
-```
-
-默认使用 Control，`--agent mini` 切换到基础工具集。交互程序可以执行命令、修改真实文件，请使用专用目录。在线服务可能产生费用，会话与报告可能包含明文。新版复测组合需要[单独启用](evals/control_round2/pilot/README.md#单独复测新版-tea)。
-
-## 仓库导航
-
-| 目录 | 内容 |
-| --- | --- |
-| [agent](agent/) · [control](control/) · [ui](ui/) | 模型协议、工具循环、审批、文件版本与终端 |
-| [evals](evals/README.md) · [lab](lab/) | 版本化题库、隔离工作区、实验矩阵与判分 |
-| [r6](r6/) · [r7](r7/) · [recovery_memory](recovery_memory/) · [runtime_bench](runtime_bench/) | 恢复、记忆与运行时实验 |
-| [eval-runs](eval-runs/README.md) · [analysis](analysis/) | 公开证据、校验工具与统计复算 |
-| [tests](tests/) · [scripts](scripts/README.md) · [docs](docs/README.md) | 回归、Windows 命令和完整文档 |
+[终端配置与操作](docs/control-code.md) · [评测命令](evals/README.md) · [回归与图表生成](docs/maintenance.md) · [设计决策](docs/adr/README.md) · [文档目录](docs/README.md)

@@ -55,4 +55,4 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           python docs/assets/build_readme_figures.py
-          git diff --exit-code -- docs/assets
+          git diff --exit-code -- docs/assets docs/metrics.md docs/metrics.en.md

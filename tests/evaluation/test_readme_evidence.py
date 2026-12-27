@@ -52,3 +52,42 @@ def test_readme_memory():
             requests=arm["requests"],
             model_fee_cny=str(arm["cost"]),
         )
+
+
+def test_paired_holdouts_and_dev12_denominators():
+    from docs.assets.build_readme_figures import runtime, systems
+
+    groups = list(runtime())
+    assert len(groups) == 8
+    assert sum(pair[0].n for *_, pair in groups) == 406
+    assert all(a.n == b.n for *_, (a, b) in groups)
+    systems_by_name = {name: score for name, _, score in systems()}
+    assert systems_by_name["TEA"].calls == 257
+    assert systems_by_name["TEA · original"].calls == 304
+    assert f"{systems_by_name['TEA'].hit:.2%}" == "92.76%"
+    assert sum(s.calls for label, s in systems_by_name.items() if label != "TEA") == 931
+
+
+def test_readme_system_tables_match_trials_and_figures_are_local():
+    from xml.etree import ElementTree
+    from docs.assets.build_readme_figures import GROUPS, systems, total
+
+    for lang, suffix in [("", ".zh"), (".en", "")]:
+        body = (ROOT / f"README{lang}.md").read_text(encoding="utf-8")
+        for name, rows, score in systems():
+            if name == "TEA · original":
+                continue
+            engineering = [r for r in rows if r["group"] in GROUPS[:4]]
+            expected = (
+                f"{score.result} | {total(engineering, 'passed')}/{len(engineering)} | "
+                f"{score.calls} | {score.tokens:,} | {score.hit:.2%} | {score.tokens / score.passed:,.0f}"
+            )
+            assert expected in body.replace("**", "")
+        positions = []
+        for figure in ("architecture", "efficiency", "runtime", "rc1", "dev12"):
+            path = f"docs/assets/{figure}{suffix}.svg"
+            positions.append(body.index(path))
+            svg = ElementTree.parse(ROOT / path).getroot()
+            assert svg.findtext("{*}title") and svg.findtext("{*}desc")
+            assert "¥" not in "".join(svg.itertext())
+        assert positions == sorted(positions)

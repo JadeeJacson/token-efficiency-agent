@@ -1,40 +1,135 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 450" width="1040" height="450" role="img">
-<title>Model fee per strict success</title>
-<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#8795a4"/></marker></defs>
-<rect width="1040" height="450" rx="20" fill="#f8f5ef"/>
-<g font-family="Inter, Noto Sans CJK SC, Microsoft YaHei, Segoe UI, Arial, sans-serif" fill="#222b36">
-<text x="34" y="44" text-anchor="start" font-size="29" font-weight="700" fill="#222b36">Strategy selection under a strict delivery requirement</text>
-<text x="34" y="70" text-anchor="start" font-size="16" font-weight="400" fill="#516171">Two independent real-model holdouts, each normalized to its own baseline = 100%.</text>
-<rect x="34" y="94" width="477" height="312" rx="12" fill="#ffffff" stroke="#d6dbe0" stroke-width="1.2"/>
-<text x="52" y="127" text-anchor="start" font-size="19" font-weight="700" fill="#222b36">R4 · file-result routing</text>
-<text x="52" y="176" text-anchor="start" font-size="32" font-weight="700" fill="#b45d23">-42.13%</text>
-<text x="224" y="175" text-anchor="start" font-size="14" font-weight="400" fill="#516171">fee per strict success</text>
-<text x="52" y="209" text-anchor="start" font-size="16" font-weight="600" fill="#222b36">Full</text>
-<text x="493" y="209" text-anchor="end" font-size="16" font-weight="600" fill="#222b36">48/48  |  100.0%</text>
-<rect x="52" y="221" width="441" height="15" rx="7.5" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
-<rect x="52" y="221" width="441" height="15" rx="7.5" fill="#7d8c9c" stroke="#7d8c9c" stroke-width="1.2"/>
-<text x="52" y="254" text-anchor="start" font-size="13" font-weight="400" fill="#516171">¥0.00777 / strict success</text>
-<text x="52" y="293" text-anchor="start" font-size="16" font-weight="600" fill="#222b36">Adaptive</text>
-<text x="493" y="293" text-anchor="end" font-size="16" font-weight="600" fill="#222b36">48/48  |  57.9%</text>
-<rect x="52" y="305" width="441" height="15" rx="7.5" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
-<rect x="52" y="305" width="255.2089999597893" height="15" rx="7.5" fill="#b45d23" stroke="#b45d23" stroke-width="1.2"/>
-<text x="52" y="338" text-anchor="start" font-size="13" font-weight="400" fill="#516171">¥0.00450 / strict success</text>
-<text x="52" y="385" text-anchor="start" font-size="13" font-weight="400" fill="#516171">Most 2K cases cost more · paired latency +7.8%</text>
-<rect x="529" y="94" width="477" height="312" rx="12" fill="#ffffff" stroke="#d6dbe0" stroke-width="1.2"/>
-<text x="547" y="127" text-anchor="start" font-size="19" font-weight="700" fill="#222b36">RM512 · selective memory</text>
-<text x="547" y="176" text-anchor="start" font-size="32" font-weight="700" fill="#b45d23">-82.25%</text>
-<text x="719" y="175" text-anchor="start" font-size="14" font-weight="400" fill="#516171">fee per strict success</text>
-<text x="547" y="209" text-anchor="start" font-size="16" font-weight="600" fill="#222b36">Full memory</text>
-<text x="988" y="209" text-anchor="end" font-size="16" font-weight="600" fill="#222b36">47/48  |  100.0%</text>
-<rect x="547" y="221" width="441" height="15" rx="7.5" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
-<rect x="547" y="221" width="441" height="15" rx="7.5" fill="#7d8c9c" stroke="#7d8c9c" stroke-width="1.2"/>
-<text x="547" y="254" text-anchor="start" font-size="13" font-weight="400" fill="#516171">¥0.02430 / strict success</text>
-<text x="547" y="293" text-anchor="start" font-size="16" font-weight="600" fill="#222b36">Selective</text>
-<text x="988" y="293" text-anchor="end" font-size="16" font-weight="600" fill="#222b36">48/48  |  17.7%</text>
-<rect x="547" y="305" width="441" height="15" rx="7.5" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
-<rect x="547" y="305" width="78.25912941229458" height="15" rx="7.5" fill="#b45d23" stroke="#b45d23" stroke-width="1.2"/>
-<text x="547" y="338" text-anchor="start" font-size="13" font-weight="400" fill="#516171">¥0.00431 / strict success</text>
-<text x="547" y="385" text-anchor="start" font-size="13" font-weight="400" fill="#516171">512 valid settings · known primary field</text>
-<text x="34" y="431" text-anchor="start" font-size="14" font-weight="400" fill="#516171">Estimated fees include failed trials at the archived model rates.</text>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="786" viewBox="0 0 1040 786" role="img">
+<title>From file reads to memory and recovery</title><desc>Each row shows baseline above candidate. Bars show strict pass rate. Usage covers all trials.</desc>
+<g font-family="Inter, Segoe UI, Arial, Noto Sans CJK SC, Microsoft YaHei, sans-serif" style="font-variant-numeric:tabular-nums">
+<rect x="1" y="1" width="1038.00" height="784" rx="16" fill="#f7fafb" stroke="#d9e3e8"/>
+<rect x="28" y="27" width="6.00" height="49" rx="3" fill="#007565" stroke="none"/>
+<text x="49" y="46" text-anchor="start" font-size="26" font-weight="700" fill="#142f44">From file reads to memory and recovery</text>
+<text x="49" y="75" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">Each row shows baseline above candidate. Bars show strict pass rate. Usage covers all trials.</text>
+<text x="1010" y="43" text-anchor="end" font-size="15" font-weight="700" fill="#007565">TEA    /    02</text>
+<text x="40" y="116" text-anchor="start" font-size="16" font-weight="600" fill="#435e70">Study and arms</text>
+<text x="326" y="116" text-anchor="start" font-size="16" font-weight="600" fill="#435e70">Strict passes</text>
+<text x="673" y="116" text-anchor="end" font-size="16" font-weight="600" fill="#435e70">Total tokens</text>
+<text x="829" y="116" text-anchor="end" font-size="16" font-weight="600" fill="#435e70">Requests</text>
+<text x="985" y="116" text-anchor="end" font-size="16" font-weight="600" fill="#435e70">Cache hit</text>
+<rect x="27" y="127" width="986.00" height="73" rx="6" fill="#fff" stroke="none"/>
+<text x="40" y="156" text-anchor="start" font-size="18" font-weight="700" fill="#142f44">R4   Read routing</text>
+<text x="40" y="182" text-anchor="start" font-size="15" font-weight="400" fill="#435e70">full → adaptive</text>
+<rect x="326" y="145" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="145" width="139.00" height="11" rx="4" fill="#7892ad" stroke="none"/>
+<text x="536" y="157" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">48/48</text>
+<text x="673" y="157" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">690,306</text>
+<text x="829" y="157" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">144</text>
+<text x="985" y="157" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">45.8%</text>
+<rect x="326" y="173" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="173" width="139.00" height="11" rx="4" fill="#007565" stroke="none"/>
+<text x="536" y="185" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">48/48</text>
+<text x="673" y="185" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">308,558</text>
+<text x="829" y="185" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">171</text>
+<text x="985" y="185" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">34.5%</text>
+<rect x="27" y="204" width="986.00" height="73" rx="6" fill="#edf3f6" stroke="none"/>
+<text x="40" y="233" text-anchor="start" font-size="18" font-weight="700" fill="#142f44">R5A   Tool discovery</text>
+<text x="40" y="259" text-anchor="start" font-size="15" font-weight="400" fill="#435e70">baseline → candidate</text>
+<rect x="326" y="222" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="222" width="94.77" height="11" rx="4" fill="#7892ad" stroke="none"/>
+<text x="536" y="234" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">15/22</text>
+<text x="673" y="234" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">840,789</text>
+<text x="829" y="234" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">169</text>
+<text x="985" y="234" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">79.0%</text>
+<rect x="326" y="250" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="250" width="126.36" height="11" rx="4" fill="#007565" stroke="none"/>
+<text x="536" y="262" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">20/22</text>
+<text x="673" y="262" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">714,897</text>
+<text x="829" y="262" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">237</text>
+<text x="985" y="262" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">71.1%</text>
+<rect x="27" y="281" width="986.00" height="73" rx="6" fill="#fff" stroke="none"/>
+<text x="40" y="310" text-anchor="start" font-size="18" font-weight="700" fill="#142f44">R5A.5   Snapshot access</text>
+<text x="40" y="336" text-anchor="start" font-size="15" font-weight="400" fill="#435e70">plain → gate_hint</text>
+<rect x="326" y="299" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="299" width="139.00" height="11" rx="4" fill="#7892ad" stroke="none"/>
+<text x="536" y="311" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">30/30</text>
+<text x="673" y="311" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">270,481</text>
+<text x="829" y="311" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">103</text>
+<text x="985" y="311" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">40.5%</text>
+<rect x="326" y="327" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="327" width="139.00" height="11" rx="4" fill="#007565" stroke="none"/>
+<text x="536" y="339" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">30/30</text>
+<text x="673" y="339" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">253,501</text>
+<text x="829" y="339" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">100</text>
+<text x="985" y="339" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">41.9%</text>
+<rect x="27" y="358" width="986.00" height="73" rx="6" fill="#edf3f6" stroke="none"/>
+<text x="40" y="387" text-anchor="start" font-size="18" font-weight="700" fill="#142f44">R5B   Stop reminder</text>
+<text x="40" y="413" text-anchor="start" font-size="15" font-weight="400" fill="#435e70">off → end</text>
+<rect x="326" y="376" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="376" width="139.00" height="11" rx="4" fill="#7892ad" stroke="none"/>
+<text x="536" y="388" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">12/12</text>
+<text x="673" y="388" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">101,469</text>
+<text x="829" y="388" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">36</text>
+<text x="985" y="388" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">32.0%</text>
+<rect x="326" y="404" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="404" width="81.08" height="11" rx="4" fill="#a44220" stroke="none"/>
+<text x="536" y="416" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">7/12</text>
+<text x="673" y="416" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">169,997</text>
+<text x="829" y="416" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">50</text>
+<text x="985" y="416" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">50.2%</text>
+<rect x="27" y="435" width="986.00" height="73" rx="6" fill="#fff" stroke="none"/>
+<text x="40" y="464" text-anchor="start" font-size="18" font-weight="700" fill="#142f44">R5B.5   Delivery checks</text>
+<text x="40" y="490" text-anchor="start" font-size="15" font-weight="400" fill="#435e70">off → candidate</text>
+<rect x="326" y="453" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="453" width="132.05" height="11" rx="4" fill="#7892ad" stroke="none"/>
+<text x="536" y="465" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">57/60</text>
+<text x="673" y="465" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">510,935</text>
+<text x="829" y="465" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">183</text>
+<text x="985" y="465" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">30.7%</text>
+<rect x="326" y="481" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="481" width="139.00" height="11" rx="4" fill="#007565" stroke="none"/>
+<text x="536" y="493" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">60/60</text>
+<text x="673" y="493" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">501,469</text>
+<text x="829" y="493" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">241</text>
+<text x="985" y="493" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">29.8%</text>
+<rect x="27" y="512" width="986.00" height="73" rx="6" fill="#edf3f6" stroke="none"/>
+<text x="40" y="541" text-anchor="start" font-size="18" font-weight="700" fill="#142f44">R6.2   Recovery</text>
+<text x="40" y="567" text-anchor="start" font-size="15" font-weight="400" fill="#435e70">status-split-v2 → status-action</text>
+<rect x="326" y="530" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="530" width="132.05" height="11" rx="4" fill="#7892ad" stroke="none"/>
+<text x="536" y="542" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">76/80</text>
+<text x="673" y="542" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">128,126</text>
+<text x="829" y="542" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">140</text>
+<text x="985" y="542" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">0.0%</text>
+<rect x="326" y="558" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="558" width="139.00" height="11" rx="4" fill="#007565" stroke="none"/>
+<text x="536" y="570" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">80/80</text>
+<text x="673" y="570" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">122,815</text>
+<text x="829" y="570" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">140</text>
+<text x="985" y="570" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">0.0%</text>
+<rect x="27" y="589" width="986.00" height="73" rx="6" fill="#fff" stroke="none"/>
+<text x="40" y="618" text-anchor="start" font-size="18" font-weight="700" fill="#142f44">R7.2   Session memory</text>
+<text x="40" y="644" text-anchor="start" font-size="15" font-weight="400" fill="#435e70">all-valid → latest-schema-v2</text>
+<rect x="326" y="607" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="607" width="134.66" height="11" rx="4" fill="#7892ad" stroke="none"/>
+<text x="536" y="619" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">93/96</text>
+<text x="673" y="619" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">216,026</text>
+<text x="829" y="619" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">137</text>
+<text x="985" y="619" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">21.6%</text>
+<rect x="326" y="635" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="635" width="137.55" height="11" rx="4" fill="#007565" stroke="none"/>
+<text x="536" y="647" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">95/96</text>
+<text x="673" y="647" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">137,938</text>
+<text x="829" y="647" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">145</text>
+<text x="985" y="647" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">0.0%</text>
+<rect x="27" y="666" width="986.00" height="73" rx="6" fill="#edf3f6" stroke="none"/>
+<text x="40" y="695" text-anchor="start" font-size="18" font-weight="700" fill="#142f44">RM512   Memory loading</text>
+<text x="40" y="721" text-anchor="start" font-size="15" font-weight="400" fill="#435e70">B → C</text>
+<rect x="326" y="684" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="684" width="136.10" height="11" rx="4" fill="#7892ad" stroke="none"/>
+<text x="536" y="696" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">47/48</text>
+<text x="673" y="696" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">2,595,630</text>
+<text x="829" y="696" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">228</text>
+<text x="985" y="696" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">54.8%</text>
+<rect x="326" y="712" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="712" width="139.00" height="11" rx="4" fill="#007565" stroke="none"/>
+<text x="536" y="724" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">48/48</text>
+<text x="673" y="724" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">260,738</text>
+<text x="829" y="724" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">229</text>
+<text x="985" y="724" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">23.4%</text>
+<text x="40" y="765" text-anchor="start" font-size="15" font-weight="400" fill="#435e70">Orange marks a drop in passes. Cache hit rate is token-weighted. Compare within rows only.</text>
+</g></svg>

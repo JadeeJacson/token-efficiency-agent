@@ -23,7 +23,7 @@ python -m analysis.demo
 | drop 丢弃早期观察 | `UNKNOWN/X0` | 0/8 |
 | extract 保留所需字段 | `ID30884/X0` | 8/8 |
 
-对照[实验配置](../lab/first.toml)和[脚本模型](../lab/offline.py)。这里验证信息是否还可见。真实模型可能补读，因此还需要统计额外请求和费用。
+对照[实验配置](../lab/first.toml)和[脚本模型](../lab/offline.py)。这里验证信息是否还可见。真实模型可能补读，因此还需要统计额外请求和 Token。
 
 ## 第三分钟 · 为什么要对齐进度
 
@@ -31,4 +31,4 @@ python -m analysis.demo
 
 新版救回两道预算停止题，同时在 S-H02 提前结束。整批少发 47 次请求，共同完成的 37 轮少发 21 次，两版都完成的 9 题反而多发 11 次。只报告整批节省会掩盖这些差异。
 
-需要逐题核对时运行 `python -m analysis.round2`。完整私有题面和快照未公开，公开证据可复算用量、计费和结果汇总。若想进一步复现工具调用，可用[公开三题预览](../evals/control_round2/pilot/README.md)检查输入与操作边界。
+需要逐题核对时运行 `python -m analysis.round2`。完整私有题面和快照未公开，公开证据可复算请求、缓存命中和结果汇总。若想进一步复现工具调用，可用[公开三题预览](../evals/control_round2/pilot/README.md)检查输入与操作边界。
