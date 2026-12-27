@@ -1,4 +1,5 @@
 """阶段是预设，单变量可以覆盖。不需要为每个组合复制代码。"""
+
 from dataclasses import dataclass, asdict, replace
 
 
@@ -37,17 +38,39 @@ class Options:
     attempts: int = 2
 
 
-CHOICES = dict(description="full brief", edit="rewrite patch",
-               result="inline file preview_ref preview_ref_search preview_ref_search_only preview_ref_hybrid",
-               truncate="none head tail both", namespace="flat scoped", loading="eager defer",
-               discovery="keyword vector", retrieval="none grep vector window", layout="prefix suffix",
-               compression="none drop extract linked clear summary summary_ref summary_provenance", trigger="threshold rewrite", memory="none session persistent relevant latest",
-               hook="off before_model before_tool after_tool", dispatch="serial parallel",
-               plan="off prompt external", worker="off reader", permission="workspace declared",
-               interrupt="continue stop", recovery="observe retry", repeat="off warn stop stalled")
-LIMITS = {"memory_k": (1, 100), "turns": (1, 64), "attempts": (1, 5), "budget": (64, 500000), "limit": (64, 50000),
-          "head_percent": (0, 100), "keep_recent": (0, 64), "summary_limit": (256, 20000),
-          "delivery_cap": (0, 500000)}
+CHOICES = dict(
+    description="full brief",
+    edit="rewrite patch",
+    result="inline file preview_ref preview_ref_search preview_ref_search_only preview_ref_hybrid",
+    truncate="none head tail both",
+    namespace="flat scoped",
+    loading="eager defer",
+    discovery="keyword vector",
+    retrieval="none grep vector window",
+    layout="prefix suffix",
+    compression="none drop extract linked clear summary summary_ref summary_provenance",
+    trigger="threshold rewrite",
+    memory="none session persistent relevant latest",
+    hook="off before_model before_tool after_tool",
+    dispatch="serial parallel",
+    plan="off prompt external",
+    worker="off reader",
+    permission="workspace declared",
+    interrupt="continue stop",
+    recovery="observe retry",
+    repeat="off warn stop stalled",
+)
+LIMITS = {
+    "memory_k": (1, 100),
+    "turns": (1, 64),
+    "attempts": (1, 5),
+    "budget": (64, 500000),
+    "limit": (64, 50000),
+    "head_percent": (0, 100),
+    "keep_recent": (0, 64),
+    "summary_limit": (256, 20000),
+    "delivery_cap": (0, 500000),
+}
 
 BASE = Options()
 TOOLS = replace(BASE, edit="patch", retrieval="grep")
@@ -55,8 +78,7 @@ CONTEXT = replace(TOOLS, compression="extract", budget=1800, memory="session")
 GUARDED = replace(CONTEXT, permission="declared", recovery="retry", hook="before_tool")
 RESEARCH = replace(GUARDED, retrieval="vector", memory="relevant", plan="external")
 TEAM = replace(RESEARCH, worker="reader", namespace="scoped", loading="defer")
-PRESETS = dict(base=BASE, tools=TOOLS, context=CONTEXT, guarded=GUARDED,
-               research=RESEARCH, team=TEAM)
+PRESETS = dict(base=BASE, tools=TOOLS, context=CONTEXT, guarded=GUARDED, research=RESEARCH, team=TEAM)
 
 
 def resolve(name, overrides):

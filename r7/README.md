@@ -1,18 +1,18 @@
 # R7 dev.2　跨会话记忆的授权、撤销和读取成本
 
-[从 R6 接着跑的 PowerShell 命令](../docs/r65-r7-run.md) · [原 18 题](catalog.csv) · [新增 11 题](extension.csv) · [证据与取舍](../docs/r6-r7-research.md) · [ADR 31](../docs/adr/31-recovery-memory-evidence.md)
+[从 R6 接着跑的 PowerShell 命令](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/r65-r7-run.md) · [原 18 题](catalog.csv) · [新增 11 题](extension.csv) · [证据与取舍](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/r6-r7-research.md) · [ADR 31](../docs/adr/31-recovery-memory-evidence.md)
 
 **可运行的开发评测。** 单个试次使用全新 SQLite，模型只拿到本轮用户输入、受控注入和只读工具。读取组走原版 Mini，写入组独立测候选提取，生命周期组由确定性事件驱动。不会访问交互版项目记忆、真实业务库或旧会话。本轮不修改产品默认选项。
 
 ## 1　怎样跑
 
-默认预览，不建目录，不读密钥。完整离线与实测命令见[接续指南](../docs/r65-r7-run.md)。在新目录用 Python 3.11+ 和仓库 requirements.txt 即可。示例采用 PowerShell。
+默认预览，不建目录，不读密钥。完整离线与实测命令见[接续指南](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/r65-r7-run.md)。在新目录用 Python 3.11+ 和仓库 requirements.txt 即可。示例采用 PowerShell。
 
 ~~~powershell
 python -m r7 --typed
 python -m r7 --offline --typed --process --out eval-runs/local/r7-check
 python -m r7.audit eval-runs/local/r7-check --out eval-runs/local/r7-check-analysis
-python -m unittest discover -s tests -p "test_r7*.py" -v
+python -m unittest discover -s tests/experiments -p "test_r7*.py" -v
 ~~~
 
 **如需分批校准**，以下命令会计费，和全量 all 运行二选一。示例假设服务窗口 100 万，flash38 价格以元每百万 Token 配置，按服务实际参数修改。预算按目录累计，两个目录的示例暂停线合计 10 元、1000 万 Token。先检查 first 的 report.json 与试次数据。如果更换了代码、模型或参数，另开版本，不同设置的 first 和 rest 无法合并。
@@ -83,7 +83,7 @@ typed 只输出单字段 JSON，格式错误、误提、漏提均保留。可信
 python -m r7.fixtures
 python -m r7.fixtures --out eval-runs/local/r7-material.jsonl
 python -m r7.fixtures --noise 24 --out eval-runs/local/r7-scale24.jsonl
-python -m unittest discover -s tests -p "test_r7_design.py" -v
+python -m unittest discover -s tests/experiments -p "test_r7_design.py" -v
 ```
 
 第一条仅预览。基础规模为 18 题 × 3 个种子共 54 份，导出拒绝覆盖已有文件。规模扩展仅含 7Q01、02、05，0 或 24 个干扰项各 9 份。每个种子先生成目标，再生成干扰项，便于配对。编号、站点和订单都是合成值。

@@ -30,6 +30,6 @@ git status --short --untracked-files=all -- eval-runs/archive/01-smoke-v1
 
 ## 跟一条已有记录走一遍
 
-[patch-000 题面](../../evals/lessons/02_probes/01_patch.json) 要改独立一行，旁边有个容易误改的 mirror_active。打开[原始 JSONL](../first-20261213-205948/patch/traces/2026-12-13_211116_596a0f714e.jsonl)，第 8 行读文件，第 14 行做局部替换，第 20 行重读，第 24 行结束。紧邻各事件的上一行有工具原文。随后对照[终态 JSON](../first-20261213-205948/patch/outcomes/2026-12-13_211116_596a0f714e.json)和[组报告](../first-20261213-205948/patch/report.json)。
+[patch-000 题面](../../evals/lessons/02_probes/01_patch.json) 要改独立一行，旁边有个容易误改的 mirror_active。打开[原始 JSONL](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/eval-runs/first-20261213-205948/patch/traces/2026-12-13_211116_596a0f714e.jsonl)，第 8 行读文件，第 14 行做局部替换，第 20 行重读，第 24 行结束。紧邻各事件的上一行有工具原文。随后对照[终态 JSON](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/eval-runs/first-20261213-205948/patch/outcomes/2026-12-13_211116_596a0f714e.json)和[组报告](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/eval-runs/first-20261213-205948/patch/report.json)。
 
 这是历史批次的第 1 次尝试。4 次模型调用，3 次工具调用，5,660 ms，2,930 tokens，四项检查都通过。原报告版本带 +dirty，保留作案例，不归入 v0.3 成绩。

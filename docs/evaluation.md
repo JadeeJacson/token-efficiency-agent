@@ -1,6 +1,6 @@
-# 文件任务与判分
+# 评测与判分
 
-[快速开始](../README.md#离线跑通) · [实验矩阵](lab.md) · [评测共同设计规范](evaluation-protocol.md) · [运行链路](runtime-architecture.md)
+[快速开始](../README.md#离线跑通) · [评测入口](../evals/README.md) · [评测共同设计规范](evaluation-protocol.md) · [运行链路](runtime-architecture.md)
 
 每次尝试新建 Agent、会话和临时目录。输入只读，文件名限单层，默认工具为 read 和 write。`--read-delivery preview_ref` 额外开放 fetch，不提供 shell。要比较不同策略，固定工作区、模型、任务、预算与判分版本。
 

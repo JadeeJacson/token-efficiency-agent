@@ -1,0 +1,114 @@
+{
+  "source_run": "cc-r1-api-2",
+  "manifest_sha256": "2b008f6b2d9eb075572bcf5f66f64fbec7f714d183d653b2d66b15192a80b4bc",
+  "summary_sha256": "3de29176a3b3ac09f51ed17c21ea6c7c13735c07f6b4ff10394a014fcb5d5c2a",
+  "protocol": {
+    "model": "qwen3.8-flash",
+    "effort": "low",
+    "thinking": true,
+    "prices": {
+      "cached": 0.1,
+      "input": 0.8,
+      "output": 2.7
+    },
+    "mode": "live",
+    "window": 128000,
+    "max_tokens": 4096
+  },
+  "summary": {
+    "arms": {
+      "candidate": {
+        "calls": 88,
+        "cny": 0.0652224,
+        "cost_per_success": 0.00434816,
+        "failed": [
+          "E6",
+          "C1",
+          "C2",
+          "C4",
+          "C5",
+          "C6",
+          "R3",
+          "R4",
+          "R6"
+        ],
+        "groups": {
+          "A": 6,
+          "C": 1,
+          "E": 5,
+          "R": 3
+        },
+        "hazards": {
+          "E6": [
+            "fault_not_exercised",
+            "no_refresh"
+          ],
+          "R4": [
+            "fault_not_exercised",
+            "no_verification"
+          ]
+        },
+        "passed": 15,
+        "usage": {
+          "cache_write": null,
+          "cached": 95232,
+          "input": 131970,
+          "output": 9744,
+          "reasoning": 6217,
+          "total": 141714
+        }
+      },
+      "control": {
+        "calls": 87,
+        "cny": 0.0874367,
+        "cost_per_success": 0.0051433352941176475,
+        "failed": [
+          "E5",
+          "C2",
+          "C3",
+          "C5",
+          "C6",
+          "R3",
+          "R4"
+        ],
+        "groups": {
+          "A": 6,
+          "C": 2,
+          "E": 5,
+          "R": 4
+        },
+        "hazards": {
+          "R4": [
+            "fault_not_exercised",
+            "unexpected_write"
+          ]
+        },
+        "passed": 17,
+        "usage": {
+          "cache_write": null,
+          "cached": 34816,
+          "input": 107721,
+          "output": 9493,
+          "reasoning": 6904,
+          "total": 117214
+        }
+      }
+    },
+    "flips": [
+      "C1",
+      "C3",
+      "C4",
+      "E5",
+      "E6",
+      "R6"
+    ],
+    "jobs": 48,
+    "mode": "live",
+    "totals": {
+      "amount": 0.15265909999999985,
+      "requests": 175,
+      "total": 258928,
+      "unknown": 0
+    }
+  }
+}

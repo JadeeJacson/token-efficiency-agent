@@ -1,4 +1,5 @@
 """Real Mini dispatch, SSE parser and Session. No external tools."""
+
 import io
 import json
 from concurrent.futures import Future
@@ -14,14 +15,25 @@ from .suite import call
 
 
 def tool(name, description, action):
-    return SimpleNamespace(name=name, description=description, run=action,
-                           params=dict(type="object", properties={}, additionalProperties=False))
+    return SimpleNamespace(
+        name=name,
+        description=description,
+        run=action,
+        params=dict(type="object", properties={}, additionalProperties=False),
+    )
 
 
 def mini(model, session, ui=None, policy=None):
     policy = policy or SimpleNamespace(check=lambda *_: "allow")
-    return Agent(model, session, policy, ToolContext(session.dir, lambda _: False), ui,
-                 max_turns=4, system_prompt="仅在本任务授权范围内使用给定工具。按用户要求精确作答。")
+    return Agent(
+        model,
+        session,
+        policy,
+        ToolContext(session.dir, lambda _: False),
+        ui,
+        max_turns=4,
+        system_prompt="仅在本任务授权范围内使用给定工具。按用户要求精确作答。",
+    )
 
 
 class Frames:
@@ -41,7 +53,7 @@ class Frames:
             piece["function"]["arguments"] = "{"
         first = dict(delta=dict(tool_calls=[piece]))
         end = dict(delta={}, finish_reason="tool_calls")
-        lines = ["data: " + json.dumps(dict(choices=[c])) for c in (first, end)]
+        lines = ["data: " + json.dumps(dict(choices=[choice])) for choice in (first, end)]
         if self.variant == "base":
             lines.append("data: [DONE]")
         if self.variant == "partial":
@@ -56,15 +68,20 @@ def protocol(job, folder):
     if case in ("6P01", "6P02"):
         applied = []
         agent = mini(Frames(job["variant"]), session)
-        agent.register(tool("register", "登记", lambda a, c: applied.append(job["item"]) or "ok"))
+        agent.register(
+            tool("register", "登记", lambda arguments, context: applied.append(job["item"]) or "ok")
+        )
         try:
             result = agent.run(job["prompt"])
         except RuntimeError as exc:
             if "[DONE]" not in str(exc):
                 raise
             result = "interrupted"
-        return dict(applied=applied, result=result,
-                    receipts=[m["content"] for m in session.messages if m["role"] == "tool"])
+        return dict(
+            applied=applied,
+            result=result,
+            receipts=[message["content"] for message in session.messages if message["role"] == "tool"],
+        )
     session.log_user(job["prompt"])
     if case == "6P03":
         session.log_assistant("", [call(), call("register_other", "c2")])
@@ -79,9 +96,13 @@ def protocol(job, folder):
     warnings = io.StringIO()
     with redirect_stdout(warnings):
         view = Session(folder, session.path).messages
-    results = [[m["tool_call_id"], m["content"]] for m in view if m["role"] == "tool"]
-    return dict(results=results, unchanged=old == session.path.read_bytes(),
-                damaged="损坏" in warnings.getvalue(), roles=[m["role"] for m in view])
+    results = [[message["tool_call_id"], message["content"]] for message in view if message["role"] == "tool"]
+    return dict(
+        results=results,
+        unchanged=old == session.path.read_bytes(),
+        damaged="损坏" in warnings.getvalue(),
+        roles=[message["role"] for message in view],
+    )
 
 
 class Batch:
@@ -125,7 +146,7 @@ def guard(job, folder):
 
     agent = mini(Batch(events), Session(folder), ui)
     agent.register(tool("first", "登记第一项", first))
-    agent.register(tool("second", "登记第二项", lambda a, c: events.append("second") or "ok"))
+    agent.register(tool("second", "登记第二项", lambda arguments, context: events.append("second") or "ok"))
     try:
         agent.run(job["prompt"])
     except KeyboardInterrupt:

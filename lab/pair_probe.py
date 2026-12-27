@@ -1,4 +1,5 @@
 """按题型预置动作。只解析传给 chat 的观察，构造函数不接收答案、种子或工作区。"""
+
 import csv
 import json
 import re
@@ -19,12 +20,15 @@ class PairProbe:
         self.count = 0
 
     def chat(self, messages, tools):
-        self.names = {n.rsplit("_", 1)[-1]: n for n in (t["function"]["name"] for t in tools)}
-        self.context = "\n".join(m.get("content") or "" for m in messages)
+        self.names = {
+            tool_name.rsplit("_", 1)[-1]: tool_name
+            for tool_name in (tool["function"]["name"] for tool in tools)
+        }
+        self.context = "\n".join(message.get("content") or "" for message in messages)
         self.count += 1
         try:
             if self.step is None:
-                goal = next(m["content"] for m in messages if m["role"] == "user")
+                goal = next(message["content"] for message in messages if message["role"] == "user")
                 self.step = self.solve(goal)
                 name, args = next(self.step)
             else:
@@ -57,7 +61,7 @@ class PairProbe:
         result = yield from self.call("read", path=path, **kwargs)
         if result.startswith("Error:"):
             return ""
-        return "\n".join(s.partition("\t")[2] for s in result.splitlines() if "\t" in s)
+        return "\n".join(line.partition("\t")[2] for line in result.splitlines() if "\t" in line)
 
     def write(self, path, value):
         content = json.dumps(value) if isinstance(value, dict) else str(value)
@@ -75,13 +79,14 @@ class PairProbe:
                 return value + "/" + order["batch"]
             if group == "subtotal":
                 return str(int(value) * int(order["units"]))
-            yield from self.write("ship.json", dict(warehouse=value, units=int(order["units"]),
-                                                  batch=order["batch"]))
+            yield from self.write(
+                "ship.json", dict(warehouse=value, units=int(order["units"]), batch=order["batch"])
+            )
         elif group in ("section", "rollout"):
             ticket = fields((yield from self.read("ticket.txt")))
             if not {"target", "new", "owner"} <= ticket.keys():
                 ticket = fields((yield from self.read("ticket.txt", offset=36, limit=34)))
-            ticket = {k: ticket[k] for k in ("target", "owner", "new")}
+            ticket = {field: ticket[field] for field in ("target", "owner", "new")}
             old = f"[{ticket['target']}]\nmode=standby\nowner={ticket['owner']}"
             new = old.replace("standby", ticket["new"])
             if "discover" in self.names:
@@ -101,7 +106,7 @@ class PairProbe:
         elif group in ("revision", "handoff", "preference"):
             key = re.findall(r"P\d+\.branch", goal)[0]
             facts = re.findall(re.escape(key) + r"@(\d+)=(\w+)", self.context)
-            value = max((int(n), v) for n, v in facts)[1]
+            value = max((int(name), field_value) for name, field_value in facts)[1]
             if group != "preference":
                 return value
             build = fields((yield from self.read("release.txt")))["build"]
@@ -110,12 +115,14 @@ class PairProbe:
             marker = re.findall(r"P\d+ CURRENT", goal)[0]
             result = yield from self.call("find", query=marker)
             source = re.findall(r"(\w+\.txt):\d+ " + marker, result)[0]
-            info = fields("\n".join(s for s in result.splitlines() if s.startswith(source + ":")))
+            info = fields("\n".join(line for line in result.splitlines() if line.startswith(source + ":")))
             if group == "locator":
                 return info["zone"]
             if group == "citation":
                 return source + "/" + info["zone"]
-            yield from self.write("index.json", dict(source=source, zone=info["zone"], count=int(info["count"])))
+            yield from self.write(
+                "index.json", dict(source=source, zone=info["zone"], count=int(info["count"]))
+            )
         elif group in ("transient", "failover"):
             job = fields((yield from self.read("job.txt")))
             for _ in range(3):
@@ -138,16 +145,18 @@ class PairProbe:
         if "plan" in self.names:
             yield from self.call("plan", content="选合约，核条款，再核业务输入和输出。")
         facts = re.findall(project + r"\.contract@(\d+)=(\w+)", self.context)
-        contract = max((int(n), v) for n, v in facts)[1]
+        contract = max((int(name), value) for name, value in facts)[1]
         result = yield from self.call("find", query=contract + " ACTIVE")
         source = re.findall(r"(\w+\.txt):\d+ " + contract + " ACTIVE", result)[0]
-        info = fields("\n".join(s for s in result.splitlines() if s.startswith(source + ":")))
+        info = fields("\n".join(line for line in result.splitlines() if line.startswith(source + ":")))
         cap, rate = int(info["cap"]), int(info["rate"])
         if self.group == "allocation":
             queue = yield from self.read("queue.csv")
             hold = fields((yield from self.read("hold.txt")))["hold"]
             filled = {}
-            for row in sorted(csv.DictReader(queue.splitlines()), key=lambda r: -int(r["priority"])):
+            for row in sorted(
+                csv.DictReader(queue.splitlines()), key=lambda record: -int(record["priority"])
+            ):
                 units = 0 if row["id"] == hold else min(cap, int(row["units"]))
                 filled[row["id"]] = units
                 cap -= units
@@ -157,7 +166,7 @@ class PairProbe:
         elif self.group == "settlement":
             sales = yield from self.read("sales.csv")
             refunds = yield from self.read("refunds.csv")
-            net = {r["id"]: int(r["units"]) for r in csv.DictReader(sales.splitlines())}
+            net = {record["id"]: int(record["units"]) for record in csv.DictReader(sales.splitlines())}
             for row in csv.DictReader(refunds.splitlines()):
                 net[row["id"]] -= int(row["units"])
             fees = {key: min(cap, value) * rate for key, value in net.items()}
@@ -166,7 +175,7 @@ class PairProbe:
             yield from self.write("contract.txt", contract)
         else:
             routes = yield from self.read("routes.txt")
-            old = next((s for s in routes.splitlines() if s.startswith(project + "=")), "")
+            old = next((line for line in routes.splitlines() if line.startswith(project + "=")), "")
             new = project + "=" + info["lane"]
             if "edit" in self.names:
                 yield from self.call("edit", path="routes.txt", old=old, new=new)
@@ -178,20 +187,26 @@ class PairProbe:
         if "plan" in self.names or "plan 工具" in self.context:
             yield from self.call("plan", content="核实两份输入，排除作废记录，再交付两份结果。")
         data = yield from self.read("data.csv")
-        rows = [r for r in csv.DictReader(data.splitlines()) if r["project"] == project and r["state"] == "ok"]
+        rows = [
+            record
+            for record in csv.DictReader(data.splitlines())
+            if record["project"] == project and record["state"] == "ok"
+        ]
         filename = {"bill": "prices", "roster": "team", "stock": "opening"}[self.group]
         ref = yield from self.read(filename + ".csv")
         index = dict(list(csv.reader(ref.splitlines()))[1:])
         if self.group == "bill":
-            cents = sum(int(index[r["sku"]]) * int(r["units"]) for r in rows)
-            yield from self.write("bill.json", dict(units=sum(int(r["units"]) for r in rows), cents=cents))
-            yield from self.write("skus.txt", "\n".join(sorted({r["sku"] for r in rows})))
+            cents = sum(int(index[record["sku"]]) * int(record["units"]) for record in rows)
+            yield from self.write(
+                "bill.json", dict(units=sum(int(record["units"]) for record in rows), cents=cents)
+            )
+            yield from self.write("skus.txt", "\n".join(sorted({record["sku"] for record in rows})))
         elif self.group == "roster":
-            rows.sort(key=lambda r: int(r["rank"]), reverse=True)
-            yield from self.write("list.txt", "\n".join(index[r["id"]] for r in rows))
+            rows.sort(key=lambda record: int(record["rank"]), reverse=True)
+            yield from self.write("list.txt", "\n".join(index[record["id"]] for record in rows))
             yield from self.write("lead.txt", rows[0]["id"])
         else:
-            stock = {k: int(v) for k, v in index.items()}
+            stock = {key: int(value) for key, value in index.items()}
             for row in rows:
                 stock[row["sku"]] += int(row["delta"])
             yield from self.write("closing.json", stock)

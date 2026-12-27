@@ -1,6 +1,6 @@
 # 中断恢复与跨会话记忆 · R6/R7 阶段归档
 
-2026-12-19 · [阶段路线](runtime-roadmap.md) · [首批组合评测设计](recovery-memory-pilot.md) · [聚合数据与来源摘要](evidence/recovery-memory-20261219.json)
+2026-12-19 · [阶段路线](../research-plan.md) · [首批组合评测设计](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/research/recovery-memory-pilot.md) · [聚合数据与来源摘要](../../eval-runs/recovery-memory/recovery-memory-20261219.json)
 
 ## 阶段决策
 
@@ -53,6 +53,6 @@ v3 的两个缺失字段材料从 v2 的 3/6 到 6/6，v3 的 36/36 试次在最
 | `r72-focus.1` · [a2686b3](https://github.com/JadeeJacson/token-efficiency-agent/commit/a2686b318f57335a4163eee09ce8aae4cbfb57ce) | 四道回归题、八道新题，每臂三次 | 108 | 182 |
 | 合计覆盖 | 含重复与配对成员 | **1,682** | **3,122** |
 
-五个外部结果包对应 15 个 review 子包，原口径分别复算。审计检查了题目清单、源码指纹、逐行评分、配对、请求归属、用量，并核对修订版留验/重复/规模的冻结来源。归档 JSON 包含 SHA-256、原提交、清单和逐行摘要、授权指标以及聚合数据。原始请求、回执和原包正文保留在原来源。旧 R6/R6.5/R6.1 与 R7/R7.1 通过既有[设计与运行索引](../r6-r7-design.md)回溯，本表的实测总数只包含上述五包。
+五个外部结果包对应 15 个 review 子包，原口径分别复算。审计检查了题目清单、源码指纹、逐行评分、配对、请求归属、用量，并核对修订版留验/重复/规模的冻结来源。归档 JSON 包含 SHA-256、原提交、清单和逐行摘要、授权指标以及聚合数据。原始请求、回执和原包正文保留在原来源。旧 R6/R6.5/R6.1 与 R7/R7.1 通过既有[设计与运行索引](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/r6-r7-design.md)回溯，本表的实测总数只包含上述五包。
 
 复核时在各自原提交上取得对应 `review.zip`。原版与修订版用 `python -m evals.r62_r72.audit` 和 `python -m evals.r62_r72_refine.audit`，以同组的各分包为位置参数，`--out` 指定新文件。重复面板另给 `--reference`。聚焦版用 `python -m evals.r72_focus --audit review.zip`。各轮题面和判分器修改都保留在原版本，不将不同版本的绝对成功率解释为同题提升。

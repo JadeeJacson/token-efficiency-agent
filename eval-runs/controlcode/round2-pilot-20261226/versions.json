@@ -1,0 +1,89 @@
+{
+  "environment": {
+    "code": "d38bee62252d9daa8364e527ddc224ef7abf3e4271b6556e9b8acec3fec487b5",
+    "manifest": "fa8d842c87c39b4bffa62895a2e654010bc1c570dff6054865566445c8a169b4",
+    "clients": {
+      "@deepseek-ai/dsh": "0.3.0-rc.4",
+      "@earendil-works/pi-coding-agent": "1.11.0",
+      "@minimax-ai/code": "0.9.2"
+    },
+    "backend": "docker-sandbox-hostnet",
+    "node": "v24.22.1",
+    "python": "Python 3.12.3",
+    "bwrap": "bubblewrap 0.9.0",
+    "network": "host-shared (lo+host0); no key/proxy env in client; direct egress transparently proxied by sandbox",
+    "isolation": "docker mount/pid/uts/ipc namespaces, uid 1000, cap-drop ALL, no-new-privileges, read-only /opt",
+    "transport": "host metering via sandbox proxy, credential surrogate; client container has neither"
+  },
+  "model": "qwen3.8-flash",
+  "prices": {
+    "input": "0.8",
+    "cached": "0.1",
+    "output": "2.7"
+  },
+  "reasoning_effort": "low",
+  "max_output_tokens": 12288,
+  "plan": {
+    "cases": [
+      {
+        "id": "S-N05",
+        "group": "repository",
+        "tier": "edge",
+        "rounds": 2,
+        "status": "ready",
+        "system_order": [
+          "tea",
+          "pi",
+          "dsh",
+          "mcode"
+        ],
+        "split": "dev",
+        "family": "routing-3",
+        "business": null,
+        "position": null,
+        "scale": null,
+        "requires_delete": false
+      },
+      {
+        "id": "S-L02",
+        "group": "large_data",
+        "tier": "distractor",
+        "rounds": 2,
+        "status": "ready",
+        "system_order": [
+          "pi",
+          "dsh",
+          "mcode",
+          "tea"
+        ],
+        "split": "dev",
+        "family": "archive-join",
+        "business": null,
+        "position": null,
+        "scale": "M",
+        "requires_delete": false
+      },
+      {
+        "id": "D-P02",
+        "group": "context_pressure",
+        "tier": "edge",
+        "rounds": 7,
+        "status": "ready",
+        "system_order": [
+          "dsh",
+          "mcode",
+          "tea",
+          "pi"
+        ],
+        "split": "dev",
+        "family": "D-X02",
+        "business": "排班",
+        "position": 3,
+        "scale": null,
+        "requires_delete": false
+      }
+    ],
+    "pilot": true,
+    "planned_trials": 12
+  }
+}

@@ -1,0 +1,7 @@
+FROM tea-r2:metering-offline AS meter
+COPY accounting_artifact_meter.py /opt/
+CMD ["python","/opt/accounting_artifact_meter.py"]
+
+FROM tea-r2:metering-contestant AS contestant
+COPY accounting_artifact_contestant.py /opt/
+CMD ["python","/opt/accounting_artifact_contestant.py","serve"]

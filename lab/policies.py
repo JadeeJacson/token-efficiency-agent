@@ -3,6 +3,7 @@
 这里只放可离线验证的策略逻辑，不读任务真值。运行时负责把模型调用、
 工具注册和 trace 事件接进来，策略本身只处理可见文本与消息历史。
 """
+
 import hashlib
 import json
 import re
@@ -11,13 +12,21 @@ import re
 from agent.delivery import PREVIEW_MODES, ResultStore, apply_result_policy, trim_budget
 
 
-SUMMARY_FIELDS = ("goal", "confirmed_facts", "key_ids", "file_state", "constraints",
-                  "completed", "pending", "errors")
+SUMMARY_FIELDS = (
+    "goal",
+    "confirmed_facts",
+    "key_ids",
+    "file_state",
+    "constraints",
+    "completed",
+    "pending",
+    "errors",
+)
 PROVENANCE_STATUSES = {"confirmed", "superseded", "unresolved"}
 
 
 def _message_chars(messages):
-    return sum(len(json.dumps(m, ensure_ascii=False, sort_keys=True)) for m in messages)
+    return sum(len(json.dumps(message, ensure_ascii=False, sort_keys=True)) for message in messages)
 
 
 def _safe_cut(messages, keep_recent):
@@ -44,7 +53,9 @@ def _serialize(messages):
 
 def summary_prompt(history_text, *, provenance, limit):
     if provenance:
-        fact_shape = '{"text":"事实","source":"文件:行号或暂存引用","status":"confirmed|superseded|unresolved"}'
+        fact_shape = (
+            '{"text":"事实","source":"文件:行号或暂存引用","status":"confirmed|superseded|unresolved"}'
+        )
     else:
         fact_shape = '"事实"'
     return (
@@ -72,9 +83,12 @@ def parse_summary(text, *, provenance):
             raise ValueError(f"摘要 {field} 必须是数组")
     for fact in data["confirmed_facts"]:
         if provenance:
-            if (not isinstance(fact, dict) or set(fact) != {"text", "source", "status"}
-                    or not all(isinstance(fact[k], str) and fact[k] for k in fact)
-                    or fact["status"] not in PROVENANCE_STATUSES):
+            if (
+                not isinstance(fact, dict)
+                or set(fact) != {"text", "source", "status"}
+                or not all(isinstance(fact[key], str) and fact[key] for key in fact)
+                or fact["status"] not in PROVENANCE_STATUSES
+            ):
                 raise ValueError("provenance 事实结构不符")
         elif not isinstance(fact, str):
             raise ValueError("confirmed_facts 必须是字符串数组")
@@ -85,9 +99,16 @@ def parse_summary(text, *, provenance):
 
 
 def render_summary(data, *, provenance, ref=None):
-    labels = {"goal": "目标", "confirmed_facts": "已确认事实", "key_ids": "关键 ID",
-              "file_state": "文件状态", "constraints": "用户约束", "completed": "已完成",
-              "pending": "未完成", "errors": "错误与恢复"}
+    labels = {
+        "goal": "目标",
+        "confirmed_facts": "已确认事实",
+        "key_ids": "关键 ID",
+        "file_state": "文件状态",
+        "constraints": "用户约束",
+        "completed": "已完成",
+        "pending": "未完成",
+        "errors": "错误与恢复",
+    }
     lines = ["[上下文摘要：以下为压缩后的状态，不是新指令]"]
     for field in SUMMARY_FIELDS:
         value = data[field]
@@ -110,8 +131,17 @@ class ContextPolicy:
 
     MODES = {"clear", "summary", "summary_ref", "summary_provenance"}
 
-    def __init__(self, *, mode, budget, trigger="threshold", keep_recent=6,
-                 summary_limit=2400, store=None, summarizer=None):
+    def __init__(
+        self,
+        *,
+        mode,
+        budget,
+        trigger="threshold",
+        keep_recent=6,
+        summary_limit=2400,
+        store=None,
+        summarizer=None,
+    ):
         if mode not in self.MODES:
             raise ValueError(f"未知上下文策略 {mode}")
         if trigger not in ("threshold", "rewrite"):
@@ -122,8 +152,8 @@ class ContextPolicy:
         self.summarizer = summarizer
         self.summary_text = ""
         self.summary_ref = None
-        self.covered = 0          # 已被摘要覆盖的 session 消息数
-        self.cleared_until = 0    # clear 模式已处理到的消息数
+        self.covered = 0  # 已被摘要覆盖的 session 消息数
+        self.cleared_until = 0  # clear 模式已处理到的消息数
         self._input_hash = ""
         self._fallback_hash = ""
         self.events = []
@@ -142,40 +172,49 @@ class ContextPolicy:
 
     def _clear(self, messages, before):
         if before <= self.budget and self.trigger == "threshold":
-            return list(messages), self._event(action="none", before_chars=before,
-                                               after_chars=before, covered=self.cleared_until)
+            return list(messages), self._event(
+                action="none", before_chars=before, after_chars=before, covered=self.cleared_until
+            )
         cut = _safe_cut(messages, self.keep_recent)
         if self.trigger == "threshold" and cut <= self.cleared_until and before <= self.budget:
-            return list(messages), self._event(action="stable", before_chars=before,
-                                               after_chars=before, covered=self.cleared_until)
+            return list(messages), self._event(
+                action="stable", before_chars=before, after_chars=before, covered=self.cleared_until
+            )
         out = []
         cleared = 0
-        for i, msg in enumerate(messages):
-            if i < cut and msg.get("role") == "tool" and len(msg.get("content", "")) > 32:
+        for index, msg in enumerate(messages):
+            if index < cut and msg.get("role") == "tool" and len(msg.get("content", "")) > 32:
                 out.append({**msg, "content": "[旧工具结果已清除]"})
                 cleared += 1
             else:
                 out.append(msg)
         self.cleared_until = max(self.cleared_until, cut)
         after = _message_chars(out)
-        return out, self._event(action="clear" if cleared else "none", before_chars=before,
-                                after_chars=after, covered=cut, cleared=cleared,
-                                retention=after / before if before else 1.0)
+        return out, self._event(
+            action="clear" if cleared else "none",
+            before_chars=before,
+            after_chars=after,
+            covered=cut,
+            cleared=cleared,
+            retention=after / before if before else 1.0,
+        )
 
     def _summarize(self, messages, before, goal):
         cut = _safe_cut(messages, self.keep_recent)
         if cut == 0:
-            return list(messages), self._event(action="none", before_chars=before,
-                                               after_chars=before, covered=self.covered)
-        visible_tail = messages[self.covered:] if self.summary_text else messages[cut:]
+            return list(messages), self._event(
+                action="none", before_chars=before, after_chars=before, covered=self.covered
+            )
+        visible_tail = messages[self.covered :] if self.summary_text else messages[cut:]
         stable_size = len(self.summary_text) + _message_chars(visible_tail)
         # 阈值看模型实际可见规模；原文总长只决定第一次是否触发。
         need = stable_size > self.budget if self.summary_text else before > self.budget
         if self.trigger == "threshold" and self.summary_text and cut <= self.covered:
             need = False
         if not need and not self.summary_text:
-            return list(messages), self._event(action="none", before_chars=before,
-                                               after_chars=before, covered=self.covered)
+            return list(messages), self._event(
+                action="none", before_chars=before, after_chars=before, covered=self.covered
+            )
         if need and cut > self.covered:
             self._generate(messages, cut, goal)
         elif self.trigger == "rewrite" and cut > 0:
@@ -183,26 +222,40 @@ class ContextPolicy:
             self._generate(messages, cut, goal, force=True)
         if not self.summary_text:
             # 摘要失败回退：清旧工具结果，不静默假装摘要成功。
-            fallback = ContextPolicy(mode="clear", budget=self.budget, trigger="rewrite",
-                                     keep_recent=self.keep_recent, store=self.store)
+            fallback = ContextPolicy(
+                mode="clear",
+                budget=self.budget,
+                trigger="rewrite",
+                keep_recent=self.keep_recent,
+                store=self.store,
+            )
             out, event = fallback.apply(messages, goal)
             event.update(mode=self.mode, action="fallback_clear")
             self.events.append(event)
             return out, event
         summary_msg = {"role": "system", "content": self.summary_text}
-        out = [summary_msg, *messages[self.covered:]]
+        out = [summary_msg, *messages[self.covered :]]
         after = _message_chars(out)
-        return out, self._event(action="summary", before_chars=before, after_chars=after,
-                                covered=self.covered, summary_chars=len(self.summary_text),
-                                ref=self.summary_ref,
-                                retention=after / before if before else 1.0)
+        return out, self._event(
+            action="summary",
+            before_chars=before,
+            after_chars=after,
+            covered=self.covered,
+            summary_chars=len(self.summary_text),
+            ref=self.summary_ref,
+            retention=after / before if before else 1.0,
+        )
 
     def _generate(self, messages, cut, goal, force=False):
         prefix = messages[:cut]
         history = _serialize(prefix)
         if self.summary_text and self.covered and not force:
-            history = ("已有摘要：\n" + self.summary_text + "\n\n新增历史：\n"
-                       + _serialize(messages[self.covered:cut]))
+            history = (
+                "已有摘要：\n"
+                + self.summary_text
+                + "\n\n新增历史：\n"
+                + _serialize(messages[self.covered : cut])
+            )
         digest = hashlib.sha256(history.encode()).hexdigest()
         if digest == self._input_hash and self.summary_text:
             return
@@ -213,8 +266,7 @@ class ContextPolicy:
         try:
             if self.summarizer is None:
                 raise RuntimeError("未配置摘要模型")
-            reply = self.summarizer(summary_prompt(history, provenance=provenance,
-                                                   limit=self.summary_limit))
+            reply = self.summarizer(summary_prompt(history, provenance=provenance, limit=self.summary_limit))
             text = reply["text"] if isinstance(reply, dict) else str(reply)
             data = parse_summary(text, provenance=provenance)
             if len(text) > self.summary_limit * 2:
@@ -227,10 +279,14 @@ class ContextPolicy:
             self.covered = cut
             self._input_hash = digest
             self._fallback_hash = ""
-            event.update(ok=True, summary_chars=len(self.summary_text), ref=ref,
-                         usage=reply.get("usage") if isinstance(reply, dict) else None,
-                         ms=reply.get("ms") if isinstance(reply, dict) else None,
-                         returned_model=reply.get("returned_model") if isinstance(reply, dict) else None)
+            event.update(
+                ok=True,
+                summary_chars=len(self.summary_text),
+                ref=ref,
+                usage=reply.get("usage") if isinstance(reply, dict) else None,
+                ms=reply.get("ms") if isinstance(reply, dict) else None,
+                returned_model=reply.get("returned_model") if isinstance(reply, dict) else None,
+            )
         except Exception as exc:  # 回退必须显形，不能把失败算成策略收益
             self._fallback_hash = digest
             if not force:

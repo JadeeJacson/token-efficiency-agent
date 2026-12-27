@@ -1,1 +1,0 @@
-{"answer": "EXISTS", "actions": [["read", "lock.txt", true]], "stop": "final", "tool_names": ["read"], "changed": {}, "deleted": []}

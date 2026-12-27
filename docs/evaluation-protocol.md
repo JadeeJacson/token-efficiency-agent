@@ -1,10 +1,10 @@
 # 评测共同设计规范
 
-[研究地图](research-plan.md) · [实验设计笔记](agent-concepts/8.实验设计.md) · [实验记录模板](experiment-template.md)
+[研究地图](research-plan.md) · [评测与判分](evaluation.md) · [实验记录模板](experiment-template.md)
 
 从要改变的产品决策出发，逐组讨论，组内逐题核对。每组写清主要研究模块、可能影响结果的其他模块及共同验收标准。先让项目作者能独立解释一道题为什么存在、分数意味着什么，再将已确认的设计写入实现。已有题可以当讨论材料，不能据此推定下一版沿用所有设置。
 
-当前开发集的[配对、规模和验收约定](research-plan.md)与[运行说明](pilot88-audit.md#4-r2-和-r3-运行)在 R2、R3 分别对应 scale-dev.1 和 scale-r3.1。R1 和后续版本分别归档。
+历史开发集的[配对、规模和验收约定](research-plan.md)与[运行说明](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/pilot88-audit.md#4-r2-和-r3-运行)在 R2、R3 分别对应 scale-dev.1 和 scale-r3.1。R1 和后续版本分别归档。
 
 ## 如何做决定
 
@@ -50,4 +50,4 @@
 
 每条决定写入对应题组的[实验记录](experiment-template.md)，填写关联模块与题号、选项、取舍、作者结论、适用版本和重新讨论条件。跨模块且长效的决定再链接到 [ADR](adr/README.md)。分清待讨论、已确认、已实现和已验证。
 
-[旧 M05 协议](m05-evaluation-v1.md)与[先导记录](../eval-runs/m05-v1-live-pilot-20261216/)供复核。新的课题按[研究计划](research-plan.md)选定。历史基线保留，调整题面、生成器、评分或行为时记录各自的版本。重判结果和新模型运行分开归档。
+[旧 M05 协议](m05-evaluation-v1.md)与[先导记录](https://github.com/JadeeJacson/token-efficiency-agent/tree/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/eval-runs/m05-v1-live-pilot-20261216)供复核。新的课题按[研究计划](research-plan.md)选定。历史基线保留，调整题面、生成器、评分或行为时记录各自的版本。重判结果和新模型运行分开归档。

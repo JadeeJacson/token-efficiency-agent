@@ -2,7 +2,7 @@
 
 **状态**　R6 开发实验已采用。R7 处于设计与材料校验阶段。无交互默认策略变更。
 
-[设计与验收](../r6-r7-design.md) · [R6](../../r6/README.md) · [R7](../../r7/README.md)
+[设计与验收](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/r6-r7-design.md) · [R6](../../r6/README.md) · [R7](../../r7/README.md)
 
 ## 背景
 

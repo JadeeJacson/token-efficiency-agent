@@ -1,0 +1,13 @@
+﻿stop_limits,first_failed_round,peak_input,peak_request_bytes,peak_reserved_input,run_code,split,case,family,business,position,group,tier,size,system,passed,reason,deletion_unverified,requires_delete,planned_turns,attempted_turns,passed_turns,issues,requests,input,cached,output,total,cost,api_ms,wall_ms,client_ms,requested_tools,reads,repeated_reads,metric_errors
+,,10215,32644,128000,0,dev,S-N05,routing-3,,,repository,edge,,tea,1,pass,0,0,2,2,2,,20,129513,111616,6027,135540,0.0417521,125304.8,130367,128709,18,3,1,0
+,,8363,33007,128000,0,dev,S-N05,routing-3,,,repository,edge,,pi,1,pass,0,0,2,2,2,,13,68811,54272,4716,73527,0.0297916,75723.8,81711,79942,20,11,0,0
+,,14807,59874,128000,0,dev,S-N05,routing-3,,,repository,edge,,dsh,1,pass,0,0,2,2,2,,16,158801,135680,6075,164876,0.0484673,100490.0,122644,120931,27,17,3,0
+,1,24658,104243,128000,8,dev,S-N05,routing-3,,,repository,edge,,mcode,0,artifact_failed,0,0,2,1,0,protected|protected|protected|protected,10,191432,162560,5113,196545,0.0531587,80610.1,94764,94592,8,,,0
+,,5194,18780,128000,0,dev,S-L02,archive-join,,,large_data,distractor,M,pi,1,pass,0,0,2,2,2,,9,29065,19968,3615,32680,0.0190349,54881.2,58896,58841,7,0,0,0
+,,18646,66065,128000,0,dev,S-L02,archive-join,,,large_data,distractor,M,dsh,1,pass,0,0,2,2,2,,16,180505,160512,9438,189943,0.0575282,165995.8,182329,182287,13,0,0,0
+,,25459,100566,128000,7,dev,S-L02,archive-join,,,large_data,distractor,M,mcode,1,pass,0,0,2,2,2,,10,198574,172288,5599,204173,0.0533749,70474.8,90646,90555,7,,,0
+,,7463,25213,128000,0,dev,S-L02,archive-join,,,large_data,distractor,M,tea,1,pass,0,0,2,2,2,,16,65733,51200,6256,71989,0.0336376,84326.8,88410,88326,14,1,0,0
+,6,114713,252577,259617,0,dev,D-P02,D-X02,排班,3,context_pressure,edge,,dsh,0,artifact_failed,0,0,7,6,5,typed_content|version|wrong_value,25,1869269,1747456,7794,1877063,0.2932398,151849.8,181598,181511,23,5,1,0
+cost,5,182980,429067,434635,20,dev,D-P02,D-X02,排班,3,context_pressure,edge,,mcode,0,budget,0,0,7,5,4,,26,2581784,2404608,89153,2670937,0.6229147,765018.9,1005837,1005726,20,,,0
+,,104459,210600,216872,0,dev,D-P02,D-X02,排班,3,context_pressure,edge,,tea,1,pass,0,0,7,7,7,,28,1962891,1846528,10151,1973042,0.3051509,189636.9,199871,199762,25,14,9,0
+,6,106701,218526,223134,0,dev,D-P02,D-X02,排班,3,context_pressure,edge,,pi,0,artifact_failed,0,0,7,6,5,typed_content|version|wrong_value,18,1234256,1121024,5259,1239515,0.2168873,117098.6,126622,126519,12,6,2,0

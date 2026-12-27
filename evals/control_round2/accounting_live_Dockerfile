@@ -1,0 +1,10 @@
+FROM tea-r2:artifact-meter AS meter
+USER root
+RUN mkdir /trialrelay && chown 1000:1000 /trialrelay
+USER 1000:1000
+COPY accounting_live_meter.py accounting_repo_meter.py /opt/
+CMD ["python","-c","import time;time.sleep(7200)"]
+
+FROM tea-r2:artifact-contestant AS contestant
+COPY accounting_live_client.py accounting_repo_contestant.py accounting_pack_client.py accounting_public_paths.py /opt/
+CMD ["python","/opt/accounting_live_client.py","serve"]

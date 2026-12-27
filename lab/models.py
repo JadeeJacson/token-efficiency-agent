@@ -1,4 +1,5 @@
 """python -m lab.models --study team。默认仅预览，--live 才会发起实时请求。"""
+
 import argparse
 import json
 import random
@@ -26,20 +27,20 @@ def build(args):
     if args.only:
         if set(args.only) - arms.keys():
             raise ValueError("可选配置 " + ", ".join(arms))
-        arms = {k: v for k,v in arms.items() if k in args.only}
-    required = {a.model for a in arms.values()}
-    if any(a.helper in ("classify", "compress", "both") for a in arms.values()):
+        arms = {field: value for field, value in arms.items() if field in args.only}
+    required = {arm_config.model for arm_config in arms.values()}
+    if any(arm_config.helper in ("classify", "compress", "both") for arm_config in arms.values()):
         required.add("flash")
-    if args.batch and (args.study == "agent" or any(a.helper for a in arms.values())):
+    if args.batch and (args.study == "agent" or any(arm_config.helper for arm_config in arms.values())):
         raise ValueError("Batch 仅支持无前后依赖的直接决策组")
     profiles = {}
     for key in sorted(required):
         if args.live:
-            p = get_profile(load_config(args.config), getattr(args, key))
-            profiles[key] = p
+            profile = get_profile(load_config(args.config), getattr(args, key))
+            profiles[key] = profile
         else:
-            profiles[key] = Profile(key, "", "qwen3.8-"+key, "")
-    if len({p.model for p in profiles.values()}) != len(profiles):
+            profiles[key] = Profile(key, "", "qwen3.8-" + key, "")
+    if len({current_profile.model for current_profile in profiles.values()}) != len(profiles):
         raise ValueError("两个配置解析为同一模型")
     tasks = {}
     for seed in range(args.seeds):
@@ -51,46 +52,73 @@ def build(args):
         raise ValueError("所选划分为空，请增加种子数")
     jobs, seen = {}, set()
     rng = random.Random(args.order_seed)
-    for n in range(1, args.repeat+1):
-        for key, t in tasks.items():
+    for number in range(1, args.repeat + 1):
+        for key, task_data in tasks.items():
             order = list(arms)
             rng.shuffle(order)
             for name in order:
-                uid = f"{name}-{key}-{n}"
-                block = (name, digest(t["files"]))
-                jobs[uid] = dict(uid=uid, arm=name, id=key, group=t["group"], trial=n,
-                                 first_in_block=block not in seen)
+                uid = f"{name}-{key}-{number}"
+                block = (name, digest(task_data["files"]))
+                jobs[uid] = dict(
+                    uid=uid,
+                    arm=name,
+                    id=key,
+                    group=task_data["group"],
+                    trial=number,
+                    first_in_block=block not in seen,
+                )
                 seen.add(block)
     base = Path(__file__).resolve().parents[1]
-    code = digest({f.relative_to(base).as_posix(): f.read_text(encoding="utf-8")
-                   for pkg in ("agent", "lab", "evals") for f in (base/pkg).rglob("*.py")})
-    manifest = dict(**pv.versions(args, "lab.models", "experiment" if args.study == "agent" else "direct"),
-                    order_seed=args.order_seed, seeds=args.seeds, split=args.split, repeat=args.repeat,
-                    mode="batch" if args.batch else "live", study=args.study, revision=revision(),
-                    python=sys.version.split()[0], environment=environment(),
-                    implementation=code, suite=digest(tasks), jobs=jobs, workers=args.workers,
-                    blocks={k:digest(t["files"]) for k,t in tasks.items()}, maximum=args.max_tokens,
-                    arms={k:asdict(a) for k,a in arms.items()},
-                    profiles={k:dict(model=p.model, endpoint=digest(p.base_url)) for k,p in profiles.items()})
+    code = digest(
+        {
+            path.relative_to(base).as_posix(): path.read_text(encoding="utf-8")
+            for pkg in ("agent", "lab", "evals")
+            for path in (base / pkg).rglob("*.py")
+        }
+    )
+    manifest = dict(
+        **pv.versions(args, "lab.models", "experiment" if args.study == "agent" else "direct"),
+        order_seed=args.order_seed,
+        seeds=args.seeds,
+        split=args.split,
+        repeat=args.repeat,
+        mode="batch" if args.batch else "live",
+        study=args.study,
+        revision=revision(),
+        python=sys.version.split()[0],
+        environment=environment(),
+        implementation=code,
+        suite=digest(tasks),
+        jobs=jobs,
+        workers=args.workers,
+        blocks={field: digest(current_task["files"]) for field, current_task in tasks.items()},
+        maximum=args.max_tokens,
+        arms={field: asdict(arm_config) for field, arm_config in arms.items()},
+        profiles={
+            field: dict(model=current_profile.model, endpoint=digest(current_profile.base_url))
+            for field, current_profile in profiles.items()
+        },
+    )
     return profiles, tasks, arms, manifest
 
 
 def execute(args, profiles, tasks, arms, manifest):
     root = args.out
     if args.resume:
-        if load(root/"manifest.json") != manifest or digest(load(root/"tasks.json")) != manifest["suite"]:
+        if load(root / "manifest.json") != manifest or digest(load(root / "tasks.json")) != manifest["suite"]:
             raise ValueError("续跑配置、版本或题集改变")
     else:
         root.mkdir(parents=True, exist_ok=False)
-        atomic(root/"tasks.json", tasks)
-        atomic(root/"manifest.json", manifest)
-        (root/"results").mkdir()
+        atomic(root / "tasks.json", tasks)
+        atomic(root / "manifest.json", manifest)
+        (root / "results").mkdir()
     if args.batch:
         from .model_batch import export
+
         return export(root, manifest, tasks)
     rows, jobs = [], []
     for uid, job in manifest["jobs"].items():
-        path = root/"results"/(uid+".json")
+        path = root / "results" / (uid + ".json")
         if path.exists():
             old = load(path)
             if not old["error"]:
@@ -99,11 +127,17 @@ def execute(args, profiles, tasks, arms, manifest):
         jobs.append((uid, job))
 
     def worker(uid, job):
-        folder = root/"agent"/uid if args.study == "agent" else None
-        result = run_one(tasks[job["id"]], arms[job["arm"]], profiles, args.max_tokens,
-                         agent_folder=folder, number=job["trial"])
+        folder = root / "agent" / uid if args.study == "agent" else None
+        result = run_one(
+            tasks[job["id"]],
+            arms[job["arm"]],
+            profiles,
+            args.max_tokens,
+            agent_folder=folder,
+            number=job["trial"],
+        )
         row = {**job, **result}
-        path = root/"results"/(uid+".json")
+        path = root / "results" / (uid + ".json")
         if path.exists():
             old = load(path)
             row["prior_errors"] = old.pop("prior_errors", []) + [old]
@@ -111,7 +145,7 @@ def execute(args, profiles, tasks, arms, manifest):
         return row
 
     jobs.reverse()
-    for uid, row in schedule(jobs, worker, args.workers, time.monotonic()+args.minutes*60):
+    for uid, row in schedule(jobs, worker, args.workers, time.monotonic() + args.minutes * 60):
         if row["error"]:
             print(uid, row["error"], "暂停派发，请检查后续跑")
             break
@@ -123,63 +157,80 @@ def execute(args, profiles, tasks, arms, manifest):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    pv.arguments(p)
-    p.add_argument("--order-seed", type=int, default=20261213)
-    p.add_argument("--study", choices=designs("low"), default="compare")
-    p.add_argument("--effort", choices=EFFORTS)
-    p.add_argument("--budget", type=int, help="思考预算上限；与 --effort 互斥，端点不接受两者同现")
-    p.add_argument("--group", choices=GROUPS, nargs="+", default=GROUPS)
-    p.add_argument("--only", nargs="+")
-    p.add_argument("--split", choices=("dev", "test", "all"), default="dev")
-    p.add_argument("--seeds", type=int, default=2)
-    p.add_argument("--repeat", type=int, default=1)
-    p.add_argument("--max-tokens", type=int, default=8192)
-    p.add_argument("--workers", type=int, default=1)
-    p.add_argument("--minutes", type=int, default=30)
-    p.add_argument("--config", type=Path, default=Path("config.example.toml"))
-    p.add_argument("--flash", default="flash38")
-    p.add_argument("--max", default="max38")
-    p.add_argument("--out", type=Path)
-    p.add_argument("--prices", type=Path)
-    p.add_argument("--resume", action="store_true")
-    mode = p.add_mutually_exclusive_group()
+    parser = argparse.ArgumentParser(description=__doc__)
+    pv.arguments(parser)
+    parser.add_argument("--order-seed", type=int, default=20261213)
+    parser.add_argument("--study", choices=designs("low"), default="compare")
+    parser.add_argument("--effort", choices=EFFORTS)
+    parser.add_argument("--budget", type=int, help="思考预算上限；与 --effort 互斥，端点不接受两者同现")
+    parser.add_argument("--group", choices=GROUPS, nargs="+", default=GROUPS)
+    parser.add_argument("--only", nargs="+")
+    parser.add_argument("--split", choices=("dev", "test", "all"), default="dev")
+    parser.add_argument("--seeds", type=int, default=2)
+    parser.add_argument("--repeat", type=int, default=1)
+    parser.add_argument("--max-tokens", type=int, default=8192)
+    parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument("--minutes", type=int, default=30)
+    parser.add_argument("--config", type=Path, default=Path("config.example.toml"))
+    parser.add_argument("--flash", default="flash38")
+    parser.add_argument("--max", default="max38")
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--prices", type=Path)
+    parser.add_argument("--resume", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--live", action="store_true")
     mode.add_argument("--batch", action="store_true", help="只生成百炼输入文件，不联网")
-    args = p.parse_args()
+    args = parser.parse_args()
     if args.batch and args.study == "cache":
-        p.error("Batch 无法控制服务端执行顺序，请使用串行实时缓存实验")
+        parser.error("Batch 无法控制服务端执行顺序，请使用串行实时缓存实验")
     if args.study == "cache" and args.workers != 1:
-        p.error("缓存实验固定串行，保证首个请求先完成")
+        parser.error("缓存实验固定串行，保证首个请求先完成")
     if args.study == "thinking" and args.effort:
-        p.error("thinking 实验已定义四档强度，使用 --only 选择配置")
+        parser.error("thinking 实验已定义四档强度，使用 --only 选择配置")
     if args.budget is not None and args.budget <= 0:
-        p.error("--budget 需为正整数")
+        parser.error("--budget 需为正整数")
     if args.study == "budget":
         if args.effort or args.budget is not None:
-            p.error("budget 实验已定义预算梯度，使用 --only 选择配置")
+            parser.error("budget 实验已定义预算梯度，使用 --only 选择配置")
     elif args.budget is not None and args.effort:
-        p.error("--budget 与 --effort 互斥，端点不接受两者同现")
+        parser.error("--budget 与 --effort 互斥，端点不接受两者同现")
     args.effort = args.effort or "low"
-    if not (1 <= args.seeds <= 200 and 1 <= args.repeat <= 20 and 1 <= args.workers <= 8
-            and args.minutes > 0 and args.max_tokens > 0):
-        p.error("seeds 1–200，repeat 1–20，workers 1–8，时间和输出预算为正整数")
+    if not (
+        1 <= args.seeds <= 200
+        and 1 <= args.repeat <= 20
+        and 1 <= args.workers <= 8
+        and args.minutes > 0
+        and args.max_tokens > 0
+    ):
+        parser.error("seeds 1–200，repeat 1–20，workers 1–8，时间和输出预算为正整数")
     if (args.live or args.batch) and not args.out:
-        p.error("请指定新目录 --out")
+        parser.error("请指定新目录 --out")
     if args.resume and not args.live:
-        p.error("--resume 仅用于实时请求")
+        parser.error("--resume 仅用于实时请求")
     try:
         profiles, tasks, arms, manifest = build(args)
-        count = len(tasks)*args.repeat
-        extra = count*sum({"both": 2, "classify": 1, "compress": 1}.get(a.helper, 0) for a in arms.values())
-        print(len(tasks), "道题", list(arms), "决策调用上限", len(manifest["jobs"])*(8 if args.study == "agent" else 1), "辅助", extra,
-              "每次决策 max_tokens", args.max_tokens)
+        count = len(tasks) * args.repeat
+        extra = count * sum(
+            {"both": 2, "classify": 1, "compress": 1}.get(arm_config.helper, 0)
+            for arm_config in arms.values()
+        )
+        print(
+            len(tasks),
+            "道题",
+            list(arms),
+            "决策调用上限",
+            len(manifest["jobs"]) * (8 if args.study == "agent" else 1),
+            "辅助",
+            extra,
+            "每次决策 max_tokens",
+            args.max_tokens,
+        )
         if args.live or args.batch:
             execute(args, profiles, tasks, arms, manifest)
         else:
             print("仅预览，没有发起请求。")
-    except (ValueError, OSError, KeyError) as e:
-        p.error(str(e))
+    except (ValueError, OSError, KeyError) as error:
+        parser.error(str(error))
 
 
 if __name__ == "__main__":

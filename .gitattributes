@@ -1,0 +1,8 @@
+# 以下文件有外部逐字节校验，Windows 检出时也保留 LF。
+control/headless.py text eol=lf
+evals/control_round2/selfset_core.py text eol=lf
+runtime_bench/ledger.py text eol=lf
+recovery_memory/*.py text eol=lf
+recovery_memory/setting_retest/*.py text eol=lf
+*.zip binary
+*.ps1 text eol=crlf

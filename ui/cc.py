@@ -1,4 +1,5 @@
 """CC uses one half-block cell for two pixels. No extra timer or model calls."""
+
 from time import monotonic
 
 from control.state import cache_rate
@@ -36,8 +37,7 @@ class Companion:
             return
         self.wins += 1
         rate = cache_rate(obs.last)
-        self.play("party" if not self.wins % 3 else
-                  "cache" if rate is not None and rate >= 95 else "done")
+        self.play("party" if not self.wins % 3 else "cache" if rate is not None and rate >= 95 else "done")
 
     def frame(self, obs, busy, approval, now=None):
         age = max(0, (monotonic() if now is None else now) - self.since)
@@ -45,8 +45,13 @@ class Companion:
         if approval is not None:
             state = "approve"
         elif busy:
-            state = ("cancel" if obs.cancelled else "tool" if obs.phase.startswith("执行")
-                     else {"思考中": "think", "回答中": "answer"}.get(obs.phase, "request"))
+            state = (
+                "cancel"
+                if obs.cancelled
+                else "tool"
+                if obs.phase.startswith("执行")
+                else {"思考中": "think", "回答中": "answer"}.get(obs.phase, "request")
+            )
         elif self.effect == "demo" and age < len(FACES):
             state = list(FACES)[int(age)]
         elif age < 4 and self.effect in FACES:
@@ -63,12 +68,19 @@ class Companion:
 def sprite(palette, state, tick):
     pixels = [["panel"] * 20 for _ in range(16)]
 
-    def box(x, y, w, h, color):
-        for row in pixels[y:y+h]:
-            row[x:x+w] = [color] * w
+    def box(left, current_top, width, height, color):
+        for row in pixels[current_top : current_top + height]:
+            row[left : left + width] = [color] * width
 
-    tone = {"done": "good", "cache": "good", "error": "bad", "approve": "warn",
-            "cancel": "muted", "nap": "muted", "party": "soft"}.get(state, "accent")
+    tone = {
+        "done": "good",
+        "cache": "good",
+        "error": "bad",
+        "approve": "warn",
+        "cancel": "muted",
+        "nap": "muted",
+        "party": "soft",
+    }.get(state, "accent")
     box(9, 1, 2, 3, tone)
     box(8 + tick, 0, 3, 2, "ink" if tick else tone)
     box(5, 3, 10, 11, tone)
@@ -76,17 +88,17 @@ def sprite(palette, state, tick):
     box(4, 5, 12, 7, "bg")
     box(5, 14, 3, 2, tone)
     box(12, 14, 3, 2, tone)
-    for i, x in enumerate((1, 17)):
-        high = state == "party" or state == "tool" and tick == i
-        box(x, 4 if high else 8, 2, 4, tone)
-    for x in (6, 11):
-        for i, bit in enumerate(FACES[state][1]):
+    for index, column in enumerate((1, 17)):
+        high = state == "party" or state == "tool" and tick == index
+        box(column, 4 if high else 8, 2, 4, tone)
+    for column in (6, 11):
+        for index, bit in enumerate(FACES[state][1]):
             if bit == "1":
-                box(x + i % 3, 7 + i // 3, 1, 1, tone)
+                box(column + index % 3, 7 + index // 3, 1, 1, tone)
     rows = []
-    for y in range(0, 16, 2):
+    for top_row in range(0, 16, 2):
         rows.append(("", "      "))
-        for top, bottom in zip(pixels[y], pixels[y+1]):
+        for top, bottom in zip(pixels[top_row], pixels[top_row + 1]):
             rows.append((f"{getattr(palette, top)} bg:{getattr(palette, bottom)}", "▀"))
         rows.append(("", "\n"))
     return rows

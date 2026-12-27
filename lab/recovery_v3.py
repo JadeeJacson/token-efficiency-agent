@@ -1,4 +1,6 @@
 """Action advice from public authority receipts, never from task gold."""
+
+
 def allowed(receipt):
     if not receipt:
         return "check"
@@ -37,15 +39,19 @@ def advise(receipt):
     return result
 
 
-def preflight(name,args,seen,binding):
-    last=next(reversed(seen.values()),{})
-    if name=="check":
+def preflight(name, args, seen, binding):
+    last = next(reversed(seen.values()), {})
+    if name == "check":
         return not args
-    if not last or last.get("binding")!=binding:
+    if not last or last.get("binding") != binding:
         return False
-    if name=="read_current":
-        return not args and allowed(last)==name
-    if name=="submit":
-        return (set(args)=={"step"} and type(args["step"]) is int
-                and allowed(last)==name and args["step"]==last.get("step"))
+    if name == "read_current":
+        return not args and allowed(last) == name
+    if name == "submit":
+        return (
+            set(args) == {"step"}
+            and type(args["step"]) is int
+            and allowed(last) == name
+            and args["step"] == last.get("step")
+        )
     return False

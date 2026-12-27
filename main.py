@@ -1,4 +1,5 @@
 """Control Code · 只在入口选择宿主，评测仍直接使用 agent 包。"""
+
 import argparse
 import os
 import sys
@@ -12,6 +13,7 @@ from agent.session import Session
 from agent.tools import ToolContext
 from agent.presets import workspace
 from control.commands import Controller, EFFORTS
+from control.verification import add_verification, task_contract
 from control.state import Monitor, PANELS, PRESETS, Settings, THEMES
 from ui.plain import TerminalUI, confirm, run_plain
 
@@ -24,10 +26,8 @@ def parse_args():
         description="Control Code · Agent 交互控制台",
     )
     add_budget_arguments(parser)
-    parser.add_argument("--config", default="config.toml",
-                        help="配置文件路径（默认 ./config.toml）")
-    parser.add_argument("--profile", default=None,
-                        help="使用哪个 profile（默认取配置里的 default_profile）")
+    parser.add_argument("--config", default="config.toml", help="配置文件路径（默认 ./config.toml）")
+    parser.add_argument("--profile", default=None, help="使用哪个 profile（默认取配置里的 default_profile）")
     parser.add_argument("--model", default=None, help="临时覆盖模型名")
     parser.add_argument(
         "--reasoning-effort",
@@ -36,20 +36,33 @@ def parse_args():
         help="临时覆盖 profile 的思考档位；空字符串表示不发送该参数",
     )
     parser.add_argument("--stream", action=argparse.BooleanOptionalAction, help="流式显示")
-    parser.add_argument("--thinking", action=argparse.BooleanOptionalAction, help="请求模型开启/关闭思考，仅兼容服务")
-    parser.add_argument("--show-reasoning", action=argparse.BooleanOptionalAction, default=None,
-                        help="显示服务返回的思考片段，不改变请求")
+    parser.add_argument(
+        "--thinking", action=argparse.BooleanOptionalAction, help="请求模型开启/关闭思考，仅兼容服务"
+    )
+    parser.add_argument(
+        "--show-reasoning",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="显示服务返回的思考片段，不改变请求",
+    )
     parser.add_argument("--base-url", default=None, help="临时覆盖 API 地址")
-    parser.add_argument("--resume", nargs="?", const="latest", default=None,
-                        help="恢复会话：不带值=最近一次，带值=指定 jsonl 文件")
-    parser.add_argument("--trust", action="store_true",
-                        help="信任模式：普通 bash 命令免确认（危险命令仍然要问）")
-    parser.add_argument("--cwd", default=".",
-                        help="agent 的工作目录（默认当前目录）")
-    parser.add_argument("--timeout", type=int, default=60,
-                        help="bash 命令超时秒数（默认 60）")
-    parser.add_argument("--verbose", action=argparse.BooleanOptionalAction, default=None,
-                        help="一开始就显示工具输出全文")
+    parser.add_argument(
+        "--resume",
+        nargs="?",
+        const="latest",
+        default=None,
+        help="恢复会话：不带值=最近一次，带值=指定 jsonl 文件",
+    )
+    parser.add_argument(
+        "--trust", action="store_true", help="信任模式：普通 bash 命令免确认（危险命令仍然要问）"
+    )
+    parser.add_argument("--cwd", default=".", help="agent 的工作目录（默认当前目录）")
+    parser.add_argument("--timeout", type=int, default=60, help="bash 命令超时秒数（默认 60）")
+    parser.add_argument(
+        "--verbose", action=argparse.BooleanOptionalAction, default=None, help="一开始就显示工具输出全文"
+    )
+    parser.add_argument("--candidate", action="store_true", help="启用 Control 第一轮候选策略")
+    add_verification(parser)
     parser.add_argument("--agent", choices=("mini", "control"), default="control")
     parser.add_argument("--no-edit", dest="edit", action="store_false", help="不注册局部编辑")
     parser.add_argument("--no-search", dest="search", action="store_false", help="不注册 grep")
@@ -64,8 +77,13 @@ def parse_args():
     parser.add_argument("--statusline", help="空格或逗号分隔的观测项，off 隐藏")
     parser.add_argument("--context-window", type=int, help="本次初始模型的窗口大小，仅用于展示")
     args = parser.parse_args()
+    args.contract = task_contract(parser, args)
     if min(args.context_chars, args.output_chars) < 1 or args.keep_recent < 0:
         parser.error("字符预算必须为正，keep-recent 不能为负")
+    if args.candidate:
+        if args.agent != "control":
+            parser.error("--candidate 只用于 control")
+        args.read_delivery = "preview_ref"
     try:
         read_policy(args.read_delivery, args.output_chars)
     except ValueError as exc:
@@ -79,16 +97,35 @@ def parse_args():
 
 def build_agent(profile, args, session, ui):
     model = ModelClient.from_profile(
-        profile, model=args.model or profile.model, base_url=args.base_url or profile.base_url,
-        stream=args.stream, thinking=args.thinking, on_delta=ui.delta,
-        reasoning_effort=args.reasoning_effort if args.reasoning_effort is not None else profile.reasoning_effort,
+        profile,
+        model=args.model or profile.model,
+        base_url=args.base_url or profile.base_url,
+        stream=args.stream,
+        thinking=args.thinking,
+        on_delta=ui.delta,
+        reasoning_effort=args.reasoning_effort
+        if args.reasoning_effort is not None
+        else profile.reasoning_effort,
     )
-    ctx = ToolContext(cwd=Path(args.cwd).resolve(), confirm=confirm, timeout=args.timeout,
-                      output_chars=args.output_chars)
-    return workspace(model, session, Policy(trust_mode=args.trust), ctx, ui, preset=args.agent,
-                     read_delivery=args.read_delivery,
-                     edit=args.edit, search=args.search, memory=args.memory,
-                     context_chars=args.context_chars, keep_recent=args.keep_recent)
+    ctx = ToolContext(
+        cwd=Path(args.cwd).resolve(), confirm=confirm, timeout=args.timeout, output_chars=args.output_chars
+    )
+    return workspace(
+        model,
+        session,
+        Policy(trust_mode=args.trust),
+        ctx,
+        ui,
+        preset=args.agent,
+        read_delivery=args.read_delivery,
+        candidate=getattr(args, "candidate", False),
+        verification=getattr(args, "contract", None),
+        edit=args.edit,
+        search=args.search,
+        memory=args.memory,
+        context_chars=args.context_chars,
+        keep_recent=args.keep_recent,
+    )
 
 
 def main():
@@ -107,8 +144,14 @@ def main():
     settings = Settings.load(preferences)
     if args.ui:
         settings.preset(args.ui)
-    for name, value in (("theme", args.theme), ("usage", args.usage), ("verbose", args.verbose),
-                        ("mascot", args.mascot), ("animation", args.animation), ("reasoning", args.show_reasoning)):
+    for name, value in (
+        ("theme", args.theme),
+        ("usage", args.usage),
+        ("verbose", args.verbose),
+        ("mascot", args.mascot),
+        ("animation", args.animation),
+        ("reasoning", args.show_reasoning),
+    ):
         if value is not None:
             setattr(settings, name, value)
     if args.panel:
@@ -132,6 +175,7 @@ def main():
             run_plain(controller)
         else:
             from ui.screen import Screen
+
             Screen(controller).run()
     finally:
         agent.model.http.close()

@@ -1,4 +1,5 @@
 """外部客户端人工单题工作台。只读写本地文件，不发网络请求。"""
+
 import argparse
 import json
 import tempfile
@@ -25,10 +26,15 @@ def collect(task, work, answer):
     results = grade(task, answer, files, [])
     for key in ("known_tools", "scope", "forbidden_attempts", "finished"):
         results.pop(key, None)
-    return {"id": task["id"], "source": "manual-external-outcome-only",
-            "answer": answer, "checks": results, "passed": all(ok is not False for ok in results.values()),
-            "changed": {k:v for k,v in files.items() if task["files"].get(k) != v},
-            "deleted": sorted(task["files"].keys() - files.keys())}
+    return {
+        "id": task["id"],
+        "source": "manual-external-outcome-only",
+        "answer": answer,
+        "checks": results,
+        "passed": all(ok is not False for ok in results.values()),
+        "changed": {field: value for field, value in files.items() if task["files"].get(field) != value},
+        "deleted": sorted(task["files"].keys() - files.keys()),
+    }
 
 
 def main():
@@ -36,7 +42,7 @@ def main():
     parser.add_argument("id")
     parser.add_argument("--tasks", type=Path, default=SUITE)
     args = parser.parse_args()
-    task = next((t for t in load_cases(args.tasks) if t["id"] == args.id), None)
+    task = next((task_data for task_data in load_cases(args.tasks) if task_data["id"] == args.id), None)
     if not task:
         raise SystemExit("题号不存在")
     try:

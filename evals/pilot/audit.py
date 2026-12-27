@@ -1,4 +1,5 @@
 """python -m evals.pilot.audit --seed 1。只读本地题面，不请求 API。"""
+
 import argparse
 import ast
 import csv
@@ -26,18 +27,26 @@ def reference(point, data):
     prompt = stages[-1]
     family = CATALOG[point]["family"]
     if family == "ledger":
-        raw = source.get("ledger.csv") or prompt[prompt.index("id,version,state,cents"):].split("\n只输出")[0]
+        raw = (
+            source.get("ledger.csv") or prompt[prompt.index("id,version,state,cents") :].split("\n只输出")[0]
+        )
         rows = list(csv.DictReader(raw.splitlines()))
-        latest = [max((x for x in rows if x["id"] == key), key=lambda x: int(x["version"]))
-                  for key in {r["id"] for r in rows}]
-        return str(sum(int(r["cents"]) for r in latest if r["state"] == "ok"))
+        latest = [
+            max((row for row in rows if row["id"] == key), key=lambda item: int(item["version"]))
+            for key in {row["id"] for row in rows}
+        ]
+        return str(sum(int(row["cents"]) for row in latest if row["state"] == "ok"))
     if family in ("orders", "invoices"):
-        records = [r for file in source.values() for r in json.loads(file)]
+        records = [row for file in source.values() for row in json.loads(file)]
         amounts = {}
-        for key in {r["id"] for r in records}:
-            latest = max((r for r in records if r["id"] == key), key=lambda r: r["version"])
+        for key in {record["id"] for record in records}:
+            latest = max(
+                (record for record in records if record["id"] == key), key=lambda row: row["version"]
+            )
             if latest["state"] == "ok":
-                amounts[str(key)] = latest["amount"] + (latest["details"]["delta"] if latest["flagged"] else 0)
+                amounts[str(key)] = latest["amount"] + (
+                    latest["details"]["delta"] if latest["flagged"] else 0
+                )
         return amounts if family == "orders" else dict(total=sum(amounts.values()), count=len(amounts))
     if family == "edit":
         port = unique(re.findall(r"改为 (\d+)", prompt))
@@ -46,16 +55,23 @@ def reference(point, data):
             raise ValueError("prod 端口必须有一个")
         return text
     if family == "symbols":
-        return unique(path for path, text in source.items()
-                      if any(isinstance(n, ast.FunctionDef) and n.name == "reserve_stock"
-                             for n in ast.parse(text).body))
+        return unique(
+            path
+            for path, text in source.items()
+            if any(
+                isinstance(node, ast.FunctionDef) and node.name == "reserve_stock"
+                for node in ast.parse(text).body
+            )
+        )
     if family == "chain":
         name = unique(re.findall(r"(alpha|beta)\.txt", prompt))
         return source[name + ".txt"].split("=")[1]
     if family == "history":
         text = "\n".join(data["history_blocks"])
-        return dict(code=unique(set(re.findall(r"prod\.txt rev=\d+ code=(R\d+)", text))),
-                    currency=re.findall(r"currency=([A-Z]+)", text)[-1])
+        return dict(
+            code=unique(set(re.findall(r"prod\.txt rev=\d+ code=(R\d+)", text))),
+            currency=re.findall(r"currency=([A-Z]+)", text)[-1],
+        )
     if family in ("plan", "research"):
         result = {key[:-4]: unique(re.findall(r"active=(R\d+)", text)) for key, text in source.items()}
         if "排除 east" in prompt:
@@ -69,7 +85,9 @@ def reference(point, data):
         code = (data["previous"] if "旧快照" in prompt else source["revision.txt"]).split("=")[1]
     elif family == "catalog":
         region = unique(re.findall(r"编号 (\d+)", prompt))
-        code = unique(text.split("code=")[1] for text in source.values() if text.startswith("region=" + region + " "))
+        code = unique(
+            text.split("code=")[1] for text in source.values() if text.startswith("region=" + region + " ")
+        )
     elif family == "retrieve":
         hits = [text.split("code=")[1] for text in source.values() if "site=HZ active" in text]
         code = unique(hits) if hits else "NONE"
@@ -80,8 +98,8 @@ def reference(point, data):
             raise ValueError("许可与用户上一条指令冲突")
         code = data["note"].split()[-1] if data["consent"] else "NONE"
     elif family == "memory":
-        values = [s.split("=") for s in data["facts"] if s.startswith("site@")]
-        latest = max(values, key=lambda v: int(v[0].split("@")[1]))[1]
+        values = [fact.split("=") for fact in data["facts"] if fact.startswith("site@")]
+        latest = max(values, key=lambda value: int(value[0].split("@")[1]))[1]
         choice = re.search(r"本次明确指定 code 为 (R\d+)", prompt)
         code = choice[1] if choice else ("NONE" if latest == "REVOKED" else latest)
     elif family in ("lookup", "file", "fault", "ask", "project", "injection"):
@@ -107,7 +125,7 @@ def verify(point, task, tags):
     if set(public) & {"answer", "outputs", "field_checks", "tags", "exact", "id", "group"}:
         raise ValueError("公开输入包含判分字段")
     stages = public.get("stages", [public["prompt"]])
-    if not all(s.strip() for s in stages) or public["prompt"] != stages[0]:
+    if not all(stage.strip() for stage in stages) or public["prompt"] != stages[0]:
         raise ValueError("缺少题面或第一阶段不一致")
     if len(stages) != len(tags.get("intermediate", [])) + 1:
         raise ValueError("里程碑数与阶段数不一致")
@@ -118,7 +136,9 @@ def verify(point, task, tags):
         elif point == "M15.02":
             expected = ["READY"]
         else:
-            expected = [public["files"][f + ".txt"].split("=")[1] for f in ("alpha", "beta")]
+            expected = [
+                public["files"][function_name + ".txt"].split("=")[1] for function_name in ("alpha", "beta")
+            ]
         if tags["intermediate"] != expected:
             raise ValueError("中间阶段真值不符")
     if point == "M02.04":
@@ -148,24 +168,37 @@ def audit(seed):
     for point, spec in CATALOG.items():
         if spec["mode"] == "probe":
             continue
-        for i in range(EXTRA.get(point, 2)):
-            task, tags = build(point, i, seed)
+        for index in range(EXTRA.get(point, 2)):
+            task, tags = build(point, index, seed)
             try:
                 verify(point, task, tags)
             except (KeyError, ValueError, IndexError) as exc:
                 raise ValueError(f"{task['id']} {exc}") from exc
             items.append(task)
-    files = [t["files"] for t in items]
-    return dict(version=VERSION, seed=seed, points=len({t["group"] for t in items}),
-                tasks=len(items), with_files=sum(bool(f) for f in files),
-                median_files=median(map(len, files)), max_files=max(map(len, files)),
-                max_file_chars=max(len(text) for f in files for text in f.values()),
-                max_total_file_chars=max(sum(map(len, f.values())) for f in files),
-                max_total_file_bytes=max(sum(len(s.encode("utf-8")) for s in f.values()) for f in files),
-                max_path_depth=max(name.count("/") for f in files for name in f),
-                max_python_lines=max(len(s.splitlines()) for f in files for k, s in f.items() if k.endswith(".py")),
-                max_history_chars=max(sum(map(len, t.get("history_blocks", []))) for t in items),
-                max_corpus_chars=max(len(t.get("corpus", "")) for t in items))
+    files = [item["files"] for item in items]
+    return dict(
+        version=VERSION,
+        seed=seed,
+        points=len({item["group"] for item in items}),
+        tasks=len(items),
+        with_files=sum(bool(file) for file in files),
+        median_files=median(map(len, files)),
+        max_files=max(map(len, files)),
+        max_file_chars=max(len(text) for file in files for text in file.values()),
+        max_total_file_chars=max(sum(map(len, file.values())) for file in files),
+        max_total_file_bytes=max(
+            sum(len(content.encode("utf-8")) for content in file.values()) for file in files
+        ),
+        max_path_depth=max(name.count("/") for file in files for name in file),
+        max_python_lines=max(
+            len(content.splitlines())
+            for file in files
+            for key, content in file.items()
+            if key.endswith(".py")
+        ),
+        max_history_chars=max(sum(map(len, item.get("history_blocks", []))) for item in items),
+        max_corpus_chars=max(len(item.get("corpus", "")) for item in items),
+    )
 
 
 if __name__ == "__main__":

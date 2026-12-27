@@ -1,4 +1,5 @@
 """Scrollback-friendly fallback for pipes, basic terminals and --plain."""
+
 from control.state import Monitor, Settings
 from .render import PALETTES, clean, fragments, make_console, observations, rich_text
 
@@ -17,11 +18,13 @@ class TerminalUI(Monitor):
             if self.channel != kind:
                 if self.channel:
                     self.console.print()
-                self.console.print("思考 › " if kind == "reasoning" else "回答 › ",
-                                   style=palette.accent, end="")
+                self.console.print(
+                    "思考 › " if kind == "reasoning" else "回答 › ", style=palette.accent, end=""
+                )
                 self.channel = kind
-            self.console.print(clean(text), end="", soft_wrap=True,
-                               style=palette.muted if kind == "reasoning" else None)
+            self.console.print(
+                clean(text), end="", soft_wrap=True, style=palette.muted if kind == "reasoning" else None
+            )
             return
         if self.channel:
             self.console.print()
@@ -41,9 +44,9 @@ def confirm(_):
 
 
 def run_plain(controller):
-    a = controller.agent
-    ui = a.ui
-    ui.write("welcome", f"Control Code   {a.model.model} · /help 命令 · /settings 偏好 · /exit 退出")
+    agent = controller.agent
+    ui = agent.ui
+    ui.write("welcome", f"Control Code   {agent.model.model} · /help 命令 · /settings 偏好 · /exit 退出")
     while True:
         try:
             line = input("› ").strip()
@@ -67,14 +70,19 @@ def run_plain(controller):
                 else:
                     ui.write(result.action, result.text)
                 continue
-            answer = a.run(line)
-            if a.stop_reason != "final":
+            answer = agent.run(line)
+            if agent.stop_reason != "final":
                 ui.write("warn", answer)
             if len(ui.rows) - ui.task_start > 1 and ui.settings.usage != "off":
                 ui.stats(ui.task_start)
             if ui.settings.fields and ui.settings.panel != "off":
-                ui.write("info", "  ".join(f"{k} {v} {bar}".rstrip()
-                                          for k, v, _, bar in observations(ui, controller.window)))
+                ui.write(
+                    "info",
+                    "  ".join(
+                        f"{key} {value} {bar}".rstrip()
+                        for key, value, _, bar in observations(ui, controller.window)
+                    ),
+                )
         except KeyboardInterrupt:
             ui.write("warn", "请求已中断，会话继续。")
         except (Exception, SystemExit) as exc:

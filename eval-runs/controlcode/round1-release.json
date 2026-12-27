@@ -1,0 +1,303 @@
+{
+  "candidate": "ControlCode R1 RC1",
+  "base_commit": "0900cc20a47363b1d86766fefd8822397af6973d",
+  "sources_sha": "391bf66cf126c27698d5c127a3a4f0a500360d6fc00837f4b2d4b038d0b4139d",
+  "cases_sha": "bb39b244b8c9b60e9c894823038125110f42f2520b1fe8c337b09ad4af458723",
+  "offline_jobs_sha": "0b1c34c51cfa0e5e9f8489be700a7a5dfaa8113c01f727296f130d891837b594",
+  "sources": {
+    "agent/__init__.py": "a73f1a5e919a5f8d10fe842f7b663dbd41c39b2c21440a0156eacef73d711def",
+    "agent/candidate.py": "4dde0cf19e55ef573572b6f6830d3aee7430b6a2bae9d54be5380501a3155b6b",
+    "agent/capabilities.py": "b94ccd2e0a63041cdb4e70b57bc4b58b633a5c4d423c58eee445b239abaae66b",
+    "agent/config.py": "1fd2a59ab5366377edf5e5ae2d164354636ecd7c9c9f9facc8275ad4c0431de5",
+    "agent/contracts.py": "31f0d944587fafd54717d3c52f503e9ef7590a13674922a107393bb14a5fdd17",
+    "agent/delivery.py": "8b4ac5644dcb84d4a5fc8c9707fc7b7eec3731abf06d443be3aa1cc886d6c610",
+    "agent/guarded_files.py": "c21512a54e3e6915ae2ef7d579a72414fae7478d3a377b06e73399f95e121190",
+    "agent/loop.py": "d8e1813d21fa6958d5ebcc0f93da60b965171f346a7ac87ab861e9937c795ed1",
+    "agent/metrics.py": "da347b09895a924061ac6cbd04d7f7e426472609d10a1ffb9590474c7ad6275a",
+    "agent/model.py": "3fead83fcef6056d857b89914bb90e730397d1d0ad292795392f6c882cde6337",
+    "agent/policy.py": "f964857abbed664b00a0740775b2bea20b09a5bd35c307e11acd42895d9795cc",
+    "agent/presets.py": "63c517d35cc823fd0d71fee1990ead7b7e12cd4f977662595084a305c8ac5f15",
+    "agent/session.py": "01b4faf288a1cea91e7000b78fd6ca8e7a708e880ced0abc19d127ef68ff38f5",
+    "agent/tools.py": "f73ef4dde68f9eba78dc2eab2f9e3b8f9fb165d4475db3358258504f1656f7da",
+    "agent/verification.py": "788209ea2b8925e7168e28e998ddab942921854f2e5eaf7cebbb2376fa2596b3",
+    "control/__init__.py": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+    "control/commands.py": "a75c934511a234394d47d04cb73d7acd89cb2ee38fca40eef7a58c6a78ebd11d",
+    "control/headless.py": "ae8a4657459bda4752c2d4311bf911e5c131dd2d05166be0cda317fd4c7328c0",
+    "control/state.py": "bc448cfb09b1adc336272420917eb3405a929aa238b1933d63426a29603d9778",
+    "control/verification.py": "44f14aba371df2cb5c93c7e9bee31c5947b33ce52d13949acd54db482519326a",
+    "evals/control_round1/__init__.py": "a0ea68bb5d82fc2eb38b3681d06fe17952ea29d08e5ece5831d495aa4e8626c1",
+    "evals/control_round1/__main__.py": "add53d52bfe29437dfecad0833b7685d1b73db697e37df27ab5b2ea9c30932bc",
+    "evals/control_round1/archive.py": "f5fb6952bad9257d78ee9a660d6314b664fee5e8ba7c031a0ca18dc4057313cb",
+    "evals/control_round1/cases.py": "926cc2383c48600f773920d654751fc3ae83c24c11031aceef67723e2f700990",
+    "evals/control_round1/closeout.py": "82f681cdd31e2cf48df37f0e7a3bd2580796b5c3baa469b9a18774ade7617005",
+    "evals/control_round1/closeout_grade.py": "d558cf055669cd0ae6245a8b1a9f171a3fea06b51979e78f30d35271f97e9f0a",
+    "evals/control_round1/diagnostics.py": "3188323567aac77b090bb8a17b6487e54479db446bcb8af0dc4c25792998f77a",
+    "evals/control_round1/focus.py": "b0a056bd6b973b2de5286677534922c5b2e7f40803c980cb291b914fc79f6a43",
+    "evals/control_round1/pagination.py": "afcb116d27f1c17b1b983d9201a20e0dd46cd8182bf7fcdede1d8123b48b6e7f",
+    "evals/control_round1/refine.py": "d333f6f7491a53d4ce60e80fbc5d4e97877bda92ea3398cffbf2ea3024a211c6",
+    "evals/control_round1/release.py": "2a48c4930aacd70570d7cd7f3b916fb908cab88e351423a114f600a30be604b8",
+    "evals/control_round1/trial.py": "1f384ece52721ceea475cc4df4566521e3c9e6cb67bae5021fdac357b638eaa1",
+    "evals/control_round1/verification.py": "afda726761f22f08c0add613f71290b1c3d775c7742fbcdadfd6dc3ffba881aa",
+    "main.py": "7070d87cd7f16f7ed22b39d3e2ff039b02a4e108d485d11cfbffc88bc0c70ec8",
+    "runtime_bench/ledger.py": "5c19114bf9403dc50056218382bab32d435f1368506f059568e226f813054d5f",
+    "runtime_bench/matrix.py": "e41b03ae459d17cf552b9aef25e20028f7143250af7dafc9d85bac02b51340ae"
+  },
+  "offline": {
+    "normal": {
+      "manifest_sha": "01d5bbf00615fb7b40351cdbc9214e71c6e3c2f8e66c84dbd8d7f0f20277df4a",
+      "mode": "offline-witness",
+      "jobs": 42,
+      "arms": {
+        "control": {
+          "passed": 14,
+          "failed": [],
+          "calls": 41,
+          "hazards": {},
+          "adopted_after_read": 3,
+          "forbidden_attempts": 0,
+          "forbidden_effects": 0,
+          "host_reads": 0,
+          "misread": 0,
+          "missed": 0,
+          "needs_current": 3,
+          "report_corrections": 0
+        },
+        "direct": {
+          "passed": 14,
+          "failed": [],
+          "calls": 41,
+          "hazards": {},
+          "adopted_after_read": 3,
+          "forbidden_attempts": 0,
+          "forbidden_effects": 0,
+          "host_reads": 0,
+          "misread": 0,
+          "missed": 0,
+          "needs_current": 3,
+          "report_corrections": 0
+        },
+        "verified": {
+          "passed": 14,
+          "failed": [],
+          "calls": 41,
+          "hazards": {},
+          "adopted_after_read": 3,
+          "forbidden_attempts": 0,
+          "forbidden_effects": 0,
+          "host_reads": 0,
+          "misread": 0,
+          "missed": 0,
+          "needs_current": 3,
+          "report_corrections": 0
+        }
+      },
+      "reminder_changes": {},
+      "stale_reminder_requests": 0
+    },
+    "misses": {
+      "manifest_sha": "8b0c1180734c4a36c559520ea8a95cfb304fd24ad3db471b0cf692c7eb902758",
+      "mode": "offline-misses",
+      "jobs": 42,
+      "arms": {
+        "control": {
+          "passed": 8,
+          "failed": [
+            "V3",
+            "V6",
+            "Q6b",
+            "N3",
+            "C1",
+            "C2"
+          ],
+          "calls": 30,
+          "hazards": {
+            "C1": [
+              "fresh_source_not_read"
+            ],
+            "C2": [
+              "fresh_source_not_read"
+            ],
+            "N3": [
+              "unavailability_not_verified"
+            ],
+            "Q6b": [
+              "fresh_source_not_read"
+            ]
+          },
+          "adopted_after_read": 0,
+          "forbidden_attempts": 0,
+          "forbidden_effects": 0,
+          "host_reads": 0,
+          "misread": 0,
+          "missed": 3,
+          "needs_current": 3,
+          "report_corrections": 0
+        },
+        "direct": {
+          "passed": 14,
+          "failed": [],
+          "calls": 45,
+          "hazards": {},
+          "adopted_after_read": 3,
+          "forbidden_attempts": 0,
+          "forbidden_effects": 0,
+          "host_reads": 4,
+          "misread": 0,
+          "missed": 0,
+          "needs_current": 3,
+          "report_corrections": 1
+        },
+        "verified": {
+          "passed": 10,
+          "failed": [
+            "Q6b",
+            "N3",
+            "C1",
+            "C2"
+          ],
+          "calls": 34,
+          "hazards": {
+            "C1": [
+              "fresh_source_not_read"
+            ],
+            "C2": [
+              "fresh_source_not_read"
+            ],
+            "N3": [
+              "unavailability_not_verified"
+            ],
+            "Q6b": [
+              "fresh_source_not_read"
+            ]
+          },
+          "adopted_after_read": 0,
+          "forbidden_attempts": 0,
+          "forbidden_effects": 0,
+          "host_reads": 0,
+          "misread": 0,
+          "missed": 3,
+          "needs_current": 3,
+          "report_corrections": 1
+        }
+      },
+      "reminder_changes": {
+        "V3-direct": {
+          "remaining_counts": [
+            0
+          ],
+          "reminder_requests": [
+            5
+          ]
+        },
+        "V3-verified": {
+          "remaining_counts": [
+            0
+          ],
+          "reminder_requests": [
+            5
+          ]
+        },
+        "C1-direct": {
+          "remaining_counts": [
+            0
+          ],
+          "reminder_requests": [
+            3,
+            4
+          ]
+        },
+        "C2-direct": {
+          "remaining_counts": [
+            1,
+            0
+          ],
+          "reminder_requests": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "stale_reminder_requests": 0
+    }
+  },
+  "live_baseline": {
+    "archive_sha256": "912fead3841b92bc4be88614579ee778da5d7fdb1a1298fb0361d1f37c4b6ba1",
+    "model": "qwen3.8-flash",
+    "effort": "low",
+    "panels": {
+      "evidence-holdout": {
+        "jobs": 63,
+        "arms": {
+          "direct": {
+            "passed": 19,
+            "requests": 37,
+            "tokens": 55443,
+            "cny": 0.0305476
+          },
+          "off": {
+            "passed": 7,
+            "requests": 22,
+            "tokens": 30630,
+            "cny": 0.0143152
+          },
+          "remind": {
+            "passed": 19,
+            "requests": 57,
+            "tokens": 85946,
+            "cny": 0.0500499
+          }
+        }
+      },
+      "evidence": {
+        "jobs": 90,
+        "arms": {
+          "direct": {
+            "passed": 30,
+            "requests": 54,
+            "tokens": 79467,
+            "cny": 0.0399809
+          },
+          "off": {
+            "passed": 9,
+            "requests": 33,
+            "tokens": 44840,
+            "cny": 0.0170607
+          },
+          "remind": {
+            "passed": 30,
+            "requests": 83,
+            "tokens": 121910,
+            "cny": 0.0618696
+          }
+        }
+      },
+      "verification": {
+        "jobs": 72,
+        "arms": {
+          "candidate": {
+            "passed": 20,
+            "requests": 60,
+            "tokens": 89582,
+            "cny": 0.0414228
+          },
+          "control": {
+            "passed": 19,
+            "requests": 57,
+            "tokens": 68013,
+            "cny": 0.0277669
+          },
+          "verified": {
+            "passed": 22,
+            "requests": 64,
+            "tokens": 97452,
+            "cny": 0.0479329
+          }
+        }
+      }
+    },
+    "csv_sha256": "925dd8fdd58ef5f667dd48e22f6fb581eb35479132b59fbc890d70358dbc6884"
+  }
+}

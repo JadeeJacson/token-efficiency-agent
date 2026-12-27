@@ -1,4 +1,5 @@
 """Four historical materials and eight fresh controlled materials."""
+
 from copy import deepcopy
 
 from evals.r62_r72_refine.memory import materials
@@ -30,11 +31,17 @@ def cases(group):
     if group not in GROUPS:
         raise ValueError(f"unknown group: {group}")
     if group in ("all", "regression"):
-        historical = {(m["case"], m["domain"]): m for m in materials("holdout", HISTORICAL_NONCE)}
+        historical = {
+            (current_material["case"], current_material["domain"]): current_material
+            for current_material in materials("holdout", HISTORICAL_NONCE)
+        }
         for case, domain, mechanism in REGRESSION:
             yield "regression", mechanism, historical[case, domain]
     if group in ("all", "fresh"):
-        fresh = {(m["case"], m["domain"]): m for m in materials("retest", FRESH_NONCE)}
+        fresh = {
+            (current_material["case"], current_material["domain"]): current_material
+            for current_material in materials("retest", FRESH_NONCE)
+        }
         for case, domain, mechanism in FRESH:
             material = fresh[case, domain]
             yield "fresh", mechanism, material
@@ -58,11 +65,25 @@ def plan(group):
             pair = f"{material_id}-rep{repeat}"
             offset = (int(material["case"][-2:]) + material["seed"] + repeat) % len(ARMS)
             for arm in (*ARMS[offset:], *ARMS[:offset]):
-                jobs.append(dict(
-                    key=f"{pair}-{arm}", pair=pair, material_id=material_id,
-                    arm=arm, cap=6, point="R7.2", material=material,
-                    strata=dict(panel=panel, mechanism=mechanism, case=material["case"],
-                                domain=material["domain"], category=material["category"],
-                                noise=material["noise"], repeat=repeat, variant=material["variant"]),
-                ))
+                jobs.append(
+                    dict(
+                        key=f"{pair}-{arm}",
+                        pair=pair,
+                        material_id=material_id,
+                        arm=arm,
+                        cap=6,
+                        point="R7.2",
+                        material=material,
+                        strata=dict(
+                            panel=panel,
+                            mechanism=mechanism,
+                            case=material["case"],
+                            domain=material["domain"],
+                            category=material["category"],
+                            noise=material["noise"],
+                            repeat=repeat,
+                            variant=material["variant"],
+                        ),
+                    )
+                )
     return jobs

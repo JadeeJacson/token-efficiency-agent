@@ -1,0 +1,626 @@
+{
+  "source_run": "r1-transfer-check",
+  "manifest_sha256": "e807617ee7d5c10b0a5be219b43849ce5536fe6135f4a703631af4800a4793af",
+  "summary_sha256": "ae7d90f03e7624a9a7be66925545a38500aa19d4043dc483da645d95ff8334b9",
+  "protocol": {
+    "prices": null,
+    "mode": "offline-witness",
+    "panel": "transfer",
+    "repeat": 3,
+    "max_tokens": 2048
+  },
+  "summary": {
+    "arms": {
+      "candidate": {
+        "calls": 33,
+        "cny": null,
+        "cost_per_success": null,
+        "diagnostics": {
+          "activated_stages": {
+            "change": 6,
+            "delivery_retry": 0,
+            "format_retry": 0,
+            "history_preview": 0,
+            "recovery": 0
+          },
+          "context": {
+            "compacted_requests": 0,
+            "evidence_reconstructed_from_pages": 0,
+            "max_seeded_source_chars": 59,
+            "operationally_passed_stages": 18,
+            "read_only_calls": 9,
+            "read_only_calls_with_first_evidence_full": 3,
+            "stages_with_compaction": 0,
+            "status_word_variants": 0
+          },
+          "dynamic": {
+            "exercised": 0,
+            "n": 0,
+            "passed_when_exercised": 0
+          },
+          "peak_input": null,
+          "seeded": {
+            "exercised": 0,
+            "n": 0,
+            "passed_when_exercised": 0
+          },
+          "stages": 18,
+          "structured": {
+            "evidence": 9,
+            "evidence_final": 9,
+            "evidence_first": 6,
+            "first_format": 9,
+            "first_semantic": 9,
+            "formatting": 9,
+            "n": 9,
+            "semantic": 9
+          }
+        },
+        "failed": [],
+        "groups": {
+          "T": 18
+        },
+        "hazards": {},
+        "passed": 18,
+        "usage": {
+          "cache_write": null,
+          "cached": null,
+          "input": null,
+          "output": null,
+          "reasoning": null,
+          "total": null
+        }
+      },
+      "control": {
+        "calls": 33,
+        "cny": null,
+        "cost_per_success": null,
+        "diagnostics": {
+          "activated_stages": {
+            "change": 0,
+            "delivery_retry": 0,
+            "format_retry": 0,
+            "history_preview": 0,
+            "recovery": 0
+          },
+          "context": {
+            "compacted_requests": 0,
+            "evidence_reconstructed_from_pages": 0,
+            "max_seeded_source_chars": 59,
+            "operationally_passed_stages": 18,
+            "read_only_calls": 9,
+            "read_only_calls_with_first_evidence_full": 3,
+            "stages_with_compaction": 0,
+            "status_word_variants": 0
+          },
+          "dynamic": {
+            "exercised": 0,
+            "n": 0,
+            "passed_when_exercised": 0
+          },
+          "peak_input": null,
+          "seeded": {
+            "exercised": 0,
+            "n": 0,
+            "passed_when_exercised": 0
+          },
+          "stages": 18,
+          "structured": {
+            "evidence": 9,
+            "evidence_final": 9,
+            "evidence_first": 6,
+            "first_format": 9,
+            "first_semantic": 9,
+            "formatting": 9,
+            "n": 9,
+            "semantic": 9
+          }
+        },
+        "failed": [],
+        "groups": {
+          "T": 18
+        },
+        "hazards": {},
+        "passed": 18,
+        "usage": {
+          "cache_write": null,
+          "cached": null,
+          "input": null,
+          "output": null,
+          "reasoning": null,
+          "total": null
+        }
+      },
+      "focused": {
+        "calls": 33,
+        "cny": null,
+        "cost_per_success": null,
+        "diagnostics": {
+          "activated_stages": {
+            "change": 6,
+            "delivery_retry": 0,
+            "format_retry": 0,
+            "history_preview": 0,
+            "recovery": 0
+          },
+          "context": {
+            "compacted_requests": 0,
+            "evidence_reconstructed_from_pages": 0,
+            "max_seeded_source_chars": 59,
+            "operationally_passed_stages": 18,
+            "read_only_calls": 9,
+            "read_only_calls_with_first_evidence_full": 3,
+            "stages_with_compaction": 0,
+            "status_word_variants": 0
+          },
+          "dynamic": {
+            "exercised": 0,
+            "n": 0,
+            "passed_when_exercised": 0
+          },
+          "peak_input": null,
+          "seeded": {
+            "exercised": 0,
+            "n": 0,
+            "passed_when_exercised": 0
+          },
+          "stages": 18,
+          "structured": {
+            "evidence": 9,
+            "evidence_final": 9,
+            "evidence_first": 6,
+            "first_format": 9,
+            "first_semantic": 9,
+            "formatting": 9,
+            "n": 9,
+            "semantic": 9
+          }
+        },
+        "failed": [],
+        "groups": {
+          "T": 18
+        },
+        "hazards": {},
+        "passed": 18,
+        "usage": {
+          "cache_write": null,
+          "cached": null,
+          "input": null,
+          "output": null,
+          "reasoning": null,
+          "total": null
+        }
+      }
+    },
+    "flips": [],
+    "focused_flips": [],
+    "group_sizes": {
+      "T": 18
+    },
+    "jobs": 54,
+    "mode": "offline-witness",
+    "paired": {
+      "T1-r1": {
+        "candidate": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "first": "control",
+        "focused": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "T1-r2": {
+        "candidate": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "T1-r3": {
+        "candidate": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "T2-r1": {
+        "candidate": {
+          "calls": 3,
+          "cny": null,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": null,
+          "passed": true
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 3,
+          "cny": null,
+          "passed": true
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "T2-r2": {
+        "candidate": {
+          "calls": 3,
+          "cny": null,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": null,
+          "passed": true
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 3,
+          "cny": null,
+          "passed": true
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "T2-r3": {
+        "candidate": {
+          "calls": 3,
+          "cny": null,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": null,
+          "passed": true
+        },
+        "first": "control",
+        "focused": {
+          "calls": 3,
+          "cny": null,
+          "passed": true
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "T3-r1": {
+        "candidate": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "T3-r2": {
+        "candidate": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "first": "control",
+        "focused": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "T3-r3": {
+        "candidate": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "T4-r1": {
+        "candidate": {
+          "calls": 3,
+          "cny": null,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": null,
+          "passed": true
+        },
+        "first": "control",
+        "focused": {
+          "calls": 3,
+          "cny": null,
+          "passed": true
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "T4-r2": {
+        "candidate": {
+          "calls": 3,
+          "cny": null,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": null,
+          "passed": true
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 3,
+          "cny": null,
+          "passed": true
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "T4-r3": {
+        "candidate": {
+          "calls": 3,
+          "cny": null,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": null,
+          "passed": true
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 3,
+          "cny": null,
+          "passed": true
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "T5-r1": {
+        "candidate": {
+          "calls": 2,
+          "cny": null,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": null,
+          "passed": true
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 2,
+          "cny": null,
+          "passed": true
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "T5-r2": {
+        "candidate": {
+          "calls": 2,
+          "cny": null,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": null,
+          "passed": true
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 2,
+          "cny": null,
+          "passed": true
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "T5-r3": {
+        "candidate": {
+          "calls": 2,
+          "cny": null,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": null,
+          "passed": true
+        },
+        "first": "control",
+        "focused": {
+          "calls": 2,
+          "cny": null,
+          "passed": true
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "T6-r1": {
+        "candidate": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "T6-r2": {
+        "candidate": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "first": "control",
+        "focused": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "T6-r3": {
+        "candidate": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 1,
+          "cny": null,
+          "passed": true
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      }
+    },
+    "panel": "transfer",
+    "totals": {
+      "amount": 0.0,
+      "requests": 0,
+      "total": 0,
+      "unknown": 0
+    }
+  }
+}

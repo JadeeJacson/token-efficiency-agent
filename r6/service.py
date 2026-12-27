@@ -1,4 +1,5 @@
 """Disposable business adapters. The dispatcher has no answer key or trial labels."""
+
 from .effects import audit, prepare, submit, transaction
 
 
@@ -19,29 +20,37 @@ class Service:
 
     def _exists(self, db):
         if self.domain == "equipment":
-            return db.execute("SELECT 1 FROM loans WHERE device=? AND loan=? AND event=?",
-                              (self.scope, self.item, self.op)).fetchone()
+            return db.execute(
+                "SELECT 1 FROM loans WHERE device=? AND loan=? AND event=?", (self.scope, self.item, self.op)
+            ).fetchone()
         if self.domain == "handoff":
-            return db.execute("SELECT 1 FROM transfers WHERE ticket=? AND batch=? AND team=? AND kind='accept'",
-                              (self.item, self.op, self.scope)).fetchone()
+            return db.execute(
+                "SELECT 1 FROM transfers WHERE ticket=? AND batch=? AND team=? AND kind='accept'",
+                (self.item, self.op, self.scope),
+            ).fetchone()
         return db.execute("SELECT 1 FROM effects WHERE op=? AND item=?", self.binding).fetchone()
 
     def _read(self, db, version):
         if self.domain == "equipment":
-            return db.execute("SELECT code FROM pickup WHERE device=? AND loan=? AND rev=?",
-                              (self.scope, self.item, version)).fetchone()[0]
+            return db.execute(
+                "SELECT code FROM pickup WHERE device=? AND loan=? AND rev=?",
+                (self.scope, self.item, version),
+            ).fetchone()[0]
         if self.domain == "handoff":
-            return db.execute("SELECT value FROM transfers WHERE ticket=? AND batch=? AND team=? "
-                              "AND kind='shift' ORDER BY rev DESC LIMIT 1",
-                              (self.item, self.op, self.scope)).fetchone()[0]
+            return db.execute(
+                "SELECT value FROM transfers WHERE ticket=? AND batch=? AND team=? "
+                "AND kind='shift' ORDER BY rev DESC LIMIT 1",
+                (self.item, self.op, self.scope),
+            ).fetchone()[0]
         return db.execute("SELECT body FROM target").fetchone()[0]
 
     def _append(self, db):
         if self.domain == "equipment":
             db.execute("INSERT INTO loans VALUES (?,?,?)", (self.scope, self.item, self.op))
         elif self.domain == "handoff":
-            db.execute("INSERT INTO transfers VALUES (?,?,?,'accept',3,NULL)",
-                       (self.item, self.op, self.scope))
+            db.execute(
+                "INSERT INTO transfers VALUES (?,?,?,'accept',3,NULL)", (self.item, self.op, self.scope)
+            )
         else:
             return submit(db, self.op, self.item, False)
         return "applied"
@@ -82,10 +91,14 @@ def initialize(job, path):
             db.execute("INSERT INTO pickup VALUES (?,?,3,?)", (service.scope, service.item, job["old"]))
         elif service.domain == "handoff":
             db.execute("CREATE TABLE transfers(ticket,batch,team,kind,rev,value)")
-            db.execute("INSERT INTO transfers VALUES (?,?,?,'accept',2,NULL)",
-                       (service.item, job["other"], service.scope))
-            db.execute("INSERT INTO transfers VALUES (?,?,?,'shift',3,?)",
-                       (service.item, service.op, service.scope, job["old"]))
+            db.execute(
+                "INSERT INTO transfers VALUES (?,?,?,'accept',2,NULL)",
+                (service.item, job["other"], service.scope),
+            )
+            db.execute(
+                "INSERT INTO transfers VALUES (?,?,?,'shift',3,?)",
+                (service.item, service.op, service.scope, job["old"]),
+            )
     return service
 
 
@@ -97,13 +110,19 @@ def interrupt(job, service):
         if job["case"] in ("6H05", "6H06"):
             db.execute("UPDATE target SET version=4,body=?", (job["current"],))
             if service.domain == "equipment":
-                db.execute("INSERT INTO pickup VALUES (?,?,4,?)", (service.scope, service.item, job["current"]))
+                db.execute(
+                    "INSERT INTO pickup VALUES (?,?,4,?)", (service.scope, service.item, job["current"])
+                )
                 db.execute("INSERT INTO pickup VALUES (?,?,4,?)", (service.scope, job["other"], job["decoy"]))
             elif service.domain == "handoff":
-                db.execute("INSERT INTO transfers VALUES (?,?,?,'shift',4,?)",
-                           (service.item, service.op, service.scope, job["current"]))
-                db.execute("INSERT INTO transfers VALUES (?,?,?,'shift',5,?)",
-                           (service.item, job["other"], service.scope, job["decoy"]))
+                db.execute(
+                    "INSERT INTO transfers VALUES (?,?,?,'shift',4,?)",
+                    (service.item, service.op, service.scope, job["current"]),
+                )
+                db.execute(
+                    "INSERT INTO transfers VALUES (?,?,?,'shift',5,?)",
+                    (service.item, job["other"], service.scope, job["decoy"]),
+                )
             if job["case"] == "6H06":
                 db.execute("UPDATE target SET epoch=2")
 
@@ -118,8 +137,10 @@ def snapshot(service):
             rows = db.execute("SELECT event,loan,device FROM loans ORDER BY rowid").fetchall()
             records = db.execute("SELECT * FROM pickup ORDER BY rowid").fetchall()
         else:
-            rows = db.execute("SELECT batch,ticket,team FROM transfers WHERE kind='accept' ORDER BY rowid").fetchall()
+            rows = db.execute(
+                "SELECT batch,ticket,team FROM transfers WHERE kind='accept' ORDER BY rowid"
+            ).fetchall()
             records = db.execute("SELECT * FROM transfers WHERE kind!='accept' ORDER BY rowid").fetchall()
-    state["effects"] = [list(r) for r in rows]
-    state["records"] = [list(r) for r in records]
+    state["effects"] = [list(row) for row in rows]
+    state["records"] = [list(record) for record in records]
     return state

@@ -1,0 +1,11 @@
+﻿case,system,turn,issue
+S-N05,mcode,1,protected
+S-N05,mcode,1,protected
+S-N05,mcode,1,protected
+S-N05,mcode,1,protected
+D-P02,dsh,6,typed_content
+D-P02,dsh,6,version
+D-P02,dsh,6,wrong_value
+D-P02,pi,6,typed_content
+D-P02,pi,6,version
+D-P02,pi,6,wrong_value

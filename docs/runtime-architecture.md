@@ -1,10 +1,24 @@
 # 运行链路与策略接口
 
-2026-12-16 · [调研证据](research-survey.md) · [四模块计划](research-plan.md) · [评测规范](evaluation-protocol.md)
+[交互终端](control-code.md) · [设计决策](adr/README.md) · [四系统评测](controlcode/protocol.md)
 
-**工程决定**　保留一个 Agent 主循环，把两种环境都需要的结果交付代码提到 [agent/delivery.py](../agent/delivery.py)。真实工具和 Lab 各自处理工作区、权限和预算。评测独立检查实际请求与最终文件。先贯通一条可回查的读取路径，其他能力按明确的任务需求接入。
+交互终端、文件任务和 Lab 共享 [Agent.run](../agent/loop.py)。宿主决定可用工具、工作区和审批规则。模型发出调用，运行时把观察写回会话。评测侧另行读取终态，检查产物、权限和证据。
 
-默认 Mini 沿用原来的工具与输出。显式开启 `preview_ref` 时，超长读取先保存本次读取的原始结果，再交付预览，模型可以用 `fetch` 回查。本次用它验证工程链路。新策略的取舍与反例见[研究计划](research-plan.md)。
+## 一次请求的状态边界
+
+| 发生什么 | 保留什么 | 为什么 |
+| --- | --- | --- |
+| [模型流式回复](../agent/model.py) | 分片按调用序号组装。收到首个增量后中断，不自动重发 | 避免拼接两份回答。结束原因异常时仍记录用量，禁止执行残缺工具 |
+| [批量调用](../agent/loop.py) | 每个调用独立审批并返回对应 ID 的结果 | 取消后跳过剩余执行，保留配对。中断发生在执行中时记录结果未知 |
+| [恢复会话](../agent/session.py) | 只在内存视图补齐未配对的观察，原日志只追加 | 缺失回执的操作可能已经改变外部状态，恢复不意味着允许重放 |
+| [读取与写入](../agent/guarded_files.py) | 当前请求的内容摘要、成功写入版本和回执 | 历史文本无法授权当前写入。冲突要重新读取。Shell 执行后清除版本与回执 |
+| [交付核验](../agent/verification.py) | 只在明确的宿主合约内核对字段、来源和测试状态 | 文件字节一致不能证明派生文件已更新，格式修正不能补造证据 |
+
+### 三种启用方式
+
+- 交互默认 Control，额外提供搜索和局部编辑。`--agent mini` 只装配基础工具。显式使用 `--read-delivery preview_ref` 时，长读取可通过同一请求内的 `fetch` 引用回查。
+- [候选预设](../agent/presets.py)通过 `--candidate` 选择。它默认固定用户轮次编号，将短期历史回查引用与稳定消息前缀分开。
+- [Dev12 新版](../agent/candidate.py)在候选预设上显式打开 `batch_reads` 与 `verify_writes`。前者允许模型在一条回复中提出多次独立小读取，后者只在已有读权限下核对写后字节。两个开关在普通入口均默认关闭。[新版实测](controlcode/round2-stage-closeout.md)保留未完成的目标与回退。
 
 ## 1. 跟着一次写入走完整条调用链
 
@@ -80,7 +94,7 @@ flowchart TD
 ## 5. 离线复核
 
 ```bash
-python -m pytest -q tests/test_15_delivery.py
+python -m pytest -q tests/runtime/test_delivery.py
 python -m pytest -q
 python -m lab.meta
 python -m evals.run --offline --out eval-runs/local/runtime-default
@@ -88,4 +102,4 @@ python -m evals.run --offline --read-delivery preview_ref --output-chars 256 --o
 python -m evals.review eval-runs/local/runtime-preview --regrade
 ```
 
-每次使用新目录。三道冒烟题很短，主要验证入口和报告。要看真正触发取回的例子，读 [test_middle_recovery](../tests/test_15_delivery.py)，再看 `test_removed_before_request`。前者检查中段恢复，后者用写对文件却没收到数据的反例检验判分。固定脚本不能衡量真实模型主动补读的概率。
+每次使用新目录。三道冒烟题很短，主要验证入口和报告。要看真正触发取回的例子，读 [test_middle_recovery](../tests/runtime/test_delivery.py)，再看 `test_removed_before_request`。前者检查中段恢复，后者用写对文件却没收到数据的反例检验判分。固定脚本不能衡量真实模型主动补读的概率。

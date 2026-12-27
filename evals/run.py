@@ -1,4 +1,5 @@
 """默认运行文件冒烟。实验矩阵见 python -m evals.run matrix --help。"""
+
 import argparse
 import hashlib
 import json
@@ -21,6 +22,7 @@ from .tasks import SUITE, fixture_prompt, fixture_tools, load_cases
 
 class ScriptedModel:
     """仅验证三条冒烟流程，无法用于测量模型能力。"""
+
     model = "offline-script"
 
     def chat(self, messages, tools):
@@ -39,12 +41,31 @@ class ScriptedModel:
         return Reply("", [ToolCall("w", "write", {"path": "sum.txt", "content": str(total)})])
 
 
-def trial(model, task, number, out, max_turns=8, repeat_warning=True, *,
-          context_chars=MAX_CONTEXT_CHARS, keep_recent=6, output_chars=MAX_OUTPUT_CHARS,
-          read_delivery="legacy"):
-    return run_trial(model, task, number, out, max_turns=max_turns, repeat_warning=repeat_warning,
-                     context_chars=context_chars, keep_recent=keep_recent, output_chars=output_chars,
-                     read_delivery=read_delivery)
+def trial(
+    model,
+    task,
+    number,
+    out,
+    max_turns=8,
+    repeat_warning=True,
+    *,
+    context_chars=MAX_CONTEXT_CHARS,
+    keep_recent=6,
+    output_chars=MAX_OUTPUT_CHARS,
+    read_delivery="legacy",
+):
+    return run_trial(
+        model,
+        task,
+        number,
+        out,
+        max_turns=max_turns,
+        repeat_warning=repeat_warning,
+        context_chars=context_chars,
+        keep_recent=keep_recent,
+        output_chars=output_chars,
+        read_delivery=read_delivery,
+    )
 
 
 def digest(value):
@@ -55,7 +76,9 @@ def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     pv.arguments(parser)
     parser.add_argument("--reasoning-effort", help="覆盖服务配置中的思考档位")
-    parser.add_argument("--vary", action="append", help="比较时要求只有指定字段变化，可重复，例如 options.edit")
+    parser.add_argument(
+        "--vary", action="append", help="比较时要求只有指定字段变化，可重复，例如 options.edit"
+    )
     parser.add_argument("--compare", type=Path, nargs=2, metavar=("A", "B"))
     parser.add_argument("--suite", choices=["smoke", "dev", "test", "all"], default="smoke")
     parser.add_argument("--tasks", type=Path, default=SUITE)
@@ -79,6 +102,7 @@ def parse_args(argv=None):
 def main():
     if sys.argv[1:2] == ["matrix"]:
         from .matrix import main as matrix_main
+
         return matrix_main(sys.argv[2:])
     args = parse_args()
     if args.grader_version == "v1":
@@ -99,20 +123,27 @@ def main():
         read_policy(args.read_delivery, args.output_chars)
     except ValueError as exc:
         raise SystemExit(str(exc)) from exc
-    limits = dict(context_chars=args.context_chars, keep_recent=args.keep_recent,
-                  output_chars=args.output_chars, read_delivery=args.read_delivery)
+    limits = dict(
+        context_chars=args.context_chars,
+        keep_recent=args.keep_recent,
+        output_chars=args.output_chars,
+        read_delivery=args.read_delivery,
+    )
     tasks = load_cases(args.tasks)
     if args.id:
-        tasks = [t for t in tasks if t["id"] in args.id]
-        if set(args.id) != {t["id"] for t in tasks}:
+        tasks = [task_data for task_data in tasks if task_data["id"] in args.id]
+        if set(args.id) != {task_data["id"] for task_data in tasks}:
             raise SystemExit("题号不存在，请用 --suite all --list 检查")
     elif args.suite != "all":
-        tasks = [t for t in tasks if t.get("smoke")] if args.suite == "smoke" else [
-            t for t in tasks if t["split"] == args.suite]
+        tasks = (
+            [task_data for task_data in tasks if task_data.get("smoke")]
+            if args.suite == "smoke"
+            else [task_data for task_data in tasks if task_data["split"] == args.suite]
+        )
     if not tasks:
         raise SystemExit("未选中任务")
     count = len(tasks) * args.repeat
-    print(f"{len(tasks)} 题 × {args.repeat} 次，最多 {count*args.max_turns} 轮模型调用（不含网络重试）")
+    print(f"{len(tasks)} 题 × {args.repeat} 次，最多 {count * args.max_turns} 轮模型调用（不含网络重试）")
     if args.list:
         for task in tasks:
             print(task["id"], task["split"], task["prompt"])
@@ -125,26 +156,47 @@ def main():
     profile = None
     if args.profile:
         profile = get_profile(load_config(args.config), args.profile)
-        model = ModelClient.from_profile(profile, thinking=args.thinking, stream=args.stream,
-                                         max_tokens=args.max_tokens, reasoning_effort=(profile.reasoning_effort
-                                         if args.reasoning_effort is None else args.reasoning_effort))
+        model = ModelClient.from_profile(
+            profile,
+            thinking=args.thinking,
+            stream=args.stream,
+            max_tokens=args.max_tokens,
+            reasoning_effort=(
+                profile.reasoning_effort if args.reasoning_effort is None else args.reasoning_effort
+            ),
+        )
     out = args.out or Path("eval-runs/local") / (datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid4().hex[:6])
     if out.exists():
         raise SystemExit(f"目录已存在，换个名称保留原始结果 {out}")
     out.mkdir(parents=True)
     print(f"{model.model} → {out}")
-    config = dict(**pv.versions(args, "evals.run", "fixture"), **limits, suite="ids" if args.id else args.suite,
-                  created=datetime.now(timezone.utc).isoformat(), revision=revision(), environment=environment(),
-                  profile=args.profile, model=model.model, prices=profile.prices if profile else None, offline=not args.profile,
-                  endpoint_sha=digest(getattr(model, "base_url", "")),
-                  thinking=getattr(model, "enable_thinking", None),
-                  effort=getattr(model, "reasoning_effort", None),
-                  stream=getattr(model, "stream", None), include_usage=getattr(model, "include_usage", None),
-                  max_tokens=args.max_tokens, repeat_warning=args.repeat_warning, max_turns=args.max_turns, repeat=args.repeat,
-                  ids=[t["id"] for t in tasks], prompt_sha=digest(fixture_prompt(args.read_delivery)),
-                  suite_sha=digest(json.dumps(tasks, sort_keys=True)),
-                  grader_sha=pv.grader_sha(),
-                  tools=fixture_tools(args.read_delivery), policy="fixtures-v1")
+    config = dict(
+        **pv.versions(args, "evals.run", "fixture"),
+        **limits,
+        suite="ids" if args.id else args.suite,
+        created=datetime.now(timezone.utc).isoformat(),
+        revision=revision(),
+        environment=environment(),
+        profile=args.profile,
+        model=model.model,
+        prices=profile.prices if profile else None,
+        offline=not args.profile,
+        endpoint_sha=digest(getattr(model, "base_url", "")),
+        thinking=getattr(model, "enable_thinking", None),
+        effort=getattr(model, "reasoning_effort", None),
+        stream=getattr(model, "stream", None),
+        include_usage=getattr(model, "include_usage", None),
+        max_tokens=args.max_tokens,
+        repeat_warning=args.repeat_warning,
+        max_turns=args.max_turns,
+        repeat=args.repeat,
+        ids=[task_data["id"] for task_data in tasks],
+        prompt_sha=digest(fixture_prompt(args.read_delivery)),
+        suite_sha=digest(json.dumps(tasks, sort_keys=True)),
+        grader_sha=pv.grader_sha(),
+        tools=fixture_tools(args.read_delivery),
+        policy="fixtures-v1",
+    )
     for name, value in (("tasks", tasks), ("manifest", config)):
         atomic(out / (name + ".json"), value)
     rows = []
@@ -156,20 +208,28 @@ def main():
                 result = trial(model, task, number, out, args.max_turns, args.repeat_warning, **limits)
                 rows.append(result)
                 save_report(out, report, count)
-                detail = result["error"] or ", ".join(k for k, ok in result["checks"].items() if ok is False)
+                detail = result["error"] or ", ".join(
+                    key for key, ok in result["checks"].items() if ok is False
+                )
                 total = result["tokens"]["total"]
-                print(f"[{len(rows)}/{count}] {task['id']}  {result['status']}  "
-                      f"{result['turns']} 轮  {total if total is not None else '?'} tokens  {detail}", flush=True)
-                if result["error"] and (result["error"].startswith(("HTTP 401", "HTTP 403", "HTTP 404"))
-                                        or len(rows) >= 3 and all(r["error"] for r in rows[-3:])):
+                print(
+                    f"[{len(rows)}/{count}] {task['id']}  {result['status']}  "
+                    f"{result['turns']} 轮  {total if total is not None else '?'} tokens  {detail}",
+                    flush=True,
+                )
+                if result["error"] and (
+                    result["error"].startswith(("HTTP 401", "HTTP 403", "HTTP 404"))
+                    or len(rows) >= 3
+                    and all(row["error"] for row in rows[-3:])
+                ):
                     raise SystemExit("请求连续出错或授权/端点错误，提前停止。已保留部分结果。")
     finally:
         if args.profile:
             model.http.close()
         show(report["summary"])
-    if any(r["error"] for r in rows):
+    if any(row["error"] for row in rows):
         raise SystemExit(2)
-    if not all(r["passed"] for r in rows):
+    if not all(row["passed"] for row in rows):
         raise SystemExit(1)
 
 

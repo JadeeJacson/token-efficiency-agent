@@ -1,6 +1,6 @@
 # ADR 31　原请求还在路上时怎样恢复，撤销后怎样验证记忆不可见
 
-**状态**　2026-12-18，已采纳为开发评测，产品默认行为不变。补充 [ADR 30](30-recovery-memory.md)。[调研与反例](../r6-r7-research.md) · [R6.5](../../r65/README.md) · [R7 dev.2](../../r7/README.md)。保留 R6 dev.2 与 R7 dev.1 原始材料。
+**状态**　2026-12-18，已采纳为开发评测，产品默认行为不变。补充 [ADR 30](30-recovery-memory.md)。[调研与反例](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/r6-r7-research.md) · [R6.5](../../evals/r65/README.md) · [R7 dev.2](../../r7/README.md)。保留 R6 dev.2 与 R7 dev.1 原始材料。
 
 本次实现将 A–C 作为受控服务实验，D、E 作为独立离线协议探针。R7 新增 11 题，确定性机制优先，模型提取仅在 --typed 时加入。读取比较共用固定授权历史，时间回溯、向量检索以及外部服务的分布式一致性不在本次结论范围。详细题面、操纵条件、费用与核验见上述两个运行入口。
 

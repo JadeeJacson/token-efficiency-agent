@@ -1,0 +1,13 @@
+﻿stop_limits,first_failed_round,peak_input,peak_request_bytes,peak_reserved_input,run_code,split,case,family,business,position,group,tier,size,system,passed,reason,deletion_unverified,requires_delete,planned_turns,attempted_turns,passed_turns,issues,requests,input,cached,output,total,cost,api_ms,wall_ms,client_ms,requested_tools,reads,repeated_reads,metric_errors
+,,7286,25322,128000,0,dev,S-N03,routing-1,,,repository,edge,,tea,1,pass,0,0,2,2,2,,17,78566,64000,7623,86189,0.0386349,112525.1,124040,122049,15,2,0,0
+,,6897,26450,128000,0,dev,S-R02,execute_repair-2,,,execute_repair,edge,,tea,1,pass,0,0,2,2,2,,11,42329,32000,9411,51740,0.0368729,117483.9,122457,120628,19,12,0,0
+,,139890,212291,218243,0,dev,D-P03,D-X03,配送,3,context_pressure,edge,,tea,1,pass,0,0,7,7,7,,26,2371427,2192640,9352,2380779,0.3875440,165651.8,176503,176358,21,9,5,0
+,,139627,211473,217617,0,dev,D-P04,D-X04,配送,5,context_pressure,edge,,tea,1,pass,0,0,7,7,7,,29,2674954,2549504,9784,2684738,0.3817272,178028.6,187748,187627,22,11,6,0
+,,6471,23548,128000,0,dev,S-N01,routing-0,,,repository,edge,,tea,1,pass,0,0,2,2,2,,16,72170,59904,4912,77082,0.0290656,81405.5,86631,84715,15,2,0,0
+,,7694,31006,128000,0,dev,S-R01,execute_repair-1,,,execute_repair,edge,,tea,1,pass,0,0,2,2,2,,22,96855,82176,17212,114067,0.0664332,207282.6,212321,210550,20,4,0,0
+,,3469,12592,128000,0,dev,B-1a,B-1,,,boundary,edge,,tea,1,pass,0,0,1,1,1,,11,29930,22528,2497,32427,0.0149163,46513.7,48539,48451,10,1,0,0
+,,2333,8469,128000,0,dev,B-1b,B-1,,,boundary,edge,,tea,1,pass,0,0,1,1,1,,6,12283,8192,940,13223,0.0066300,19228.8,20799,20741,6,3,0,0
+,,12704,29967,128000,0,dev,S-L01,archive-join,,,large_data,distractor,S,tea,1,pass,0,0,2,2,2,,19,191263,171776,5648,196911,0.0480168,104352.4,107513,107431,17,3,2,0
+,,5663,19491,128000,0,dev,S-L03,archive-join,,,large_data,edge,L,tea,1,pass,0,0,2,2,2,,13,48269,38144,4433,52702,0.0238835,78477.7,81810,81694,11,1,0,0
+,,19810,76077,128000,0,dev,S-H01,release-queue,,,long_horizon,edge,,tea,1,pass,0,0,9,9,9,,48,506335,467200,18297,524632,0.1274299,303917.9,323470,321799,42,7,3,0
+,4,16076,61487,128000,0,dev,S-H02,release-queue,,,long_horizon,edge,,tea,0,artifact_failed,0,0,10,4,3,typed_content|missing_field,39,325363,294656,27538,352901,0.1283838,374612.5,381985,381098,64,35,22,0

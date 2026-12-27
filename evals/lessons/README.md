@@ -19,11 +19,11 @@ python -m evals.run --offline --out eval-runs/local/first
 python -m evals.review eval-runs/local/first --id transform-1 --regrade
 ```
 
-回归测试从 [tests](../../tests) 的 test_01 开始，依次覆盖模型参数、流式协议、终态判分、模块实验、配对实验、模型对照、交互界面和 Windows 策略。test_09 至 test_12 依次检查预设与编号、实验版本、原始产物归档及 v2 策略。参考 [版本与产物](../../docs/v03.md)。
+回归测试从 [tests](../../tests) 的 test_01 开始，依次覆盖模型参数、流式协议、终态判分、模块实验、配对实验、模型对照、交互界面和 Windows 策略。test_09 至 test_12 依次检查预设与编号、实验版本、原始产物归档及 v2 策略。参考 [版本与产物](../../docs/runtime-architecture.md)。
 
 ## 学到第六章时
 
-先读 [ADR-28](../../docs/adr/28-evaluation-v2.md)。前四族练习工具结果的可见范围和取回，后两族练习跨阶段记忆更新。一次只对照同一模板、难度和种子，固定模型与预算。已有 [v2.0 冒烟](../../eval-runs/v2-dev-smoke-20261215)和 [v2.1 校准](../../eval-runs/v2.1-dev-calibration-seeds2-20261215)使用的题面不同，分开阅读。桥接题也要单列。
+先读 [ADR-28](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/adr/28-evaluation-v2.md)。前四族练习工具结果的可见范围和取回，后两族练习跨阶段记忆更新。一次只对照同一模板、难度和种子，固定模型与预算。已有 [v2.0 冒烟](https://github.com/JadeeJacson/token-efficiency-agent/tree/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/eval-runs/v2-dev-smoke-20261215)和 [v2.1 校准](https://github.com/JadeeJacson/token-efficiency-agent/tree/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/eval-runs/v2.1-dev-calibration-seeds2-20261215)使用的题面不同，分开阅读。桥接题也要单列。
 
 每个文件按种子依次列出 D1 至 D4。用 `python -m evals.lessons --seeds 2` 可生成 48 条 v2.1 开发样本。下列预览命令和导出题面均无需密钥。
 

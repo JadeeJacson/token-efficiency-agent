@@ -1,4 +1,5 @@
-"""Reusable operations for local workspaces and isolated evaluation."""
+"""交互宿主和隔离评测共用的文件操作与项目记忆。"""
+
 import hashlib
 import json
 import os
@@ -11,7 +12,13 @@ from .tools import Tool
 
 
 def replace_unique(text, old, new):
-    if not isinstance(old, str) or not isinstance(new, str) or not old or text.find(old) < 0 or text.find(old) != text.rfind(old):
+    if (
+        not isinstance(old, str)
+        or not isinstance(new, str)
+        or not old
+        or text.find(old) < 0
+        or text.find(old) != text.rfind(old)
+    ):
         raise ValueError("旧内容需要唯一匹配")
     return text.replace(old, new, 1)
 
@@ -45,8 +52,12 @@ def workspace_file(root, name):
 class EditTool(Tool):
     name = "edit"
     description = "用 new 替换工作区 UTF-8 文件中唯一一段 old。先 read，必要时增加匹配上下文。"
-    params = {"type": "object", "properties": {k: {"type": "string"} for k in ("path", "old", "new")},
-              "required": ["path", "old", "new"], "additionalProperties": False}
+    params = {
+        "type": "object",
+        "properties": {key: {"type": "string"} for key in ("path", "old", "new")},
+        "required": ["path", "old", "new"],
+        "additionalProperties": False,
+    }
 
     def run(self, args, ctx):
         try:
@@ -54,8 +65,13 @@ class EditTool(Tool):
             raw = path.read_bytes()
             text = raw.decode("utf-8")
             old, new = args.get("old"), args.get("new")
-            if isinstance(old, str) and isinstance(new, str) and "\r\n" in text and "\n" not in text.replace("\r\n", ""):
-                old, new = [v.replace("\r\n", "\n").replace("\n", "\r\n") for v in (old, new)]
+            if (
+                isinstance(old, str)
+                and isinstance(new, str)
+                and "\r\n" in text
+                and "\n" not in text.replace("\r\n", "")
+            ):
+                old, new = [value.replace("\r\n", "\n").replace("\n", "\r\n") for value in (old, new)]
             changed = replace_unique(text, old, new)
             atomic_write(path, changed.encode("utf-8"), raw)
         except (OSError, ValueError, RuntimeError) as exc:
@@ -66,8 +82,12 @@ class EditTool(Tool):
 class GrepTool(Tool):
     name = "grep"
     description = "在工作区文本文件内按字面量搜索，返回路径、行号和内容。path 可限定单文件。"
-    params = {"type": "object", "properties": {"query": {"type": "string"}, "path": {"type": "string"}},
-              "required": ["query"], "additionalProperties": False}
+    params = {
+        "type": "object",
+        "properties": {"query": {"type": "string"}, "path": {"type": "string"}},
+        "required": ["query"],
+        "additionalProperties": False,
+    }
 
     def run(self, args, ctx):
         query = args.get("query")
@@ -77,8 +97,8 @@ class GrepTool(Tool):
         try:
             paths = [workspace_file(root, args["path"])] if "path" in args else self.files(root)
             found, size = [], 0
-            for i, path in enumerate(paths):
-                if i >= 500 or size >= 12_000_000:
+            for index, path in enumerate(paths):
+                if index >= 500 or size >= 12_000_000:
                     found.append("… 达到搜索预算")
                     break
                 try:
@@ -98,20 +118,25 @@ class GrepTool(Tool):
     @staticmethod
     def files(root):
         for folder, dirs, files in os.walk(root, followlinks=False):
-            dirs[:] = sorted(d for d in dirs if not d.startswith(".") and d not in
-                             {"sessions", "eval-runs", "node_modules", "venv", "__pycache__"}
-                             and (Path(folder)/d).resolve() == Path(folder)/d)
+            dirs[:] = sorted(
+                directory
+                for directory in dirs
+                if not directory.startswith(".")
+                and directory not in {"sessions", "eval-runs", "node_modules", "venv", "__pycache__"}
+                and (Path(folder) / directory).resolve() == Path(folder) / directory
+            )
             for name in sorted(files):
                 if name.startswith(".") or name == "config.toml":
                     continue
                 try:
-                    yield workspace_file(root, str(Path(folder)/name))
+                    yield workspace_file(root, str(Path(folder) / name))
                 except (OSError, ValueError, RuntimeError):
                     continue
 
 
 class ProjectMemory:
     """Explicit notes are isolated by workspace and excluded from Git by default."""
+
     def __init__(self, folder, cwd, enabled=False):
         key = hashlib.sha256(os.path.normcase(str(cwd.resolve())).encode()).hexdigest()
         self.path = folder / "memory" / (key + ".json")
@@ -121,9 +146,14 @@ class ProjectMemory:
         if not self.path.exists():
             return {}
         data = json.loads(self.path.read_text(encoding="utf-8"))
-        if (not isinstance(data, dict) or len(data) > 32
-                or not all(re.fullmatch(r"[\w.-]{1,48}", k)
-                           and isinstance(v, str) and len(v) <= 500 for k, v in data.items())):
+        if (
+            not isinstance(data, dict)
+            or len(data) > 32
+            or not all(
+                re.fullmatch(r"[\w.-]{1,48}", key) and isinstance(value, str) and len(value) <= 500
+                for key, value in data.items()
+            )
+        ):
             raise ValueError("记忆格式错误，检查本地记忆文件")
         return data
 
@@ -134,12 +164,20 @@ class ProjectMemory:
             return "项目记忆已开启，将随请求发送" if self.enabled else "项目记忆已关闭"
         data = self.read()
         if arg in ("", "list"):
-            return ("项目记忆 · " + ("已开启" if self.enabled else "未开启") + "\n"
-                    + "\n".join(f"{k} = {v}" for k,v in data.items()))
+            return (
+                "项目记忆 · "
+                + ("已开启" if self.enabled else "未开启")
+                + "\n"
+                + "\n".join(f"{field} = {field_value}" for field, field_value in data.items())
+            )
         if len(parts) == 3 and parts[0] == "set":
             key, value = parts[1:]
-            if (not re.fullmatch(r"[\w.-]{1,48}", key) or len(value) > 500
-                    or key not in data and len(data) >= 32):
+            if (
+                not re.fullmatch(r"[\w.-]{1,48}", key)
+                or len(value) > 500
+                or key not in data
+                and len(data) >= 32
+            ):
                 raise ValueError("键限 48 字符，值限 500 字符，每项目最多 32 条")
             data[key] = value
         elif len(parts) == 2 and parts[0] == "forget" and parts[1] in data:

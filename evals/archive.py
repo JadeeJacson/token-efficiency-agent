@@ -1,4 +1,5 @@
 """整理一批评测产物，保留原文件与相对路径，不执行 Git 操作。"""
+
 import argparse
 import csv
 import hashlib
@@ -31,13 +32,19 @@ def safe(root, key):
 
 
 def write_table(path, rows):
-    cols = list(dict.fromkeys(k for row in rows for k in row))
-    with path.open("w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=cols)
+    cols = list(dict.fromkeys(key for row in rows for key in row))
+    with path.open("w", encoding="utf-8-sig", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=cols)
         writer.writeheader()
         for row in rows:
-            writer.writerow({k: "'" + v if isinstance(v, str) and v.lstrip().startswith(("=", "+", "-", "@")) else v
-                             for k, v in row.items()})
+            writer.writerow(
+                {
+                    key: "'" + value
+                    if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@"))
+                    else value
+                    for key, value in row.items()
+                }
+            )
 
 
 def collect(root, stage):
@@ -57,23 +64,40 @@ def collect(root, stage):
     def record(cfg, row, prefix, arm, raw, complete):
         ident = dict(arm=arm, id=row["id"], trial=row["trial"])
         trial = row.get("agent") or row
-        info = dict(**ident, raw=raw, complete=complete, group=row.get("group"),
-                    status=trial.get("status") or ("error" if row.get("error") else
-                                                   "pass" if row["passed"] else "fail"),
-                    passed=row["passed"], stop=trial.get("stop"), ms=row.get("ms"),
-                    turns=trial.get("turns"), tools=trial.get("tools"))
+        info = dict(
+            **ident,
+            raw=raw,
+            complete=complete,
+            group=row.get("group"),
+            status=trial.get("status")
+            or ("error" if row.get("error") else "pass" if row["passed"] else "fail"),
+            passed=row["passed"],
+            stop=trial.get("stop"),
+            ms=row.get("ms"),
+            turns=trial.get("turns"),
+            tools=trial.get("tools"),
+        )
         info.update(flat_versions(cfg))
         info.update(trial_columns(trial, prefix))
         info.update(analysis_columns(trial, cfg))
-        info.update({"tokens_" + k: v for k, v in trial.get("tokens", {}).items()})
-        info.update({"option_" + k: v for k, v in cfg.get("options", {}).items()})
+        info.update({"tokens_" + field: value for field, value in trial.get("tokens", {}).items()})
+        info.update({"option_" + field: value for field, value in cfg.get("options", {}).items()})
         if "jobs" in cfg:
             info.update(suite_sha=cfg["suite"], max_tokens=cfg["maximum"])
-            for i, call in enumerate(row.get("calls", [])):
-                steps.append(dict(**ident, file=raw, location=f"/calls/{i}", event="call",
-                                  name=call["role"], ms=call.get("ms"), request_sha=call.get("request_sha")))
+            for position, call in enumerate(row.get("calls", [])):
+                steps.append(
+                    dict(
+                        **ident,
+                        file=raw,
+                        location=f"/calls/{position}",
+                        event="call",
+                        name=call["role"],
+                        ms=call.get("ms"),
+                        request_sha=call.get("request_sha"),
+                    )
+                )
             if not row.get("agent"):
-                info["execution_path"] = " → ".join(c["role"] for c in row.get("calls", []))
+                info["execution_path"] = " → ".join(tool_call["role"] for tool_call in row.get("calls", []))
                 index.append(info)
                 return
         for kind, sub, suffix in (("trace", "traces", ".jsonl"), ("outcome", "outcomes", ".json")):
@@ -83,24 +107,43 @@ def collect(root, stage):
         json.loads(copy(info["outcome"]))
         actions = []
         stage_index = None
-        for i, line in enumerate(copy(info["trace"]).splitlines(), 1):
+        for position, line in enumerate(copy(info["trace"]).splitlines(), 1):
             event = json.loads(line)
             kind = event.get("event")
             if not kind:
                 continue
             if kind == "stage":
                 stage_index = event.get("index")
-            steps.append(dict(**ident, stage_index=stage_index, file=info["trace"], location=f"L{i}", event=kind,
-                              **{k: event.get(k) for k in ("turn", "name", "status", "decision",
-                                                          "ms", "chars", "attempts", "context_cut")}))
+            steps.append(
+                dict(
+                    **ident,
+                    stage_index=stage_index,
+                    file=info["trace"],
+                    location=f"L{position}",
+                    event=kind,
+                    **{
+                        field: event.get(field)
+                        for field in (
+                            "turn",
+                            "name",
+                            "status",
+                            "decision",
+                            "ms",
+                            "chars",
+                            "attempts",
+                            "context_cut",
+                        )
+                    },
+                )
+            )
             step = path_step(event)
             if step:
                 actions.append(step)
         info["execution_path"] = " → ".join(actions)
         index.append(info)
 
-    manifest = json.loads(copy("manifest.json")) if (root/"manifest.json").exists() else {}
-    tasks = json.loads(copy("tasks.json")) if (root/"tasks.json").exists() else None
+    manifest = json.loads(copy("manifest.json")) if (root / "manifest.json").exists() else {}
+    tasks = json.loads(copy("tasks.json")) if (root / "tasks.json").exists() else None
     if manifest and tasks is None:
         raise ValueError("缺少任务快照")
     if "jobs" in manifest:
@@ -112,23 +155,30 @@ def collect(root, stage):
             if not safe(root, path).is_file():
                 continue
             row = json.loads(copy(path))
-            if row["uid"] != uid or any(row[k] != manifest["jobs"][uid][k] for k in ("arm", "id", "trial")):
+            if row["uid"] != uid or any(
+                row[field] != manifest["jobs"][uid][field] for field in ("arm", "id", "trial")
+            ):
                 raise ValueError("模型任务与结果不匹配 " + uid)
             record(manifest, row, "agent/" + uid + "/", row["arm"], path, complete)
     else:
-        reports = [root/"report.json"] if (root/"report.json").is_file() else sorted(root.glob("*/report.json"))
+        reports = (
+            [root / "report.json"] if (root / "report.json").is_file() else sorted(root.glob("*/report.json"))
+        )
         for path in reports:
             key = path.relative_to(root).as_posix()
             report = json.loads(copy(key))
             arm = "" if path.parent == root else path.parent.name
             cfg = report["config"]
             if manifest:
-                expected = (dict(manifest["config"], options=manifest["arms"][arm]) if arm else manifest)
+                expected = dict(manifest["config"], options=manifest["arms"][arm]) if arm else manifest
                 if cfg != expected:
                     raise ValueError("报告与配置快照不符 " + key)
             if tasks is not None:
-                sha = (fingerprint(tasks) if arm else
-                       hashlib.sha256(json.dumps(tasks, sort_keys=True).encode()).hexdigest())
+                sha = (
+                    fingerprint(tasks)
+                    if arm
+                    else hashlib.sha256(json.dumps(tasks, sort_keys=True).encode()).hexdigest()
+                )
                 if cfg["suite_sha"] != sha:
                     raise ValueError("任务快照变化 " + key)
             for row in report["trials"]:
@@ -138,8 +188,8 @@ def collect(root, stage):
     for key in ("trials.csv", "effects.csv", "decisions.csv", "summary.json", "batch-vs-live.json"):
         if (root / key).is_file():
             copy(key)
-    write_table(stage/"index.csv", index)
-    write_table(stage/"steps.csv", steps)
+    write_table(stage / "index.csv", index)
+    write_table(stage / "steps.csv", steps)
 
 
 def hashes(folder):
@@ -170,7 +220,7 @@ def archive(source, name, parent=ARCHIVE):
         stage = Path(tmp).resolve() / "data"
         stage.mkdir()
         collect(source.resolve(), stage)
-        (stage/"sha256.json").write_text(json.dumps(hashes(stage), indent=2), encoding="utf-8")
+        (stage / "sha256.json").write_text(json.dumps(hashes(stage), indent=2), encoding="utf-8")
         verify(stage)
         stage.rename(dest)
     return dest

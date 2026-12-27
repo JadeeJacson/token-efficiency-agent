@@ -1,0 +1,10 @@
+{
+  "pilot": false,
+  "diagnostic": false,
+  "model": "qwen3.8-flash",
+  "pack": "b19d78d2b2b6af837ce32d38cf9a5db66d7418d802db75237fd869fea5338168",
+  "status": "complete",
+  "settled": 4,
+  "planned": 4,
+  "unsettled": 0
+}

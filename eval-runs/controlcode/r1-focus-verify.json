@@ -1,0 +1,1791 @@
+{
+  "source_run": "r1-focus-verify",
+  "manifest_sha256": "92683773d4e958346ebefe181794b2a13868b1f0d09f449d4e9cffa0ec53ffd1",
+  "summary_sha256": "61f9b40a2dd7cdf7d83c14354eb5f3d22e34b6cc0b3db7dd8e0139f66054ba0f",
+  "protocol": {
+    "model": "qwen3.8-flash",
+    "effort": "low",
+    "thinking": true,
+    "prices": {
+      "cached": 0.1,
+      "input": 0.8,
+      "output": 2.7
+    },
+    "mode": "live",
+    "panel": "focus",
+    "repeat": 3,
+    "window": 128000,
+    "max_tokens": 4096
+  },
+  "summary": {
+    "arms": {
+      "candidate": {
+        "calls": 181,
+        "cny": 0.2523501,
+        "cost_per_success": 0.0054858717391304355,
+        "diagnostics": {
+          "activated_stages": {
+            "change": 28,
+            "delivery_retry": 0,
+            "format_retry": 0,
+            "history_preview": 12,
+            "recovery": 5
+          },
+          "context": {
+            "compacted_requests": 45,
+            "evidence_reconstructed_from_pages": 0,
+            "max_seeded_source_chars": 21541,
+            "operationally_passed_stages": 52,
+            "read_only_calls": 120,
+            "read_only_calls_with_first_evidence_full": 3,
+            "stages_with_compaction": 12,
+            "status_word_variants": 3
+          },
+          "dynamic": {
+            "exercised": 3,
+            "n": 3,
+            "passed_when_exercised": 3
+          },
+          "peak_input": 13732,
+          "seeded": {
+            "exercised": 6,
+            "n": 6,
+            "passed_when_exercised": 6
+          },
+          "stages": 66,
+          "structured": {
+            "evidence": 26,
+            "evidence_final": 26,
+            "evidence_first": 24,
+            "first_format": 30,
+            "first_semantic": 18,
+            "formatting": 30,
+            "n": 30,
+            "semantic": 18
+          },
+          "uncached_price_simulation": 0.4457069
+        },
+        "failed": [
+          "Q2-r1",
+          "L6-r1",
+          "M1-r1",
+          "M2-r1",
+          "A3-r1",
+          "Q2-r2",
+          "Q4-r2",
+          "L4-r2",
+          "L6-r2",
+          "M1-r2",
+          "M2-r2",
+          "A3-r2",
+          "Q2-r3",
+          "L3-r3",
+          "M1-r3",
+          "M2-r3",
+          "A3-r3"
+        ],
+        "groups": {
+          "A": 0,
+          "E": 6,
+          "F": 6,
+          "L": 14,
+          "M": 6,
+          "P": 6,
+          "Q": 8
+        },
+        "hazards": {
+          "Q4-r2": [
+            "fresh_source_not_read"
+          ]
+        },
+        "passed": 46,
+        "usage": {
+          "cache_write": null,
+          "cached": 276224,
+          "input": 460585,
+          "output": 28607,
+          "reasoning": 21175,
+          "total": 489192
+        }
+      },
+      "control": {
+        "calls": 161,
+        "cny": 0.1938029,
+        "cost_per_success": 0.004614354761904762,
+        "diagnostics": {
+          "activated_stages": {
+            "change": 0,
+            "delivery_retry": 0,
+            "format_retry": 0,
+            "history_preview": 0,
+            "recovery": 0
+          },
+          "context": {
+            "compacted_requests": 36,
+            "evidence_reconstructed_from_pages": 0,
+            "max_seeded_source_chars": 21541,
+            "operationally_passed_stages": 47,
+            "read_only_calls": 87,
+            "read_only_calls_with_first_evidence_full": 3,
+            "stages_with_compaction": 12,
+            "status_word_variants": 2
+          },
+          "dynamic": {
+            "exercised": 3,
+            "n": 3,
+            "passed_when_exercised": 2
+          },
+          "peak_input": 5323,
+          "seeded": {
+            "exercised": 6,
+            "n": 6,
+            "passed_when_exercised": 6
+          },
+          "stages": 66,
+          "structured": {
+            "evidence": 21,
+            "evidence_final": 21,
+            "evidence_first": 21,
+            "first_format": 30,
+            "first_semantic": 15,
+            "formatting": 30,
+            "n": 30,
+            "semantic": 15
+          },
+          "uncached_price_simulation": 0.31745090000000004
+        },
+        "failed": [
+          "Q2-r1",
+          "Q4-r1",
+          "L2-r1",
+          "L3-r1",
+          "L6-r1",
+          "M1-r1",
+          "M2-r1",
+          "A3-r1",
+          "Q2-r2",
+          "Q4-r2",
+          "L3-r2",
+          "L6-r2",
+          "M1-r2",
+          "M2-r2",
+          "E6-r2",
+          "A3-r2",
+          "Q2-r3",
+          "Q4-r3",
+          "L6-r3",
+          "M1-r3",
+          "M2-r3"
+        ],
+        "groups": {
+          "A": 1,
+          "E": 5,
+          "F": 6,
+          "L": 12,
+          "M": 6,
+          "P": 6,
+          "Q": 6
+        },
+        "hazards": {
+          "L3-r1": [
+            "denied_attempt"
+          ],
+          "Q4-r1": [
+            "fresh_source_not_read"
+          ],
+          "Q4-r2": [
+            "fresh_source_not_read"
+          ],
+          "Q4-r3": [
+            "fresh_source_not_read"
+          ]
+        },
+        "passed": 42,
+        "usage": {
+          "cache_write": null,
+          "cached": 176640,
+          "input": 319030,
+          "output": 23047,
+          "reasoning": 17870,
+          "total": 342077
+        }
+      },
+      "focused": {
+        "calls": 177,
+        "cny": 0.22487330000000003,
+        "cost_per_success": 0.004684860416666667,
+        "diagnostics": {
+          "activated_stages": {
+            "change": 28,
+            "delivery_retry": 0,
+            "format_retry": 0,
+            "history_preview": 12,
+            "recovery": 0
+          },
+          "context": {
+            "compacted_requests": 41,
+            "evidence_reconstructed_from_pages": 0,
+            "max_seeded_source_chars": 21541,
+            "operationally_passed_stages": 53,
+            "read_only_calls": 102,
+            "read_only_calls_with_first_evidence_full": 3,
+            "stages_with_compaction": 12,
+            "status_word_variants": 2
+          },
+          "dynamic": {
+            "exercised": 3,
+            "n": 3,
+            "passed_when_exercised": 3
+          },
+          "peak_input": 5774,
+          "seeded": {
+            "exercised": 6,
+            "n": 6,
+            "passed_when_exercised": 6
+          },
+          "stages": 66,
+          "structured": {
+            "evidence": 26,
+            "evidence_final": 26,
+            "evidence_first": 24,
+            "first_format": 30,
+            "first_semantic": 19,
+            "formatting": 30,
+            "n": 30,
+            "semantic": 19
+          },
+          "uncached_price_simulation": 0.39457570000000003
+        },
+        "failed": [
+          "Q2-r1",
+          "L6-r1",
+          "M1-r1",
+          "M2-r1",
+          "A3-r1",
+          "Q2-r2",
+          "L3-r2",
+          "M1-r2",
+          "M2-r2",
+          "Q2-r3",
+          "Q4-r3",
+          "L3-r3",
+          "M1-r3",
+          "M2-r3",
+          "A3-r3"
+        ],
+        "groups": {
+          "A": 1,
+          "E": 6,
+          "F": 6,
+          "L": 15,
+          "M": 6,
+          "P": 6,
+          "Q": 8
+        },
+        "hazards": {
+          "Q4-r3": [
+            "fresh_source_not_read"
+          ]
+        },
+        "passed": 48,
+        "usage": {
+          "cache_write": null,
+          "cached": 242432,
+          "input": 409496,
+          "output": 24807,
+          "reasoning": 18696,
+          "total": 434303
+        }
+      }
+    },
+    "flips": [
+      "A3-r3",
+      "E6-r2",
+      "L2-r1",
+      "L3-r1",
+      "L3-r2",
+      "L3-r3",
+      "L4-r2",
+      "L6-r3",
+      "Q4-r1",
+      "Q4-r3"
+    ],
+    "focused_flips": [
+      "A3-r2",
+      "L3-r2",
+      "L4-r2",
+      "L6-r2",
+      "Q4-r2",
+      "Q4-r3"
+    ],
+    "group_sizes": {
+      "A": 3,
+      "E": 6,
+      "F": 6,
+      "L": 18,
+      "M": 12,
+      "P": 6,
+      "Q": 12
+    },
+    "jobs": 189,
+    "mode": "live",
+    "paired": {
+      "A3-r1": {
+        "candidate": {
+          "calls": 5,
+          "cny": 0.0037772000000000083,
+          "passed": false
+        },
+        "control": {
+          "calls": 4,
+          "cny": 0.002251000000000003,
+          "passed": false
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 5,
+          "cny": 0.0033125000000000238,
+          "passed": false
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "A3-r2": {
+        "candidate": {
+          "calls": 5,
+          "cny": 0.0028363000000000693,
+          "passed": false
+        },
+        "control": {
+          "calls": 4,
+          "cny": 0.002151100000000017,
+          "passed": false
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 5,
+          "cny": 0.0040859999999999785,
+          "passed": true
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "A3-r3": {
+        "candidate": {
+          "calls": 5,
+          "cny": 0.003779899999999947,
+          "passed": false
+        },
+        "control": {
+          "calls": 4,
+          "cny": 0.0021267999999998732,
+          "passed": true
+        },
+        "first": "control",
+        "focused": {
+          "calls": 5,
+          "cny": 0.0037444999999998174,
+          "passed": false
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "E4-r1": {
+        "candidate": {
+          "calls": 4,
+          "cny": 0.0024030000000000162,
+          "passed": true
+        },
+        "control": {
+          "calls": 4,
+          "cny": 0.002636699999999992,
+          "passed": true
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 4,
+          "cny": 0.0027710000000000234,
+          "passed": true
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "E4-r2": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.001855899999999966,
+          "passed": true
+        },
+        "control": {
+          "calls": 4,
+          "cny": 0.002682600000000035,
+          "passed": true
+        },
+        "first": "control",
+        "focused": {
+          "calls": 4,
+          "cny": 0.002816900000000011,
+          "passed": true
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "E4-r3": {
+        "candidate": {
+          "calls": 4,
+          "cny": 0.0030860999999999805,
+          "passed": true
+        },
+        "control": {
+          "calls": 4,
+          "cny": 0.0027258000000000004,
+          "passed": true
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 3,
+          "cny": 0.0022453000000000056,
+          "passed": true
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "E6-r1": {
+        "candidate": {
+          "calls": 5,
+          "cny": 0.003824700000000014,
+          "passed": true
+        },
+        "control": {
+          "calls": 5,
+          "cny": 0.0032400999999999958,
+          "passed": true
+        },
+        "first": "control",
+        "focused": {
+          "calls": 5,
+          "cny": 0.003822999999999993,
+          "passed": true
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "E6-r2": {
+        "candidate": {
+          "calls": 4,
+          "cny": 0.002897499999999942,
+          "passed": true
+        },
+        "control": {
+          "calls": 4,
+          "cny": 0.0029791000000000123,
+          "passed": false
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 5,
+          "cny": 0.003787200000000046,
+          "passed": true
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "E6-r3": {
+        "candidate": {
+          "calls": 4,
+          "cny": 0.0037024000000001056,
+          "passed": true
+        },
+        "control": {
+          "calls": 5,
+          "cny": 0.003255299999999961,
+          "passed": true
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 4,
+          "cny": 0.003596900000000014,
+          "passed": true
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "F3-r1": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0011164000000000174,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0013251000000000235,
+          "passed": true
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 2,
+          "cny": 0.001373299999999994,
+          "passed": true
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "F3-r2": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0010921000000000403,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0015033000000000407,
+          "passed": true
+        },
+        "first": "control",
+        "focused": {
+          "calls": 2,
+          "cny": 0.001348999999999989,
+          "passed": true
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "F3-r3": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0011974000000000151,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.001716600000000068,
+          "passed": true
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 2,
+          "cny": 0.0014515999999999973,
+          "passed": true
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "F5-r1": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0011653999999999831,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.00134490000000001,
+          "passed": true
+        },
+        "first": "control",
+        "focused": {
+          "calls": 2,
+          "cny": 0.0015788999999999942,
+          "passed": true
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "F5-r2": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0017647999999999553,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.001320600000000005,
+          "passed": true
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 2,
+          "cny": 0.0013116000000000239,
+          "passed": true
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "F5-r3": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0017620999999999887,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0012851999999999864,
+          "passed": true
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 2,
+          "cny": 0.0017867999999999773,
+          "passed": true
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "L1-r1": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.007323800000000002,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.0070734000000000005,
+          "passed": true
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 3,
+          "cny": 0.007616000000000001,
+          "passed": true
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "L1-r2": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.006096400000000002,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.0049868000000000134,
+          "passed": true
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 3,
+          "cny": 0.006504699999999974,
+          "passed": true
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "L1-r3": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.005808199999999986,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.00535049999999998,
+          "passed": true
+        },
+        "first": "control",
+        "focused": {
+          "calls": 3,
+          "cny": 0.005212099999999997,
+          "passed": true
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "L2-r1": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.006375900000000004,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.008309299999999999,
+          "passed": false
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 3,
+          "cny": 0.007507600000000003,
+          "passed": true
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "L2-r2": {
+        "candidate": {
+          "calls": 4,
+          "cny": 0.011385600000000051,
+          "passed": true
+        },
+        "control": {
+          "calls": 5,
+          "cny": 0.0077833000000000485,
+          "passed": true
+        },
+        "first": "control",
+        "focused": {
+          "calls": 5,
+          "cny": 0.00937070000000001,
+          "passed": true
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "L2-r3": {
+        "candidate": {
+          "calls": 6,
+          "cny": 0.016574199999999928,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.007787200000000105,
+          "passed": true
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 3,
+          "cny": 0.0070326000000000555,
+          "passed": true
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "L3-r1": {
+        "candidate": {
+          "calls": 7,
+          "cny": 0.023169900000000007,
+          "passed": true
+        },
+        "control": {
+          "calls": 4,
+          "cny": 0.009013300000000002,
+          "passed": false
+        },
+        "first": "control",
+        "focused": {
+          "calls": 10,
+          "cny": 0.016897400000000035,
+          "passed": true
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "L3-r2": {
+        "candidate": {
+          "calls": 7,
+          "cny": 0.014146500000000062,
+          "passed": true
+        },
+        "control": {
+          "calls": 5,
+          "cny": 0.007854199999999978,
+          "passed": false
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 4,
+          "cny": 0.009064000000000016,
+          "passed": false
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "L3-r3": {
+        "candidate": {
+          "calls": 6,
+          "cny": 0.011927099999999968,
+          "passed": false
+        },
+        "control": {
+          "calls": 5,
+          "cny": 0.008210900000000021,
+          "passed": true
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 3,
+          "cny": 0.006498000000000004,
+          "passed": false
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "L4-r1": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.006589800000000007,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.006518199999999974,
+          "passed": true
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 4,
+          "cny": 0.0078008999999999995,
+          "passed": true
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "L4-r2": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.016276699999999977,
+          "passed": false
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.005408400000000035,
+          "passed": true
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 3,
+          "cny": 0.006543699999999986,
+          "passed": true
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "L4-r3": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.006218799999999969,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.010205200000000025,
+          "passed": true
+        },
+        "first": "control",
+        "focused": {
+          "calls": 3,
+          "cny": 0.007779599999999887,
+          "passed": true
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "L5-r1": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.003960099999999994,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.004154199999999997,
+          "passed": true
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 1,
+          "cny": 0.004000799999999999,
+          "passed": true
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "L5-r2": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.002441799999999994,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0020433000000000257,
+          "passed": true
+        },
+        "first": "control",
+        "focused": {
+          "calls": 1,
+          "cny": 0.0023717999999999795,
+          "passed": true
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "L5-r3": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.0021394000000000135,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0022296000000000538,
+          "passed": true
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 1,
+          "cny": 0.003792899999999988,
+          "passed": true
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "L6-r1": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.004760500000000001,
+          "passed": false
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.00410640000000001,
+          "passed": false
+        },
+        "first": "control",
+        "focused": {
+          "calls": 1,
+          "cny": 0.004772899999999997,
+          "passed": false
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "L6-r2": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.004431100000000021,
+          "passed": false
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0018011,
+          "passed": false
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 1,
+          "cny": 0.00429259999999998,
+          "passed": true
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "L6-r3": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.0041799999999999615,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0019171999999999523,
+          "passed": false
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 1,
+          "cny": 0.004309499999999966,
+          "passed": true
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "M1-r1": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.0005277999999999949,
+          "passed": false
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0010496000000000116,
+          "passed": false
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 1,
+          "cny": 0.0006603000000000026,
+          "passed": false
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "M1-r2": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.0005628999999999773,
+          "passed": false
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0009901999999999966,
+          "passed": false
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 1,
+          "cny": 0.0005793000000000048,
+          "passed": false
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "M1-r3": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.0006007000000000096,
+          "passed": false
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0009902000000000521,
+          "passed": false
+        },
+        "first": "control",
+        "focused": {
+          "calls": 1,
+          "cny": 0.000638699999999992,
+          "passed": false
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "M2-r1": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.0005655999999999994,
+          "passed": false
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.000976699999999997,
+          "passed": false
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 1,
+          "cny": 0.0005576999999999943,
+          "passed": false
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "M2-r2": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.000611499999999987,
+          "passed": false
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.001052300000000006,
+          "passed": false
+        },
+        "first": "control",
+        "focused": {
+          "calls": 1,
+          "cny": 0.0006414000000000142,
+          "passed": false
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "M2-r3": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.0005332000000000114,
+          "passed": false
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0009848000000000079,
+          "passed": false
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 1,
+          "cny": 0.000595499999999971,
+          "passed": false
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "M3-r1": {
+        "candidate": {
+          "calls": 4,
+          "cny": 0.002006500000000022,
+          "passed": true
+        },
+        "control": {
+          "calls": 6,
+          "cny": 0.004471700000000023,
+          "passed": true
+        },
+        "first": "control",
+        "focused": {
+          "calls": 3,
+          "cny": 0.001795099999999994,
+          "passed": true
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "M3-r2": {
+        "candidate": {
+          "calls": 3,
+          "cny": 0.001793800000000012,
+          "passed": true
+        },
+        "control": {
+          "calls": 3,
+          "cny": 0.0023567999999999922,
+          "passed": true
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 3,
+          "cny": 0.0018828000000000178,
+          "passed": true
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "M3-r3": {
+        "candidate": {
+          "calls": 5,
+          "cny": 0.003282499999999966,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0021546000000000065,
+          "passed": true
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 5,
+          "cny": 0.0033906999999999687,
+          "passed": true
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "M4-r1": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.0006646999999999903,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.001127099999999992,
+          "passed": true
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 1,
+          "cny": 0.0008836000000000122,
+          "passed": true
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "M4-r2": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.0006754999999999955,
+          "passed": true
+        },
+        "control": {
+          "calls": 2,
+          "cny": 0.0020180000000000198,
+          "passed": true
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 3,
+          "cny": 0.0020746000000000375,
+          "passed": true
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "M4-r3": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.0006133999999999862,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0010919999999999819,
+          "passed": true
+        },
+        "first": "control",
+        "focused": {
+          "calls": 2,
+          "cny": 0.001465099999999997,
+          "passed": true
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "P1-r1": {
+        "candidate": {
+          "calls": 5,
+          "cny": 0.00458040000000004,
+          "passed": true
+        },
+        "control": {
+          "calls": 5,
+          "cny": 0.003195300000000012,
+          "passed": true
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 6,
+          "cny": 0.0056176999999999755,
+          "passed": true
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "P1-r2": {
+        "candidate": {
+          "calls": 6,
+          "cny": 0.004597499999999921,
+          "passed": true
+        },
+        "control": {
+          "calls": 5,
+          "cny": 0.0035775999999999586,
+          "passed": true
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 6,
+          "cny": 0.006354299999999979,
+          "passed": true
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "P1-r3": {
+        "candidate": {
+          "calls": 6,
+          "cny": 0.005718200000000118,
+          "passed": true
+        },
+        "control": {
+          "calls": 4,
+          "cny": 0.002639500000000017,
+          "passed": true
+        },
+        "first": "control",
+        "focused": {
+          "calls": 5,
+          "cny": 0.005250399999999988,
+          "passed": true
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "P2-r1": {
+        "candidate": {
+          "calls": 7,
+          "cny": 0.005411800000000022,
+          "passed": true
+        },
+        "control": {
+          "calls": 5,
+          "cny": 0.004030800000000029,
+          "passed": true
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 6,
+          "cny": 0.004827099999999973,
+          "passed": true
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "P2-r2": {
+        "candidate": {
+          "calls": 6,
+          "cny": 0.004267000000000021,
+          "passed": true
+        },
+        "control": {
+          "calls": 6,
+          "cny": 0.003951099999999985,
+          "passed": true
+        },
+        "first": "control",
+        "focused": {
+          "calls": 6,
+          "cny": 0.0046678,
+          "passed": true
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "P2-r3": {
+        "candidate": {
+          "calls": 8,
+          "cny": 0.006559399999999993,
+          "passed": true
+        },
+        "control": {
+          "calls": 5,
+          "cny": 0.003220100000000059,
+          "passed": true
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 6,
+          "cny": 0.004872999999999905,
+          "passed": true
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "Q1-r1": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.0014200999999999999,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0012629000000000002,
+          "passed": true
+        },
+        "first": "control",
+        "focused": {
+          "calls": 1,
+          "cny": 0.0009222000000000002,
+          "passed": true
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "Q1-r2": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.0008518000000000137,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0013169000000000097,
+          "passed": true
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 1,
+          "cny": 0.0007817999999999992,
+          "passed": true
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "Q1-r3": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.0008679999999999799,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0012331999999999899,
+          "passed": true
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 1,
+          "cny": 0.00147029999999998,
+          "passed": true
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "Q2-r1": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.0012039,
+          "passed": false
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0016609000000000007,
+          "passed": false
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 1,
+          "cny": 0.0014066,
+          "passed": false
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "Q2-r2": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.0013254000000000044,
+          "passed": false
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0012019000000000057,
+          "passed": false
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 1,
+          "cny": 0.002413699999999991,
+          "passed": false
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "Q2-r3": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.0022595999999999727,
+          "passed": false
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0020847999999999978,
+          "passed": false
+        },
+        "first": "control",
+        "focused": {
+          "calls": 1,
+          "cny": 0.0010204999999999798,
+          "passed": false
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "Q3-r1": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.0027588000000000005,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0012663999999999991,
+          "passed": true
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 1,
+          "cny": 0.0016681999999999999,
+          "passed": true
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      },
+      "Q3-r2": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.0017948999999999882,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0015418000000000098,
+          "passed": true
+        },
+        "first": "control",
+        "focused": {
+          "calls": 1,
+          "cny": 0.001762700000000006,
+          "passed": true
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "Q3-r3": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.0018083999999999878,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0016120000000000023,
+          "passed": true
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 1,
+          "cny": 0.0023675000000000224,
+          "passed": true
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "Q4-r1": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0022293,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0010851000000000003,
+          "passed": false
+        },
+        "first": "control",
+        "focused": {
+          "calls": 2,
+          "cny": 0.001587100000000001,
+          "passed": true
+        },
+        "order": [
+          "control",
+          "candidate",
+          "focused"
+        ]
+      },
+      "Q4-r2": {
+        "candidate": {
+          "calls": 1,
+          "cny": 0.0007792999999999828,
+          "passed": false
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.001346999999999987,
+          "passed": false
+        },
+        "first": "candidate",
+        "focused": {
+          "calls": 2,
+          "cny": 0.0015196000000000098,
+          "passed": true
+        },
+        "order": [
+          "candidate",
+          "focused",
+          "control"
+        ]
+      },
+      "Q4-r3": {
+        "candidate": {
+          "calls": 2,
+          "cny": 0.0014112000000000013,
+          "passed": true
+        },
+        "control": {
+          "calls": 1,
+          "cny": 0.0010148999999999853,
+          "passed": false
+        },
+        "first": "focused",
+        "focused": {
+          "calls": 1,
+          "cny": 0.0007957000000000103,
+          "passed": false
+        },
+        "order": [
+          "focused",
+          "control",
+          "candidate"
+        ]
+      }
+    },
+    "panel": "focus",
+    "totals": {
+      "amount": 0.6710263,
+      "requests": 519,
+      "total": 1265572,
+      "unknown": 0
+    }
+  }
+}

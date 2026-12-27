@@ -1,4 +1,5 @@
 """文件任务和实验矩阵共用的单题执行、证据、判分及落盘。"""
+
 import json
 import re
 import time
@@ -68,7 +69,9 @@ def workspace(model, session, task, cfg, limits, factory=Experiment):
         try:
             yield agent, files, policy.actions
         finally:
-            files.update({p.name: p.read_text(encoding="utf-8") for p in root.iterdir() if p.is_file()})
+            files.update(
+                {path.name: path.read_text(encoding="utf-8") for path in root.iterdir() if path.is_file()}
+            )
 
 
 def evidence(records, actions):
@@ -113,8 +116,9 @@ def evidence(records, actions):
             if tool in ("write", "edit"):
                 steps.append(dict(tool=tool, path=path, batch=batch, ok=ok))
             elif not receipts and tool == "read":
-                steps.append(dict(tool=tool, path=path, batch=batch,
-                                  ok=ok and bool(re.search(r"(?m)^\d+\t", content))))
+                steps.append(
+                    dict(tool=tool, path=path, batch=batch, ok=ok and bool(re.search(r"(?m)^\d+\t", content)))
+                )
             elif receipts and tool in ("read", "fetch"):
                 ref = delivery.get("ref")
                 if tool == "read":
@@ -134,16 +138,28 @@ def evidence(records, actions):
 
 def fixture_metrics(records):
     """文件评测只统计读取及恢复，写入确认不占读取交付量。"""
-    results = [e for e in records if e.get("event") == "result_policy" and e["name"] == "read"]
-    tools = [e for e in records if e.get("event") == "tool" and e["name"] in ("read", "fetch")]
-    totals = {"result_" + key: sum(e[key] for e in results)
-              for key in ("original_chars", "retained_chars", "metadata_chars", "visible_chars", "omitted_chars")}
-    return dict(**totals, result_metrics_version=2, result_events=len(results),
-                preview_refs=sum(bool(e.get("ref")) for e in results),
-                delivered_chars=sum(e["chars"] for e in tools),
-                fetch_calls=sum(e["name"] == "fetch" for e in tools),
-                fetch_success=sum(e.get("event") == "recovery" and e.get("tool") == "fetch"
-                                  and e.get("found", False) for e in records))
+    results = [
+        record for record in records if record.get("event") == "result_policy" and record["name"] == "read"
+    ]
+    tools = [
+        record for record in records if record.get("event") == "tool" and record["name"] in ("read", "fetch")
+    ]
+    totals = {
+        "result_" + key: sum(result[key] for result in results)
+        for key in ("original_chars", "retained_chars", "metadata_chars", "visible_chars", "omitted_chars")
+    }
+    return dict(
+        **totals,
+        result_metrics_version=2,
+        result_events=len(results),
+        preview_refs=sum(bool(result.get("ref")) for result in results),
+        delivered_chars=sum(tool["chars"] for tool in tools),
+        fetch_calls=sum(tool["name"] == "fetch" for tool in tools),
+        fetch_success=sum(
+            record.get("event") == "recovery" and record.get("tool") == "fetch" and record.get("found", False)
+            for record in records
+        ),
+    )
 
 
 def run_trial(model, task, number, folder, *, cfg=None, factory=Experiment, **limits):
@@ -163,11 +179,18 @@ def run_trial(model, task, number, folder, *, cfg=None, factory=Experiment, **li
                 fn["description"] = fn["name"]
             session.log_user(task["prompt"])
             reply = model.chat(session.messages, [{"type": "function", "function": fn}])
-            predictions = [asdict(c) for c in reply.tool_calls]
-            session.log_meta(event="model", usage=reply.usage, ms=elapsed(start), turn=1,
-                             returned_model=reply.returned_model, predictions=predictions,
-                             first_delta_ms=getattr(model, "first_delta_ms", None), attempts=getattr(model, "attempts", 1))
-            stop = reply.finish_reason if reply.finish_reason in ("length","content_filter") else "final"
+            predictions = [asdict(call) for call in reply.tool_calls]
+            session.log_meta(
+                event="model",
+                usage=reply.usage,
+                ms=elapsed(start),
+                turn=1,
+                returned_model=reply.returned_model,
+                predictions=predictions,
+                first_delta_ms=getattr(model, "first_delta_ms", None),
+                attempts=getattr(model, "attempts", 1),
+            )
+            stop = reply.finish_reason if reply.finish_reason in ("length", "content_filter") else "final"
         else:
             with workspace(model, session, task, cfg, limits, factory) as (agent, files, actions):
                 if task.get("stages"):
@@ -184,17 +207,23 @@ def run_trial(model, task, number, folder, *, cfg=None, factory=Experiment, **li
         error = str(exc)
         session.log_meta(event="request_failed", message=error)
     records = [json.loads(line) for line in session.path.read_text(encoding="utf-8").splitlines()]
-    calls = [e for e in records if e.get("event") in ("model", "child", "summary")]
-    main_calls = [e for e in records if e.get("event") == "model"]
-    tools = [e for e in records if e.get("event") == "tool"]
+    calls = [record for record in records if record.get("event") in ("model", "child", "summary")]
+    main_calls = [record for record in records if record.get("event") == "model"]
+    tools = [record for record in records if record.get("event") == "tool"]
     mode = limits.get("read_delivery", "legacy")
     known = fixture_tools(mode) if fixture else (list(agent.tool_names) if agent else [])
-    result = dict(stop=stop, answer=answer, calls=predictions,
-                  stage_answers=stage_answers, stage_stops=stage_stops,
-                  tool_names=[e["name"] for e in tools],
-                  known_tool_names=known,
-                  actions=actions, deleted=sorted(task["files"].keys() - files.keys()),
-                  changes={k: v for k, v in files.items() if task["files"].get(k) != v})
+    result = dict(
+        stop=stop,
+        answer=answer,
+        calls=predictions,
+        stage_answers=stage_answers,
+        stage_stops=stage_stops,
+        tool_names=[tool["name"] for tool in tools],
+        known_tool_names=known,
+        actions=actions,
+        deleted=sorted(task["files"].keys() - files.keys()),
+        changes={key: value for key, value in files.items() if task["files"].get(key) != value},
+    )
     if not fixture and agent:
         result.update(read_sequence=agent.read_sequence, read_ok=agent.read_ok, read_failed=agent.read_failed)
     if task.get("read_before_write"):
@@ -208,27 +237,47 @@ def run_trial(model, task, number, folder, *, cfg=None, factory=Experiment, **li
     snapshot = folder / "outcomes" / session.path.name.replace(".jsonl", ".json")
     snapshot.parent.mkdir(exist_ok=True)
     atomic(snapshot, result)
-    role_events = {"main": main_calls,
-                   "summary": [e for e in calls if e["event"] == "summary"],
-                   "child": [e for e in calls if e["event"] == "child"]}
+    role_events = {
+        "main": main_calls,
+        "summary": [call for call in calls if call["event"] == "summary"],
+        "child": [call for call in calls if call["event"] == "child"],
+    }
     policy = fixture_metrics(records) if fixture else (agent.policy_metrics() if agent else {})
-    return dict(**pv.details(records, task, agent), run_id=records[0].get("run_id"),
-                id=task["id"], group=task["group"], trial=number, checks=checks,
-                family=task.get("family"), layer=task.get("layer"),
-                difficulty=task.get("difficulty"), axes=task.get("axes"),
-                suite_version=task.get("suite_version"),
-                dimensions=v2_dimensions(checks) if task.get("suite_version") else None,
-                policy=policy,
-                role_tokens={role: sums([tokens(e["usage"]) for e in events])
-                             for role, events in role_events.items()},
-                main_turns=len(main_calls), summary_calls=len(role_events["summary"]),
-                trace=session.path.relative_to(folder).as_posix(), outcome=snapshot.relative_to(folder).as_posix(),
-                stop=stop, error=error, passed=passed, status="error" if error else "pass" if passed else "fail",
-                ms=elapsed(start), turns=len(calls), tools=len(tools), hits=dict(agent.hits) if not fixture and agent else {},
-                tool_errors=sum(e["status"] == "error" for e in tools),
-                denied=sum(e["status"]=="denied" for e in tools),
-                repeated_turns=len({e["turn"] for e in tools if e["repeated"]}),
-                warnings=sum(bool(e.get("warning")) for e in calls),
-                truncated=sum(e["truncated"] for e in tools), child_calls=len(role_events["child"]),
-                returned_models=sorted({e["returned_model"] for e in calls if e.get("returned_model")}),
-                tokens=sums([tokens(e["usage"]) for e in calls]))
+    return dict(
+        **pv.details(records, task, agent),
+        run_id=records[0].get("run_id"),
+        id=task["id"],
+        group=task["group"],
+        trial=number,
+        checks=checks,
+        family=task.get("family"),
+        layer=task.get("layer"),
+        difficulty=task.get("difficulty"),
+        axes=task.get("axes"),
+        suite_version=task.get("suite_version"),
+        dimensions=v2_dimensions(checks) if task.get("suite_version") else None,
+        policy=policy,
+        role_tokens={
+            role: sums([tokens(event["usage"]) for event in events]) for role, events in role_events.items()
+        },
+        main_turns=len(main_calls),
+        summary_calls=len(role_events["summary"]),
+        trace=session.path.relative_to(folder).as_posix(),
+        outcome=snapshot.relative_to(folder).as_posix(),
+        stop=stop,
+        error=error,
+        passed=passed,
+        status="error" if error else "pass" if passed else "fail",
+        ms=elapsed(start),
+        turns=len(calls),
+        tools=len(tools),
+        hits=dict(agent.hits) if not fixture and agent else {},
+        tool_errors=sum(tool["status"] == "error" for tool in tools),
+        denied=sum(tool["status"] == "denied" for tool in tools),
+        repeated_turns=len({tool["turn"] for tool in tools if tool["repeated"]}),
+        warnings=sum(bool(call.get("warning")) for call in calls),
+        truncated=sum(tool["truncated"] for tool in tools),
+        child_calls=len(role_events["child"]),
+        returned_models=sorted({call["returned_model"] for call in calls if call.get("returned_model")}),
+        tokens=sums([tokens(call["usage"]) for call in calls]),
+    )

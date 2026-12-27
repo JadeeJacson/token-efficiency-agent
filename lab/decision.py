@@ -1,4 +1,5 @@
 """单轮模型对照。模型只收到公开问题和台账，辅助模型不持有工具或判分器。"""
+
 import json
 import time
 from dataclasses import dataclass
@@ -25,16 +26,32 @@ BUDGETS = (64, 128, 256, 512, 1024, 2048, 4096, 8192)
 
 
 def designs(effort, budget=None):
-    basic = {m: Arm(m, effort, budget=budget) for m in MODELS}
+    basic = {model: Arm(model, effort, budget=budget) for model in MODELS}
     result = {
         "compare": basic,
-        "thinking": {f"{m}-{e}": Arm(m, e) for m in MODELS for e in EFFORTS},
-        "budget": {f"{m}-b{b}": Arm(m, "", budget=b) for m in MODELS for b in BUDGETS} |
-                  {f"{m}-free": Arm(m, "") for m in MODELS},
-        "team": {**basic, **{f"max-{h}": Arm("max", effort, h)
-                             for h in ("classify", "compress", "both", "rule")}},
-        "cache": {f"{m}-{layout}": Arm(m, effort, layout=layout)
-                  for m in MODELS for layout in ("dynamic", "stable")},
+        "thinking": {
+            f"{model}-{current_effort}": Arm(model, current_effort)
+            for model in MODELS
+            for current_effort in EFFORTS
+        },
+        "budget": {
+            f"{model}-b{current_budget}": Arm(model, "", budget=current_budget)
+            for model in MODELS
+            for current_budget in BUDGETS
+        }
+        | {f"{model}-free": Arm(model, "") for model in MODELS},
+        "team": {
+            **basic,
+            **{
+                f"max-{helper}": Arm("max", effort, helper)
+                for helper in ("classify", "compress", "both", "rule")
+            },
+        },
+        "cache": {
+            f"{model}-{layout}": Arm(model, effort, layout=layout)
+            for model in MODELS
+            for layout in ("dynamic", "stable")
+        },
     }
     result["agent"] = result["team"]
     return result
@@ -54,8 +71,13 @@ def decision(task, arm, ledger=None, hint=""):
 def request(model, effort, msgs, maximum, budget=None):
     # 端点拒收 reasoning_effort 与 thinking_budget 同时出现，所以后者存在时只发预算。
     # effort 传空串表示「只开思考、不发任何限制参数」，用于测模型的自然思考量。
-    body = dict(model=model, messages=msgs, max_tokens=maximum,
-                enable_thinking=effort != "off" or budget is not None, stream=False)
+    body = dict(
+        model=model,
+        messages=msgs,
+        max_tokens=maximum,
+        enable_thinking=effort != "off" or budget is not None,
+        stream=False,
+    )
     if budget is not None:
         body["thinking_budget"] = budget
     elif effort not in ("off", ""):
@@ -64,10 +86,16 @@ def request(model, effort, msgs, maximum, budget=None):
 
 
 def send(profile, body):
-    client = ModelClient.from_profile(profile, stream=False, thinking=body["enable_thinking"],
-                                      reasoning_effort=body.get("reasoning_effort", ""),
-                                      thinking_budget=body.get("thinking_budget"),
-                                      max_tokens=body["max_tokens"], max_retries=1, timeout=240)
+    client = ModelClient.from_profile(
+        profile,
+        stream=False,
+        thinking=body["enable_thinking"],
+        reasoning_effort=body.get("reasoning_effort", ""),
+        thinking_budget=body.get("thinking_budget"),
+        max_tokens=body["max_tokens"],
+        max_retries=1,
+        timeout=240,
+    )
     try:
         return client.chat(body["messages"], [])
     finally:
@@ -76,7 +104,10 @@ def send(profile, body):
 
 def grade(task, reply):
     if reply.finish_reason != "stop" or reply.tool_calls:
-        return False, reply.finish_reason if reply.finish_reason in ("length", "content_filter") else "abnormal_stop"
+        return False, reply.finish_reason if reply.finish_reason in (
+            "length",
+            "content_filter",
+        ) else "abnormal_stop"
     if not isinstance(reply.text, str):
         return False, "invalid_shape"
     try:
@@ -88,15 +119,26 @@ def grade(task, reply):
     expected = task["outputs"]["answer.json"]
     if same_file("answer.json", expected, reply.text):
         return True, ""
-    wrong = [k for k, v in json.loads(expected).items()
-             if not same_file("value.json", json.dumps(v), json.dumps(parsed.get(k)))]
+    wrong = [
+        key
+        for key, value in json.loads(expected).items()
+        if not same_file("value.json", json.dumps(value), json.dumps(parsed.get(key)))
+    ]
     return False, "wrong:" + ",".join(wrong) if wrong else "extra_or_duplicate"
 
 
 def record(role, key, body, reply, ms):
-    return dict(role=role, profile=key, requested=body["model"], returned=reply.returned_model,
-                request_sha=digest(body), finish=reply.finish_reason, ms=ms,
-                text=reply.text, tokens=tokens(reply.usage))
+    return dict(
+        role=role,
+        profile=key,
+        requested=body["model"],
+        returned=reply.returned_model,
+        request_sha=digest(body),
+        finish=reply.finish_reason,
+        ms=ms,
+        text=reply.text,
+        tokens=tokens(reply.usage),
+    )
 
 
 def selected(task, raw):
@@ -104,14 +146,20 @@ def selected(task, raw):
     lines = task["files"]["ledger.csv"].splitlines()
     try:
         ids = json.loads(raw)
-        if (not isinstance(ids, list) or not ids or len(ids) > 40 or
-                any(type(i) is not int or not 0 < i < len(lines) for i in ids) or len(ids) != len(set(ids))):
+        if (
+            not isinstance(ids, list)
+            or not ids
+            or len(ids) > 40
+            or any(type(identifier) is not int or not 0 < identifier < len(lines) for identifier in ids)
+            or len(ids) != len(set(ids))
+        ):
             raise ValueError
     except (ValueError, RecursionError):
         return None, dict(fallback=True, recall=None, precision=None)
     hits = len(set(ids) & set(task["evidence"]))
-    return "\n".join([lines[0], *(lines[i] for i in sorted(ids))]), dict(
-        fallback=False, recall=hits/len(task["evidence"]), precision=hits/len(ids))
+    return "\n".join([lines[0], *(lines[identifier] for identifier in sorted(ids))]), dict(
+        fallback=False, recall=hits / len(task["evidence"]), precision=hits / len(ids)
+    )
 
 
 def run_agent(task, arm, profile, maximum, folder, calls, number):
@@ -130,9 +178,15 @@ def run_agent(task, arm, profile, maximum, folder, calls, number):
             return reply
 
     cfg = resolve("base", dict(permission="declared", limit=20000, turns=8, attempts=1))
-    client = ModelClient.from_profile(profile, thinking=arm.effort != "off", stream=False,
-                                      reasoning_effort="" if arm.effort == "off" else arm.effort,
-                                      timeout=240, max_retries=1, max_tokens=maximum)
+    client = ModelClient.from_profile(
+        profile,
+        thinking=arm.effort != "off",
+        stream=False,
+        reasoning_effort="" if arm.effort == "off" else arm.effort,
+        timeout=240,
+        max_retries=1,
+        max_tokens=maximum,
+    )
     try:
         folder.mkdir(parents=True, exist_ok=True)
         return trial(Metered(), task, cfg, number, folder)
@@ -154,10 +208,12 @@ def run_one(task, arm, profiles, maximum, transport=send, agent_folder=None, num
     hint, ledger = "", None
     try:
         if arm.helper in ("classify", "both"):
-            msg = messages("只回复一个标签。portfolio 表示组合预算，calendar 表示时段排程，"
-                           "clearing 表示逐项结算。", task["query"])
-            r = call("classify", "flash", "off", msg, 48)
-            label = r.text.strip() if r.finish_reason == "stop" else ""
+            msg = messages(
+                "只回复一个标签。portfolio 表示组合预算，calendar 表示时段排程，clearing 表示逐项结算。",
+                task["query"],
+            )
+            response = call("classify", "flash", "off", msg, 48)
+            label = response.text.strip() if response.finish_reason == "stop" else ""
             diagnostics["class_ok"] = label == task["group"]
             hint = HINTS.get(label, "")
         if arm.helper in ("compress", "both", "rule"):
@@ -165,27 +221,43 @@ def run_one(task, arm, profiles, maximum, transport=send, agent_folder=None, num
             if arm.helper == "rule":
                 # 只用公开输入，保留该项目全部历史行。
                 project = task["query"].split()[1].split("。")[0]
-                raw = json.dumps([i for i, line in enumerate(source.splitlines()) if f",{project}," in line])
+                raw = json.dumps(
+                    [index for index, line in enumerate(source.splitlines()) if f",{project}," in line]
+                )
             else:
-                msg = messages(SCHEMA + "只返回指定项目每个 id 最高版本的 row 整数数组，"
-                               "包括 void 项作为剔除依据，不计算最终答案。", source + "\n" + task["query"])
-                r = call("compress", "flash", "off", msg, 512)
-                raw = r.text if r.finish_reason == "stop" else ""
+                msg = messages(
+                    SCHEMA + "只返回指定项目每个 id 最高版本的 row 整数数组，"
+                    "包括 void 项作为剔除依据，不计算最终答案。",
+                    source + "\n" + task["query"],
+                )
+                response = call("compress", "flash", "off", msg, 512)
+                raw = response.text if response.finish_reason == "stop" else ""
             ledger, info = selected(task, raw)
             diagnostics.update(info)
-            diagnostics["retained_chars"] = len(ledger or source)/len(source)
+            diagnostics["retained_chars"] = len(ledger or source) / len(source)
         if agent_folder is not None:
-            visible = dict(task, prompt=task["prompt"] + hint,
-                           files={"ledger.csv": ledger or task["files"]["ledger.csv"]})
+            visible = dict(
+                task,
+                prompt=task["prompt"] + hint,
+                files={"ledger.csv": ledger or task["files"]["ledger.csv"]},
+            )
             result = run_agent(visible, arm, profiles[arm.model], maximum, agent_folder, calls, number)
-            reason = ",".join(k for k, v in result["checks"].items() if not v)
-            return dict(calls=calls, diagnostics=diagnostics, passed=result["passed"],
-                        reason=reason, error=result["error"], ms=elapsed(start), agent=result)
+            reason = ",".join(key for key, value in result["checks"].items() if not value)
+            return dict(
+                calls=calls,
+                diagnostics=diagnostics,
+                passed=result["passed"],
+                reason=reason,
+                error=result["error"],
+                ms=elapsed(start),
+                agent=result,
+            )
         reply = call("decide", arm.model, arm.effort, decision(task, arm, ledger, hint), maximum, arm.budget)
         passed, reason = grade(task, reply)
         error = None
     except (RuntimeError, ValueError, KeyError, IndexError, TypeError) as exc:
         error = str(exc) if isinstance(exc, RuntimeError) else type(exc).__name__
         passed, reason = False, "request_error"
-    return dict(calls=calls, diagnostics=diagnostics, passed=passed, reason=reason,
-                error=error, ms=elapsed(start))
+    return dict(
+        calls=calls, diagnostics=diagnostics, passed=passed, reason=reason, error=error, ms=elapsed(start)
+    )

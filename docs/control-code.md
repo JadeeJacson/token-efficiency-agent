@@ -2,9 +2,9 @@
 
 交互终端与评测共用 Agent 循环。下图从 119 列的终端记录生成，使用本地模拟模型和示例用量。
 
-![Control Code 琥珀主题](control-code.svg)
+![Control Code 琥珀主题](assets/control-code.svg)
 
-[CC 状态、Mini 和 Control 预设、项目记忆](v03.md) · [Scope 概念图](design/cc-scope.webp)
+[运行时与策略接口](runtime-architecture.md) · [Scope 概念图](assets/cc-scope.webp)
 
 ## 快速上手
 
@@ -59,7 +59,7 @@ python main.py --theme amber --ui normal
 | /panel rail | 16 列窄右栏，作为 F3 的折叠位置。终端不足 90 列时临时退到底栏 |
 | /panel off | 暂时隐藏观测区，/panel auto 恢复。/statusline off 则清空字段选择 |
 
-[查看底栏效果](control-code-bottom.svg) · [查看窄右栏效果](control-code-rail.svg)
+[查看底栏效果](assets/control-code-bottom.svg) · [查看窄右栏效果](assets/control-code-rail.svg)
 
 可以用 `--panel rail` 启动，或用 `/settings save` 保存当前布局和折叠偏好。普通滚动模式只区分展示与隐藏。可逐项指定观测顺序。
 
@@ -110,8 +110,11 @@ from control.commands import Controller
 from control.state import Monitor, Settings
 
 events = SimpleQueue()
+
+
 def emit(kind, text, **meta):
     events.put((kind, text, meta))
+
 
 prefs = agent.session.dir / "control-code.json"
 monitor = Monitor(emit, Settings.load(prefs))

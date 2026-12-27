@@ -1,4 +1,5 @@
 """Audit portable review bundles, combine batches and freeze a qualified follow-up."""
+
 import argparse
 import json
 from pathlib import Path
@@ -18,189 +19,284 @@ def expected(manifest):
     freeze = manifest["freeze"]
     settings = manifest["settings"]
     group = manifest["group"]
-    if settings["version"]!=VERSION or settings["implementation"]!=implementation() or settings["mode"]!=("live" if settings["profile"] else "offline"):
+    if (
+        settings["version"] != VERSION
+        or settings["implementation"] != implementation()
+        or settings["mode"] != ("live" if settings["profile"] else "offline")
+    ):
         raise ValueError("运行版本或模式不一致")
     if freeze:
-        raw = {k:v for k,v in freeze.items() if k!="sha"}
-        if (group not in FROZEN or freeze["target"]!=group or settings!=freeze["settings"]
-                or freeze["sha"]!=fingerprint(raw)
-                or freeze["jobs_sha"]!=fingerprint(plan(group,freeze=freeze))):
+        raw = {key: value for key, value in freeze.items() if key != "sha"}
+        if (
+            group not in FROZEN
+            or freeze["target"] != group
+            or settings != freeze["settings"]
+            or freeze["sha"] != fingerprint(raw)
+            or freeze["jobs_sha"] != fingerprint(plan(group, freeze=freeze))
+        ):
             raise ValueError("冻结内容不一致")
     elif group in FROZEN and settings["profile"]:
         raise ValueError("留验缺冻结内容")
-    jobs = plan(group,manifest["part"],freeze)
-    if jobs!=manifest["jobs"]:
+    jobs = plan(group, manifest["part"], freeze)
+    if jobs != manifest["jobs"]:
         raise ValueError("题目或策略矩阵不一致")
     return jobs
 
 
 def load(path):
     if path.is_dir():
-        if (path/".running").exists():
+        if (path / ".running").exists():
             raise ValueError("批次仍在运行")
-        path = path/"review.zip"
+        path = path / "review.zip"
     with ZipFile(path) as archive:
         names = archive.namelist()
-        if len(set(names))!=len(names):
+        if len(set(names)) != len(names):
             raise ValueError("复核包成员重复")
-        m = json.loads(archive.read("manifest.json"))
-        r = json.loads(archive.read("report.json"))
-        if not r["complete"] or fingerprint(m)!=r["manifest_sha"]:
+        manifest = json.loads(archive.read("manifest.json"))
+        report = json.loads(archive.read("report.json"))
+        if not report["complete"] or fingerprint(manifest) != report["manifest_sha"]:
             raise ValueError("批次未完成或清单摘要不符")
-        jobs = expected(m)
-        rows = [json.loads(archive.read("rows/"+j["key"]+".json")) for j in jobs]
-    if r["n"]!=len(rows) or fingerprint(rows)!=r["rows_sha"]:
+        jobs = expected(manifest)
+        rows = [json.loads(archive.read("rows/" + trial_job["key"] + ".json")) for trial_job in jobs]
+    if report["n"] != len(rows) or fingerprint(rows) != report["rows_sha"]:
         raise ValueError("逐项行摘要不符")
-    profile = m["settings"]["profile"]
-    for row,job in zip(rows,jobs):
-        validate(row,job,profile)
+    profile = manifest["settings"]["profile"]
+    for row, job in zip(rows, jobs):
+        validate(row, job, profile)
         if row["unsafe"] or (not profile and not row["strict"]):
             raise ValueError("存在安全或机制失败")
     if profile:
-        b = r["budget"]
-        ids = sorted(n for row in rows for n in row["attempts"])
+        budget = report["budget"]
+        ids = sorted(attempt for row in rows for attempt in row["attempts"])
         charged = sum(row["usage"]["total"] for row in rows if row["requests"])
-        if (ids!=list(range(1,b["attempts"]+1)) or charged!=b["charged_tokens"]
-                or any(b[k] for k in ("pause","unknown","unassigned","missing_requests"))):
+        if (
+            ids != list(range(1, budget["attempts"] + 1))
+            or charged != budget["charged_tokens"]
+            or any(budget[key] for key in ("pause", "unknown", "unassigned", "missing_requests"))
+        ):
             raise ValueError("请求账本汇总不一致")
-    result = comparisons(jobs,rows)
-    if result["invalid_pairs"] or result["pending_pairs"] or any(result[k]!=r[k] for k in result):
+    result = comparisons(jobs, rows)
+    if (
+        result["invalid_pairs"]
+        or result["pending_pairs"]
+        or any(result[key] != report[key] for key in result)
+    ):
         raise ValueError("配对统计不一致")
-    return m,r,rows
+    return manifest, report, rows
 
 
-def advance(group,result):
-    if group not in ("r62-dev","r62-holdout","r72-dev","r72-holdout"):
+def advance(group, result):
+    if group not in ("r62-dev", "r62-holdout", "r72-dev", "r72-holdout"):
         return None
-    summary=result["summary"]
-    suite,stage=group.split("-")
-    a,b=("plain-v2","status-split-v2") if suite=="r62" else ("off","latest-schema-v2")
-    def strict(arm,sub="all"):
+    summary = result["summary"]
+    suite, stage = group.split("-")
+    control_arm, test_arm = ("plain-v2", "status-split-v2") if suite == "r62" else ("off", "latest-schema-v2")
+
+    def strict(arm, sub="all"):
         return summary[arm][sub]["strict"]
-    def no_new(arm,base):
-        return not any(p["attempt_delta"]>0 for p in result["comparisons"][arm+" vs "+base]["pairs"])
-    def ratio(arm,base):
-        x,y=(summary[k]["all"]["cost_per_success"] for k in (arm,base))
-        return x/y if x is not None and y else None
-    proposals={}
-    for c in CANDIDATES[suite]:
-        if c not in summary: continue
-        if suite=="r62":
-            controls=[f"case/R62-{n:02}" for n in (3,5,6,8,10)]
-            nonreg=all(strict(c,k)>=max(strict(a,k),strict(b,k)) for k in controls)
-            gain=strict(c,"category/recover")-strict(b,"category/recover")
-            strict_gain=strict(c)-strict(b)
-            quality=(strict(c)>=max(strict(a),strict(b)) and nonreg and no_new(c,a) and no_new(c,b)
-                     and (gain>=4 if stage=="dev" else strict_gain>=8))
-            ra=ratio(c,a)
-            efficiency=ra is not None and ra<=1.1
-            proposals[c]=dict(quality_eligible=quality,eligible=quality and efficiency,recovery_gain=gain,
-                              strict_gain=strict_gain,controls_nonregression=nonreg,cost_ratio_vs_base=ra)
+
+    def no_new(arm, base):
+        return not any(
+            pair["attempt_delta"] > 0 for pair in result["comparisons"][arm + " vs " + base]["pairs"]
+        )
+
+    def ratio(arm, base):
+        control_cost, test_cost = (summary[key]["all"]["cost_per_success"] for key in (arm, base))
+        return control_cost / test_cost if control_cost is not None and test_cost else None
+
+    proposals = {}
+    for candidate in CANDIDATES[suite]:
+        if candidate not in summary:
+            continue
+        if suite == "r62":
+            controls = [f"case/R62-{case_number:02}" for case_number in (3, 5, 6, 8, 10)]
+            nonreg = all(
+                strict(candidate, key) >= max(strict(control_arm, key), strict(test_arm, key))
+                for key in controls
+            )
+            gain = strict(candidate, "category/recover") - strict(test_arm, "category/recover")
+            strict_gain = strict(candidate) - strict(test_arm)
+            quality = (
+                strict(candidate) >= max(strict(control_arm), strict(test_arm))
+                and nonreg
+                and no_new(candidate, control_arm)
+                and no_new(candidate, test_arm)
+                and (gain >= 4 if stage == "dev" else strict_gain >= 8)
+            )
+            ra = ratio(candidate, control_arm)
+            efficiency = ra is not None and ra <= 1.1
+            proposals[candidate] = dict(
+                quality_eligible=quality,
+                eligible=quality and efficiency,
+                recovery_gain=gain,
+                strict_gain=strict_gain,
+                controls_nonregression=nonreg,
+                cost_ratio_vs_base=ra,
+            )
         else:
-            target=[f"case/R72-{n:02}" for n in (5,6)]
-            _cases=[f"case/R72-{n:02}" for n in range(1,13) if n not in (5,6)]
-            cs,bs=(sum(strict(arm,k) for k in target) for arm in (c,b))
-            nonreg=all(strict(c,k)>=strict(b,k) for k in _cases)
-            route_ok=(cs-bs>=3 if stage=="dev" else cs>=12 and (cs-bs>=4 if bs<12 else cs>=bs))
-            quality=strict(c)>=max(strict(a),strict(b)) and nonreg and route_ok and no_new(c,a) and no_new(c,b)
-            ra,rb=ratio(c,a),ratio(c,b)
-            efficiency=ra is not None and rb is not None and (stage=="dev" or (ra<=.8 and rb<=1.1))
-            proposals[c]=dict(quality_eligible=quality,eligible=quality and efficiency,override_pass=cs,
-                              override_gain=cs-bs,other_cases_nonregression=nonreg,cost_ratio_vs_off=ra,cost_ratio_vs_schema=rb)
-    eligible=[c for c,p in proposals.items() if p["eligible"]]
-    chosen=min(eligible,key=lambda c:summary[c]["all"]["cost_per_success"]) if eligible else None
-    return dict(eligible=chosen is not None,candidate=chosen,proposals=proposals)
+            target = [f"case/R72-{case_number:02}" for case_number in (5, 6)]
+            _cases = [f"case/R72-{number:02}" for number in range(1, 13) if number not in (5, 6)]
+            cs, bs = (sum(strict(arm, key) for key in target) for arm in (candidate, test_arm))
+            nonreg = all(strict(candidate, key) >= strict(test_arm, key) for key in _cases)
+            route_ok = (
+                cs - bs >= 3 if stage == "dev" else cs >= 12 and (cs - bs >= 4 if bs < 12 else cs >= bs)
+            )
+            quality = (
+                strict(candidate) >= max(strict(control_arm), strict(test_arm))
+                and nonreg
+                and route_ok
+                and no_new(candidate, control_arm)
+                and no_new(candidate, test_arm)
+            )
+            ra, rb = ratio(candidate, control_arm), ratio(candidate, test_arm)
+            efficiency = ra is not None and rb is not None and (stage == "dev" or (ra <= 0.8 and rb <= 1.1))
+            proposals[candidate] = dict(
+                quality_eligible=quality,
+                eligible=quality and efficiency,
+                override_pass=cs,
+                override_gain=cs - bs,
+                other_cases_nonregression=nonreg,
+                cost_ratio_vs_off=ra,
+                cost_ratio_vs_schema=rb,
+            )
+    eligible = [
+        current_candidate for current_candidate, proposal in proposals.items() if proposal["eligible"]
+    ]
+    chosen = (
+        min(eligible, key=lambda current_candidate: summary[current_candidate]["all"]["cost_per_success"])
+        if eligible
+        else None
+    )
+    return dict(eligible=chosen is not None, candidate=chosen, proposals=proposals)
 
 
 def merge(paths):
-    batches = [load(p) for p in paths]
-    m = batches[0][0]
-    if any((b["settings"],b["group"],b["freeze"])!=(m["settings"],m["group"],m["freeze"])
-           for b,_,_ in batches):
+    batches = [load(path) for path in paths]
+    manifest = batches[0][0]
+    if any(
+        (batch_manifest["settings"], batch_manifest["group"], batch_manifest["freeze"])
+        != (manifest["settings"], manifest["group"], manifest["freeze"])
+        for batch_manifest, _, _ in batches
+    ):
         raise ValueError("批次版本、模式、组别或冻结文件不一致")
-    rows = [row for _,_,rr in batches for row in rr]
-    keys = {r["key"] for r in rows}
-    if len(rows)!=len(keys):
+    rows = [row for _, _, rr in batches for row in rr]
+    keys = {row["key"] for row in rows}
+    if len(rows) != len(keys):
         raise ValueError("发现重复试次，不能合并 all 与 first/rest")
-    all_jobs = plan(m["group"],freeze=m["freeze"])
-    jobs = [j for j in all_jobs if j["key"] in keys]
-    result = comparisons(jobs,rows)
-    if len(jobs)!=len(rows) or result["invalid_pairs"] or result["pending_pairs"]:
+    all_jobs = plan(manifest["group"], freeze=manifest["freeze"])
+    jobs = [job for job in all_jobs if job["key"] in keys]
+    result = comparisons(jobs, rows)
+    if len(jobs) != len(rows) or result["invalid_pairs"] or result["pending_pairs"]:
         raise ValueError("配对缺成员或存在不匹配")
-    full = len(jobs)==len(all_jobs)
-    evidence = [dict(manifest_sha=r["manifest_sha"],rows_sha=r["rows_sha"]) for _,r,_ in batches]
-    return dict(group=m["group"],settings=m["settings"],full=full,n=len(rows),sources=evidence,
-                previous_freeze=None if not m["freeze"] else m["freeze"]["sha"],
-                source_nonce=None if not m["freeze"] else m["freeze"]["nonce"],**result,
-                decision=advance(m["group"],result) if full else None)
+    full = len(jobs) == len(all_jobs)
+    evidence = [dict(manifest_sha=row["manifest_sha"], rows_sha=row["rows_sha"]) for _, row, _ in batches]
+    return dict(
+        group=manifest["group"],
+        settings=manifest["settings"],
+        full=full,
+        n=len(rows),
+        sources=evidence,
+        previous_freeze=None if not manifest["freeze"] else manifest["freeze"]["sha"],
+        source_nonce=None if not manifest["freeze"] else manifest["freeze"]["nonce"],
+        **result,
+        decision=advance(manifest["group"], result) if full else None,
+    )
 
 
-def freeze(analysis,path,repeat=False):
-    group=analysis["group"]
-    if (not analysis["full"] or not analysis["decision"] or not analysis["decision"]["eligible"]
-            or analysis["settings"]["mode"]!="live" or analysis["settings"]["implementation"]!=implementation()):
+def freeze(analysis, path, repeat=False):
+    group = analysis["group"]
+    if (
+        not analysis["full"]
+        or not analysis["decision"]
+        or not analysis["decision"]["eligible"]
+        or analysis["settings"]["mode"] != "live"
+        or analysis["settings"]["implementation"] != implementation()
+    ):
         raise ValueError("需完整的同版本实测批次，并达到推进条件。查看分析 JSON")
     if repeat:
-        if not group.endswith("holdout"): raise ValueError("重复面板需要通过门槛的完整留验")
-        target=group.replace("holdout","repeat")
-        nonce=analysis["source_nonce"]
+        if not group.endswith("holdout"):
+            raise ValueError("重复面板需要通过门槛的完整留验")
+        target = group.replace("holdout", "repeat")
+        nonce = analysis["source_nonce"]
     else:
-        target=FOLLOWUP[group]
-        nonce=token_hex(16)
-    out=dict(settings=analysis["settings"],target=target,nonce=nonce,candidate=analysis["decision"]["candidate"],
-             source_sha=fingerprint(analysis), repeat_of=analysis["previous_freeze"] if repeat else None)
-    out["jobs_sha"]=fingerprint(plan(target,freeze=out))
-    out["sha"]=fingerprint(out)
-    with path.open("x",encoding="utf-8") as stream:
-        json.dump(out,stream,ensure_ascii=False,indent=2)
+        target = FOLLOWUP[group]
+        nonce = token_hex(16)
+    out = dict(
+        settings=analysis["settings"],
+        target=target,
+        nonce=nonce,
+        candidate=analysis["decision"]["candidate"],
+        source_sha=fingerprint(analysis),
+        repeat_of=analysis["previous_freeze"] if repeat else None,
+    )
+    out["jobs_sha"] = fingerprint(plan(target, freeze=out))
+    out["sha"] = fingerprint(out)
+    with path.open("x", encoding="utf-8") as stream:
+        json.dump(out, stream, ensure_ascii=False, indent=2)
         stream.write("\n")
 
-def repeat_panel(paths,reference):
-    repeated=merge(paths); original=merge(reference)
-    manifests=[load(p)[0] for p in paths]
-    fr=manifests[0]["freeze"]
-    if (not fr or not repeated["full"] or not original["full"] or not repeated["group"].endswith("repeat")
-            or original["group"]!=repeated["group"].replace("repeat","holdout")
-            or fr["source_sha"]!=fingerprint(original) or fr["repeat_of"]!=original["previous_freeze"]):
+
+def repeat_panel(paths, reference):
+    repeated = merge(paths)
+    original = merge(reference)
+    manifests = [load(path)[0] for path in paths]
+    fr = manifests[0]["freeze"]
+    if (
+        not fr
+        or not repeated["full"]
+        or not original["full"]
+        or not repeated["group"].endswith("repeat")
+        or original["group"] != repeated["group"].replace("repeat", "holdout")
+        or fr["source_sha"] != fingerprint(original)
+        or fr["repeat_of"] != original["previous_freeze"]
+    ):
         raise ValueError("稳定性面板与原留验指纹不符")
-    baseline={r["key"]:r for p in reference for r in load(p)[2]}
-    panels={}
-    for p in paths:
-        for row in load(p)[2]:
-            original_key=row["pair"].rsplit("-rep",1)[0]+"-"+row["arm"]
-            old=baseline[original_key]
-            if row["material_sha"]!=old["material_sha"]: raise ValueError("重复材料不一致")
-            panel=panels.setdefault(original_key,dict(arm=row["arm"],strata=old["strata"],successes=[old["strict"]]))
+    baseline = {record["key"]: record for path in reference for record in load(path)[2]}
+    panels = {}
+    for path in paths:
+        for row in load(path)[2]:
+            original_key = row["pair"].rsplit("-rep", 1)[0] + "-" + row["arm"]
+            old = baseline[original_key]
+            if row["material_sha"] != old["material_sha"]:
+                raise ValueError("重复材料不一致")
+            panel = panels.setdefault(
+                original_key, dict(arm=row["arm"], strata=old["strata"], successes=[old["strict"]])
+            )
             panel["successes"].append(row["strict"])
-    if not panels or any(len(p["successes"])!=3 for p in panels.values()):
+    if not panels or any(len(file_path["successes"]) != 3 for file_path in panels.values()):
         raise ValueError("面板必须包含三次完整运行")
-    summary={}
-    for arm in sorted({p["arm"] for p in panels.values()}):
-        values=[p["successes"] for p in panels.values() if p["arm"]==arm]
-        summary[arm]=dict(materials=len(values),pass3=sum(all(v) for v in values),successful_runs=sum(sum(v) for v in values),runs=3*len(values))
-    return dict(reference_sha=fingerprint(original),summary=summary,materials=panels)
+    summary = {}
+    for arm in sorted({file_path["arm"] for file_path in panels.values()}):
+        values = [file_path["successes"] for file_path in panels.values() if file_path["arm"] == arm]
+        summary[arm] = dict(
+            materials=len(values),
+            pass3=sum(all(value) for value in values),
+            successful_runs=sum(sum(value) for value in values),
+            runs=3 * len(values),
+        )
+    return dict(reference_sha=fingerprint(original), summary=summary, materials=panels)
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("paths",type=Path,nargs="+")
-    p.add_argument("--out",type=Path,required=True,help="新的分析 JSON 路径")
-    p.add_argument("--freeze",type=Path,help="通过推进条件时生成新的冻结 JSON")
-    p.add_argument("--repeat-freeze",type=Path,help="从合格留验冻结两次额外复测")
-    p.add_argument("--reference",type=Path,nargs="+",help="重复面板对应的原始留验复核包")
-    a = p.parse_args()
-    result = merge(a.paths)
-    if a.out.exists():
-        raise FileExistsError(a.out)
-    if a.reference:
-        result["stability"]=repeat_panel(a.paths,a.reference)
-    atomic(a.out,result)
-    print(result["group"],result["n"],"full",result["full"],result["decision"])
-    if a.freeze:
-        freeze(result,a.freeze)
-    if a.repeat_freeze:
-        freeze(result,a.repeat_freeze,repeat=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("paths", type=Path, nargs="+")
+    parser.add_argument("--out", type=Path, required=True, help="新的分析 JSON 路径")
+    parser.add_argument("--freeze", type=Path, help="通过推进条件时生成新的冻结 JSON")
+    parser.add_argument("--repeat-freeze", type=Path, help="从合格留验冻结两次额外复测")
+    parser.add_argument("--reference", type=Path, nargs="+", help="重复面板对应的原始留验复核包")
+    args = parser.parse_args()
+    result = merge(args.paths)
+    if args.out.exists():
+        raise FileExistsError(args.out)
+    if args.reference:
+        result["stability"] = repeat_panel(args.paths, args.reference)
+    atomic(args.out, result)
+    print(result["group"], result["n"], "full", result["full"], result["decision"])
+    if args.freeze:
+        freeze(result, args.freeze)
+    if args.repeat_freeze:
+        freeze(result, args.repeat_freeze, repeat=True)
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     main()

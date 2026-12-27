@@ -1,0 +1,15 @@
+target-version = "py311"
+line-length = 110
+extend-exclude = [
+    "eval-runs",
+    ".pytest-tmp",
+    # 外部发布包与历史实验校验这些源码的指纹。
+    "control/headless.py",
+    "runtime_bench/ledger.py",
+    "evals/control_round2/selfset_core.py",
+    "recovery_memory/*.py",
+    "recovery_memory/setting_retest/*.py",
+]
+
+[format]
+line-ending = "lf"

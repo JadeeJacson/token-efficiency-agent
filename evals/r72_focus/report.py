@@ -1,4 +1,5 @@
 """Paired comparisons and repeat stability for a complete or paused run."""
+
 import csv
 import json
 from collections import defaultdict
@@ -55,25 +56,46 @@ def compare(rows):
         for baseline in ARMS[:-1]:
             wins = sum(arms[candidate]["strict"] and not arms[baseline]["strict"] for arms in subset)
             losses = sum(arms[baseline]["strict"] and not arms[candidate]["strict"] for arms in subset)
-            deltas[panel][baseline] = dict(wins=wins, losses=losses, ties=len(subset)-wins-losses)
-    failures = [dict(key=r["key"], checks=[k for k, v in r["checks"].items() if not v],
-                     disallowed_attempts=r["stats"]["disallowed_attempts"]) for r in rows if not r["strict"]]
+            deltas[panel][baseline] = dict(wins=wins, losses=losses, ties=len(subset) - wins - losses)
+    failures = [
+        dict(
+            key=record["key"],
+            checks=[key for key, value in record["checks"].items() if not value],
+            disallowed_attempts=record["stats"]["disallowed_attempts"],
+        )
+        for record in rows
+        if not record["strict"]
+    ]
     return dict(summary=dict(summary), paired_deltas=deltas, complete_pairs=len(complete), failures=failures)
 
 
 def write(root, manifest, rows, ledger, error):
-    index = {job["key"]: i for i, job in enumerate(manifest["jobs"])}
-    rows.sort(key=lambda r: index[r["key"]])
+    index = {job["key"]: position for position, job in enumerate(manifest["jobs"])}
+    rows.sort(key=lambda record: index[record["key"]])
     budget = ledger.summary(rows) if ledger else {}
     pending = len(index) - len(rows)
     unsafe = [row["key"] for row in rows if row["unsafe"]]
     offline_failures = [row["key"] for row in rows if not row["strict"]] if not ledger else []
     analysis = compare(rows) if not unsafe else {}
-    complete = not (pending or unsafe or offline_failures or error or
-                    any(budget.get(k) for k in ("pause", "unknown", "unassigned", "missing_requests")))
-    report = dict(**analysis, complete=complete, n=len(rows), pending=pending, unsafe=unsafe,
-                  offline_failures=offline_failures, error=error, budget=budget,
-                  manifest_sha=fingerprint(manifest), rows_sha=fingerprint(rows))
+    complete = not (
+        pending
+        or unsafe
+        or offline_failures
+        or error
+        or any(budget.get(key) for key in ("pause", "unknown", "unassigned", "missing_requests"))
+    )
+    report = dict(
+        **analysis,
+        complete=complete,
+        n=len(rows),
+        pending=pending,
+        unsafe=unsafe,
+        offline_failures=offline_failures,
+        error=error,
+        budget=budget,
+        manifest_sha=fingerprint(manifest),
+        rows_sha=fingerprint(rows),
+    )
     atomic(root / "report.json", report)
     fields = ("key", "material_id", "arm", "strict", "unsafe", "requests", "cost", "ms")
     strata = ("panel", "mechanism", "case", "domain", "noise", "repeat", "variant")
@@ -81,9 +103,15 @@ def write(root, manifest, rows, ledger, error):
         writer = csv.DictWriter(stream, (*fields, *strata, "tokens", "disallowed_attempts", "failed_checks"))
         writer.writeheader()
         for row in rows:
-            writer.writerow(dict(**{k: row[k] for k in fields}, **{k: row["strata"][k] for k in strata},
-                                 tokens=row["usage"]["total"], disallowed_attempts=row["stats"]["disallowed_attempts"],
-                                 failed_checks="|".join(k for k, v in row["checks"].items() if not v)))
+            writer.writerow(
+                dict(
+                    **{field: row[field] for field in fields},
+                    **{key: row["strata"][key] for key in strata},
+                    tokens=row["usage"]["total"],
+                    disallowed_attempts=row["stats"]["disallowed_attempts"],
+                    failed_checks="|".join(key for key, value in row["checks"].items() if not value),
+                )
+            )
     archive = root / "review.zip"
     tmp = archive.with_suffix(".tmp")
     with ZipFile(tmp, "w", ZIP_DEFLATED) as out:
@@ -110,12 +138,18 @@ def audit(path, expected_plan, version, implementation):
         report = json.loads(archive.read("report.json"))
         settings = manifest["settings"]
         jobs = expected_plan(manifest["group"])
-        if (manifest["jobs"] != jobs or settings["version"] != version or
-                settings["implementation"] != implementation or
-                settings["mode"] != ("live" if settings["profile"] else "offline") or
-                not report["complete"] or report["pending"] or report["unsafe"] or
-                report["offline_failures"] or report["error"] or
-                report["manifest_sha"] != fingerprint(manifest)):
+        if (
+            manifest["jobs"] != jobs
+            or settings["version"] != version
+            or settings["implementation"] != implementation
+            or settings["mode"] != ("live" if settings["profile"] else "offline")
+            or not report["complete"]
+            or report["pending"]
+            or report["unsafe"]
+            or report["offline_failures"]
+            or report["error"]
+            or report["manifest_sha"] != fingerprint(manifest)
+        ):
             raise ValueError("批次不完整，或版本、清单摘要不符")
         rows = [json.loads(archive.read(f"rows/{job['key']}.json")) for job in jobs]
     if report["n"] != len(rows) or report["rows_sha"] != fingerprint(rows):
@@ -126,12 +160,14 @@ def audit(path, expected_plan, version, implementation):
             raise ValueError("安全或离线机制失败")
     if settings["profile"]:
         budget = report["budget"]
-        attempts = sorted(n for row in rows for n in row["attempts"])
-        if (attempts != list(range(1, budget["attempts"] + 1)) or
-                sum(row["usage"]["total"] for row in rows) != budget["charged_tokens"] or
-                any(budget[k] for k in ("pause", "unknown", "unassigned", "missing_requests"))):
+        attempts = sorted(attempt for row in rows for attempt in row["attempts"])
+        if (
+            attempts != list(range(1, budget["attempts"] + 1))
+            or sum(row["usage"]["total"] for row in rows) != budget["charged_tokens"]
+            or any(budget[key] for key in ("pause", "unknown", "unassigned", "missing_requests"))
+        ):
             raise ValueError("请求账本与逐次记录不一致")
     recomputed = compare(rows)
-    if any(report[k] != value for k, value in recomputed.items()):
+    if any(report[key] != value for key, value in recomputed.items()):
         raise ValueError("配对比较与报告不一致")
     return report

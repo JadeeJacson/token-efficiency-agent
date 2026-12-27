@@ -1,59 +1,94 @@
-# Token Efficiency Agent
+# TEA · Token Efficiency Agent
 
-在文件任务中研究 Agent 怎样减少模型请求和 Token 消耗，同时交付正确结果。先检查产物和操作范围，再计算失败、重试和辅助调用在内的整次成本。
+[![Offline CI](https://github.com/JadeeJacson/token-efficiency-agent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JadeeJacson/token-efficiency-agent/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-306998)](requirements.txt)
+[English](README.en.md) · [三分钟演示](docs/walkthrough.md) · [研究索引](docs/research-index.md)
 
-| 想做什么 | 从这里开始 |
-|---|---|
-| 看恢复与记忆实测 | [RM512 结题报告](docs/research/rm512-closeout.md) · [选型与边界](docs/adr/32-structured-memory.md) · [可复算明细](docs/research/evidence/rm512.csv) |
-| 跑新一轮工程评测 | [Runtime 工程评测 v1](runtime_bench/README.md) · [研究路线](docs/research/runtime-roadmap.md) |
-| 看 R5 实测 | [阶段报告与复算](docs/r5-report.md) · [R5A](eval-runs/r5a-live-20261217/) · [R5A.5](eval-runs/r5a5-live-20261218/) · [R5B](eval-runs/r5b-dev-20261218/) · [R5B.5](eval-runs/r5b5-live-20261218/) |
-| 看 R2–R4 实测 | [阶段研究报告](docs/r2-r4-report.md) · [R4 公开归档](eval-runs/scale-r4-live-20261217/) · [R5–R8 路线](docs/after-r4.md) |
-| 跟一次运行 | [源码与失败案例](docs/r4-walkthrough.md) · [面试演示](docs/interview.md) · [项目经历](docs/resume.md) |
-| 学习 Agent | [九篇笔记](docs/roadmap.md) · [跟着一次 read 读源码](docs/mini-source-guide.md) · [逐题讲解](evals/lessons/README.md) |
-| 跑评测 | [文件任务与判分](docs/evaluation.md) · [Lab 实验矩阵](docs/lab.md) · [产物归档](eval-runs/README.md) |
-| 跑 R6 dev.2 中断恢复 | [Windows 分批运行、冻结与留验](r6/README.md) · [执行方案](docs/r6-plan.md) · [16 题](r6/catalog.csv) · [R6 / R7 设计](docs/r6-r7-design.md) |
-| 跑 R6.1 与 R7.1 | [Windows API 命令、冻结和续跑](docs/r61-r71-run.md) · [对照与题目设计](docs/r61-r71-design.md) |
-| 跑 R6.5 与 R7 | [Windows 接续与分包](docs/r65-r7-run.md) · [R6.5 恢复边界](r65/README.md) · [R7 跨会话记忆](r7/README.md) · [专项调研](docs/r6-r7-research.md) |
-| 跑 R5B.5 补救与组合验证 | [批量运行与验收](r5b5/README.md) · [独立题单](r5b5/catalog.csv) · [干预策略](r5b5/hooks.py) |
-| 跑 R5B 交付与 Hooks 评测 | [离线演示与分批运行](r5b/README.md) · [完整题面](r5b/catalog.csv) · [设计和判分](docs/r5b-design.md) |
-| 跑 R5A 工具与上下文评测 | [分批 API 命令](r5a/README.md) · [题目和策略](r5a/catalog.csv) · [判分与假设](docs/r5a-design.md) |
-| 跑 R4 分阶段评测 | [快速开始与上限](r4/README.md) · [完整题单](r4/catalog.csv) · [设计与决策规则](docs/r4-design.md) |
-| 跑 R2、R3 规模实验 | [R3 题库](evals/scale/r3.csv) · [分批运行、预算与复盘](docs/pilot88-audit.md#4-r2-和-r3-运行) · [策略和假设](docs/research-plan.md) |
-| 复盘 R3 实测 | [原始双包与复盘](eval-runs/scale-r3-live-20261217/) · [离线分项分析](analysis/r3_diagnostics.py) |
-| 跑 88 项开发集 | [使用方法与预算](docs/pilot88.md) · [逐项查看对照](docs/pilot88-catalog.md) · [题面与规模审计](docs/pilot88-audit.md) |
-| 做研究 | [研究计划与候选策略](docs/research-plan.md) · [厂商调研](docs/research-survey.md) · [共同设计规范](docs/evaluation-protocol.md) |
-| 读实现 | [运行链路与接口](docs/runtime-architecture.md) · [设计决策](docs/adr/README.md) · [交互终端](docs/control-code.md) |
+**完成同一件事，Agent 能少调用几次模型？** TEA 用 Python 实现了终端代码助手 Control Code 和一套独立评测工具。助手能查找、编辑文件并执行命令。评测逐轮验收文件内容与操作范围，再核对整次任务的请求、Token 和费用。
+
+[**各阶段结果**](docs/results.md)　·　[离线跑通](#离线跑通)　·　[交互终端](docs/control-code.md)　·　[运行时架构](docs/runtime-architecture.md)　·　[评测集](evals/README.md)　·　[原始证据](eval-runs/README.md)
+
+## 四个命令行智能体，使用同一模型
+
+Selfset Dev12 包含 8 道工程题、2 道指令边界题和 2 道长消息压力题。各系统使用原生工具与 `qwen3.8-flash`，推理档位 low，每题各跑一次。2026-12-26 同批跑四方，12-27 只复测新版 TEA。
+
+![Dev12 四方横评和 TEA 单组复测，按整题成功数、估算费用和请求数对照](docs/assets/dev12.zh.svg)
+
+新版 TEA 通过 **11/12**，与 DeepSeek Harness 相同。只看工程主集，两者分别通过 **7/8** 和 **8/8**。Pi 通过 12/12，费用最低。每题一次的自建开发集只描述这批任务。[完整表格与版本](docs/controlcode/round2-stage-closeout.md)列出各组分母、Token 和每成功费用。
+
+### 新版少发了 47 次请求，省在了哪里
+
+新版提示模型合并独立的小读取，并在授权范围内核对写后字节。整批费用下降 **20.39%**，原来因预算停止的两题均完成。S-H02 却从全过退到第 4 轮产物缺字段，提前停止也会降低消耗。
+
+- 对齐两版共同通过的 **37 轮**，任务请求 258 → 237，费用低 17.9%。仅 S-H01 的前七轮就少发 23 次请求。
+- 只看两版都做完的 **9 题**，任务请求 130 → 141。原定长流程 17 轮目标未通过验证。
+- 新版单独补测的 Similar4 为 **3/4**，其中一道长流程在最后一轮触及预算。
+
+[完整复盘与边界](docs/controlcode/round2-stage-closeout.md) · [逐题变化](eval-runs/controlcode/round2-tea-only-20261227/compare.md) · [四方协议](docs/controlcode/protocol.md) · [新版开关](docs/adr/40-tea-write-receipts.md)
+
+## 运行时设计
+
+![Mini、Control Code 与评测的运行边界](docs/assets/architecture.zh.svg)
+
+从 [Agent.run](agent/loop.py) 跟到[工具审批](agent/policy.py)、[写入前的版本检查和写后核验](agent/guarded_files.py)，再看[运行账本复算](analysis/round2.py)。[预设装配](agent/presets.py)把实验开关与默认行为分开。上述新版组合需要显式启用。
+
+## 哪些改动值得做
+
+| 研究问题 | 对照结果 | 对工程实现的影响 |
+| --- | --- | --- |
+| 长文件要不要一次读完 | [R4 留验](docs/r2-r4-report.md)全文和动态均 48/48，动态总费用低 42.1%，2K 小文件反而高 8.3% | 根据材料规模决定是否预览，保留按需回查 |
+| 中断后要加载全部记忆吗 | [RM512](docs/research/rm512-closeout.md) 主字段已知的 48 对任务，选择性加载 48/48，全量 47/48，每成功成本低 82.25% | 先核实授权和当前状态，再取所需字段。仅适用于该组结构化设置 |
+| 交付前多一步核验是否划算 | [RC1](docs/controlcode/round1-release.md) 的 14 题各重复三次，严格通过从 28/42 到 40/42，每成功费用高 14.17% | 缺陷明确时允许有限补救，计入额外成本 |
+
+[所有阶段的样本与数字](docs/results.md) · [设计决策](docs/adr/README.md) · [实验与判分](docs/evaluation.md)
 
 ## 离线跑通
 
-在仓库根目录使用 Python 3.11+。下列命令无需模型密钥。重复执行时换用新输出目录。
+Python 3.11+，在仓库根目录运行。无需密钥，重复运行会新建报告目录。
 
-```powershell
+```bash
+python -m pip install -r requirements.txt
+python -m analysis.demo
+```
+
+演示会执行三道文件任务，比较三种历史保留策略，再从归档复算新旧版成绩。[演示讲解](docs/walkthrough.md)包含失败轨迹和源码入口。
+
+<details>
+<summary>分步执行与运行测试</summary>
+
+
+在仓库根目录使用 Python 3.11+。下面的检查使用本地脚本或公开表，无需模型密钥。重复生成矩阵时换一个新输出目录。
+
+```bash
 python -m pip install -r requirements.txt pytest
-python -m pytest -q
 python -m evals.run --offline
 python -m evals.run matrix --offline --matrix lab/first.toml --only control drop extract --group recall --out eval-runs/local/quickstart
 python -m lab.results eval-runs/local/quickstart
+python -m analysis.round2
 ```
 
-文件冒烟预期 3/3。矩阵用同一模板的 8 个输入比较三个方案，预期通过数依次为 **8、0、8**。打开 `eval-runs/local/quickstart/trials.csv` 看失败项。
+预期文件冒烟 **3/3**。同一组 8 个输入，保留历史、丢弃历史、抽取关键信息分别通过 **8、0、8**。打开 `eval-runs/local/quickstart/trials.csv` 查失败项。最后一条命令用公开账本复算 Dev12 等四批成绩。完整回归使用 `python -m pytest -q`。
 
-以 `recall-000` 为例，脚本要拼接两份文件中的信息。丢弃第一份观察后，脚本只能答出 `UNKNOWN/X0`。多保留 37 个相关字符就能恢复 `ID30884/X0`。这验证了信息是否可见。真实模型会不会补读、补读是否更贵，需要单独测量。
-
-[离线回归 CI](https://github.com/JadeeJacson/token-efficiency-agent/actions/workflows/ci.yml) 在 Windows 运行，Python 3.12 和 3.13 为必过项，3.11 为观察项。
+</details>
 
 ## 使用交互终端
 
-先按[配置说明](docs/evaluation.md#连接模型)准备服务。以下示例要求本机已启动支持工具调用的兼容服务。
+![Control Code 本地模拟会话](docs/assets/control-code.svg)
 
-```powershell
+按[配置说明](docs/evaluation.md#连接模型)启动支持工具调用的本地兼容服务，再运行下面的命令。图为本地模拟对话与示例用量。
+
+```bash
 python main.py --config config.example.toml --profile local
 ```
 
-默认 Control。`--agent mini` 启用最小工具集。加 `--read-delivery preview_ref --output-chars 256` 可体验长结果预览和本次任务内取回。交互版能执行命令和修改真实文件，请使用专用目录。连接在线服务可能计费，会话与报告可能含明文。
+默认使用 Control，`--agent mini` 切换到基础工具集。交互程序可以执行命令、修改真实文件，请使用专用目录。在线服务可能产生费用，会话与报告可能包含明文。新版复测组合需要[单独启用](evals/control_round2/pilot/README.md#单独复测新版-tea)。
 
-[版本与演示](docs/v03.md) · [面试练习](docs/interview.md) · [简历证据](docs/resume.md)
+## 仓库导航
 
-### R6.2 / R7.2（独立实验分支）
-
-中断恢复与任务意图 / 记忆规模评测：`python -m evals.r62_r72 r62-dev`、`python -m evals.r62_r72 r72-dev`（默认仅预览，不访问 API）。见 [分阶段运行指南](docs/r62-r72-run.md)、[R6.2 设计](docs/r62-design.md)、[R7.2 设计](docs/r72-design.md)。[R6/R7 实测归档](docs/research/recovery-memory-closeout.md)和[组合留验](docs/research/rm512-closeout.md)记录了后续结果。Mini Agent 核心及历史实验保持原样。
+| 目录 | 内容 |
+| --- | --- |
+| [agent](agent/) · [control](control/) · [ui](ui/) | 模型协议、工具循环、审批、文件版本与终端 |
+| [evals](evals/README.md) · [lab](lab/) | 版本化题库、隔离工作区、实验矩阵与判分 |
+| [r6](r6/) · [r7](r7/) · [recovery_memory](recovery_memory/) · [runtime_bench](runtime_bench/) | 恢复、记忆与运行时实验 |
+| [eval-runs](eval-runs/README.md) · [analysis](analysis/) | 公开证据、校验工具与统计复算 |
+| [tests](tests/) · [scripts](scripts/README.md) · [docs](docs/README.md) | 回归、Windows 命令和完整文档 |
