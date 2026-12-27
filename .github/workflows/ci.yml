@@ -26,8 +26,8 @@ jobs:
             experimental: false
     continue-on-error: ${{ matrix.experimental }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
       - name: 安装依赖
@@ -49,8 +49,10 @@ jobs:
         run: |
           python -m lab.meta
           python -m evals.run --offline
-      - name: 复现 README 的记忆对照
+      - name: 复现首页演示
+        run: python -m analysis.demo
+      - name: 检查中英文图表
+        if: runner.os == 'Linux'
         run: |
-          python -m lab.run --offline --matrix lab/first.toml --only control drop extract --group recall --out eval-runs/ci-quickstart
-          python -m lab.results eval-runs/ci-quickstart
-          python -c "import csv,collections;rows=list(csv.DictReader(open('eval-runs/ci-quickstart/trials.csv',encoding='utf-8-sig')));c=collections.Counter((r['arm'],r['status']) for r in rows);got={a:c[(a,'pass')] for a in ('control','drop','extract')};print(got);assert got=={'control':8,'drop':0,'extract':8}, got"
+          python docs/assets/build_readme_figures.py
+          git diff --exit-code -- docs/assets
