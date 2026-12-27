@@ -4,7 +4,7 @@
 <rect width="1040" height="412" rx="20" fill="#f8f5ef"/>
 <g font-family="Inter, Noto Sans CJK SC, Microsoft YaHei, Segoe UI, Arial, sans-serif" fill="#222b36">
 <text x="34" y="44" text-anchor="start" font-size="29" font-weight="700" fill="#222b36">ControlCode RC1 · 交付质量与整次成本</text>
-<text x="34" y="70" text-anchor="start" font-size="16" font-weight="400" fill="#516171">14 道开发回归题 × 每组 3 遍；42 次/组。不是外部留出榜单。</text>
+<text x="34" y="70" text-anchor="start" font-size="16" font-weight="400" fill="#516171">14 道开发回归题，每组采样 3 遍，共 42 次。</text>
 <rect x="34" y="94" width="972" height="251" rx="12" fill="#ffffff" stroke="#d6dbe0" stroke-width="1.2"/>
 <text x="48" y="124" text-anchor="start" font-size="17" font-weight="700" fill="#385f7b">策略</text>
 <text x="264" y="124" text-anchor="start" font-size="17" font-weight="700" fill="#385f7b">严格通过 · 0–100%</text>
@@ -39,7 +39,7 @@
 <path d="M813.6923076923076 272L813.6923076923076 293" fill="none" stroke="#444d55" stroke-width="2" stroke-dasharray="5 5"/>
 <text x="983" y="289" text-anchor="end" font-size="16" font-weight="700" fill="#222b36">114.2</text>
 <text x="646" y="313" text-anchor="start" font-size="14" font-weight="400" fill="#516171">¥0.002973 / 严格成功</text>
-<text x="34" y="369" text-anchor="start" font-size="15" font-weight="600" fill="#222b36">组合相对仅核验费用/成功 −7.09%；相对原版 +14.17%。多文件题 C2 仍为 1/3。</text>
-<text x="34" y="392" text-anchor="start" font-size="14" font-weight="400" fill="#516171">真实模型：Qwen3.8 Flash · low；数据参考已冻结的 RC1 开发分支。</text>
+<text x="34" y="369" text-anchor="start" font-size="15" font-weight="600" fill="#222b36">组合相对仅核验费用/成功 −7.09%，相对原版 +14.17%。多文件题 C2 仍为 1/3。</text>
+<text x="34" y="392" text-anchor="start" font-size="14" font-weight="400" fill="#516171">Qwen3.8 Flash · low · RC1 开发回归</text>
 </g>
 </svg>

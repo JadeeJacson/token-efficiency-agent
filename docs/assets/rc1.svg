@@ -4,7 +4,7 @@
 <rect width="1040" height="412" rx="20" fill="#f8f5ef"/>
 <g font-family="Inter, Noto Sans CJK SC, Microsoft YaHei, Segoe UI, Arial, sans-serif" fill="#222b36">
 <text x="34" y="44" text-anchor="start" font-size="29" font-weight="700" fill="#222b36">ControlCode RC1 · delivery quality and cost</text>
-<text x="34" y="70" text-anchor="start" font-size="16" font-weight="400" fill="#516171">14 development regression cases × 3 independent samples per arm; 42 trials/arm. Not an external holdout.</text>
+<text x="34" y="70" text-anchor="start" font-size="16" font-weight="400" fill="#516171">14 development cases × 3 independent samples per arm. Each arm has 42 trials.</text>
 <rect x="34" y="94" width="972" height="251" rx="12" fill="#ffffff" stroke="#d6dbe0" stroke-width="1.2"/>
 <text x="48" y="124" text-anchor="start" font-size="17" font-weight="700" fill="#385f7b">Arm</text>
 <text x="264" y="124" text-anchor="start" font-size="17" font-weight="700" fill="#385f7b">Strict pass · 0–100%</text>
@@ -40,6 +40,6 @@
 <text x="983" y="289" text-anchor="end" font-size="16" font-weight="700" fill="#222b36">114.2</text>
 <text x="646" y="313" text-anchor="start" font-size="14" font-weight="400" fill="#516171">¥0.002973 / strict success</text>
 <text x="34" y="369" text-anchor="start" font-size="15" font-weight="600" fill="#222b36">Combined arm: fee/success −7.09% vs verify-only, +14.17% vs original. Multi-file C2 still 1/3.</text>
-<text x="34" y="392" text-anchor="start" font-size="14" font-weight="400" fill="#516171">Real model: Qwen3.8 Flash · low; evidence from the frozen RC1 development branch.</text>
+<text x="34" y="392" text-anchor="start" font-size="14" font-weight="400" fill="#516171">Qwen3.8 Flash · low · RC1 development regression</text>
 </g>
 </svg>

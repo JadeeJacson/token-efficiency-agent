@@ -3,6 +3,8 @@
 从仓库根目录使用 Python 3.11 或更高版本。项目测试需要 `requirements.txt` 和 `pytest`。以下检查不请求在线模型。
 
 ```bash
+python -m analysis.check_docs
+python -m analysis.demo
 python -m pytest -q
 python -m lab.meta
 python -m evals.suites.runtime_examples.check
@@ -12,6 +14,10 @@ python -m analysis.r5_results
 python -m analysis.rm512_closeout
 python -m analysis.round2
 ```
+
+Windows 在 Python 3.12、3.13 上执行必过回归，3.11 为观察项。Linux 使用 Python 3.12 并重新生成[首页图表](research-index.md)。离线测试覆盖公开预览、计量和请求转发。真实四方运行需要 Linux、Bubblewrap 和额外环境，见[运行器说明](../evals/control_round2/pilot/README.md)。
+
+pytest 默认使用同一个临时目录。需要并行启动多次回归时，每次传入独立、可清空的 `--basetemp` 目录。
 
 ## 代码边界
 

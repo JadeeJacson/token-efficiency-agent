@@ -1,6 +1,10 @@
 # TEA · Token Efficiency Agent
 
-一个可在终端操作文件的 Python 智能体，也是一套用来回答“**完成同一件事，模型能少跑多少趟**”的评测工具。每轮先验收文件、权限与副作用，再从账本核对模型请求、Token 和费用。
+[![Offline CI](https://github.com/JadeeJacson/token-efficiency-agent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JadeeJacson/token-efficiency-agent/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-306998)](requirements.txt)
+[English](README.en.md) · [三分钟演示](docs/walkthrough.md) · [研究索引](docs/research-index.md)
+
+**完成同一件事，Agent 能少调用几次模型？** TEA 用 Python 实现了终端代码助手 Control Code 和一套独立评测工具。助手能查找、编辑文件并执行命令。评测逐轮验收文件内容与操作范围，再核对整次任务的请求、Token 和费用。
 
 [**各阶段结果**](docs/results.md)　·　[离线跑通](#离线跑通)　·　[交互终端](docs/control-code.md)　·　[运行时架构](docs/runtime-architecture.md)　·　[评测集](evals/README.md)　·　[原始证据](eval-runs/README.md)
 
@@ -8,23 +12,25 @@
 
 Selfset Dev12 包含 8 道工程题、2 道指令边界题和 2 道长消息压力题。各系统使用原生工具与 `qwen3.8-flash`，推理档位 low，每题各跑一次。2026-12-26 同批跑四方，12-27 只复测新版 TEA。
 
-| 系统 | 整题通过 | 工程主集 | 计费请求 | 总 Token | 费用（元） | 元 / 成功题 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Pi | 12/12 | 8/8 | 197 | 5,485,248 | 1.0872 | 0.0906 |
-| **TEA 新版** | **11/12** | **7/8** | **257** | **6,567,391** | **1.2895** | **0.1172** |
-| DeepSeek Harness | 11/12 | 8/8 | 225 | 7,525,592 | 1.3970 | 0.1270 |
-| MiniMax Code | 10/12 | 7/8 | 205 | 8,516,588 | 1.5638 | 0.1564 |
-| TEA 旧版 | 10/12 | 7/8 | 304 | 8,265,571 | 1.6198 | 0.1620 |
+![Dev12 四方横评和 TEA 单组复测，按整题成功数、估算费用和请求数对照](docs/assets/dev12.zh.svg)
+
+新版 TEA 通过 **11/12**，与 DeepSeek Harness 相同。只看工程主集，两者分别通过 **7/8** 和 **8/8**。Pi 通过 12/12，费用最低。每题一次的自建开发集只描述这批任务。[完整表格与版本](docs/controlcode/round2-stage-closeout.md)列出各组分母、Token 和每成功费用。
 
 ### 新版少发了 47 次请求，省在了哪里
 
-新版合并独立的小读取，并在授权范围内核对写后字节。整批费用下降 **20.39%**，原来因预算停止的两题均完成。S-H02 却从全过退到第 4 轮产物缺字段，提前停止也会降低消耗。
+新版提示模型合并独立的小读取，并在授权范围内核对写后字节。整批费用下降 **20.39%**，原来因预算停止的两题均完成。S-H02 却从全过退到第 4 轮产物缺字段，提前停止也会降低消耗。
 
-- 对齐两版共同通过的 **37 轮**，任务请求 258 → 237。仅 S-H01 的前七轮就少发 23 次请求。
+- 对齐两版共同通过的 **37 轮**，任务请求 258 → 237，费用低 17.9%。仅 S-H01 的前七轮就少发 23 次请求。
 - 只看两版都做完的 **9 题**，任务请求 130 → 141。原定长流程 17 轮目标未通过验证。
 - 新版单独补测的 Similar4 为 **3/4**，其中一道长流程在最后一轮触及预算。
 
 [完整复盘与边界](docs/controlcode/round2-stage-closeout.md) · [逐题变化](eval-runs/controlcode/round2-tea-only-20261227/compare.md) · [四方协议](docs/controlcode/protocol.md) · [新版开关](docs/adr/40-tea-write-receipts.md)
+
+## 运行时设计
+
+![Mini、Control Code 与评测的运行边界](docs/assets/architecture.zh.svg)
+
+从 [Agent.run](agent/loop.py) 跟到[工具审批](agent/policy.py)、[写入前的版本检查和写后核验](agent/guarded_files.py)，再看[运行账本复算](analysis/round2.py)。[预设装配](agent/presets.py)把实验开关与默认行为分开。上述新版组合需要显式启用。
 
 ## 哪些改动值得做
 
@@ -38,6 +44,19 @@ Selfset Dev12 包含 8 道工程题、2 道指令边界题和 2 道长消息压�
 
 ## 离线跑通
 
+Python 3.11+，在仓库根目录运行。无需密钥，重复运行会新建报告目录。
+
+```bash
+python -m pip install -r requirements.txt
+python -m analysis.demo
+```
+
+演示会执行三道文件任务，比较三种历史保留策略，再从归档复算新旧版成绩。[演示讲解](docs/walkthrough.md)包含失败轨迹和源码入口。
+
+<details>
+<summary>分步执行与运行测试</summary>
+
+
 在仓库根目录使用 Python 3.11+。下面的检查使用本地脚本或公开表，无需模型密钥。重复生成矩阵时换一个新输出目录。
 
 ```bash
@@ -49,6 +68,8 @@ python -m analysis.round2
 ```
 
 预期文件冒烟 **3/3**。同一组 8 个输入，保留历史、丢弃历史、抽取关键信息分别通过 **8、0、8**。打开 `eval-runs/local/quickstart/trials.csv` 查失败项。最后一条命令用公开账本复算 Dev12 等四批成绩。完整回归使用 `python -m pytest -q`。
+
+</details>
 
 ## 使用交互终端
 

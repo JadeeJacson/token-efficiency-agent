@@ -4,7 +4,7 @@
 <rect width="1040" height="514" rx="20" fill="#f8f5ef"/>
 <g font-family="Inter, Noto Sans CJK SC, Microsoft YaHei, Segoe UI, Arial, sans-serif" fill="#222b36">
 <text x="34" y="44" text-anchor="start" font-size="29" font-weight="700" fill="#222b36">同一个 Agent 循环，不同的使用与验证方式</text>
-<text x="34" y="70" text-anchor="start" font-size="16" font-weight="400" fill="#516171">运行权限由各宿主提供；评测读取独立的终态和过程证据。</text>
+<text x="34" y="70" text-anchor="start" font-size="16" font-weight="400" fill="#516171">运行权限由各宿主提供，评测读取独立的终态和过程证据。</text>
 <text x="36" y="111" text-anchor="start" font-size="17" font-weight="700" fill="#385f7b">宿主适配</text>
 <text x="350" y="111" text-anchor="start" font-size="17" font-weight="700" fill="#385f7b">共享执行内核</text>
 <text x="730" y="111" text-anchor="start" font-size="17" font-weight="700" fill="#385f7b">观测与评测</text>
@@ -44,7 +44,7 @@
 <text x="744" y="370" text-anchor="start" font-size="13" font-weight="400" fill="#516171">题集 / 策略 / 版本指纹</text>
 <path d="M679 353L730 353" fill="none" stroke="#8795a4" stroke-width="2" marker-end="url(#arrow)"/>
 <rect x="34" y="416" width="972" height="65" rx="12" fill="#e9edf0" stroke="#c5cfd7" stroke-width="1.2"/>
-<text x="49" y="441" text-anchor="start" font-size="18" font-weight="700" fill="#222b36">另一个执行边界：Runtime 工程评测</text>
-<text x="49" y="464" text-anchor="start" font-size="14" font-weight="400" fill="#516171">复用模型接口与计量，独立工具、调度及 oracle；不与主循环成绩直接混算。</text>
+<text x="49" y="441" text-anchor="start" font-size="18" font-weight="700" fill="#222b36">独立运行的 Runtime 工程评测</text>
+<text x="49" y="464" text-anchor="start" font-size="14" font-weight="400" fill="#516171">复用模型接口与计量，独立工具、调度及 oracle，不与主循环成绩直接混算。</text>
 </g>
 </svg>
