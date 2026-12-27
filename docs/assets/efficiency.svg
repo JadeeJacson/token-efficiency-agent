@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 402" width="1040" height="402" role="img">
+<title>Model fee per strict success</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#8795a4"/></marker></defs>
+<rect width="1040" height="402" rx="20" fill="#f8f5ef"/>
+<g font-family="Inter, Noto Sans CJK SC, Microsoft YaHei, Segoe UI, Arial, sans-serif" fill="#222b36">
+<text x="34" y="44" text-anchor="start" font-size="29" font-weight="700" fill="#222b36">Strategy selection under a strict delivery requirement</text>
+<text x="34" y="70" text-anchor="start" font-size="16" font-weight="400" fill="#516171">Two independent real-model holdouts, each normalized to its own baseline = 100%.</text>
+<rect x="34" y="94" width="477" height="264" rx="12" fill="#ffffff" stroke="#d6dbe0" stroke-width="1.2"/>
+<text x="52" y="127" text-anchor="start" font-size="19" font-weight="700" fill="#222b36">R4 · file-result routing</text>
+<text x="52" y="165" text-anchor="start" font-size="32" font-weight="700" fill="#b45d23">-42.13%</text>
+<text x="224" y="164" text-anchor="start" font-size="14" font-weight="400" fill="#516171">fee per strict success</text>
+<text x="52" y="187" text-anchor="start" font-size="16" font-weight="600" fill="#222b36">Full</text>
+<text x="493" y="187" text-anchor="end" font-size="16" font-weight="600" fill="#222b36">48/48  |  100.0%</text>
+<rect x="52" y="199" width="441" height="15" rx="7.5" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
+<rect x="52" y="199" width="441" height="15" rx="7.5" fill="#7d8c9c" stroke="#7d8c9c" stroke-width="1.2"/>
+<text x="52" y="232" text-anchor="start" font-size="13" font-weight="400" fill="#516171">¥0.00777 / strict success</text>
+<text x="52" y="250" text-anchor="start" font-size="16" font-weight="600" fill="#222b36">Adaptive</text>
+<text x="493" y="250" text-anchor="end" font-size="16" font-weight="600" fill="#222b36">48/48  |  57.9%</text>
+<rect x="52" y="262" width="441" height="15" rx="7.5" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
+<rect x="52" y="262" width="255.2089999597893" height="15" rx="7.5" fill="#b45d23" stroke="#b45d23" stroke-width="1.2"/>
+<text x="52" y="295" text-anchor="start" font-size="13" font-weight="400" fill="#516171">¥0.00450 / strict success</text>
+<text x="52" y="337" text-anchor="start" font-size="13" font-weight="400" fill="#516171">Most 2K cases cost more; paired latency +7.8%</text>
+<rect x="529" y="94" width="477" height="264" rx="12" fill="#ffffff" stroke="#d6dbe0" stroke-width="1.2"/>
+<text x="547" y="127" text-anchor="start" font-size="19" font-weight="700" fill="#222b36">RM512 · selective memory</text>
+<text x="547" y="165" text-anchor="start" font-size="32" font-weight="700" fill="#b45d23">-82.25%</text>
+<text x="719" y="164" text-anchor="start" font-size="14" font-weight="400" fill="#516171">fee per strict success</text>
+<text x="547" y="187" text-anchor="start" font-size="16" font-weight="600" fill="#222b36">Full memory</text>
+<text x="988" y="187" text-anchor="end" font-size="16" font-weight="600" fill="#222b36">47/48  |  100.0%</text>
+<rect x="547" y="199" width="441" height="15" rx="7.5" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
+<rect x="547" y="199" width="441" height="15" rx="7.5" fill="#7d8c9c" stroke="#7d8c9c" stroke-width="1.2"/>
+<text x="547" y="232" text-anchor="start" font-size="13" font-weight="400" fill="#516171">¥0.02430 / strict success</text>
+<text x="547" y="250" text-anchor="start" font-size="16" font-weight="600" fill="#222b36">Selective</text>
+<text x="988" y="250" text-anchor="end" font-size="16" font-weight="600" fill="#222b36">48/48  |  17.7%</text>
+<rect x="547" y="262" width="441" height="15" rx="7.5" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
+<rect x="547" y="262" width="78.25912941229458" height="15" rx="7.5" fill="#b45d23" stroke="#b45d23" stroke-width="1.2"/>
+<text x="547" y="295" text-anchor="start" font-size="13" font-weight="400" fill="#516171">¥0.00431 / strict success</text>
+<text x="547" y="337" text-anchor="start" font-size="13" font-weight="400" fill="#516171">512 valid settings · known primary field</text>
+<text x="34" y="385" text-anchor="start" font-size="14" font-weight="400" fill="#516171">Fees use the archived model price table and include scored failures; they are not provider invoices.</text>
+</g>
+</svg>
