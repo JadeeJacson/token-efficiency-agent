@@ -1,50 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 514" width="1040" height="514" role="img">
-<title>TEA 架构</title>
-<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#8795a4"/></marker></defs>
-<rect width="1040" height="514" rx="20" fill="#f8f5ef"/>
-<g font-family="Inter, Noto Sans CJK SC, Microsoft YaHei, Segoe UI, Arial, sans-serif" fill="#222b36">
-<text x="34" y="44" text-anchor="start" font-size="29" font-weight="700" fill="#222b36">同一个 Agent 循环，不同的使用与验证方式</text>
-<text x="34" y="70" text-anchor="start" font-size="16" font-weight="400" fill="#516171">运行权限由各宿主提供，评测读取独立的终态和过程证据。</text>
-<text x="36" y="111" text-anchor="start" font-size="17" font-weight="700" fill="#385f7b">宿主适配</text>
-<text x="350" y="111" text-anchor="start" font-size="17" font-weight="700" fill="#385f7b">共享执行内核</text>
-<text x="730" y="111" text-anchor="start" font-size="17" font-weight="700" fill="#385f7b">观测与评测</text>
-<rect x="34" y="127" width="264" height="76" rx="12" fill="#ffffff" stroke="#d6dbe0" stroke-width="1.2"/>
-<text x="48" y="157" text-anchor="start" font-size="19" font-weight="700" fill="#222b36">Mini / ControlCode</text>
-<text x="48" y="182" text-anchor="start" font-size="14" font-weight="400" fill="#516171">真实工作目录 · 交互确认</text>
-<path d="M298 165L350 165" fill="none" stroke="#8795a4" stroke-width="2" marker-end="url(#arrow)"/>
-<rect x="34" y="221" width="264" height="76" rx="12" fill="#ffffff" stroke="#d6dbe0" stroke-width="1.2"/>
-<text x="48" y="251" text-anchor="start" font-size="19" font-weight="700" fill="#222b36">文件任务评测</text>
-<text x="48" y="276" text-anchor="start" font-size="14" font-weight="400" fill="#516171">临时目录 · 固定读写权限</text>
-<path d="M298 259L350 259" fill="none" stroke="#8795a4" stroke-width="2" marker-end="url(#arrow)"/>
-<rect x="34" y="315" width="264" height="76" rx="12" fill="#ffffff" stroke="#d6dbe0" stroke-width="1.2"/>
-<text x="48" y="345" text-anchor="start" font-size="19" font-weight="700" fill="#222b36">Lab 策略矩阵</text>
-<text x="48" y="370" text-anchor="start" font-size="14" font-weight="400" fill="#516171">独立内存环境 · 故障注入</text>
-<path d="M298 353L350 353" fill="none" stroke="#8795a4" stroke-width="2" marker-end="url(#arrow)"/>
-<rect x="350" y="127" width="329" height="264" rx="12" fill="#fff7e8" stroke="#d7bf9b" stroke-width="1.2"/>
-<text x="515" y="158" text-anchor="middle" font-size="23" font-weight="700" fill="#222b36">Agent.run</text>
-<rect x="367" y="176" width="295" height="57" rx="9" fill="#ffffff" stroke="#e3d5be" stroke-width="1.2"/>
-<text x="382" y="199" text-anchor="start" font-size="17" font-weight="700" fill="#222b36">模型协议</text>
-<text x="382" y="220" text-anchor="start" font-size="13" font-weight="400" fill="#516171">直连 HTTP · 流式回复</text>
-<rect x="367" y="244" width="295" height="57" rx="9" fill="#ffffff" stroke="#e3d5be" stroke-width="1.2"/>
-<text x="382" y="267" text-anchor="start" font-size="17" font-weight="700" fill="#222b36">权限与工具</text>
-<text x="382" y="288" text-anchor="start" font-size="13" font-weight="400" fill="#516171">读写编辑 · 结果交付</text>
-<rect x="367" y="312" width="295" height="57" rx="9" fill="#ffffff" stroke="#e3d5be" stroke-width="1.2"/>
-<text x="382" y="335" text-anchor="start" font-size="17" font-weight="700" fill="#222b36">上下文与会话</text>
-<text x="382" y="356" text-anchor="start" font-size="13" font-weight="400" fill="#516171">快照引用 · JSONL 事件</text>
-<rect x="730" y="127" width="276" height="76" rx="12" fill="#ffffff" stroke="#d6dbe0" stroke-width="1.2"/>
-<text x="744" y="157" text-anchor="start" font-size="17" font-weight="700" fill="#222b36">工具与模型事件</text>
-<text x="744" y="182" text-anchor="start" font-size="13" font-weight="400" fill="#516171">请求 / Token / 缓存 / 时延</text>
-<path d="M679 165L730 165" fill="none" stroke="#8795a4" stroke-width="2" marker-end="url(#arrow)"/>
-<rect x="730" y="221" width="276" height="76" rx="12" fill="#ffffff" stroke="#d6dbe0" stroke-width="1.2"/>
-<text x="744" y="251" text-anchor="start" font-size="17" font-weight="700" fill="#222b36">实际工作区状态</text>
-<text x="744" y="276" text-anchor="start" font-size="13" font-weight="400" fill="#516171">文件差异 / 合规 / 过程</text>
-<path d="M679 259L730 259" fill="none" stroke="#8795a4" stroke-width="2" marker-end="url(#arrow)"/>
-<rect x="730" y="315" width="276" height="76" rx="12" fill="#ffffff" stroke="#d6dbe0" stroke-width="1.2"/>
-<text x="744" y="345" text-anchor="start" font-size="17" font-weight="700" fill="#222b36">独立判分与归档</text>
-<text x="744" y="370" text-anchor="start" font-size="13" font-weight="400" fill="#516171">题集 / 策略 / 版本指纹</text>
-<path d="M679 353L730 353" fill="none" stroke="#8795a4" stroke-width="2" marker-end="url(#arrow)"/>
-<rect x="34" y="416" width="972" height="65" rx="12" fill="#e9edf0" stroke="#c5cfd7" stroke-width="1.2"/>
-<text x="49" y="441" text-anchor="start" font-size="18" font-weight="700" fill="#222b36">独立运行的 Runtime 工程评测</text>
-<text x="49" y="464" text-anchor="start" font-size="14" font-weight="400" fill="#516171">复用模型接口与计量，独立工具、调度及 oracle，不与主循环成绩直接混算。</text>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="498" viewBox="0 0 1040 498" role="img">
+<title>评测台如何运行一次实验</title><desc>同一组输入交给不同策略。执行端只看公开材料，验收端独立检查结果。</desc>
+<g font-family="Inter, Segoe UI, Arial, Noto Sans CJK SC, Microsoft YaHei, sans-serif" style="font-variant-numeric:tabular-nums">
+<rect x="1" y="1" width="1038.00" height="496" rx="16" fill="#f7fafb" stroke="#d9e3e8"/>
+<rect x="28" y="27" width="6.00" height="49" rx="3" fill="#007565" stroke="none"/>
+<text x="49" y="46" text-anchor="start" font-size="26" font-weight="700" fill="#142f44">评测台如何运行一次实验</text>
+<text x="49" y="75" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">同一组输入交给不同策略。执行端只看公开材料，验收端独立检查结果。</text>
+<text x="1010" y="43" text-anchor="end" font-size="15" font-weight="700" fill="#007565">TEA    /    01</text>
+<rect x="28" y="106" width="225.00" height="180" rx="11" fill="#fff" stroke="#d9e3e8"/>
+<text x="43" y="137" text-anchor="start" font-size="15" font-weight="700" fill="#007565">01</text>
+<text x="43" y="168" text-anchor="start" font-size="20" font-weight="700" fill="#142f44">固定实验条件</text>
+<text x="43" y="201" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">题面与初始文件</text>
+<text x="43" y="231" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">策略、种子与顺序</text>
+<text x="43" y="261" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">模型与预算上限</text>
+<text x="267" y="204" text-anchor="middle" font-size="23" font-weight="700" fill="#007565">→</text>
+<rect x="281" y="106" width="225.00" height="180" rx="11" fill="#fff" stroke="#d9e3e8"/>
+<text x="296" y="137" text-anchor="start" font-size="15" font-weight="700" fill="#007565">02</text>
+<text x="296" y="168" text-anchor="start" font-size="20" font-weight="700" fill="#142f44">隔离执行</text>
+<text x="296" y="201" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">工作区与会话</text>
+<text x="296" y="231" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">模型、工具与权限</text>
+<text x="296" y="261" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">外部更新与故障</text>
+<text x="520" y="204" text-anchor="middle" font-size="23" font-weight="700" fill="#007565">→</text>
+<rect x="534" y="106" width="225.00" height="180" rx="11" fill="#fff" stroke="#d9e3e8"/>
+<text x="549" y="137" text-anchor="start" font-size="15" font-weight="700" fill="#007565">03</text>
+<text x="549" y="168" text-anchor="start" font-size="20" font-weight="700" fill="#142f44">逐轮验收</text>
+<text x="549" y="201" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">文件差异与语义</text>
+<text x="549" y="231" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">写入范围与副作用</text>
+<text x="549" y="261" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">过程证据与停止原因</text>
+<text x="773" y="204" text-anchor="middle" font-size="23" font-weight="700" fill="#007565">→</text>
+<rect x="787" y="106" width="225.00" height="180" rx="11" fill="#fff" stroke="#d9e3e8"/>
+<text x="802" y="137" text-anchor="start" font-size="15" font-weight="700" fill="#007565">04</text>
+<text x="802" y="168" text-anchor="start" font-size="20" font-weight="700" fill="#142f44">复核与比较</text>
+<text x="802" y="201" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">用量与请求对账</text>
+<text x="802" y="231" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">同题配对与反例</text>
+<text x="802" y="261" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">版本指纹与复算</text>
+<rect x="28" y="310" width="984.00" height="161" rx="11" fill="#142f44" stroke="none"/>
+<text x="48" y="347" text-anchor="start" font-size="17" font-weight="700" fill="#7ce0ce">evals / lab</text>
+<text x="245" y="347" text-anchor="start" font-size="17" font-weight="700" fill="#fff">共享执行循环</text>
+<text x="473" y="347" text-anchor="start" font-size="16" font-weight="400" fill="#d7e6ef">Mini 与 Control Code · 文件任务和内存实验</text>
+<rect x="48" y="363" width="940.00" height="1" rx="0" fill="#35556a" stroke="none"/>
+<text x="48" y="398" text-anchor="start" font-size="17" font-weight="700" fill="#7ce0ce">runtime_bench</text>
+<text x="245" y="398" text-anchor="start" font-size="17" font-weight="700" fill="#fff">独立工程环境</text>
+<text x="473" y="398" text-anchor="start" font-size="16" font-weight="400" fill="#d7e6ef">独立工具、调度与判分 · 八个工程模块</text>
+<rect x="48" y="414" width="940.00" height="1" rx="0" fill="#35556a" stroke="none"/>
+<text x="48" y="449" text-anchor="start" font-size="17" font-weight="700" fill="#7ce0ce">control_round2</text>
+<text x="245" y="449" text-anchor="start" font-size="17" font-weight="700" fill="#fff">原生命令行</text>
+<text x="473" y="449" text-anchor="start" font-size="16" font-weight="400" fill="#d7e6ef">四套系统保留各自工具 · 主持端统一计量与验收</text>
+</g></svg>

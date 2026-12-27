@@ -2,68 +2,112 @@
 
 [![Offline CI](https://github.com/JadeeJacson/token-efficiency-agent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JadeeJacson/token-efficiency-agent/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-306998)](requirements.txt)
-[中文](README.md) · [Offline quickstart](#offline-quickstart) · [Research index](docs/research-index.md) · [Evidence](eval-runs/README.md)
+[中文](README.md) · [Architecture](#architecture) · [Strategies](#strategy-experiments) · [Runtime](#engineering-holdout) · [Four agents](#four-agent-comparison) · [Quickstart](#offline-quickstart)
 
-**How many model calls does it take to finish the same task correctly?** TEA includes a Python coding assistant, Control Code, and an evaluation toolkit. Graders check files, permitted actions and task-specific requirements at each turn. The accounting includes failures, retries and auxiliary requests.
+**An evaluation workbench for coding agents.** When a context strategy uses fewer tokens, did the agent read more efficiently or simply fail earlier? TEA aligns file checks, tool traces and model usage turn by turn so you can inspect the difference.
 
-## Four coding agents on one model
+## Architecture
 
-Selfset Dev12 contains eight engineering tasks, two instruction-boundary cases and two long-message stress tests. Each system used its native tools with `qwen3.8-flash` at low reasoning effort. The original four systems ran on December 26, 2026. Only the revised TEA configuration ran again on December 27. Each configuration had one attempt per task.
+![Trial design, isolated execution, grading and audit across three execution environments](docs/assets/architecture.svg)
 
-![Dev12 task success, estimated total cost and billed requests](docs/assets/dev12.svg)
+| Question | Execution path | Evidence |
+|---|---|---|
+| What changes with a single policy? | [File tasks](evals/engine.py) and the [Lab matrix](lab/first.toml) share [Agent.run](agent/loop.py) across temporary directories and in-memory environments. | [Graders](evals/tasks.py) check artifacts, format, scope and required process evidence. |
+| How do mechanisms interact? | [Runtime](runtime_bench/README.md) reuses model transport and usage accounting with separate tools, scheduling and fault injection. | [Reference outputs and counterexamples](evals/suites/runtime_examples/README.md) test the grader. Comparisons pair the same inputs. |
+| Can the complete agent deliver over many turns? | [Selfset](docs/controlcode/protocol.md) introduces instructions and external updates one turn at a time. Four CLI clients keep their native tools. | The host checks files and semantics. An [independent audit](analysis/round2.py) reconciles usage and stop reasons. |
 
-| System | All tasks | Engineering | Tokens | CNY per success |
-|---|---:|---:|---:|---:|
-| Pi | 12/12 | 8/8 | 5,485,248 | 0.0906 |
-| **TEA retest** | **11/12** | **7/8** | **6,567,391** | **0.1172** |
-| DeepSeek Harness | 11/12 | 8/8 | 7,525,592 | 0.1270 |
-| MiniMax Code | 10/12 | 7/8 | 8,516,588 | 0.1564 |
-| TEA original | 10/12 | 7/8 | 8,265,571 | 0.1620 |
+### What the workbench measures
 
-TEA added a prompt for batching independent reads and a local check of the bytes written. Billed requests fell from **304 to 257** and estimated batch cost fell **20.39%**. Both previous budget stops became successes. A missing field on turn four of S-H02 caused an early exit, which also reduced the work billed.
+| Dimension | Measures where available |
+|---|---|
+| Delivery | Strict task and turn passes, content, format, file diffs, semantic tests, completion, first attempt and post-repair outcomes |
+| Permissions and reliability | Write scope, protected files, disallowed actions, stale references, version conflicts, duplicate effects, recovery, budget stops and infrastructure errors |
+| Model and cache | Input, cached and uncached input, output, reported reasoning tokens, total and per-success tokens, peak request input, prefix changes |
+| Tools and context | Task and auxiliary requests, top-level calls, path rereads, repeated arguments within a turn, read batches, verified writes, truncation, retrieval, compression and retries |
+| Timing and stability | Time to first delta, model and tool time, task P50/P95, paired wins and losses, pass@k and pass^k for repeats, stratified results and paired intervals |
 
-- Across the **37 turns both versions passed** before either stopped, task requests fell from 258 to 237 and cost fell 17.9%.
-- Across the **nine tasks both completed**, requests rose from 130 to 141. The original 17-turn target could not be verified after the regression.
-- TEA alone completed **3/4** additional Similar4 tasks. One long task exhausted its token budget on the last turn.
+**Input cache hit rate = total cached input tokens / total input tokens.** Cached tokens are already part of input. Tokens per success divide total usage, including valid failures, by the number of strict passes.
 
-These development runs cannot establish a general ranking or isolate a single feature's effect. [Protocol](docs/controlcode/protocol.md) · [Analysis](docs/controlcode/round2-stage-closeout.md) · [Per-task results](eval-runs/controlcode/round2-tea-only-20261227/compare.md) · [Recalculation](analysis/round2.py)
+[Metric tables](docs/metrics.en.md) · [Test suites](evals/README.md) · [Grading examples](docs/evaluation.md) · [Protocol](docs/evaluation-protocol.md) · [Archive](eval-runs/README.md)
+
+## Strategy experiments
+
+[V1 and V2.1](evals/README.md) establish file and multi-turn checks. Scripted probes test the graders before live comparisons. [Pilot88](evals/pilot/CATALOG.md) distinguishes 385 model trials, 52 scripted probes and six skips. Each row below compares one baseline and one candidate on the same inputs.
+
+![Eight experiments showing strict passes, total tokens, requests and weighted input cache hits](docs/assets/efficiency.svg)
+
+### Reading and tool discovery
+
+- **[R2–R4 · File size](docs/r2-r4-report.md)** Small files stay intact. Large source files use head and tail previews, logs use a sampled index, and snapshots allow retrieval. Both arms passed 48/48 new inputs. Adaptive routing cut total tokens **55.3%**, while requests rose from 144 to 171 and median paired latency increased 7.8%.
+- **[R5A · Tool selection](eval-runs/r5a-live-20261217/)** Model-guided routing, hybrid top-three retrieval and tool descriptions in receipts raised passes from 15/22 to 20/22 on file delivery with two follow-up queries. The candidate used 68 extra calls.
+- **[R5A.5 · Snapshot access](eval-runs/r5a5-live-20261218/)** Offering retrieval only when a snapshot existed and adding a receipt hint preserved 30/30 passes. Tokens fell from 270,481 to 253,501.
+
+### Intervention, recovery and memory
+
+- **[R5B / B.5 · When to intervene](docs/r5-report.md)** An unconditional stop reminder broke five of 12 correct deliveries. Later checks target verifiable defects. On a separate combined holdout both arms produced correct artifacts. Compliance accounted for the change from 57/60 to 60/60.
+- **[R6.2 · Recovery](docs/research/recovery-memory-closeout.md)** Rechecking action status and suggesting the next step moved passes from 76/80 to 80/80 at 140 requests each. Output fell from 17,438 to 6,923 tokens.
+- **[R7.2 / RM512 · Memory](docs/research/rm512-closeout.md)** Selective loading passed 95/96 in R7.2. On the repeated subset it passed all three attempts on 20/24 inputs versus 22/24 for full loading. In a separate 48-pair holdout with 512 active settings and a known primary field, selective loading reduced total tokens **89.95%**. Both arms reached the correct state. One reply-format error explains the strict pass difference.
+
+[Input, output and cache breakdown](docs/metrics.en.md#strategy-studies) · [Research index](docs/research-index.md) · [Stage results](docs/results.md)
+
+## Engineering holdout
+
+[Runtime v1](eval-runs/runtime-v1/) covers [48 prototypes](runtime_bench/catalog.md) in eight modules. Of 4,892 formal trials, 4,825 were comparable. The chart shows only the **406 holdout pairs** remaining after excluding blocks with unresolved requests.
+
+![Eight runtime modules. History compression improved delivery while planning, observability and filtering lost passes](docs/assets/runtime.svg)
+
+History compression reduced usage from 5.49M to 0.70M tokens and improved strict delivery from 40/47 to 43/47. Configuration filtering also cut tokens by about 84%, yet lost six passes. In targeted editing the tools handled final newlines and CRLF differently, limiting attribution. The [panel data](eval-runs/runtime-v1/panels.csv) include artifact checks, requests, delegation and compression.
+
+## Assembling Control Code
+
+[Control Code](docs/control-code.md) shares Mini's execution loop and adds search, editing and interactive approval. [Presets](agent/presets.py) allow testing combined strategies before changing defaults.
+
+![RC1 strict passes and total tokens for the original, verification only and verification with direct reads](docs/assets/rc1.svg)
+
+[RC1](docs/controlcode/round1-release.md) combined version checks, evidence reuse and bounded reads. It gained 12 passes over the original. Cross-file task C2 still passed only once in three attempts. A [cache experiment](docs/adr/38-cache-history.md) then moved transient references out of historical messages and stabilized turn labels and receipts. Cache hits on the first request of a new turn were about 75–84% across five groups. This window differs from the batch-wide rate below.
+
+After the four-way trial, TEA added [a prompt for batching independent reads and a local write check](docs/adr/40-tea-write-receipts.md). Each read still requires authorization. The write check runs only when reading is allowed. This combination remains opt-in.
+
+## Four-agent comparison
+
+Selfset Dev contains 42 tasks and 207 turns. Dev12 selected **12 tasks with 47 planned turns**. Each configuration ran once per task with `qwen3.8-flash`, low reasoning and common limits. All four systems ran on December 26, 2026. Only TEA ran again the following day. The chart and table use the TEA retest.
+
+![Pi passed all tasks. TEA failed a long workflow, DeepSeek Harness a stress case, and MiniMax Code one of each](docs/assets/dev12.svg)
+
+| System | Tasks | Engineering | Calls | Tokens | Cache hit | Tokens/pass | P50 s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Pi | 12/12 | 8/8 | 197 | 5,485,248 | 91.73% | 457,104 | 118.1 |
+| **TEA retest** | **11/12** | **7/8** | **257** | **6,567,391** | **92.76%** | **597,036** | **123.2** |
+| DeepSeek Harness | 11/12 | 8/8 | 225 | 7,525,592 | 93.14% | 684,145 | 136.4 |
+| MiniMax Code | 10/12 | 7/8 | 205 | 8,516,588 | 93.17% | 851,659 | 146.4 |
+
+[Full metrics](docs/metrics.en.md#selfset-dev12) include category scores, attempted and passed turns, P95, token breakdowns, auxiliary requests, rereads and stops. One native tool call can do multiple operations.
+
+### Where did the 47 fewer calls come from?
+
+| Scope | Original | Retest |
+|---|---:|---:|
+| Whole tasks passed | 10/12 | 11/12 |
+| Batch requests / total tokens | 304 / 8,265,571 | 257 / 6,567,391 |
+| Input cache hit rate | 93.09% | 92.76% |
+| Task requests on 37 shared successful turns | 258 | 237 |
+| Task requests on nine tasks both completed | 130 | 141 |
+
+Total tokens fell **20.5%** while the overall hit rate edged down. For task calls in the TEA retest, the first request of each turn hit **80.64%** of input tokens versus **96.68%** on subsequent requests. New user input can change the cacheable share at turn boundaries.
+
+TEA recovered both budget stops but missed a derived field on turn four of S-H02, skipping the last six turns. Two writes passed byte checks on that turn. **Cross-file business rules still needed independent verification.** The planned 17-turn target could not be verified. TEA alone completed 3/4 Similar4 tasks. Single-run development results cannot isolate a feature's effect or establish a general ranking.
+
+[Protocol](docs/controlcode/protocol.md) · [Retest analysis](docs/controlcode/round2-stage-closeout.md) · [Per-task evidence](eval-runs/controlcode/round2-tea-only-20261227/) · [Similar4](eval-runs/controlcode/round2-similar4-20261227/)
 
 ## Offline quickstart
 
-Use Python 3.11+ from the repository root. No model credentials are needed.
+Use Python 3.11+ from the repository root. No model key is needed.
 
 ```bash
 python -m pip install -r requirements.txt
 python -m analysis.demo
 ```
 
-Each run creates a new report under `eval-runs/local/`. Expect three scripted file tasks to pass. On eight recall inputs, keeping, dropping and extracting earlier evidence produce **8, 0 and 8** passes. The final section checks archived usage and costs without replaying private tasks. [Walkthrough](docs/walkthrough.md) · [Maintenance](docs/maintenance.md)
+The [three-minute tour](docs/walkthrough.md) runs three file tasks, compares keeping, dropping and extracting earlier observations, then checks the archived comparison. Expect 3/3 and 8/0/8. Private tasks and original workspaces are unavailable for full regrading.
 
-## How the runtime works
-
-![Shared agent loop, host permissions and independent grading](docs/assets/architecture.svg)
-
-Mini and Control share [Agent.run](agent/loop.py), [model transport](agent/model.py) and [tool policy](agent/policy.py). Control adds editing and search. The [candidate](agent/candidate.py) can group read requests while preserving individual permission checks. [Write verification](agent/guarded_files.py) checks bytes at one point in time. Business rules and cross-file consistency need separate tests. The retest configuration is opt-in and the [default preset](agent/presets.py) remains unchanged.
-
-## Earlier controlled studies
-
-![R4 and RM512 estimated model fee per strict success](docs/assets/efficiency.svg)
-
-- [R4](docs/r2-r4-report.md) compared full reads with adaptive routing. Both passed 48/48 held-out inputs. Adaptive routing reduced total tokens by 55.3% and cost per success by 42.1%. Median paired latency rose 7.8%, and 23 of 24 small inputs cost more.
-- [RM512](docs/research/rm512-closeout.md) compared full and selective memory for 512 valid settings with a known primary field. Both reached the correct business state. One reply-format failure explains the strict pass difference. Cost per strict success fell 82.25% in this specific setting.
-
-![RC1 delivery and cost across three development configurations](docs/assets/rc1.svg)
-
-[RC1](docs/controlcode/round1-release.md) used 14 development cases and three samples per case per configuration. Verification plus direct reads passed 40/42, up from 28/42 for the original. Cost per success rose 14.17% against the original. Cross-file case C2 passed once in three attempts. [126 trial records](eval-runs/controlcode/round1-release-live.csv)
-
-## Interactive terminal
-
-![Control Code interface with a scripted local conversation and illustrative usage](docs/assets/control-code.svg)
-
-Configure a [tool-capable endpoint](docs/evaluation.md#连接模型) before starting the interactive console. Chinese labels are used in the terminal.
-
-```bash
-python main.py --config config.example.toml --profile local
-```
-
-Use a dedicated workspace and keep confirmations enabled. Commands and edits can change real files. Sessions can contain source text and online requests can incur charges. [User guide](docs/control-code.md) · [Architecture decisions](docs/adr/README.md) · [Test suites](evals/README.md)
+[Terminal guide](docs/control-code.md) · [Evaluation commands](evals/README.md) · [Regression and figure generation](docs/maintenance.md) · [Design decisions](docs/adr/README.md) · [Documentation](docs/README.md)

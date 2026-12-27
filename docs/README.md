@@ -1,6 +1,6 @@
 # 项目文档
 
-[首页](../README.md) · [三分钟演示](walkthrough.md) · [研究索引](research-index.md) · [阶段结果](results.md) · [评测集](../evals/README.md) · [证据索引](../eval-runs/README.md)
+[首页](../README.md) · [三分钟演示](walkthrough.md) · [评测指标](metrics.md) · [研究索引](research-index.md) · [阶段结果](results.md) · [评测集](../evals/README.md) · [证据索引](../eval-runs/README.md)
 
 ## 使用和开发
 

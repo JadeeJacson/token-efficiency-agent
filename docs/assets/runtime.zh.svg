@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="786" viewBox="0 0 1040 786" role="img">
+<title>工程留验  ·  八种运行时取舍</title><desc>每行上方是基线，下方是候选。条长表示严格通过率，右侧显示整组用量。</desc>
+<g font-family="Inter, Segoe UI, Arial, Noto Sans CJK SC, Microsoft YaHei, sans-serif" style="font-variant-numeric:tabular-nums">
+<rect x="1" y="1" width="1038.00" height="784" rx="16" fill="#f7fafb" stroke="#d9e3e8"/>
+<rect x="28" y="27" width="6.00" height="49" rx="3" fill="#007565" stroke="none"/>
+<text x="49" y="46" text-anchor="start" font-size="26" font-weight="700" fill="#142f44">工程留验  ·  八种运行时取舍</text>
+<text x="49" y="75" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">每行上方是基线，下方是候选。条长表示严格通过率，右侧显示整组用量。</text>
+<text x="1010" y="43" text-anchor="end" font-size="15" font-weight="700" fill="#007565">TEA    /    03</text>
+<text x="40" y="116" text-anchor="start" font-size="16" font-weight="600" fill="#435e70">模块与策略</text>
+<text x="326" y="116" text-anchor="start" font-size="16" font-weight="600" fill="#435e70">严格通过</text>
+<text x="673" y="116" text-anchor="end" font-size="16" font-weight="600" fill="#435e70">总 Token</text>
+<text x="829" y="116" text-anchor="end" font-size="16" font-weight="600" fill="#435e70">请求</text>
+<text x="985" y="116" text-anchor="end" font-size="16" font-weight="600" fill="#435e70">缓存命中</text>
+<rect x="27" y="127" width="986.00" height="73" rx="6" fill="#fff" stroke="none"/>
+<text x="40" y="156" text-anchor="start" font-size="18" font-weight="700" fill="#142f44">R   双文件维护</text>
+<text x="40" y="182" text-anchor="start" font-size="15" font-weight="400" fill="#435e70">write → choice</text>
+<rect x="326" y="145" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="145" width="104.25" height="11" rx="4" fill="#7892ad" stroke="none"/>
+<text x="536" y="157" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">36/48</text>
+<text x="673" y="157" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">360,131</text>
+<text x="829" y="157" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">243</text>
+<text x="985" y="157" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">50.1%</text>
+<rect x="326" y="173" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="173" width="121.62" height="11" rx="4" fill="#007565" stroke="none"/>
+<text x="536" y="185" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">42/48</text>
+<text x="673" y="185" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">387,394</text>
+<text x="829" y="185" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">236</text>
+<text x="985" y="185" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">53.7%</text>
+<rect x="27" y="204" width="986.00" height="73" rx="6" fill="#edf3f6" stroke="none"/>
+<text x="40" y="233" text-anchor="start" font-size="18" font-weight="700" fill="#142f44">C   历史压缩</text>
+<text x="40" y="259" text-anchor="start" font-size="15" font-weight="400" fill="#435e70">full → reserve</text>
+<rect x="326" y="222" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="222" width="118.30" height="11" rx="4" fill="#7892ad" stroke="none"/>
+<text x="536" y="234" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">40/47</text>
+<text x="673" y="234" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">5,488,279</text>
+<text x="829" y="234" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">113</text>
+<text x="985" y="234" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">59.7%</text>
+<rect x="326" y="250" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="250" width="127.17" height="11" rx="4" fill="#007565" stroke="none"/>
+<text x="536" y="262" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">43/47</text>
+<text x="673" y="262" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">702,919</text>
+<text x="829" y="262" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">111</text>
+<text x="985" y="262" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">45.9%</text>
+<rect x="27" y="281" width="986.00" height="73" rx="6" fill="#fff" stroke="none"/>
+<text x="40" y="310" text-anchor="start" font-size="18" font-weight="700" fill="#142f44">E   精确编辑</text>
+<text x="40" y="336" text-anchor="start" font-size="15" font-weight="400" fill="#435e70">write → choice</text>
+<rect x="326" y="299" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="299" width="31.85" height="11" rx="4" fill="#7892ad" stroke="none"/>
+<text x="536" y="311" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">11/48</text>
+<text x="673" y="311" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">384,136</text>
+<text x="829" y="311" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">164</text>
+<text x="985" y="311" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">38.4%</text>
+<rect x="326" y="327" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="327" width="124.52" height="11" rx="4" fill="#007565" stroke="none"/>
+<text x="536" y="339" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">43/48</text>
+<text x="673" y="339" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">380,811</text>
+<text x="829" y="339" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">187</text>
+<text x="985" y="339" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">46.9%</text>
+<rect x="27" y="358" width="986.00" height="73" rx="6" fill="#edf3f6" stroke="none"/>
+<text x="40" y="387" text-anchor="start" font-size="18" font-weight="700" fill="#142f44">F   流程编排</text>
+<text x="40" y="413" text-anchor="start" font-size="15" font-weight="400" fill="#435e70">batch → flow</text>
+<rect x="326" y="376" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="376" width="92.67" height="11" rx="4" fill="#7892ad" stroke="none"/>
+<text x="536" y="388" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">32/48</text>
+<text x="673" y="388" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">1,937,174</text>
+<text x="829" y="388" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">191</text>
+<text x="985" y="388" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">58.1%</text>
+<rect x="326" y="404" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="404" width="95.56" height="11" rx="4" fill="#007565" stroke="none"/>
+<text x="536" y="416" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">33/48</text>
+<text x="673" y="416" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">2,356,850</text>
+<text x="829" y="416" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">206</text>
+<text x="985" y="416" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">59.9%</text>
+<rect x="27" y="435" width="986.00" height="73" rx="6" fill="#fff" stroke="none"/>
+<text x="40" y="464" text-anchor="start" font-size="18" font-weight="700" fill="#142f44">P   规划</text>
+<text x="40" y="490" text-anchor="start" font-size="15" font-weight="400" fill="#435e70">direct → board</text>
+<rect x="326" y="453" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="453" width="72.44" height="11" rx="4" fill="#7892ad" stroke="none"/>
+<text x="536" y="465" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">37/71</text>
+<text x="673" y="465" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">1,469,847</text>
+<text x="829" y="465" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">280</text>
+<text x="985" y="465" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">60.6%</text>
+<rect x="326" y="481" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="481" width="66.56" height="11" rx="4" fill="#a44220" stroke="none"/>
+<text x="536" y="493" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">34/71</text>
+<text x="673" y="493" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">1,724,682</text>
+<text x="829" y="493" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">306</text>
+<text x="985" y="493" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">63.5%</text>
+<rect x="27" y="512" width="986.00" height="73" rx="6" fill="#edf3f6" stroke="none"/>
+<text x="40" y="541" text-anchor="start" font-size="18" font-weight="700" fill="#142f44">D   委派</text>
+<text x="40" y="567" text-anchor="start" font-size="15" font-weight="400" fill="#435e70">solo → cited</text>
+<rect x="326" y="530" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="530" width="72.40" height="11" rx="4" fill="#7892ad" stroke="none"/>
+<text x="536" y="542" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">25/48</text>
+<text x="673" y="542" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">1,080,160</text>
+<text x="829" y="542" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">175</text>
+<text x="985" y="542" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">55.5%</text>
+<rect x="326" y="558" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="558" width="72.40" height="11" rx="4" fill="#007565" stroke="none"/>
+<text x="536" y="570" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">25/48</text>
+<text x="673" y="570" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">1,144,964</text>
+<text x="829" y="570" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">175</text>
+<text x="985" y="570" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">50.8%</text>
+<rect x="27" y="589" width="986.00" height="73" rx="6" fill="#fff" stroke="none"/>
+<text x="40" y="618" text-anchor="start" font-size="18" font-weight="700" fill="#142f44">H   观测提示</text>
+<text x="40" y="644" text-anchor="start" font-size="15" font-weight="400" fill="#435e70">local → exception</text>
+<rect x="326" y="607" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="607" width="112.94" height="11" rx="4" fill="#7892ad" stroke="none"/>
+<text x="536" y="619" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">39/48</text>
+<text x="673" y="619" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">442,090</text>
+<text x="829" y="619" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">134</text>
+<text x="985" y="619" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">56.6%</text>
+<rect x="326" y="635" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="635" width="101.35" height="11" rx="4" fill="#a44220" stroke="none"/>
+<text x="536" y="647" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">35/48</text>
+<text x="673" y="647" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">464,334</text>
+<text x="829" y="647" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">136</text>
+<text x="985" y="647" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">57.5%</text>
+<rect x="27" y="666" width="986.00" height="73" rx="6" fill="#edf3f6" stroke="none"/>
+<text x="40" y="695" text-anchor="start" font-size="18" font-weight="700" fill="#142f44">L   配置过滤</text>
+<text x="40" y="721" text-anchor="start" font-size="15" font-weight="400" fill="#435e70">all → scoped</text>
+<rect x="326" y="684" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="684" width="57.92" height="11" rx="4" fill="#7892ad" stroke="none"/>
+<text x="536" y="696" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">20/48</text>
+<text x="673" y="696" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">871,790</text>
+<text x="829" y="696" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">112</text>
+<text x="985" y="696" text-anchor="end" font-size="17" font-weight="400" fill="#435e70">53.0%</text>
+<rect x="326" y="712" width="139.00" height="11" rx="4" fill="#e9eff3" stroke="none"/>
+<rect x="326" y="712" width="40.54" height="11" rx="4" fill="#a44220" stroke="none"/>
+<text x="536" y="724" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">14/48</text>
+<text x="673" y="724" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">139,857</text>
+<text x="829" y="724" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">140</text>
+<text x="985" y="724" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">0.0%</text>
+<text x="40" y="765" text-anchor="start" font-size="15" font-weight="400" fill="#435e70">橙色表示候选通过数下降。缓存命中率按输入 Token 加权，各行题集独立。</text>
+</g></svg>

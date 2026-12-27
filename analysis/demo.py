@@ -7,7 +7,7 @@ import sys
 from uuid import uuid4
 
 from lab.results import export
-from .round2 import ROOT, DEV, RETEST, SIMILAR, check, review, summarize, windows
+from .round2 import ROOT, DEV, RETEST, SIMILAR, check, review, summarize, total, windows
 
 
 def run(output, *arguments):
@@ -61,9 +61,11 @@ def main():
     print("\n3  Archived evidence / 核对历史账本，未调用在线模型")
     batches, pairs = review()
     for label, batch in (("TEA original", DEV), ("TEA retest", RETEST), ("Similar4", SIMILAR)):
-        stats = summarize([r for r in batches[batch] if r["system"] == "tea"])
+        rows = [r for r in batches[batch] if r["system"] == "tea"]
+        stats = summarize(rows)
+        hit = total(rows, "cached") / total(rows, "input")
         print(
-            f"  {label:<14} {stats['success']}/{stats['n']}   {stats['requests']} requests   ¥{stats['total_cost']:.4f}"
+            f"  {label:<14} {stats['success']}/{stats['n']}   {stats['requests']} requests   {stats['tokens']:,} tokens   {hit:.2%} cached input"
         )
     for p in pairs:
         if p["old_passed"] != p["new_passed"]:

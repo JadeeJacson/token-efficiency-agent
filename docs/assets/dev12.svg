@@ -1,105 +1,104 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 420" width="1040" height="420" role="img">
-<title>Dev12 task success and model cost</title>
-<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#8795a4"/></marker></defs>
-<rect width="1040" height="420" rx="20" fill="#f8f5ef"/>
-<g font-family="Inter, Noto Sans CJK SC, Microsoft YaHei, Segoe UI, Arial, sans-serif" fill="#222b36">
-<text x="34" y="44" text-anchor="start" font-size="29" font-weight="700" fill="#222b36">Dev12   /   Task success and model cost</text>
-<text x="34" y="70" text-anchor="start" font-size="16" font-weight="400" fill="#516171">Same model and budget, one attempt per task. Only the new TEA configuration was retested.</text>
-<rect x="34" y="92" width="972" height="267" rx="12" fill="#ffffff" stroke="#d6dbe0" stroke-width="1.2"/>
-<text x="52" y="123" text-anchor="start" font-size="16" font-weight="700" fill="#516171">System</text>
-<text x="268" y="123" text-anchor="start" font-size="16" font-weight="700" fill="#516171">Tasks passed</text>
-<text x="584" y="123" text-anchor="start" font-size="16" font-weight="700" fill="#516171">Estimated total (CNY)</text>
-<text x="910" y="123" text-anchor="start" font-size="16" font-weight="700" fill="#516171">Requests</text>
-<text x="52" y="157" text-anchor="start" font-size="18" font-weight="700" fill="#385f7b">Pi</text>
-<rect x="268" y="142" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="284" y="142" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="300" y="142" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="316" y="142" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="332" y="142" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="348" y="142" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="364" y="142" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="380" y="142" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="396" y="142" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="412" y="142" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="428" y="142" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="444" y="142" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<text x="477" y="157" text-anchor="start" font-size="17" font-weight="600" fill="#222b36">12/12</text>
-<rect x="584" y="143" width="196" height="13" rx="6.5" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
-<rect x="584" y="143" width="106.5449042" height="13" rx="6.5" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<text x="855" y="157" text-anchor="end" font-size="17" font-weight="600" fill="#222b36">¥1.0872</text>
-<text x="975" y="157" text-anchor="end" font-size="17" font-weight="600" fill="#222b36">197</text>
-<text x="52" y="200" text-anchor="start" font-size="18" font-weight="700" fill="#b45d23">TEA · retest</text>
-<rect x="268" y="185" width="11" height="16" rx="2" fill="#b45d23" stroke="#b45d23" stroke-width="1.2"/>
-<rect x="284" y="185" width="11" height="16" rx="2" fill="#b45d23" stroke="#b45d23" stroke-width="1.2"/>
-<rect x="300" y="185" width="11" height="16" rx="2" fill="#b45d23" stroke="#b45d23" stroke-width="1.2"/>
-<rect x="316" y="185" width="11" height="16" rx="2" fill="#b45d23" stroke="#b45d23" stroke-width="1.2"/>
-<rect x="332" y="185" width="11" height="16" rx="2" fill="#b45d23" stroke="#b45d23" stroke-width="1.2"/>
-<rect x="348" y="185" width="11" height="16" rx="2" fill="#b45d23" stroke="#b45d23" stroke-width="1.2"/>
-<rect x="364" y="185" width="11" height="16" rx="2" fill="#b45d23" stroke="#b45d23" stroke-width="1.2"/>
-<rect x="380" y="185" width="11" height="16" rx="2" fill="#b45d23" stroke="#b45d23" stroke-width="1.2"/>
-<rect x="396" y="185" width="11" height="16" rx="2" fill="#b45d23" stroke="#b45d23" stroke-width="1.2"/>
-<rect x="412" y="185" width="11" height="16" rx="2" fill="#b45d23" stroke="#b45d23" stroke-width="1.2"/>
-<rect x="428" y="185" width="11" height="16" rx="2" fill="#b45d23" stroke="#b45d23" stroke-width="1.2"/>
-<rect x="444" y="185" width="11" height="16" rx="2" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
-<text x="477" y="200" text-anchor="start" font-size="17" font-weight="600" fill="#222b36">11/12</text>
-<rect x="584" y="186" width="196" height="13" rx="6.5" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
-<rect x="584" y="186" width="126.37473379999999" height="13" rx="6.5" fill="#b45d23" stroke="#b45d23" stroke-width="1.2"/>
-<text x="855" y="200" text-anchor="end" font-size="17" font-weight="600" fill="#222b36">¥1.2895</text>
-<text x="975" y="200" text-anchor="end" font-size="17" font-weight="600" fill="#222b36">257</text>
-<text x="52" y="243" text-anchor="start" font-size="18" font-weight="700" fill="#385f7b">DeepSeek Harness</text>
-<rect x="268" y="228" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="284" y="228" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="300" y="228" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="316" y="228" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="332" y="228" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="348" y="228" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="364" y="228" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="380" y="228" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="396" y="228" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="412" y="228" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="428" y="228" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="444" y="228" width="11" height="16" rx="2" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
-<text x="477" y="243" text-anchor="start" font-size="17" font-weight="600" fill="#222b36">11/12</text>
-<rect x="584" y="229" width="196" height="13" rx="6.5" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
-<rect x="584" y="229" width="136.904775" height="13" rx="6.5" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<text x="855" y="243" text-anchor="end" font-size="17" font-weight="600" fill="#222b36">¥1.3970</text>
-<text x="975" y="243" text-anchor="end" font-size="17" font-weight="600" fill="#222b36">225</text>
-<text x="52" y="286" text-anchor="start" font-size="18" font-weight="700" fill="#385f7b">MiniMax Code</text>
-<rect x="268" y="271" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="284" y="271" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="300" y="271" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="316" y="271" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="332" y="271" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="348" y="271" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="364" y="271" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="380" y="271" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="396" y="271" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="412" y="271" width="11" height="16" rx="2" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<rect x="428" y="271" width="11" height="16" rx="2" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
-<rect x="444" y="271" width="11" height="16" rx="2" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
-<text x="477" y="286" text-anchor="start" font-size="17" font-weight="600" fill="#222b36">10/12</text>
-<rect x="584" y="272" width="196" height="13" rx="6.5" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
-<rect x="584" y="272" width="153.2546932" height="13" rx="6.5" fill="#385f7b" stroke="#385f7b" stroke-width="1.2"/>
-<text x="855" y="286" text-anchor="end" font-size="17" font-weight="600" fill="#222b36">¥1.5638</text>
-<text x="975" y="286" text-anchor="end" font-size="17" font-weight="600" fill="#222b36">205</text>
-<text x="52" y="329" text-anchor="start" font-size="18" font-weight="700" fill="#7d8c9c">TEA · original</text>
-<rect x="268" y="314" width="11" height="16" rx="2" fill="#7d8c9c" stroke="#7d8c9c" stroke-width="1.2"/>
-<rect x="284" y="314" width="11" height="16" rx="2" fill="#7d8c9c" stroke="#7d8c9c" stroke-width="1.2"/>
-<rect x="300" y="314" width="11" height="16" rx="2" fill="#7d8c9c" stroke="#7d8c9c" stroke-width="1.2"/>
-<rect x="316" y="314" width="11" height="16" rx="2" fill="#7d8c9c" stroke="#7d8c9c" stroke-width="1.2"/>
-<rect x="332" y="314" width="11" height="16" rx="2" fill="#7d8c9c" stroke="#7d8c9c" stroke-width="1.2"/>
-<rect x="348" y="314" width="11" height="16" rx="2" fill="#7d8c9c" stroke="#7d8c9c" stroke-width="1.2"/>
-<rect x="364" y="314" width="11" height="16" rx="2" fill="#7d8c9c" stroke="#7d8c9c" stroke-width="1.2"/>
-<rect x="380" y="314" width="11" height="16" rx="2" fill="#7d8c9c" stroke="#7d8c9c" stroke-width="1.2"/>
-<rect x="396" y="314" width="11" height="16" rx="2" fill="#7d8c9c" stroke="#7d8c9c" stroke-width="1.2"/>
-<rect x="412" y="314" width="11" height="16" rx="2" fill="#7d8c9c" stroke="#7d8c9c" stroke-width="1.2"/>
-<rect x="428" y="314" width="11" height="16" rx="2" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
-<rect x="444" y="314" width="11" height="16" rx="2" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
-<text x="477" y="329" text-anchor="start" font-size="17" font-weight="600" fill="#222b36">10/12</text>
-<rect x="584" y="315" width="196" height="13" rx="6.5" fill="#e8ecee" stroke="#e8ecee" stroke-width="1.2"/>
-<rect x="584" y="315" width="158.7392044" height="13" rx="6.5" fill="#7d8c9c" stroke="#7d8c9c" stroke-width="1.2"/>
-<text x="855" y="329" text-anchor="end" font-size="17" font-weight="600" fill="#222b36">¥1.6198</text>
-<text x="975" y="329" text-anchor="end" font-size="17" font-weight="600" fill="#222b36">304</text>
-<text x="34" y="392" text-anchor="start" font-size="16" font-weight="400" fill="#516171">Costs include failed attempts. TEA recovered two budget stops and regressed on turn 4 of S-H02.</text>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="404" viewBox="0 0 1040 404" role="img">
+<title>Dev12  ·  Where did the systems differ?</title><desc>Two tasks per group. Only TEA ran again after the four-way trial. Its row shows the retest.</desc>
+<g font-family="Inter, Segoe UI, Arial, Noto Sans CJK SC, Microsoft YaHei, sans-serif" style="font-variant-numeric:tabular-nums">
+<rect x="1" y="1" width="1038.00" height="402" rx="16" fill="#f7fafb" stroke="#d9e3e8"/>
+<rect x="28" y="27" width="6.00" height="49" rx="3" fill="#007565" stroke="none"/>
+<text x="49" y="46" text-anchor="start" font-size="26" font-weight="700" fill="#142f44">Dev12  ·  Where did the systems differ?</text>
+<text x="49" y="75" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">Two tasks per group. Only TEA ran again after the four-way trial. Its row shows the retest.</text>
+<text x="1010" y="43" text-anchor="end" font-size="15" font-weight="700" fill="#007565">TEA    /    05</text>
+<text x="288" y="123" text-anchor="middle" font-size="15" font-weight="600" fill="#435e70">Repo</text>
+<text x="355" y="123" text-anchor="middle" font-size="15" font-weight="600" fill="#435e70">Repair</text>
+<text x="422" y="123" text-anchor="middle" font-size="15" font-weight="600" fill="#435e70">Data</text>
+<text x="489" y="123" text-anchor="middle" font-size="15" font-weight="600" fill="#435e70">Long</text>
+<text x="556" y="123" text-anchor="middle" font-size="15" font-weight="600" fill="#435e70">Scope</text>
+<text x="623" y="123" text-anchor="middle" font-size="15" font-weight="600" fill="#435e70">Stress</text>
+<text x="44" y="123" text-anchor="start" font-size="16" font-weight="600" fill="#435e70">System</text>
+<text x="721" y="123" text-anchor="end" font-size="16" font-weight="600" fill="#435e70">Passed</text>
+<text x="770" y="123" text-anchor="start" font-size="16" font-weight="600" fill="#435e70">Total tokens</text>
+<rect x="28" y="137" width="984.00" height="48" rx="6" fill="#fff" stroke="none"/>
+<text x="44" y="168" text-anchor="start" font-size="19" font-weight="700" fill="#142f44">Pi</text>
+<rect x="263" y="149" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="290" y="149" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="330" y="149" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="357" y="149" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="397" y="149" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="424" y="149" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="464" y="149" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="491" y="149" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="531" y="149" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="558" y="149" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="598" y="149" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="625" y="149" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<text x="721" y="168" text-anchor="end" font-size="19" font-weight="700" fill="#142f44">12/12</text>
+<rect x="770" y="155" width="138.00" height="12" rx="5" fill="#e9eff3" stroke="none"/>
+<rect x="770" y="155" width="88.88" height="12" rx="5" fill="#35639b" stroke="none"/>
+<text x="996" y="167" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">5.49M</text>
+<rect x="28" y="190" width="984.00" height="48" rx="6" fill="#e2f3ef" stroke="none"/>
+<text x="44" y="221" text-anchor="start" font-size="19" font-weight="700" fill="#142f44">TEA</text>
+<rect x="263" y="202" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="290" y="202" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="330" y="202" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="357" y="202" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="397" y="202" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="424" y="202" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="464" y="202" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="491" y="202" width="23.00" height="24" rx="4" fill="#a44220" stroke="none"/>
+<text x="502.5" y="220" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">×</text>
+<rect x="531" y="202" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="558" y="202" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="598" y="202" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="625" y="202" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<text x="721" y="221" text-anchor="end" font-size="19" font-weight="700" fill="#142f44">11/12</text>
+<rect x="770" y="208" width="138.00" height="12" rx="5" fill="#e9eff3" stroke="none"/>
+<rect x="770" y="208" width="106.42" height="12" rx="5" fill="#35639b" stroke="none"/>
+<text x="996" y="220" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">6.57M</text>
+<rect x="28" y="243" width="984.00" height="48" rx="6" fill="#fff" stroke="none"/>
+<text x="44" y="274" text-anchor="start" font-size="19" font-weight="700" fill="#142f44">DeepSeek Harness</text>
+<rect x="263" y="255" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="290" y="255" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="330" y="255" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="357" y="255" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="397" y="255" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="424" y="255" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="464" y="255" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="491" y="255" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="531" y="255" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="558" y="255" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="598" y="255" width="23.00" height="24" rx="4" fill="#a44220" stroke="none"/>
+<text x="609.5" y="273" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">×</text>
+<rect x="625" y="255" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<text x="721" y="274" text-anchor="end" font-size="19" font-weight="700" fill="#142f44">11/12</text>
+<rect x="770" y="261" width="138.00" height="12" rx="5" fill="#e9eff3" stroke="none"/>
+<rect x="770" y="261" width="121.94" height="12" rx="5" fill="#35639b" stroke="none"/>
+<text x="996" y="273" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">7.53M</text>
+<rect x="28" y="296" width="984.00" height="48" rx="6" fill="#fff" stroke="none"/>
+<text x="44" y="327" text-anchor="start" font-size="19" font-weight="700" fill="#142f44">MiniMax Code</text>
+<rect x="263" y="308" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="290" y="308" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="330" y="308" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="357" y="308" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="397" y="308" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="424" y="308" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="464" y="308" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="491" y="308" width="23.00" height="24" rx="4" fill="#bd651c" stroke="none"/>
+<text x="502.5" y="326" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">!</text>
+<rect x="531" y="308" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="558" y="308" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<rect x="598" y="308" width="23.00" height="24" rx="4" fill="#a44220" stroke="none"/>
+<text x="609.5" y="326" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">×</text>
+<rect x="625" y="308" width="23.00" height="24" rx="4" fill="#007565" stroke="none"/>
+<text x="721" y="327" text-anchor="end" font-size="19" font-weight="700" fill="#142f44">10/12</text>
+<rect x="770" y="314" width="138.00" height="12" rx="5" fill="#e9eff3" stroke="none"/>
+<rect x="770" y="314" width="138.00" height="12" rx="5" fill="#35639b" stroke="none"/>
+<text x="996" y="326" text-anchor="end" font-size="17" font-weight="700" fill="#142f44">8.52M</text>
+<rect x="44" y="363" width="21.00" height="21" rx="4" fill="#007565" stroke="none"/>
+<text x="54.5" y="379" text-anchor="middle" font-size="16" font-weight="700" fill="white"></text>
+<text x="74" y="379" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">Passed</text>
+<rect x="244" y="363" width="21.00" height="21" rx="4" fill="#a44220" stroke="none"/>
+<text x="254.5" y="379" text-anchor="middle" font-size="16" font-weight="700" fill="white">×</text>
+<text x="274" y="379" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">Artifact failed</text>
+<rect x="444" y="363" width="21.00" height="21" rx="4" fill="#bd651c" stroke="none"/>
+<text x="454.5" y="379" text-anchor="middle" font-size="16" font-weight="700" fill="white">!</text>
+<text x="474" y="379" text-anchor="start" font-size="16" font-weight="400" fill="#435e70">Budget stop</text>
+<text x="996" y="379" text-anchor="end" font-size="15" font-weight="400" fill="#435e70">Task ID order within each group</text>
+</g></svg>
