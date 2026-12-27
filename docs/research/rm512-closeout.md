@@ -1,6 +1,6 @@
 # 恢复与记忆组合实验结题报告
 
-2026-12-19 · [冻结设计](recovery-memory-holdout.md) · [逐题手册](recovery-memory-holdout-cases.md) · [ADR 32](../adr/32-structured-memory.md) · [配对明细](evidence/rm512.csv) · [汇总与来源指纹](evidence/rm512.json)
+2026-12-19 · [冻结设计](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/research/recovery-memory-holdout.md) · [逐题手册](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/research/recovery-memory-holdout-cases.md) · [ADR 32](../adr/32-structured-memory.md) · [配对明细](../../eval-runs/recovery-memory/rm512.csv) · [汇总与来源指纹](../../eval-runs/recovery-memory/rm512.json)
 
 **结论**　对主字段已知、须重新核实且有 512 条有效设置的恢复任务，后续实验优先使用选择性记忆。48 对主留验中，选择性记忆每题都更便宜，严格通过 48/48，全量通过 47/48。每次合格交付的模型费用降低 **82.25%**。五项工程门槛全部通过。本轮到此归档，Mini 与 Control 的默认设置保持原样。
 
@@ -9,8 +9,8 @@
 | 阶段 | 当时的问题 | 得到的证据 |
 |---|---|---|
 | [R6.2、R7.2 与聚焦复测](recovery-memory-closeout.md) | 恢复动作提示能否降低成本，记忆规模是否影响选型 | 在相应独立实验中选出 status-action 和 latest-schema-v2，大规模进入组合测试，小规模保留全量对照 |
-| [组合先导](recovery-memory-pilot.md) | 两种机制合起来还有收益吗 | 36 个试次中，512 条档 C 较 B 每成功成本低 76.50%。6 次失败中有 5 次涉及把编号包装成对象字符串 |
-| [字段复测](recovery-memory-setting-retest.md) | 明确 setting 参数形状有用吗 | 原接口和 scalar 各 13/14，形状错误分别 1、0 次。后续共同采用 scalar，尚无证据断言接口单独提高成功率 |
+| [组合先导](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/research/recovery-memory-pilot.md) | 两种机制合起来还有收益吗 | 36 个试次中，512 条档 C 较 B 每成功成本低 76.50%。6 次失败中有 5 次涉及把编号包装成对象字符串 |
+| [字段复测](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/research/recovery-memory-setting-retest.md) | 明确 setting 参数形状有用吗 | 原接口和 scalar 各 13/14，形状错误分别 1、0 次。后续共同采用 scalar，尚无证据断言接口单独提高成功率 |
 | **RM512** | 固定恢复建议、接口和授权，单独改变记忆加载方式 | 48 道主留验、16 道预选题的重复和规模对照、16 道额外关联挑战。全批 64 份不同材料，112 对、224 个计分试次 |
 
 本批使用 Qwen3.8 Flash、low、启用思考。B 在每段会话加载全量有效记录，C 根据公开字段目录选取主值及所需关联值。两组都必须通过权威工具重新读取待提交值。试验只比较这种恢复方式下的记忆策略，无法估算恢复建议本身的增益或两项策略的交互效应。
@@ -75,4 +75,4 @@ python -m analysis.rm512_closeout
 python -m analysis.rm512_closeout --archive "$HOME/Downloads/recovery-memory-holdout-20261219.zip"
 ```
 
-[复算代码](../../analysis/rm512_closeout.py) · [后续工程评测](../../runtime_bench/README.md) · [研究路线](runtime-roadmap.md)
+[复算代码](../../analysis/rm512_closeout.py) · [后续工程评测](../../runtime_bench/README.md) · [研究路线](../research-plan.md)

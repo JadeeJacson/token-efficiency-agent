@@ -1,12 +1,12 @@
 # R6.5 dev.1　查空以后，原请求才到怎么办？
 
-[21 个场景和判分预期](catalog.csv) · [服务与策略](suite.py) · [调研和反例](../docs/r6-r7-research.md) · [R6 跑完后怎样接着跑](../docs/r65-r7-run.md)
+[21 个场景和判分预期](catalog.csv) · [服务与策略](suite.py) · [调研和反例](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/r6-r7-research.md) · [R6 跑完后怎样接着跑](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/r65-r7-run.md)
 
 **全部离线。** 这组研究服务在什么条件下可以安全恢复。R6 真实模型比较的是先查状态对决策与花费的影响。两组按独立口径分析，不相加计算成功率。
 
 ~~~powershell
-python -m r65
-python -m r65 --offline --out eval-runs/local/r65
+python -m evals.r65
+python -m evals.r65 --offline --out eval-runs/local/r65
 ~~~
 
 第一条只预览。第二条使用一次性内存 SQLite，生成 manifest.json、report.json、trials.csv 和 review.zip。拒绝覆盖输出目录。无需配置、密钥或 API。一次运行 21 项 × 2 组，共 42 条。每项的条件、具体题面、期望决策、终态条数和错误对照见题单。难度 1 为直接正控，2 为单一状态变化，3 涉及多事件顺序或权限。

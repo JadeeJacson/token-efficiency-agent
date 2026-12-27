@@ -1,6 +1,6 @@
 # 第一轮收尾专项 · 四批 API 归档
 
-[实测复核](../../round1-closeout-live.md) · [后续提案](../../round1-closeout-plan.md) · [621 条明细](trials.csv) · [版本与 SHA-256](index.json)
+[实测复核](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/controlcode/round1-closeout-live.md) · [后续提案](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/controlcode/round1-closeout-plan.md) · [621 条明细](trials.csv) · [版本与 SHA-256](index.json)
 
 |批次|汇总|试次|请求|token|
 |---|---|---:|---:|---:|

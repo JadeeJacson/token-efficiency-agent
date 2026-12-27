@@ -13,7 +13,7 @@
 
 ```sh
 python analysis/r3_diagnostics.py eval-runs/scale-r3-live-20261217/scale-r3-live-20261217.zip eval-runs/scale-r3-live-20261217/scale-r3-extended-20261217.zip -o R3-rebuilt.html
-python -m unittest discover -s tests -p test_r3_diagnostics.py -v
+python -m unittest discover -s tests/experiments -p test_r3_diagnostics.py -v
 ```
 
 分析程序仅读取 manifest、report 与 rows。也可传入各批次单独的 review.zip。不要将同一数据的两种包同时传入。原始 checks、passed 和 status 保持不变。合并前核对实现、模型配置、上下文窗口、输出上限及预留量，拒绝重复键和清单缺行。每组配对沿用原报告的 pairs，按同批、同题、同重复序号匹配 full，核对题目指纹。
@@ -49,4 +49,4 @@ python -m unittest discover -s tests -p test_r3_diagnostics.py -v
 
 总费用突出大额样本，单题中位数描述典型输入。以 state 为例，16 对双过中有 10 对更贵，大档节省仍拉低了总费用。纳入额外一对 full 失败的开销后，按每次严格成功摊销，state 相对 full 下降 11.5%。应同时报告通过数 17/17 与 16/17，防止一次失败改变排序却被误解为纯粹的压缩收益。
 
-以上是单模型、单种子开发集结果，同一材料的尺度和位置变体相关。大文件精简值得复测，indexed 与 preview 的细小差距尚不足以确定优先级。六个 cache_aware 试次均选 retain，无法评估切换后的效果。见[下一轮设计提议](../../docs/r4-design.md)。
+以上是单模型、单种子开发集结果，同一材料的尺度和位置变体相关。大文件精简值得复测，indexed 与 preview 的细小差距尚不足以确定优先级。六个 cache_aware 试次均选 retain，无法评估切换后的效果。见[下一轮设计提议](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/r4-design.md)。

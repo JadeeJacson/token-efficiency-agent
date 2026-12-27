@@ -1,6 +1,6 @@
 # Token Efficiency Agent · R2–R4 阶段研究报告
 
-2026-12-17 · [公开逐项数据与核验](../eval-runs/scale-r4-live-20261217/) · [设计与预设标准](r4-design.md) · [源码走读](r4-walkthrough.md) · [下一阶段](after-r4.md)
+2026-12-17 · [公开逐项数据与核验](../eval-runs/scale-r4-live-20261217) · [设计与预设标准](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/r4-design.md) · [源码走读](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/r4-walkthrough.md) · [下一阶段](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/after-r4.md)
 
 ## 摘要
 
@@ -15,7 +15,7 @@
 | 批次与实现 | 运行 | 有效 | 严格通过 | 有效配对 | 主要用途 |
 |---|---:|---:|---:|---:|---|
 | [R2](https://github.com/JadeeJacson/token-efficiency-agent/tree/77d2a2f17848e86d9e5a1a4cf0826ec8b8d31ad1) | 85 | 85 | 78 | 56 | 发现状态和工具使用问题 |
-| [R3 含扩展](../eval-runs/scale-r3-live-20261217/) | 343 | 337 | 317 | 231 | 选择文件与历史规模，找成本反转 |
+| [R3 含扩展](../eval-runs/scale-r3-live-20261217) | 343 | 337 | 317 | 231 | 选择文件与历史规模，找成本反转 |
 | [R4 读取边界](https://github.com/JadeeJacson/token-efficiency-agent/tree/4ac23f7e0acc4ae470c463526e4dc18b3c155af2/r4) | 270 | 270 | 269 | 180 | 开发集重复与策略选择 |
 | R4 机制对照 | 606 | 604 | 522 | 406 | 订单、状态、缓存、轮次和组合 |
 | [R4 冻结留验](https://github.com/JadeeJacson/token-efficiency-agent/tree/d6bd3ed46864352997802a0e4353d7bec8b886e7/r4) | 144 | 144 | 143 | 96 | 新模板与新种子验证 |
@@ -42,7 +42,7 @@
 
 在 4K、8K、16K 下，日志 indexed 和源码 preview 各有 27/27 对比全文便宜，总费用分别下降 72.5% 和 66.3%，配对耗时中位数分别增加 13.5% 和 16.5%。3K 档的实际代理计数跨过 3072，一次日志试验只回答了编号却没有写文件。选择 3584 作为 3K 与 4K 名义中点。小日志 2K 的 indexed 曾节省 26.5%，这是保留固定策略作为竞争者的理由。开发阶段只有 3 个材料种子，不能把每格 9 次重复当作 9 道独立题。
 
-[冻结配置](../r4/r4-frozen.json) 在留验调用前提交。计数不超过 3584 交付全文，更大时日志使用抽样索引、源码使用头尾预览。两种精简结果均允许通过快照引用查回原文。固定精简使用同一类型映射，忽略规模。
+[冻结配置](../evals/r4/r4-frozen.json) 在留验调用前提交。计数不超过 3584 交付全文，更大时日志使用抽样索引、源码使用头尾预览。两种精简结果均允许通过快照引用查回原文。固定精简使用同一类型映射，忽略规模。
 
 ## 3. 留验 · 省费边界和解释限制
 
@@ -82,4 +82,4 @@
 
 结果覆盖同一模型配置、合成材料与受控工具。两端档位无法估计最优阈值，公开模板也无法替代外部真实任务。重抽样区间描述当前种子分布下的变动，不覆盖模型更新、价格变化或服务端缓存实现。两组均全通过时，重抽样无法估计未观察到的失误。
 
-下一步先复核工具说明与提示是否完全对齐，再做上下文与最小 Hooks 对照。开发后的新配置须换独立材料留验。详见[后续顺序与验收](after-r4.md)。
+下一步先复核工具说明与提示是否完全对齐，再做上下文与最小 Hooks 对照。开发后的新配置须换独立材料留验。详见[后续顺序与验收](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/after-r4.md)。

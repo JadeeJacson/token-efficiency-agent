@@ -1,17 +1,17 @@
 # R4.1 运行手册
 
-[设计、题号与判据](../docs/r4-design.md) · [156 行固定题单](catalog.csv) · [生成器](suite.py) · [策略](runtime.py) · [配对分析](audit.py)
+[设计、题号与判据](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/r4-design.md) · [156 行固定题单](catalog.csv) · [生成器](suite.py) · [策略](runtime.py) · [配对分析](audit.py)
 
 在仓库根目录运行，Python 3.11+，沿用已有 requirements.txt 和本机配置。R4 放在独立入口以保留 R2/R3 续跑的实现指纹。它复用 scale 的 Agent、工具、工作区、判分、预检和持久化账本。没有改动 Mini 的默认行为。
 
 ## 先看题和做离线回放
 
 ```powershell
-python -m r4 boundary --part first
-python -m r4 boundary --part first --export --out eval-runs/local/r4-first-material
-python -m r4 boundary --part first --offline --out eval-runs/local/r4-first-check
-python -m r4 scan
-python -m unittest discover -s tests -p test_r4.py -v
+python -m evals.r4 boundary --part first
+python -m evals.r4 boundary --part first --export --out eval-runs/local/r4-first-material
+python -m evals.r4 boundary --part first --offline --out eval-runs/local/r4-first-check
+python -m evals.r4 scan
+python -m unittest discover -s tests/experiments -p test_r4.py -v
 ```
 
 不加模式只预览。导出的 tasks.json 含完整题面、文件、历史、标准答案与证据。manifest.json 保存每次的题号、策略、种子、轮次、顺序与模型配置摘要。每次新运行使用未创建的输出目录。离线脚本仅读可见消息和工具定义，状态 replayed 不计入模型通过率。
@@ -21,9 +21,9 @@ python -m unittest discover -s tests -p test_r4.py -v
 以下命令会调用付费接口。示例与上轮相同，假定服务端真实总窗口为 1,000,000；如模型或服务有变化，按实际上限填写。flash38 的模型、思考档和单价取自本机配置。先检查 90 次校准结果，再跑余下 180 次。两者用相同代码、配置和顺序种子。
 
 ```powershell
-python -m r4 boundary --part first --live --profile flash38 --window 1000000 --out eval-runs/local/r4-first
-python -m r4 boundary --part rest --live --profile flash38 --window 1000000 --out eval-runs/local/r4-rest
-python -m r4.audit eval-runs/local/r4-first eval-runs/local/r4-rest --out eval-runs/local/r4-boundary-analysis
+python -m evals.r4 boundary --part first --live --profile flash38 --window 1000000 --out eval-runs/local/r4-first
+python -m evals.r4 boundary --part rest --live --profile flash38 --window 1000000 --out eval-runs/local/r4-rest
+python -m evals.r4.audit eval-runs/local/r4-first eval-runs/local/r4-rest --out eval-runs/local/r4-boundary-analysis
 ```
 
 first 只跑种子 2，rest 只跑 3、4。若选择一次跑完 270 次，去掉 --part 并改用新目录。不要再把整批与分批合并。首批出现测量异常、未授权实际改动、模型切换或题面错误时应先复核。校准后若改变规则，另开新版本。第一阶段正常费用按 R3 粗估 ¥1.55，实际随模型及重复结果变化。
@@ -47,17 +47,17 @@ first 只跑种子 2，rest 只跑 3、4。若选择一次跑完 270 次，去�
 第二阶段每组按下列形式独立执行，例如 orders。可把 orders 换为 state、cache、repo 或 joint，输出目录也换成对应名称。scan 只做 50 点离线推演。
 
 ```powershell
-python -m r4 orders --offline --out eval-runs/local/r4-orders-check
-python -m r4 orders --live --profile flash38 --window 1000000 --out eval-runs/local/r4-orders
-python -m r4.audit eval-runs/local/r4-orders/review.zip --out eval-runs/local/r4-orders-analysis
+python -m evals.r4 orders --offline --out eval-runs/local/r4-orders-check
+python -m evals.r4 orders --live --profile flash38 --window 1000000 --out eval-runs/local/r4-orders
+python -m evals.r4.audit eval-runs/local/r4-orders/review.zip --out eval-runs/local/r4-orders-analysis
 ```
 
 第三阶段使用已冻结的 [r4-frozen.json](r4-frozen.json)。按 mixed-proxy-v1 计数，不超过 3584 时交付全文，超过时日志用 indexed，源码用 preview。3584 是开发集 3K 与 4K 档之间的候选分界。留验只覆盖 2K 与 8K，无法确定最优分界。实测须显式传入配置，内容写入 manifest 并参与续跑核对。[policy.example.json](policy.example.json) 仅用于演示格式。
 
 ```powershell
-python -m r4 holdout --policy r4/r4-frozen.json --offline --out eval-runs/local/r4-holdout-check
-python -m r4 holdout --policy r4/r4-frozen.json --live --profile flash38 --window 1000000 --out eval-runs/local/r4-holdout
-python -m r4.audit eval-runs/local/r4-holdout --out eval-runs/local/r4-holdout-analysis
+python -m evals.r4 holdout --policy evals/r4/r4-frozen.json --offline --out eval-runs/local/r4-holdout-check
+python -m evals.r4 holdout --policy evals/r4/r4-frozen.json --live --profile flash38 --window 1000000 --out eval-runs/local/r4-holdout
+python -m evals.r4.audit eval-runs/local/r4-holdout --out eval-runs/local/r4-holdout-analysis
 ```
 
 ## 如何处理上限

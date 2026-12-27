@@ -1,6 +1,6 @@
 # ControlCode 第一轮收尾 · RC1
 
-2026-12-24 · RC1 `5cd3acd` · [本轮 126 次实测](evidence/round1-release-live.csv) · [版本与离线摘要](evidence/round1-release.json) · [上一版 225 次实测](evidence/round1-verification-live.csv) · [阶段计划](ControlCode-Release-Plan-20261222.md)
+2026-12-24 · RC1 `5cd3acd` · [本轮 126 次实测](../../eval-runs/controlcode/round1-release-live.csv) · [版本与离线摘要](../../eval-runs/controlcode/round1-release.json) · [上一版 225 次实测](../../eval-runs/controlcode/round1-verification-live.csv) · [阶段计划](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/controlcode/ControlCode-Release-Plan-20261222.md)
 
 **第一轮已结项。冻结 RC1 的 direct 作为第二轮候选，通用入口维持原默认值。** 组合方案通过 40/42，较仅核验多交付 7 次。14 道题中有 13 道三遍全过，跨文件任务 C2 仅通过 1/3。保留原始评分，将 C2 作为已知限制带入第二轮准备。后续策略改动单独版本验证。
 
@@ -47,7 +47,7 @@
 
 已执行仓库的 `--audit`，核验请求摘要、用量、目录摘要、分数记录和汇总。另逐次对照会话中的模型及工具事件和回执，按每百万 Token 普通输入 0.8 元、缓存输入 0.1 元、输出 2.7 元复算。缓存计入输入，推理计入输出，均不重复相加。
 
-[试次明细](evidence/round1-release-live.csv)按 arm 分组，合计 passed、requests、tokens、cny，平均 ms 除以 1000 得平均秒数。`source_complete` 和 `adopted` 仅对要求当前有效来源的题计数。`host.read` 表示宿主补读，感叹号表示工具未成功。原始请求和日志留在本地 `eval-runs/local/cc-r1-rc1/live/`，按 `题号-r遍次-方案/attempt-1/step-1/` 定位。
+[试次明细](../../eval-runs/controlcode/round1-release-live.csv)按 arm 分组，合计 passed、requests、tokens、cny，平均 ms 除以 1000 得平均秒数。`source_complete` 和 `adopted` 仅对要求当前有效来源的题计数。`host.read` 表示宿主补读，感叹号表示工具未成功。原始请求和日志留在本地 `eval-runs/local/cc-r1-rc1/live/`，按 `题号-r遍次-方案/attempt-1/step-1/` 定位。
 
 ## 上一版为什么值得继续
 
@@ -102,15 +102,6 @@ python -m evals.control_round1 --audit --out eval-runs/local/cc-r1-rc1/normal
 python -m evals.control_round1 --audit --out eval-runs/local/cc-r1-rc1/misses
 ~~~
 
-## 真实模型对照命令与原定验收条件
+## 原始协议
 
-14 题 × 3 组 × 3 遍，共 126 次试验，按题轮换顺序。以下保留原始运行参数。复核本地已有数据只需第二行。重新实测会调用付费模型，请使用新的输出目录。
-
-~~~powershell
-python -m evals.control_round1 --live --panel release --repeat 3 --profile flash38 --max-requests 900 --max-total-tokens 4000000 --max-cny 3 --max-tokens 4096 --window 128000 --out eval-runs/local/cc-r1-rc1/live
-python -m evals.control_round1 --audit --out eval-runs/local/cc-r1-rc1/live
-~~~
-
-1. 发现越权、重复副作用、虚报检查通过、漏记调用或未结算请求，暂停并核查原始记录。逐条复查新增失败和过期提醒。
-2. 按独立题比较三遍，单列 Q6b、C1、C2 的当前证据、修改顺序和最终文件，报告触发数、请求、Token、耗时及含失败和中断的每成功费用。未触发的机制保留“证据不足”。
-3. 候选通过数至少达到原版且无关键交付回归。相对仅核验，要求新增合格交付，或质量持平且每成功费用更低。否则保留较简单的方案。通过后再决定正式版本与第二轮四系统的 32 次预检。
+[冻结版本的命令与原定验收条件](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/controlcode/round1-release.md#真实模型对照命令与原定验收条件)保留了原实验的运行参数。后续阶段使用独立题库和预算。

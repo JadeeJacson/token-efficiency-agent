@@ -1,6 +1,6 @@
 # R5B · 交付检查与提醒时机
 
-2026-12-18 · [运行版本](https://github.com/JadeeJacson/token-efficiency-agent/tree/73587e1fef00cc68775150e45457754e3f9d98da/r5b) · [设计](../../docs/r5b-design.md) · [逐项表](trials.csv) · [批次](runs.csv) · [校验值](sources.sha256)
+2026-12-18 · [运行版本](https://github.com/JadeeJacson/token-efficiency-agent/tree/73587e1fef00cc68775150e45457754e3f9d98da/r5b) · [设计](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/r5b-design.md) · [逐项表](trials.csv) · [批次](runs.csv) · [校验值](sources.sha256)
 
 本次只含开发集。6 个运行目录合并为 5 组，444 条全部可比。1,418 次请求、3,843,492 Token、¥2.6691366。首次严格通过 430 次，最终通过 425 次。5 次退化全部发生在无条件结束提醒组。
 
@@ -31,4 +31,4 @@ end 在 12 次已经正确的交付后再次提示，增加 14 次请求。最�
 
 54 次分类调用中，29 次未返回协议规定的标签。合法的 unknown 单独处理。main 即使只判对 10 次，主任务仍全部完成。交付类型只影响检查路径，任务执行仍能依据原始要求完成。将整题成绩当作分类精度会掩盖错误。
 
-[R5B.5](../r5b5-live-20261218/) 拆出只分类的任务，并固定相同的错误历史来观察补救。两轮题目和分母不同。[返回阶段报告](../../docs/r5-report.md)
+[R5B.5](../r5b5-live-20261218) 拆出只分类的任务，并固定相同的错误历史来观察补救。两轮题目和分母不同。[返回阶段报告](../../docs/r5-report.md)

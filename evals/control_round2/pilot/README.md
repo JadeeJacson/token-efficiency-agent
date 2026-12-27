@@ -8,7 +8,7 @@
 | [S-L02 · 归档核算与审批撤销](S-L02.json) | 2 | 第 2 轮替换 operations.csv、audit.csv |
 | [D-P02 · 排班 B](../../cache_ab/cross-business/D-P02.json) | 7 | 第 4 轮替换 source.csv |
 
-[已完成的三题实测](../../../docs/controlcode/round2-pilot.md)来自另一个沙箱的 Docker 共享网络后端。默认 Bubblewrap 命令只覆盖这三题，无法直接复现该后端。私有开发集使用下方的独立清单入口。扩集前先读[接手计划](../../../docs/controlcode/round2-handoff.md)。
+[已完成的三题实测](../../../docs/controlcode/round2-pilot.md)来自另一个沙箱的 Docker 共享网络后端。默认 Bubblewrap 命令只覆盖这三题，无法直接复现该后端。私有开发集使用下方的独立清单入口。[Dev12 复测结果](../../../docs/controlcode/round2-stage-closeout.md)单独列出四方批次和新版 TEA。
 
 ## 在独立 Linux 沙箱跑四方评测
 
@@ -63,7 +63,7 @@ python -m "$PILOT" report --pack "$PACK"
 python -m evals.control_round2.pilot S-N05 1 eval-runs/local/pilot/n05-1
 python -m evals.control_round2.pilot S-L02 1 eval-runs/local/pilot/l02-1
 python -m evals.control_round2.pilot D-P02 1 eval-runs/local/pilot/p02-1
-python -m unittest discover -s tests -p "test_control_round2_pilot*.py"
+python -m unittest discover -s tests/controlcode -p "test_control_round2_pilot*.py"
 ```
 
 主持端保管完整 JSON。每轮仅向参评端交付当轮的 `prompt.txt`、`scope.json` 和 `workspace/` 副本。不得挂载本仓库、未来消息、私有评分材料或其他系统的产物。

@@ -1,6 +1,6 @@
 # ADR 29　交付检查只读可见状态，补救共用原预算
 
-实验实现 · 2026-12-17 · [R5B 设计](../r5b-design.md) · [旧回调限制](16-hooks.md)
+实验实现 · 2026-12-17 · [R5B 设计](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/r5b-design.md) · [旧回调限制](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/adr/16-hooks.md)
 
 R4 的 boundary 23 / seed 2 与 holdout 101 / seed 105 都在第 3 次请求主动结束，缺少交付。另有 23 次 Repo 的 missing 发生在 max_turns。直接延长轮次会改变研究问题。公开数据只支持还原停止状态，无法还原完整私有对话。
 

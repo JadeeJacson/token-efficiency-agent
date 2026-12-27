@@ -1,6 +1,6 @@
 # TEA 三题开发集试跑复核
 
-[接手计划](round2-handoff.md) · [试验明细](evidence/round2-pilot-20261226/trials.csv) · [逐轮记录](evidence/round2-pilot-20261226/rounds.csv) · [逐请求计量](evidence/round2-pilot-20261226/usage.csv) · [环境与计划](evidence/round2-pilot-20261226/versions.json)
+[后续 Dev12 实测](round2-stage-closeout.md) · [试验明细](../../eval-runs/controlcode/round2-pilot-20261226/trials.csv) · [逐轮记录](../../eval-runs/controlcode/round2-pilot-20261226/rounds.csv) · [逐请求计量](../../eval-runs/controlcode/round2-pilot-20261226/usage.csv) · [环境与计划](../../eval-runs/controlcode/round2-pilot-20261226/versions.json)
 
 数据来自 `tea-pilot-full-results-20261226.zip`。四个客户端均使用 qwen3.8-flash，推理强度 low，单次最大输出 12,288 tokens。每题每系统各跑一次。报告将仓库和数据两题列为 PRIMARY，七轮排班题另作上下文压力分析。
 
@@ -33,17 +33,15 @@
 
 优先回看 S-L02 第一轮、S-N05 第二轮的工具轨迹。这两轮 TEA 每次有工具调用的响应都只请求一个工具，Pi 在这两轮也一样。先查哪些步骤、生成内容或验证动作带来了额外往返。当前统计无法证明打开批量读取就能缩小差距。
 
-## 复现边界与下一批
+## 复现边界
 
 versions.json 记录的后端为 `docker-sandbox-hostnet`，Docker 提供进程和挂载隔离，容器共享沙箱网络，宿主侧计量。它与仓库中的 Bubblewrap 路径隔离条件不同。结果包未附实际运行器改动、原始产物、逐次生效配置或独立网络审计记录。可以复核报表内部一致性，无法独立重判或确认 AB 开关生效。保留本批为单独的开发集试跑。
 
-1. 保存运行器提交或补丁、启动命令、预检记录、网络访问约束、计量和脱敏判分证据。逐次记录候选配置，核对 stable_requests=true、stable_history=true、batch_reads=false。
-2. 建议先锁定 4 道未参与调优的 Dev 留验题。约 12 道开发题分批跑四系统，首批可选两道普通任务和一对新业务的压力题。先比较同题成功率，再在共同通过子集比较成本，单列预算停止。无需单跑缓存组。
-3. 简历目前适合写四系统同模型评测、逐请求计量、逐轮产物验收和失败归类。总体领先、跨任务节省比例和 AB 因果收益仍需更多证据。
+这批试跑的三题独立报告。后续的 [Dev12 四方对比](round2-dev12.md)采用另一批材料，不能拼接成一次 15 题评测。
 
 ## 复核标识
 
-[报表目录](evidence/round2-pilot-20261226/)保留导出的全部 10 个文件，仅将 CSV 换行统一为 LF。费用按模型用量估算，实际扣款以供应商账单为准。
+[报表目录](../../eval-runs/controlcode/round2-pilot-20261226)保留导出的全部 10 个文件，仅将 CSV 换行统一为 LF。费用按模型用量估算，实际扣款以供应商账单为准。
 
 - 原始 ZIP SHA-256 `d7fb2b52e48a32e2f81d7344c771162b0b48b1fe3f3811b56989ef48f24d8a89`
 

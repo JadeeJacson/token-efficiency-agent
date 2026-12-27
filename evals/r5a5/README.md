@@ -1,6 +1,6 @@
 # R5A.5 · 原题辅助检索与工具可用性
 
-[222 条输入配置](catalog.csv) · [生成器](suite.py) · [策略](runtime.py) · [配对分析](audit.py) · [测试](../tests/test_r5a5.py)
+[222 条输入配置](catalog.csv) · [生成器](suite.py) · [策略](runtime.py) · [配对分析](audit.py) · [测试](../../tests/experiments/test_r5a5.py)
 
 先跑 query 的 36 对。主要问题是用户明确指定的环境、领域和字段在模型改写查询时被丢掉后，保留这一轮的原始指令能否提高严格交付率。上轮在同一批查询上回放，混合检索 Top‑3 从 97/105 上升到 104/105。那次没有让模型看到重排后的工具。本轮用新材料做端到端实测。
 
@@ -9,15 +9,15 @@
 在仓库根目录使用 Python 3.11+、原有依赖和 config.toml。下列三条只预览、导出或跑本地校验。导出包含合成题和金标，不能用作模型工具工作区。
 
 ```powershell
-python -m r5a5 query
-python -m r5a5 query --export --out eval-runs/local/r5a5-material
-python -m r5a5 query --offline --out eval-runs/local/r5a5-check
+python -m evals.r5a5 query
+python -m evals.r5a5 query --export --out eval-runs/local/r5a5-material
+python -m evals.r5a5 query --offline --out eval-runs/local/r5a5-check
 ```
 
 下面一条会使用真实 API。示例沿用上次的 flash38，运行前确认服务端总窗口仍是 1,000,000，模型、思考档位和人民币每百万 Token 的 input、cached、output 单价与上轮可比。若窗口有变，请按实际值填写。
 
 ```powershell
-python -m r5a5 query --live --profile flash38 --window 1000000 --out eval-runs/local/r5a5-query
+python -m evals.r5a5 query --live --profile flash38 --window 1000000 --out eval-runs/local/r5a5-query
 ```
 
 默认 --part all 一次跑齐首批 72 个试次。正常请求上界 720 次，总请求硬上限 770，整批 500 万 Token、5 元。上限包括占位余量，不能作为预计费用。默认每轮输出上限 8192，预留 2048，单试次最多 80 个工具动作、500 万 Token、5 元。沿用原有串行预算账本，发送前按完整窗口预留，再据有效用量退还差额。缺少缓存明细时不估算该条费用。
@@ -37,10 +37,10 @@ python -m r5a5 query --live --profile flash38 --window 1000000 --out eval-runs/l
 各批次互相独立。默认总请求上限为本次所选试次的正常上界加 50。快照题每个用户步骤最多 12 轮，目录题每步最多 8 轮。两步题的第二个请求在第一步结束后才进入历史。所有组加起来 672 个试次，不会自动启动下一组。
 
 ```powershell
-python -m r5a5 snapshot --live --profile flash38 --window 1000000 --out eval-runs/local/r5a5-snapshot
-python -m r5a5 availability --live --profile flash38 --window 1000000 --out eval-runs/local/r5a5-availability
-python -m r5a5 scale --live --profile flash38 --window 1000000 --out eval-runs/local/r5a5-scale
-python -m r5a5 confirm --live --profile flash38 --window 1000000 --out eval-runs/local/r5a5-confirm
+python -m evals.r5a5 snapshot --live --profile flash38 --window 1000000 --out eval-runs/local/r5a5-snapshot
+python -m evals.r5a5 availability --live --profile flash38 --window 1000000 --out eval-runs/local/r5a5-availability
+python -m evals.r5a5 scale --live --profile flash38 --window 1000000 --out eval-runs/local/r5a5-scale
+python -m evals.r5a5 confirm --live --profile flash38 --window 1000000 --out eval-runs/local/r5a5-confirm
 ```
 
 时间有限时可给 scale 加 --sizes 24 32 48，仅跑 216 次。16 和 64 为同期锚点，可另用 --sizes 16 64 独立补齐。支持 --part first 仅第一个新种子，--part rest 跑另外两个。--repeats 可设 1 到 5，更多重复不会自动放宽批次金额和 Token 预算。每次新实验使用不存在的输出目录。不要把重复键的结果合并。
@@ -101,7 +101,6 @@ scale 使用 1401–1403 种子，16、24、32、48、64 档，同时运行 eage
 - 需要合并时可传多个同组目录或 review.zip。版本、模型、顺序种子、重复次数必须一致。不同输入分片可合并，拒绝重复试次。示例目录名按实际修改。
 
 ```powershell
-python -m r5a5.audit eval-runs/local/r5a5-query --out eval-runs/local/r5a5-query-analysis
-python -m unittest discover -s tests -p test_r5a5.py -v
+python -m evals.r5a5.audit eval-runs/local/r5a5-query --out eval-runs/local/r5a5-query-analysis
+python -m unittest discover -s tests/experiments -p test_r5a5.py -v
 ```
-

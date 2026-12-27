@@ -1,6 +1,6 @@
 # R6 dev.2 · 中断后先查一次，值得吗？
 
-[规划和 R5B.5 依据](../docs/r6-plan.md) · [16 个开发题面](catalog.csv) · [独立材料](suite.py) · [评分](grade.py) · [分批分析](audit.py) · [决策记录](../docs/adr/30-recovery-memory.md)
+[规划和 R5B.5 依据](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/r6-plan.md) · [16 个开发题面](catalog.csv) · [独立材料](suite.py) · [评分](grade.py) · [分批分析](audit.py) · [决策记录](../docs/adr/30-recovery-memory.md)
 
 本版已实现两组受控实验。plain 把中断历史和工具交给模型，status 在同一提示后附一份执行器的预查回执。两组共享权限、工具、提交保护和四轮预算。测量从恢复时开始，包含预查询时间。控制前缀不调用模型。所有业务使用一次性 SQLite 库，实验不修改 Mini、真实业务库或 R5 的原判。
 
@@ -23,7 +23,7 @@ python -m r6 holdout --part all
 ## 2　离线自检
 
 ```powershell
-python -m unittest discover -s tests -p "test_r6*.py" -v
+python -m unittest discover -s tests/experiments -p "test_r6*.py" -v
 python -m analysis.r6_review
 python -m r6 --offline --part all --out eval-runs/local/r6d2-check
 python -m r6 effects --offline --process --part all --out eval-runs/local/r6d2-process

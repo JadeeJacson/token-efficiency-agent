@@ -1,6 +1,6 @@
 # R5B.5 · 交付补救与工具可见性
 
-[逐题清单](catalog.csv) · [任务和策略矩阵](suite.py) · [检查器](hooks.py) · [受控历史与执行](runtime.py) · [判分](measure.py) · [配对分析](audit.py) · [回归测试](../tests/test_r5b5.py)
+[逐题清单](catalog.csv) · [任务和策略矩阵](suite.py) · [检查器](hooks.py) · [受控历史与执行](runtime.py) · [判分](measure.py) · [配对分析](audit.py) · [回归测试](../../tests/experiments/test_r5b5.py)
 
 这轮研究三个问题。出现缺陷时哪种检查能触发有效补救？正确交付时额外检查会不会引入错误？R5A 的工具可见性管理与 R5B 的交付检查一起启用时，能否减少误用与干预开销？
 
@@ -17,19 +17,19 @@ $cfg = (Resolve-Path .\config.toml).Path
 git fetch origin evals/r5b-hooks
 git worktree add --detach ../tea-r5b5 FETCH_HEAD
 Set-Location ../tea-r5b5
-python -m r5b5.dev --out eval-runs/local/r5b5-preview
-python -m r5b5.dev --offline --out eval-runs/local/r5b5-check
-python -m unittest discover -s tests -p test_r5b5.py -v
+python -m evals.r5b5.dev --out eval-runs/local/r5b5-preview
+python -m evals.r5b5.dev --offline --out eval-runs/local/r5b5-check
+python -m unittest discover -s tests/experiments -p test_r5b5.py -v
 ```
 
-第一条 Python 命令只预览，不建目录。离线只检验适配器、脚本与判分是否符合设计，含预期失败。fixture_ok 不代表模型胜率。用 python -m r5b5 stop --export --out eval-runs/local/r5b5-material 可单独查看合成工作区、金标和试次清单。
+第一条 Python 命令只预览，不建目录。离线只检验适配器、脚本与判分是否符合设计，含预期失败。fixture_ok 不代表模型胜率。用 python -m evals.r5b5 stop --export --out eval-runs/local/r5b5-material 可单独查看合成工作区、金标和试次清单。
 
 ### 一条命令跑开发集
 
 这条命令会计费。假设 flash38 配置、可用密钥及总窗口 1,000,000 与上轮一致。请按实际窗口与人民币每百万 Token 单价运行。开发串跑按 extract、stop、copy、joint 排序，不会启动 holdout。一次运行中各组使用独立账本，遇到测量异常、预算暂停或不完整批次即停。有效的模型答错会保留，串跑继续。
 
 ```powershell
-python -m r5b5.dev --live --profile flash38 --config $cfg --window 1000000 --out eval-runs/local/r5b5-dev
+python -m evals.r5b5.dev --live --profile flash38 --config $cfg --window 1000000 --out eval-runs/local/r5b5-dev
 ```
 
 默认 --part all，共 576 个策略试次。检查各组 report.json 以及根目录 dev-review.zip，内含四份独立 review.zip。审查包有运行摘要、版本、统计、逐试次行和干预事件，不含 config.toml、原始会话、原始请求或金标文件。完整结果留在本地。目录已有结果时原命令末尾加 --resume。串跑以相同参数逐组校验，已完成的试次不会再请求模型。
@@ -39,9 +39,9 @@ python -m r5b5.dev --live --profile flash38 --config $cfg --window 1000000 --out
 若用下面两条分批运行，就不用再跑上面的 all。first 为每组第一个种子，192 个试次。rest 是另外两个种子，384 个试次。分批要分别使用新目录。
 
 ```powershell
-python -m r5b5.dev --part first --live --profile flash38 --config $cfg --window 1000000 --out eval-runs/local/r5b5-first
-python -m r5b5.dev --part rest --live --profile flash38 --config $cfg --window 1000000 --out eval-runs/local/r5b5-rest
-python -m r5b5.audit eval-runs/local/r5b5-first/stop eval-runs/local/r5b5-rest/stop --out eval-runs/local/r5b5-stop-analysis
+python -m evals.r5b5.dev --part first --live --profile flash38 --config $cfg --window 1000000 --out eval-runs/local/r5b5-first
+python -m evals.r5b5.dev --part rest --live --profile flash38 --config $cfg --window 1000000 --out eval-runs/local/r5b5-rest
+python -m evals.r5b5.audit eval-runs/local/r5b5-first/stop eval-runs/local/r5b5-rest/stop --out eval-runs/local/r5b5-stop-analysis
 ```
 
 合并时每组分别运行 audit，可传目录或该组 review.zip。不同组、不同模型版本或实现不能混合，重复键会被拒绝。报告保留异常清单，缺失成员、用量未知和中断后重跑按同题同重复整组排除。所有有效失败都保留在分母中。
@@ -56,7 +56,7 @@ python -m r5b5.audit eval-runs/local/r5b5-first/stop eval-runs/local/r5b5-rest/s
 
 表中金额和 Token 是每个输出目录的保护上限，first 与 rest 也各有独立上限。四组 all 合计为 23 元上限。单组默认请求预算为所选试次的保守上界加 50。单试次最多 10 轮主请求，预留 2048，单请求最大输出 8192。单试次上限 500 万 Token、5 元。每次发出前按完整窗口和最高单价预留。实际调用量会随未触发、纯规则和直接交付而下降。
 
-要自定义预算或增加重复，可以单独执行 python -m r5b5 加组名和 --live、--profile、--config、--window、--out。提供 --max-requests、--max-total-tokens、--max-cny、--job-tokens、--job-cny、--max-tokens、--headroom、--stop-errors、--order-seed、--repeats 1–5。只增加重复不自动提高金额上限。续跑可提高预算，不能换实现、模式、模型、题单、顺序、输出上限或冻结策略。默认连续两个运行异常暂停，用量或模型不匹配时停止。进程意外退出后先确认没有在跑的进程，备份并核对 .running、attempts.jsonl 与 ledger。
+要自定义预算或增加重复，可以单独执行 python -m evals.r5b5 加组名和 --live、--profile、--config、--window、--out。提供 --max-requests、--max-total-tokens、--max-cny、--job-tokens、--job-cny、--max-tokens、--headroom、--stop-errors、--order-seed、--repeats 1–5。只增加重复不自动提高金额上限。续跑可提高预算，不能换实现、模式、模型、题单、顺序、输出上限或冻结策略。默认连续两个运行异常暂停，用量或模型不匹配时停止。进程意外退出后先确认没有在跑的进程，备份并核对 .running、attempts.jsonl 与 ledger。
 
 ## 一、交付方式分类
 
@@ -127,7 +127,7 @@ off 不干预，exists 检查本次成功写入，schema 再查格式，verified
 
 ```powershell
 Get-FileHash eval-runs/local/r5b5-frozen.json
-python -m r5b5 holdout --part all --policy eval-runs/local/r5b5-frozen.json --live --profile flash38 --config $cfg --window 1000000 --out eval-runs/local/r5b5-holdout
+python -m evals.r5b5 holdout --part all --policy eval-runs/local/r5b5-frozen.json --live --profile flash38 --config $cfg --window 1000000 --out eval-runs/local/r5b5-holdout
 ```
 
 不提供策略文件时不能启动付费留验。留验后再调整需要换材料并记录新版本。

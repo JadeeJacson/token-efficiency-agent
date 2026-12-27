@@ -1,18 +1,14 @@
 # Runtime 工程评测 v1
 
-[48 个逐题样例](catalog.md) · [冻结规模](matrix.json) · [策略与分组](matrix.py) · [设计稿](../docs/research/runtime-design/README.md) · [历史路线](../docs/research/runtime-roadmap.md)
+[48 个逐题样例](catalog.md) · [冻结规模](matrix.json) · [策略与分组](matrix.py) · [设计稿](../evals/suites/runtime_examples/README.md) · [历史路线](../docs/research-plan.md)
 
 可在 Windows 上按队列连续执行。8 个模块，48 个合成任务原型，1,724 个对照块，4,892 个试次。前一批恢复与记忆实验独立保留。本模块复用仓库的模型客户端、profile 和用量解析，使用独立的工具、调度和评分环境。所有 API 都由运行者显式启动。
 
 ## 1　PowerShell 运行
 
-若原分支仍在运行，在原仓库根目录另开工作树，避免切走正在使用的源码。新工作树不会自带忽略的 config.toml，下面复制到同样受忽略的路径。若使用另一个终端，请确认它能读到原来的模型环境变量。Python 3.11+，沿用原虚拟环境及仓库依赖。
+[历史实测与分组表](../eval-runs/runtime-v1/)保存了发布版本的结果。以下命令从本仓库根目录运行。使用 Python 3.11+，先离线检查，再预览运行清单。
 
 ```powershell
-git fetch origin
-git worktree add --detach ../runtime-field-v1 origin/evals/runtime-engineering-v1
-Copy-Item -LiteralPath ./config.toml -Destination ../runtime-field-v1/config.toml
-Set-Location ../runtime-field-v1
 python -m unittest runtime_bench.checks
 python -m runtime_bench --phases smoke dev scale cross repeat holdout stress
 ```

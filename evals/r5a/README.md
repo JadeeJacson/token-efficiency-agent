@@ -1,6 +1,6 @@
 # R5A · 工具加载、发现和缓存
 
-[258 条题目配置](catalog.csv) · [题目生成器](suite.py) · [逐组设计、证据和判分](../docs/r5a-design.md) · [运行时](runtime.py) · [判分器](measure.py)
+[258 条题目配置](catalog.csv) · [题目生成器](suite.py) · [逐组设计、证据和判分](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/r5a-design.md) · [运行时](runtime.py) · [判分器](measure.py)
 
 在仓库根目录使用 Python 3.11+。沿用原项目依赖、config.toml、密钥环境变量、Mini 主循环和 R3 预算账本。R5A 只读 R4 的冻结策略。模型操作的都是虚拟文件和模拟只读目录，不会运行输入中的 Python，不接触真实业务服务。原始请求和会话保存在本机。
 
@@ -9,17 +9,17 @@
 先检查是否位于 evals/scale-r2-r3 分支。以下命令不调用付费 API。预览不建目录，导出含合成输入和判分金标，请勿把导出目录注册为工具工作区。
 
 ```powershell
-python -m r5a micro
-python -m r5a micro --part all --export --out eval-runs/local/r5a-material
-python -m r5a micro --offline --out eval-runs/local/r5a-check
-python -m r5a rank --part all --out eval-runs/local/r5a-rank
-python -m unittest discover -s tests -p test_r5a.py -v
+python -m evals.r5a micro
+python -m evals.r5a micro --part all --export --out eval-runs/local/r5a-material
+python -m evals.r5a micro --offline --out eval-runs/local/r5a-check
+python -m evals.r5a rank --part all --out eval-runs/local/r5a-rank
+python -m unittest discover -s tests/experiments -p test_r5a.py -v
 ```
 
 下面一条会真实计费。仅当 flash38 的服务端总窗口仍是 1,000,000 时照抄。窗口有变化时按服务商实际限制填写。确认 profile 已配置 input、cached、output 三种人民币每百万 Token 单价。阶梯价按覆盖本批的最高档预留。默认不用流式，不自动换模型。
 
 ```powershell
-python -m r5a micro --part first --live --profile flash38 --window 1000000 --out eval-runs/local/r5a-micro-first
+python -m evals.r5a micro --part first --live --profile flash38 --window 1000000 --out eval-runs/local/r5a-micro-first
 ```
 
 先看 34 次的 report.json。检查 pending、invalid、missing_cost、budget.unknown、budget.interrupted_jobs 应为空，核实 limits 和失败题。看 rows 中 D 在小文件全程两个工具，大文件首读后增至四个。E 与 E_copy 的可见定义应一致。若任务失败先留存记录，避免只补成功样本。确认后再跑 rest。
@@ -46,18 +46,18 @@ python -m r5a micro --part first --live --profile flash38 --window 1000000 --out
 以下是分开的付费命令，按阶段检查。通用参数写在每行便于逐条复制。first 和 rest 要保持相同的实现、价格、档位和参数。
 
 ```powershell
-python -m r5a micro --part rest --live --profile flash38 --window 1000000 --out eval-runs/local/r5a-micro-rest
-python -m r5a.audit eval-runs/local/r5a-micro-first eval-runs/local/r5a-micro-rest --out eval-runs/local/r5a-micro-analysis
-python -m r5a route --part first --live --profile flash38 --window 1000000 --out eval-runs/local/r5a-route-first
-python -m r5a route --part rest --live --profile flash38 --window 1000000 --out eval-runs/local/r5a-route-rest
+python -m evals.r5a micro --part rest --live --profile flash38 --window 1000000 --out eval-runs/local/r5a-micro-rest
+python -m evals.r5a.audit eval-runs/local/r5a-micro-first eval-runs/local/r5a-micro-rest --out eval-runs/local/r5a-micro-analysis
+python -m evals.r5a route --part first --live --profile flash38 --window 1000000 --out eval-runs/local/r5a-route-first
+python -m evals.r5a route --part rest --live --profile flash38 --window 1000000 --out eval-runs/local/r5a-route-rest
 ```
 
 工具发现建议先用 16、64 两档的 64 次校准。若保留这四个策略，以下三条已覆盖它们的全部种子和五个规模。先核实端点能否一次声明 128 或 256 个工具，超限档单独处理。
 
 ```powershell
-python -m r5a discover --sizes 16 64 --methods eager core bm25 hybrid --part first --live --profile flash38 --window 1000000 --out eval-runs/local/r5a-d-mid-first
-python -m r5a discover --sizes 16 64 --methods eager core bm25 hybrid --part rest --live --profile flash38 --window 1000000 --out eval-runs/local/r5a-d-mid-rest
-python -m r5a discover --sizes 4 128 256 --methods eager core bm25 hybrid --part all --live --profile flash38 --window 1000000 --out eval-runs/local/r5a-d-other
+python -m evals.r5a discover --sizes 16 64 --methods eager core bm25 hybrid --part first --live --profile flash38 --window 1000000 --out eval-runs/local/r5a-d-mid-first
+python -m evals.r5a discover --sizes 16 64 --methods eager core bm25 hybrid --part rest --live --profile flash38 --window 1000000 --out eval-runs/local/r5a-d-mid-rest
+python -m evals.r5a discover --sizes 4 128 256 --methods eager core bm25 hybrid --part all --live --profile flash38 --window 1000000 --out eval-runs/local/r5a-d-other
 ```
 
 如果要完整比较八组，第一次就去掉上述三条命令的 --methods 及其取值。也可在全新一轮仅用 discover --part all，避免对同一批重复计费。未传 --sizes 默认五档。若端点不支持全量注册，单独对该档运行 --sizes 256 --methods bm25 keyword tfidf hierarchy semantic hybrid，以 bm25 为参照。记录端点限制，不把未运行的 eager 计成模型失败。
@@ -65,15 +65,15 @@ python -m r5a discover --sizes 4 128 256 --methods eager core bm25 hybrid --part
 默认 semantic 使用透明的词典概念向量，hybrid 融合词法和同一向量。可选安装支持 local_files_only 的 sentence-transformers，向 rank 和 discover 均传 --embedding-dir 本地模型目录，切换到本地 CPU 句向量。无自动下载，无远程 embedding，加载失败不会自动回退。权重目录指纹、包版本写入清单。可选编码器的本地耗时计入整次延迟，和默认版本分开分析。
 
 ```powershell
-python -m r5a cache --part first --live --profile flash38 --window 1000000 --out eval-runs/local/r5a-cache-first
-python -m r5a cache --part rest --live --profile flash38 --window 1000000 --out eval-runs/local/r5a-cache-rest
+python -m evals.r5a cache --part first --live --profile flash38 --window 1000000 --out eval-runs/local/r5a-cache-first
+python -m evals.r5a cache --part rest --live --profile flash38 --window 1000000 --out eval-runs/local/r5a-cache-rest
 ```
 
 检查预热是否真有命中。若 warm 为 false 或 null，保留成本样本，不能据此断言已热前缀失效。原生组另选明确支持 Responses 的命名空间和托管 tool_search 的 profile，base_url 为 API 根地址，不填 enable_thinking。以下 responses_profile 是示例名称，需要单独配置，不能假定 flash38 支持。先确认最高报价、窗口和额外工具计费，再按实际额度设置上限。该组只与同端点的 responses_static 比。
 
 ```powershell
-python -m r5a native --part first --offline --out eval-runs/local/r5a-native-check
-python -m r5a native --part first --live --profile responses_profile --window 128000 --out eval-runs/local/r5a-native-first
+python -m evals.r5a native --part first --offline --out eval-runs/local/r5a-native-check
+python -m evals.r5a native --part first --live --profile responses_profile --window 128000 --out eval-runs/local/r5a-native-first
 ```
 
 ## 冻结后留验
@@ -81,9 +81,9 @@ python -m r5a native --part first --live --profile responses_profile --window 12
 从开发组选择 router、load、ranker、top_k，写入一份新 JSON，记录选择理由和哈希。示例仅展示格式，未声称最优。留验 6 个独立种子，建议冻结后一次跑完。公开题目不能保证盲测。不要根据 first 的留验分更改策略继续合并。
 
 ```powershell
-Copy-Item r5a/policy.example.json eval-runs/local/r5a-policy.json
+Copy-Item evals/r5a/policy.example.json eval-runs/local/r5a-policy.json
 Get-FileHash eval-runs/local/r5a-policy.json
-python -m r5a holdout --part all --policy eval-runs/local/r5a-policy.json --live --profile flash38 --window 1000000 --out eval-runs/local/r5a-holdout
+python -m evals.r5a holdout --part all --policy eval-runs/local/r5a-policy.json --live --profile flash38 --window 1000000 --out eval-runs/local/r5a-holdout
 ```
 
 ## 续跑和复盘
@@ -93,5 +93,4 @@ python -m r5a holdout --part all --policy eval-runs/local/r5a-policy.json --live
 - manifest.json、tasks.json 保存配置、源码指纹、题面、输入和标准答案。--export 还写出 catalog.json 与 histories.json。
 - report.json 汇总分组、配对和中断。trials.csv 每次一行。rows 中 turns_used 为逐请求用量与定义变化，diagnostics 为发现、选择和过程指标。
 - review.zip 只含清单、汇总、逐题表和结果行，供私下复盘。原始 requests.jsonl、sessions、账本和题目留在本地。review.zip 仍有配置摘要和环境信息，公开前另做审查。
-- python -m r5a.audit 支持多个同组运行目录或 review.zip，拒绝重复键、跨配置及有未结算请求的批次。analysis.json 报告质量百分点、费用节省率、配对耗时差和双方均命中的数量。不要把同一题的重复当成独立样本。
-
+- python -m evals.r5a.audit 支持多个同组运行目录或 review.zip，拒绝重复键、跨配置及有未结算请求的批次。analysis.json 报告质量百分点、费用节省率、配对耗时差和双方均命中的数量。不要把同一题的重复当成独立样本。

@@ -6,7 +6,8 @@
 
 | 批次 | 保存内容 | 可核对的范围 |
 | --- | --- | --- |
-| [Selfset Dev12](controlcode/round2-dev12/) | 分组汇总、对齐轮次、TEA 单组离线检查 | 四系统 × 12 题。新版实测另记 |
+| [Selfset Dev12](controlcode/round2-dev12/) | 首版汇总、对齐轮次、单组离线检查 | [四方全表](controlcode/round2-dev12-full-20261226/)和[新版复测](controlcode/round2-tea-only-20261227/)分开保存 |
+| [Similar4](controlcode/round2-similar4-20261227/) | 新版 4 道补充题 | 只跑 TEA，不并入 Dev12 |
 | [Selfset 三题试跑](controlcode/round2-pilot-20261226/) | 逐题、逐轮、请求、用量及版本 | 四系统 × 3 题。与 Dev12 分开 |
 | [Control Code 第一轮](controlcode/) | 初版、修订、专项、核验与发布回归 | RC1 的 14 题 × 3 次 × 3 组 |
 | [Runtime v1](runtime-v1/) | 冻结清单和公开分组表 | 4,892 条正式试次，4,825 条进入可比组 |

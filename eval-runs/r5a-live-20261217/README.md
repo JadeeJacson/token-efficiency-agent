@@ -1,6 +1,6 @@
 # R5A · 文件路由、工具发现与缓存
 
-2026-12-17 · [运行版本](https://github.com/JadeeJacson/token-efficiency-agent/tree/c307071e9f8511df4b0820fbb3ff94385a68b115/r5a) · [设计与判分](../../docs/r5a-design.md) · [逐项表](trials.csv) · [批次](runs.csv) · [校验值](sources.sha256) · [留验配置](frozen.json)
+2026-12-17 · [运行版本](https://github.com/JadeeJacson/token-efficiency-agent/tree/c307071e9f8511df4b0820fbb3ff94385a68b115/r5a) · [设计与判分](https://github.com/JadeeJacson/token-efficiency-agent/blob/04ba6c11cd0b3e7bba220938092c1565d69e4cdc/docs/r5a-design.md) · [逐项表](trials.csv) · [批次](runs.csv) · [校验值](sources.sha256) · [留验配置](frozen.json)
 
 **组合方案在 22 对留验中多通过 5 题，每成功任务成本降低 20.6%，但总费用和耗时上升。** 小目录仍值得保留全量声明。后续将大目录检索和文件回查分开验证。
 
@@ -36,4 +36,4 @@
 | holdout-C2300-16-905 | candidate 中断后重跑 | 2 |
 | holdout-L8900-64-903 | candidate 测量异常 | 2 |
 
-原判仍在 passed。excluded_reason 中 peer 表示受同组其他行影响。后续见 [R5A.5](../r5a5-live-20261218/) 和[复算说明](../../docs/r5-report.md)。
+原判仍在 passed。excluded_reason 中 peer 表示受同组其他行影响。后续见 [R5A.5](../r5a5-live-20261218) 和[复算说明](../../docs/r5-report.md)。
