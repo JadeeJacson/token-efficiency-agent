@@ -110,8 +110,11 @@ from control.commands import Controller
 from control.state import Monitor, Settings
 
 events = SimpleQueue()
+
+
 def emit(kind, text, **meta):
     events.put((kind, text, meta))
+
 
 prefs = agent.session.dir / "control-code.json"
 monitor = Monitor(emit, Settings.load(prefs))
